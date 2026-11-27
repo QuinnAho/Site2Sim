@@ -60,3 +60,6 @@ docs/.obsidian/workspace-mobile.json
 
 # Crash dumps from shell tools
 *.stackdump
+
+# Per-developer scratch content
+Site2Sim/Content/Developers/
