@@ -130,6 +130,9 @@ def main(argv=None):
            "steps": [],
            "startedUtc": started.isoformat()}
     try:
+        if not args.level.startswith("/Game/"):
+            # git bash rewrites /Game/... into a windows path unless MSYS_NO_PATHCONV=1 is set
+            raise Fail(f"level {args.level!r} is not a /Game/ path (from git bash, set MSYS_NO_PATHCONV=1)")
         note = {"build": do_build, "check": do_check, "frames": do_frames}[args.verb](args, cfg, run_dir, rec)
         ok = True
     except Fail as e:

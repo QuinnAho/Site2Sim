@@ -1,0 +1,122 @@
+{
+  "site_id": "hocking_hills",
+  "units": "engine cm and degrees, X east, Y south, Z up",
+  "how": "targets read off the package's own masks (rock, water_bed, asphalt) and height image, cameras set back from them by fixed offsets",
+  "poses": [
+    {
+      "name": "terrain_gorge",
+      "why": "the gorge: the middle of the largest rock patch, seen from the south-east",
+      "target_cm": {
+        "x": -37000,
+        "y": 54000,
+        "z": 27245.8
+      },
+      "location": {
+        "x": -11000,
+        "y": 86000,
+        "z": 49245.8
+      },
+      "rotation": {
+        "pitch": -28.08,
+        "yaw": -129.09,
+        "roll": 0.0
+      },
+      "fov": 50,
+      "mode": "Lit",
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "name": "terrain_lake",
+      "why": "the lake: the middle of the water_bed mask, seen from the south",
+      "target_cm": {
+        "x": 27800,
+        "y": 28200,
+        "z": 27887.4
+      },
+      "location": {
+        "x": 27800,
+        "y": 70200,
+        "z": 44887.4
+      },
+      "rotation": {
+        "pitch": -22.04,
+        "yaw": -90.0,
+        "roll": 0.0
+      },
+      "fov": 50,
+      "mode": "Lit",
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "name": "terrain_car_parks",
+      "why": "the car parks: the largest asphalt patch once road ribbons are eroded away, seen from the south-east",
+      "target_cm": {
+        "x": -2000,
+        "y": -66500,
+        "z": 27002.6
+      },
+      "location": {
+        "x": 14000,
+        "y": -44500,
+        "z": 40002.6
+      },
+      "rotation": {
+        "pitch": -25.54,
+        "yaw": -126.03,
+        "roll": 0.0
+      },
+      "fov": 50,
+      "mode": "Lit",
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "name": "terrain_site",
+      "why": "the whole site from the south",
+      "target_cm": {
+        "x": 0,
+        "y": 0,
+        "z": 31057.3
+      },
+      "location": {
+        "x": 0,
+        "y": 190000,
+        "z": 126057.3
+      },
+      "rotation": {
+        "pitch": -26.57,
+        "yaw": -90.0,
+        "roll": 0.0
+      },
+      "fov": 65,
+      "mode": "Lit",
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "name": "terrain_gorge_collision",
+      "why": "the gorge pose in the collision view",
+      "target_cm": {
+        "x": -37000,
+        "y": 54000,
+        "z": 27245.8
+      },
+      "location": {
+        "x": -11000,
+        "y": 86000,
+        "z": 49245.8
+      },
+      "rotation": {
+        "pitch": -28.08,
+        "yaw": -129.09,
+        "roll": 0.0
+      },
+      "fov": 50,
+      "mode": "COLLISION_MODE",
+      "width": 1280,
+      "height": 720
+    }
+  ]
+}
