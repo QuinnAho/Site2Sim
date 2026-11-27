@@ -84,3 +84,84 @@ def test_a_turn_about_the_centre_shows_as_quarters_that_disagree():
     assert turned["quarter_spread_all_m"] > 5.0
     # and the turn smears every match, so the site reads as weak: no result, not a pass
     assert turned["site"]["weak"] or turned["quarters_trusted"] < 4
+
+
+# rung v2's two faults on a small synthetic site, through the roads pair's own tuning (3 m blocks, a
+# 30 m search, 3 m ribbons each side). the gorge maps no road, so this is where the gate sees the
+# measure move under its own fault. the faults are the ones in faults.py: the image rolled 3 cells east
+# on its grid, and every mapped line turned 2 degrees about the site centre
+
+
+def road_site(half=360.0, seed=11):
+    import shapely
+    from rasterio.features import rasterize
+    from rasterio.transform import Affine
+
+    from site2sim.validate import tuning as T
+
+    rng = np.random.default_rng(seed)
+    lines = []
+    for _ in range(40):
+        a = rng.uniform(0, np.pi)
+        x0, y0 = rng.uniform(-half, half, 2)
+        d = np.array([np.cos(a), np.sin(a)]) * 2 * half
+        lines.append(shapely.LineString([(x0 - d[0], y0 - d[1]), (x0 + d[0], y0 + d[1])]))
+    n = int(2 * half)
+    tr = Affine(1.0, 0, -half, 0, -1.0, half)
+
+    def draw(geoms):
+        shapes = [(g.buffer(T.V2_RIBBON_HALF_M), 1) for g in geoms]
+        return rasterize(shapes, out_shape=(n, n), transform=tr, fill=0, dtype="uint8").astype(np.float32)
+
+    # the image's bare ribbons are the roads plus some unrelated texture, as real ground has
+    bare = draw(lines) + 0.3 * blobs(n, seed=seed + 1)
+    return bare, lines, draw
+
+
+def roads_pair(bare, mov):
+    from site2sim.validate import tuning as T
+
+    k = T.V2_BLOCK_CELLS["roads"]
+    s = max(1, int(round(T.V2_SEARCH_M["roads"] / k)))
+    return site_and_quarters(block_mean(bare, k), block_mean(mov, k), s, float(k), T.REG_MIN_PSR,
+                             T.V2_MIN_LIT_BLOCKS)
+
+
+def test_the_image_moved_3_cells_moves_the_roads_shift_3_cells():
+    bare, lines, draw = road_site()
+    mov = draw(lines)
+    true = roads_pair(bare, mov)
+    moved = roads_pair(np.roll(bare, 3, axis=-1), mov)  # imagery_moved_3_cells
+    t, m = true["site"], moved["site"]
+    print("true", {k: t.get(k) for k in ("east_m", "north_m", "sharpness_psr", "weak")})
+    print("moved", {k: m.get(k) for k in ("east_m", "north_m", "sharpness_psr", "weak")})
+    # worked by hand: the image's content goes 3 m east, so the roads now sit 3 m west of it: east
+    # falls from about 0 to about -3 m, one 3 m block, and north stays put. both matches are trusted
+    assert not t["weak"] and not m["weak"]
+    assert abs(t["east_m"]) < 0.5 and abs(t["north_m"]) < 0.5
+    assert m["east_m"] - t["east_m"] == pytest.approx(-3.0, abs=0.5)
+    assert m["north_m"] - t["north_m"] == pytest.approx(0.0, abs=0.5)
+    # and the 1.5 cell limit at 1 m is 1.5 m, so the moved site reads over its starting value
+    assert np.hypot(m["east_m"], m["north_m"]) > 1.5
+
+
+def test_the_vectors_turned_2_degrees_make_the_quarters_disagree():
+    from shapely import affinity
+
+    bare, lines, draw = road_site()
+    true = roads_pair(bare, draw(lines))
+    turned = roads_pair(bare, draw([affinity.rotate(g, 2.0, origin=(0.0, 0.0)) for g in lines]))
+    for q in ("nw", "ne", "sw", "se"):
+        print(q, {k: turned[q].get(k) for k in ("east_m", "north_m", "sharpness_psr", "weak")})
+    print("spread true", true["quarter_spread_all_m"], "turned", turned["quarter_spread_all_m"],
+          "trusted", turned["quarters_trusted"])
+    # worked by hand: a quarter centre sits 180 m east and 180 m north of the site centre, 255 m out. a 2
+    # degree turn moves it 255 * 0.0349 = 8.9 m along the turn, and the opposite quarter the other way, so
+    # their peaks sit about 17.8 m apart. stated amount: over 10 m (V2_QUARTER_SPREAD_MAX_M). the true
+    # pair agrees to under a block
+    from site2sim.validate import tuning as T
+
+    assert true["quarter_spread_all_m"] < 3.0
+    assert turned["quarter_spread_all_m"] > T.V2_QUARTER_SPREAD_MAX_M
+    # on this site every quarter is still sharp, so the trusted spread alone is over the limit too
+    assert turned["quarters_trusted"] == 4 and turned["quarter_spread_m"] > T.V2_QUARTER_SPREAD_MAX_M

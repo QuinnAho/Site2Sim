@@ -535,16 +535,20 @@ def vectors_rotated_2deg(folder: Path) -> None:
 # water inside its square, so no v2 pair there has anything to move. listed in NOT_CAUGHT with the result
 BY_HAND = {"imagery_moved_3_cells": imagery_moved_3_cells, "vectors_rotated_2deg": vectors_rotated_2deg}
 
-# faults this step knows it does not catch, and where they will be
+# faults this step knows it does not catch with a gating check, and where they will be. the v2 measure
+# itself is proven in the gate on a synthetic road site (test_pairs.py): the 3 cell move reads 3.0 m and
+# the 2 degree turn puts the quarters 17.9 m apart. what is missing is a gating pair and a gate fixture
+# with a mapped road
 NOT_CAUGHT = {
     "imagery_moved_3_cells": (
         "by hand on the example site the roads pair moves from -1.6 to -4.6 m east and the canopy pair "
-        "from +0.5 to -2.5 m, but both are measured and do not gate, and the gorge has no mapped road "
-        "to prove it in the gate"),
+        "from +0.5 to -2.5 m. on the synthetic road site in the gate it moves by -3.0 m. both pairs are "
+        "measured and do not gate, and the gorge has no mapped road"),
     "vectors_rotated_2deg": (
         "by hand on the example site the roads pair turns weak (sharpness 5.5 to 2.1, every quarter "
-        "weak), so it says no result. vectors.geometry goes red only because the turn runs after the "
-        "clip. no v2 pair can see it in the gate"),
+        "weak), so it says no result. on the synthetic road site in the gate the four quarters stay sharp "
+        "and sit 17.9 m apart, over the 10 m limit, but the pair does not gate. vectors.geometry goes red "
+        "only because the turn runs after the clip"),
     "canopy_shifted_3_cells": "a layer's data moved on a correct grid: registration.canopy_ndvi measures it "
                               "but does not gate yet (rung V2)",
     "vectors_left_in_lon_lat": "lon/lat numbers like (-82.5, 39.4) sit inside a 1 km square in metres, so "
