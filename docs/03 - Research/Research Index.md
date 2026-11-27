@@ -3,11 +3,11 @@ updated: 2026-11-27
 ---
 # Research Index
 
-Two research passes on 2026-11-27: eleven notes at kickoff, then three on the landscape and eleven on the night loop. The agents read the UE 5.9.0 source on disk and the web. **Nothing was run**, so each note is evidence of what was read, and each ends with a "Not verified" list. The orchestrator's corrections sit in a review block at the top of each note.
+Two research passes on 2026-11-27: eleven notes at kickoff, two more that morning, and eleven on the night loop. The agents read the UE 5.9.0 source on disk and the web. **They ran nothing in Unreal**, so each note is evidence of what was read, and each ends with a "Not verified" list. The orchestrator's corrections sit in a review block at the top of each note.
 
 | Note | The answer in one line | Checked by the orchestrator |
 |---|---|---|
-| [[UE 5.9 Landscape Import]] | Pure editor Python can create a landscape and import height and weight PNGs. Needs a real GPU, not `-nullrhi` | Yes: the header, `CreateLandscape` and the render checks |
+| [[UE 5.9 Landscape Import]] | Pure editor Python can create a landscape and import height and weight PNGs. Needs a real GPU, not `-nullrhi` | Yes, and run: experiment x3 proved it on a fixture and corrected three points |
 | [[UE 5.9 Mesh Terrain and Splats]] | Both are experimental with thin scripting. Spike later, slice 1 stays on Landscape | No |
 | [[UE 5.9 PCG Scatter]] | One hand-made graph reads landscape layers. Python triggers it. A commandlet bakes it per 256 m cell | No |
 | [[UE 5.9 Buildings and Roads]] | Buildings: Geometry Script extrusion per tile. Roads: weight masks. Landscape splines cannot be scripted | No |
@@ -47,7 +47,6 @@ The spec is the owner's ([[Spec Site2Sim]]). These are proposals, not edits.
 
 ## Still open
 
-- Which headless form keeps a landscape edit, and whether a north-up image needs a flip. Experiment x3 answers both.
 - Whether a script can set a PVE tree's height and seed, and what 50,000 swaying trees cost on 8 GB.
 - The real cost of about 1 million scatter instances on 8 GB.
 - Every Python name in the material, grass, water and PVE notes is inferred from its C++ name.

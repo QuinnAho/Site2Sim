@@ -12,7 +12,7 @@ Design: [[Architecture]]. Checks: [[Validation]]. Outside software: [[Third Part
 
 | # | Stage | Ends with | Proven by | Waits on |
 |---|---|---|---|---|
-| 0 | Foundations | The gate, CI, the Unreal kit, the frame maths, the flight log slot, and the landscape recipe proven on a tiny fixture | Deliberate failures of the gate and the kit. The probe's read-back after a reload | nothing |
+| 0 | Foundations, done on 2026-11-27 | The gate, CI, the Unreal kit, the frame maths, the flight log slot, and the landscape recipe proven on a tiny fixture | Deliberate failures of the gate and the kit. The probe's read-back after a reload | nothing |
 | 1 | Data in hand (milestone 1) | A site package of the first site with its manifest, and a page where the layers line up | The package validator. A rerun gives the same hashes. Terrain, registration and ground cover measured | the first site, and a go for lanes 1b to 1d |
 | 2 | Base world (milestone 2) | One command builds the level from the package: terrain, 8 paint layers, a plain material, the georeference | Heights read back from the engine at 100 points. Frames from fixed geographic poses | stage 1, lane 0c |
 | 3 | Living world (milestone 3) | Ground material, trees, scatter, grass, water, wind, and stand-ins for tracks and buildings | Canopy cover and tree heights against a canopy model made from lidar. The sim view beside real video | stage 2, the Fab sign-in, the tree asset pick |
@@ -32,7 +32,7 @@ One proposed change to the spec's order. Its milestone 2 demo is "fly it in SITL
 ### 2. Base world
 - **Adds:** the `Site2SimBuild` plugin with one build step per file, the `Site2Sim` MCP tools (coordinates to engine and back, height and layer weights at a coordinate), frames from geographic poses.
 - **Leaves out:** assets, scatter, anything judged by its look.
-- **Fed by:** the landscape probe (x3), which settles the headless form and the image orientation.
+- **Fed by:** the landscape probe (x3), now done: the commandlet with rendering allowed, and no flip of the image.
 
 ### 3. Living world
 - **Adds:** the ground material recipe, tree assets, the PCG graph and its bake, grass, a water plane, wind.
@@ -69,7 +69,7 @@ A check moves the same way: proposed, measured, proven, gating ([[Validation]]).
 
 | If | Then |
 |---|---|
-| No headless form keeps a landscape edit | The level build runs through a warm editor over MCP, and a cold run stays as the proof step |
+| The commandlet with rendering stops keeping a landscape edit, for example after an engine update | The editor form is the fallback. Both were proven in x3, and the verify probe would go red |
 | Rule-based ground masks score badly on the labelled points | The small-model experiment runs, with the win margin it states up front |
 | PVE trees are too heavy for the video memory, or a script cannot drive them | Trees come from library meshes and PVE stays an experiment |
 | The engine moves to 6.0 | The landscape scripting API changes. Each engine call sits in one module per step, so the change stays local |

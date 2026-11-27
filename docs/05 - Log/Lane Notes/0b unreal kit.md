@@ -3,7 +3,7 @@ updated: 2026-11-27
 lane: 0b
 branch: kit
 worktree: .wt/kit
-status: building
+status: done, merged on 2026-11-27
 ---
 # Lane 0b: the Unreal kit, first version
 
@@ -58,3 +58,22 @@ The landscape probe, MCP tools of our own, frames, packaging, anything C++.
 ## Stop clause
 
 Stop and report if the project will not open, if a plugin would have to be enabled in the `.uproject`, or if a deliberate failure cannot be made to fail.
+
+## Result
+
+Merged on 2026-11-27. Run by the orchestrator on main the same day:
+
+| Check | Verdict line |
+|---|---|
+| A no-op script | `PASS uekit run (13.1s) - noop ran (engine 5.9.0)` |
+| A script that raises | `FAIL uekit run (12.5s) - exit -1 (failed), result reason exit_request: LogPython: RuntimeError: uekit probe: deliberate failure` |
+| A clean exit with no sentinel | `FAIL uekit run (13.0s) - script ended clean but wrote no sentinel` |
+| A sleep with a 20 s limit | `FAIL uekit run (21.2s) - exit 124 (engine timeout), result reason timeout`, and no Unreal process left |
+| A second run while one is running | `FAIL uekit run (0.0s) - another uekit verb holds the one-unreal lock` |
+| `info` | `PASS uekit info (0.4s) - engine 5.9.0, project Site2Sim.uproject, no unreal running` |
+
+- The project opens headless since the C++ module was removed.
+- Measured: about 13 s for a warm run and 52 s for a cold first run. The editor answers MCP calls 19 to 29 s after `editor` starts it.
+- The refusal while an editor has the project open was shown by the builder and not rerun in this pass.
+- Added since, by experiment x3: `run --ue-arg`, `run --env` and `run --no-progress-sec`.
+- No plugin had to be enabled. The MCP server is on by default in 5.9.0.

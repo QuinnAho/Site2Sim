@@ -17,7 +17,7 @@ This vault is the project's memory. Every session reads this note and [[Board]] 
 | Example data | Two public flights in `data/` (not in git): `data/README.md` |
 | Direction | Landscape first: natural terrain before anything urban (D-007). Assets from Megascans through the Fab library (D-008) |
 | Waiting | The exact first site, a Fab sign-in, and a go for the next lanes: [[Board]] |
-| Unreal project | Blueprint-only, committed as a baseline. C++ returns as a plugin when the sim slice needs it (D-009) |
+| Unreal project | Blueprint-only, committed as a baseline. The landscape recipe is proven on a fixture ([[x3 landscape probe]]). C++ returns as a plugin when the sim slice needs it (D-009) |
 | Repo | Public. Push is allowed. Unreal project in `ue/`, vault in `docs/`, pipeline in `pipeline/` |
 | Engine | UE 5.9.0 (CL 60738873), launcher build |
 | Gate | `python tools/gate.py`. Unreal runs go through `python tools/ue-kit/uekit.py` |

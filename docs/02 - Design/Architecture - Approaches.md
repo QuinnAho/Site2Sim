@@ -42,7 +42,7 @@ flowchart LR
 |---|---|---|
 | Landscape or Mesh Terrain | Landscape. Mesh Terrain is experimental and Python can only make a flat rectangle | [[UE 5.9 Mesh Terrain and Splats]] |
 | Can a script import terrain | Yes. `LandscapeEditorSubsystem`: create, layer infos, heightmap and weightmap from PNG | [[UE 5.9 Landscape Import]] |
-| Headless | Yes, but with a real GPU. Landscape edit layers do not merge under `-nullrhi` | same |
+| Headless | Yes, with a real GPU, as the commandlet with `-AllowCommandletRendering`. Run in experiment x3: the plain commandlet keeps the data but leaves the terrain flat | [[x3 landscape probe]] |
 | Landscape size for 2 km at 1 m | 2017 vertices: 16 components x 2 sections x 63 quads. Up to 8161 without regions | same |
 | Site coordinate frame | A transverse Mercator centred on the site, k = 1. UTM is up to 1 m off at a 5 km edge | [[Georeferencing and Frames]] |
 | Axes | Engine X = east, Y = south, Z = up, in cm. Heights are EGM2008 | same |
@@ -208,7 +208,7 @@ Done: lane 0a (the pipeline skeleton, the `uv` environment and the gate), lane 1
 
 ## Risks
 
-- **Nothing Unreal was run.** Every Unreal fact comes from reading source. Mitigation: fixture-first lanes.
+- **Little of the Unreal side has been run.** The kit and the landscape recipe are proven on a fixture (x3). Everything else comes from reading source. Mitigation: fixture-first lanes.
 - **Experimental engine APIs.** The landscape API is marked for change in 6.0, and MCP and the toolsets are experimental. Mitigation: the engine stays at 5.9.0, and all engine calls sit behind one thin module per step.
 - **The dev PC.** 4 cores, 8 GB of video memory, one Unreal slot and a nearly full system drive. The project has ray tracing on, which made the first shader compile slow (up to 109 s for one shader in the log).
 - **Bare earth outside the US.** No clean global terrain model exists. Tree-covered ground will bulge until a module fixes it.

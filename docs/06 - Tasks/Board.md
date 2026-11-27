@@ -5,7 +5,7 @@ updated: 2026-11-27
 
 Open work only. A finished item moves to the [[Devlog]] in the same turn. Rules: [[How We Work]]. The order of the stages: [[Roadmap]].
 
-Phase: foundations. Stage 1, data in hand, waits on the exact first site.
+Phase: foundations are built. Stage 1, data in hand, waits on the exact first site.
 
 ## Waiting on the owner
 
@@ -23,7 +23,6 @@ Standing unless the owner objects: "the owner" as the public wording, and the ki
 
 | Lane | What | Unreal | Note |
 |---|---|---|---|
-| x3 | The landscape probe: create, import, save, reload and read back under three headless forms | yes | [[x3 landscape probe]] |
 | x2 | Assets through Fab library search: find, install and inspect a tree, a rock and a ground surface. Parked on the sign-in | yes | [[x2 fab assets]] |
 
 ## Next, not started (each needs a go)
@@ -34,7 +33,7 @@ Standing unless the owner objects: "the owner" as the public wording, and the ki
 | 1c | Process, package, validator, golden fixture. The report format and the check registry of [[Validation]] start here | no | 1b |
 | 1d | Report page where the layers line up. Milestone 1 demo | no | 1c |
 | 0c | MCP: client, three VerifyKit tools, smoke check | yes | nothing |
-| 2 | Milestone 2: the level from the package, with its checks and frames | yes | 1c, x3 |
+| 2 | Milestone 2: the level from the package, with its checks and frames. Runs as the commandlet with rendering allowed (x3) | yes | 1c |
 
 ## Experiments queued
 
@@ -59,7 +58,10 @@ Each needs a go. "Decided by" is fixed before the run.
 
 ## Known
 
-- Research notes say what was read, not what was run. What has been run in Unreal so far: the kit's probes, a public Fab search over MCP, and experiment x3.
+- Research notes say what was read, not what was run. What has been run in Unreal so far: the kit's probes, a public Fab search over MCP, and the landscape recipe on a 127-vertex fixture (x3).
+- A level build runs as the commandlet with `-AllowCommandletRendering`. The plain commandlet saves the data but leaves the terrain flat, and opening the level later does not repair it.
+- The first landscape build on a cold shader cache can sit silent for 5 minutes. Give that run `--no-progress-sec 900`.
+- Not proven yet on the landscape: a real-size terrain (2017 vertices), a material, Nanite.
 - The gate covers the Python side only, and CI runs it on every push. Tests that need downloaded data skip when it is absent, and the verdict line says how many skipped. CI has no data, so it always skips those.
 - Nothing Unreal runs in CI. The kit's checks run on the dev PC only.
 - Every Python name in the material, grass, water and PVE notes is inferred from its C++ name.

@@ -40,3 +40,26 @@ Append-only. Read the tail, never the whole note.
 - **Evidence:** `PASS gate all - 67 tests, lint clean` on main, run by the orchestrator on the committed head. 50 of the tests are new, each with its expected value worked by hand in a comment.
 - **Not verified:** the Y flip and the yaw sign on a real landscape. That is the Unreal lanes' job.
 
+### 7:10 AM, Nov 27  Lane 0b merged: the Unreal kit, a readme and CI
+
+- **What happened:** the generic Unreal kit landed with `info`, `run` and `editor`. The repo got a README, and the gate now runs on every push in GitHub Actions. The Android file server plugin was turned off in the project file, because the engine wrote a token into a tracked config file on every run (D-012).
+- **Why it matters:** an Unreal claim can now be run instead of read, and a run tells the truth about how it went: PASS only on exit code 0, an `ok` result file and the script's own sentinel. The project opens headless since the C++ module was removed.
+- **Evidence:** run by the orchestrator on main. `PASS uekit run (13.1s) - noop ran (engine 5.9.0)`. Four deliberate failures went red: a script that raises, a clean exit with no sentinel, a sleep past a 20 s limit (exit 124, no process left), and a second run while the first held the lock. The verdict lines are in [[0b unreal kit]]. CI: five runs on a clean machine, all green. A public Fab search over MCP, called from a script, returned real listings.
+- **Not verified:** the refusal while an editor is open was shown by the builder and not rerun. Nothing Unreal runs in CI.
+
+### 7:40 AM, Nov 27  The night loop: eleven research notes and the long-term design
+
+- **What happened:** eleven more research notes were filed (24 in all), and four design notes were written from them: [[Architecture]], [[Roadmap]], [[Validation]] and [[Third Party]]. They are working targets until the owner reviews them (D-014, D-015). The owner's note on PCG and wind is logged as D-013.
+- **Why it matters:** the project has a target to grow toward. Four things stay stable (the package schema, the slot interfaces, the record formats, the tool names) and everything else is a module that can be swapped. The validation loop has a design: six rungs that each compare the build with something it did not use, and a list of injected faults that every check must catch before it is trusted.
+- **What the research changed:** ground masks come from rules on aerial imagery, canopy height and terrain, not from a 10 m land cover map or a trained model. Wind only moves skinned instances, so trees that sway are grown with PVE and placed by PCG. Mesh Terrain is for gaps only. The level build has to write labels from the start. No open data can measure the true accuracy of 1 m lidar terrain, so the terrain check catches gross errors and the accuracy figure is inherited from the source.
+- **Evidence:** the notes in `03 - Research`, each with a "Not verified" list. Two things were checked by hand: the worked sun position in [[Sun Sky and Weather]] and its light rotation.
+- **Not verified:** everything in those notes that touches Unreal. They were read from source, not run.
+
+### 8:00 AM, Nov 27  Experiment x3 merged: the landscape recipe works on a fixture
+
+- **What happened:** a script made a World Partition level, created a landscape, imported a 16-bit heightmap and two weight masks, and saved. A second process loaded the level and read it back. Three headless forms were compared.
+- **Why it matters:** the whole Unreal plan rested on a recipe that had only been read in source. It is now run. The form to use is the commandlet with `-AllowCommandletRendering`. The plain commandlet keeps the data but never merges it into the terrain, so the saved level is flat. A north-up image needs no flip.
+- **Evidence:** rerun by the orchestrator on main. `PASS uekit run (22.7s) - heights ok, masks ok, merged ok, collision ok` with rendering, and `FAIL ... merged FAIL, collision FAIL` under the plain commandlet. Stored and merged heights were exact at 9 named vertices, the flipped order was off by 20 m, and traces at 5 points were within 1.6 cm. The table is in [[x3 landscape probe]]. Gate: `PASS gate all - 67 tests, lint clean`.
+- **Found on the way:** the first build on a cold shader cache sat inside one engine call for about 5 minutes with no log line, and the kit's watchdog killed it twice. `run` now takes `--no-progress-sec` for that. Generated levels also put their actors under `ue/Content/__ExternalActors__/`, which now has its own ignore line.
+- **Seen:** frames of both levels in the collision view are in [[x3 landscape probe]]. The level from the plain commandlet is flat in the editor too, and opening it does not repair it.
+- **Not verified:** a real-size landscape (2017 vertices), Nanite and a landscape material.

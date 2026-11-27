@@ -34,7 +34,7 @@ flowchart TB
 |---|---|---|---|
 | `pipeline` | Request, fetch, process, package | Python, `uv` | Foundations built: frame maths, flight log slot |
 | Site package | The contract between data and engine | Files plus a JSON Schema | Designed below, not built |
-| `Site2SimBuild` | Package to level | An Unreal content plugin, editor Python | Not built. Its recipe is being proven by experiment x3 |
+| `Site2SimBuild` | Package to level | An Unreal content plugin, editor Python | Not built. Its landscape recipe is proven on a fixture ([[x3 landscape probe]]) |
 | `Site2SimRuntime` | Fly it: the drone, its sensors, the flight stack bridge | An Unreal C++ plugin | Later ([[PX4 with Unreal]]) |
 | `ue-kit` and `VerifyKit` | Run Unreal headless and probe it over MCP. Generic, no project names | Python on Epic's agent tools | `info`, `run`, `editor` built and proven |
 | `validation` | Does the result match the real place | Python checks and one report | Designed in [[Validation]] |

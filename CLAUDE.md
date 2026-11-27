@@ -31,6 +31,7 @@ The vault is `docs/`. Read `docs/00 - Start Here.md`, then `docs/06 - Tasks/Boar
 - Every stage and build step is a slot with swappable modules, one file each. An idea is a new module, not a rewrite.
 - The engine is pinned at 5.9.0. Experimental features sit behind a switch that is off by default.
 - One Unreal process on the dev PC at a time. The Unreal build needs a real GPU, so never pass `-nullrhi` to a step that touches the landscape.
+- A step that touches the landscape runs as the commandlet with `-AllowCommandletRendering`. The plain commandlet saves the data but leaves the terrain flat.
 - Site packages, caches, downloaded data and generated levels never go in git (`sites/`, `cache/`, `data/`, `ue/Content/Sites/`).
 - Every data layer records its source, date and license in the manifest. Nothing research-only or non-commercial in the default path.
 - Environments and caches stay inside the repo folder, ignored by git. Nothing goes in the user profile.
@@ -42,7 +43,7 @@ The vault is `docs/`. Read `docs/00 - Start Here.md`, then `docs/06 - Tasks/Boar
 
 - Tests that need downloaded data read `S2S_DATA_DIR` (default `data/`) and skip when it is absent. A verdict that says "skipped" is not full proof.
 - A new check is trusted only after one true PASS and one true FAIL.
-- Nothing on the Unreal side has a gate yet.
+- Unreal scripts run through `python tools/ue-kit/uekit.py run <script.py>`. It passes only on exit code 0, an `ok` result file and the script's own sentinel. Nothing on the Unreal side is in the gate yet.
 
 ## Python
 

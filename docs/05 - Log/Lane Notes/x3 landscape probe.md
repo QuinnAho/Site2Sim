@@ -3,7 +3,7 @@ updated: 2026-11-27
 lane: x3
 branch: probe
 worktree: .wt/probe
-status: building
+status: done, merged on 2026-11-27
 ---
 # Experiment x3: the landscape probe
 
@@ -73,4 +73,39 @@ The 1.6 cm collision error is the probe's own 10 cm step in from the edge on a 1
 
 Python names on `LandscapeEditorSubsystem`, as found: `add_target_layer, create_edit_layer, create_landscape, create_target_layer_info, delete_edit_layer, delete_landscape, export_heightmap_to_file, export_weightmap_to_file, get_active_edit_layer, get_edit_layer_heightmap_alpha, get_edit_layer_index, get_edit_layer_names, get_edit_layer_type, get_edit_layer_weightmap_alpha, get_heightmap_data, get_landscape_component_count, get_landscape_resolution, get_landscapes, get_target_layer_info, get_target_layer_info_default_folder, get_target_layer_names, get_weightmap_data, import_heightmap_from_file, import_weightmap_from_file, is_edit_layer_locked, is_edit_layer_visible, move_edit_layer, remove_target_layer, rename_edit_layer, retrieve_target_layer_names_from_material, set_active_edit_layer, set_edit_layer_heightmap_alpha, set_edit_layer_locked, set_edit_layer_visible, set_edit_layer_weightmap_alpha, set_heightmap_data, set_target_layer_info, set_weightmap_data, supports_edit_layer_heightmap_alpha, supports_edit_layer_weightmap_alpha`.
 
-Not verified: whether a level built under (a) gets fixed collision when it is later opened in a rendering form, Nanite, a real-size landscape, and how long a cold shader cache takes on another machine.
+Not verified: Nanite, a real-size landscape, and how long a cold shader cache takes on another machine. Whether a level built under (a) repairs itself when opened later is answered under "Frames" below: it does not.
+
+## Checked by the orchestrator
+
+Rerun on main after the merge, 2026-11-27, with a fresh fixture and two new levels:
+
+| Run | Verdict line |
+|---|---|
+| build, plain commandlet | `PASS uekit run (12.6s) - built /Game/Sites/_probe/x3_a, stored heights as_is` |
+| verify, plain commandlet | `FAIL uekit run (13.5s) - ... heights ok, masks ok, merged FAIL, collision FAIL (checks failed: merged, collision)` |
+| build, with rendering | `PASS uekit run (16.9s) - built /Game/Sites/_probe/x3_b, stored heights as_is` |
+| verify, with rendering | `PASS uekit run (22.7s) - heights ok, masks ok, merged ok, collision ok` |
+
+The numbers match the builder's: stored and merged heights exact at the 9 named vertices, the flipped order off by 20 m, traces within 1.6 cm with rendering, and every trace at 110.06 m without it. The editor form was not rerun. The shader cache was already warm on the main checkout, so the slow first build was not seen again.
+
+Three changes made in review:
+
+- The verify probe now fails its run when a check fails. Before, the run passed and only the note said FAIL. The plain commandlet is its true FAIL and the rendering form is its true PASS.
+- `run` takes `--no-progress-sec`, so a first build on a cold shader cache can be given a longer limit than the config's 300 s.
+- The ignore rules name `ue/Content/__ExternalActors__/Sites/` and `ue/Content/__ExternalObjects__/Sites/`, so generated levels stay out of git on a case-sensitive file system too.
+
+To see it: `python tools/ue-kit/uekit.py editor`, then open `/Game/Sites/_probe/x3_b`. It is a 127 m square that rises 20 m to the north, with a 10 m bump in its east half.
+
+## Frames
+
+Taken by the orchestrator through the editor's MCP capture tool, from the south-west, in the collision view. Both levels came from the same fixture.
+
+Built by the commandlet with rendering allowed:
+
+![[x3 collision with rendering.png]]
+
+Built by the plain commandlet:
+
+![[x3 collision plain commandlet.png]]
+
+This closes one open point. A level built under the plain commandlet is not repaired by opening it in the editor: a minute after loading it was still flat, drawn and for collision. Its edit layer holds the right heights, but nothing ever merged them into the terrain that is drawn.

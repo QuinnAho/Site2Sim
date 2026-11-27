@@ -10,6 +10,7 @@ source: a research agent (sonnet, medium effort) on 2026-11-27, from the UE 5.9.
 > - A 2017-vertex landscape does fit under World Partition: 16 components x 2 sections x 63 quads + 1 = 2017. The 16-per-axis limit is on components, not vertices (`cpp:1124-1133, 1147-1148`). The recipe line that gives 2017 as 32 components is for 1 section per component.
 > - The bFlipY advice is a guess. With engine Y pointing south ([[Georeferencing and Frames]]) a north-up image should need no flip. An orientation fixture decides it.
 > - [[Agent Iteration and Custom Tools]] recommends the commandlet form instead of `-ExecutePythonScript`. The first Unreal experiment runs both and keeps the one whose saved level holds the terrain.
+> - **Run on 2026-11-27 in experiment x3 ([[x3 landscape probe]]): the recipe works on a fixture.** Three corrections to this note. The form to use is the commandlet with `-AllowCommandletRendering`, not `-ExecutePythonScript`, which also works but is slower. The landscape subsystem does exist under `-run=pythonscript`. A north-up image needs no flip. Two additions: after a reload, load every World Partition actor before reading landscape data, and add each target layer before setting its layer info.
 
 
 Root = D:\UnrealVersions\UE_5.9\Engine. Paths below are relative to it.
