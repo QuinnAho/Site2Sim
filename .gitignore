@@ -1,0 +1,54 @@
+# Unreal Engine: generated folders (the project lives in Site2Sim/)
+# Saved/ also holds editor logs with a launcher login code in them. It must never be committed.
+Site2Sim/Binaries/
+Site2Sim/DerivedDataCache/
+Site2Sim/Intermediate/
+Site2Sim/Saved/
+Site2Sim/Plugins/**/Binaries/
+Site2Sim/Plugins/**/Intermediate/
+
+# IDE and solution files (regenerated from the .uproject)
+Site2Sim/.vs/
+Site2Sim/.idea/
+Site2Sim/*.sln
+Site2Sim/*.slnx
+Site2Sim/*.VC.db
+Site2Sim/*.VC.opendb
+Site2Sim/*.suo
+.vscode/
+
+# Generated levels are build outputs: rebuilt from a site package, never committed
+Site2Sim/Content/Sites/
+
+# Site packages and fetched data. Real site coordinates stay on this machine
+sites/
+cache/
+
+# Packaged builds
+Builds/
+*.zip
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Run records from the verification loop (machine-local)
+.runs/
+
+# Claude Code: per-machine files
+.claude/settings.local.json
+.claude/worktrees/
+.wt/
+
+# Obsidian: per-user window layout
+docs/.obsidian/workspace.json
+docs/.obsidian/workspace-mobile.json
+
+# Secrets
+.env
+.env.*
+*.key
