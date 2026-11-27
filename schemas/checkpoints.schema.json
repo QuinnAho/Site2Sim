@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "level checkpoints (unreal/checkpoints.json)",
+  "description": "version 0.1.0. named landscape vertices with the height the built level must have there, in engine centimetres, and some with their paint weights out of 255. a read-back of the level is judged against them.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "site_id", "engine_axes", "rule", "seed", "height_step_cm", "paint_layers",
+               "heights", "weights"],
+  "properties": {
+    "schema_version": {"type": "string", "pattern": "^0\\.1\\.[0-9]+$"},
+    "site_id": {"type": "string", "pattern": "^[a-z0-9_]{1,64}$"},
+    "engine_axes": {"const": "X east, Y south, Z up, centimetres"},
+    "rule": {"type": "string"},
+    "seed": {"type": "integer"},
+    "height_step_cm": {"type": "number", "exclusiveMinimum": 0},
+    "paint_layers": {"type": "array", "items": {"type": "string", "pattern": "^[a-z0-9_]+$"}},
+    "heights": {"type": "array", "items": {"$ref": "#/$defs/point"}},
+    "weights": {
+      "type": "array",
+      "items": {
+        "allOf": [{"$ref": "#/$defs/point"}],
+        "required": ["weights"],
+        "properties": {
+          "weights": {
+            "type": "object",
+            "additionalProperties": {"type": "integer", "minimum": 0, "maximum": 255}
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "point": {
+      "type": "object",
+      "required": ["name", "col", "row", "x_cm", "y_cm", "z_cm", "value", "why"],
+      "properties": {
+        "name": {"type": "string", "pattern": "^[a-z0-9_]+$"},
+        "col": {"type": "integer", "minimum": 0},
+        "row": {"type": "integer", "minimum": 0},
+        "x_cm": {"type": "number"},
+        "y_cm": {"type": "number"},
+        "z_cm": {"type": "number"},
+        "value": {"type": "integer", "minimum": 0, "maximum": 65535},
+        "why": {"type": "string"},
+        "weights": true
+      },
+      "additionalProperties": false
+    }
+  }
+}

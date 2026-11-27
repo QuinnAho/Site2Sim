@@ -1399,8 +1399,12 @@
         "sha256": "4b8df730ad8da67fa97561963a2f7c0743d253466800c0d0bcbc07544b5c6dc2"
       },
       {
+        "file": "unreal/checkpoints.json",
+        "sha256": "86ebba5cba9b58a5c2cab5193e2688b24e64b91f2d193f9a46a3d9f73139fccc"
+      },
+      {
         "file": "unreal/build.json",
-        "sha256": "4d90f3ab8f7d1c615db0f62a2407f5bff736524d14f2b4a059d22c7f961b93a3"
+        "sha256": "4a990902f42fa35eaa72e4862fa2afe1c31bdc57824a404280c2c49b83b23cef"
       },
       {
         "file": "ATTRIBUTION.md",
@@ -1439,6 +1443,7 @@
       "layers/trees.parquet",
       "unreal/trees.csv",
       "unreal/height.png",
+      "unreal/checkpoints.json",
       "unreal/build.json",
       "ATTRIBUTION.md",
       "site.json"

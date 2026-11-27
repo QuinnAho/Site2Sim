@@ -107,3 +107,7 @@ V2_MIN_LIT_BLOCKS = 50
 # the quarters' trusted shifts may sit this far apart. a 2 degree turn moves a quarter centre 700 m out
 # by 24 m, so quarters 1.4 km apart then disagree by about 35 m
 V2_QUARTER_SPREAD_MAX_M = 10.0
+
+# a checkpoint's x, y and z are recomputed from build.json, so only float printing noise is allowed,
+# as a share of one height step
+CHECKPOINT_TOL_STEPS = 0.01

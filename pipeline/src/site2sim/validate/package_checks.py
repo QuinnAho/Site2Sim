@@ -161,7 +161,8 @@ def height_roundtrip(pkg: SitePackage) -> Outcome:
 
 def engine_extra(pkg: SitePackage) -> dict:
     """the optional build.json blocks as the package's own files give them: the paint layers in the surface
-    table's order, and the tree file."""
+    table's order, the tree file and the checkpoints file."""
+    from site2sim.process.checkpoint_tuning import CHECKPOINTS_FILE
     from site2sim.process.ground import paint_file
     from site2sim.process.ground_tuning import SURFACES
     from site2sim.process.trees import CSV_COLUMNS, TREES_CSV
@@ -171,12 +172,18 @@ def engine_extra(pkg: SitePackage) -> dict:
     if "ground" in m:
         for s in SURFACES:
             f = paint_file(s["name"])
-            paint.append({"id": s["id"], "name": s["name"], "file": f, "sha256": file_sha256(pkg.path(f))})
+            paint.append({"id": s["id"], "name": s["name"], "colour": s["colour"], "file": f,
+                          "sha256": file_sha256(pkg.path(f))})
     trees = None
     if "trees" in m:
         trees = {"file": TREES_CSV, "sha256": file_sha256(pkg.path(TREES_CSV)), "count": m["trees"]["count"],
                  "columns": list(CSV_COLUMNS)}
-    return ground_build_fields(paint, trees)
+    cps = None
+    if pkg.path(CHECKPOINTS_FILE).exists():
+        doc = read_json(pkg.path(CHECKPOINTS_FILE))
+        cps = {"file": CHECKPOINTS_FILE, "sha256": file_sha256(pkg.path(CHECKPOINTS_FILE)),
+               "heights": len(doc.get("heights", [])), "weights": len(doc.get("weights", []))}
+    return ground_build_fields(paint, trees, cps)
 
 
 @REGISTRY.check(

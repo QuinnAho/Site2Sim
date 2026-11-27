@@ -237,6 +237,10 @@ def output_files(layers, vectors, engine, attribution_sha: str, ground=None, tre
         {"file": BUILD_JSON, "sha256": engine.build_sha256},
         {"file": ATTRIBUTION, "sha256": attribution_sha},
     ]
+    if getattr(engine, "checkpoints_sha256", None):
+        from site2sim.process.checkpoint_tuning import CHECKPOINTS_FILE
+
+        outs.insert(-2, {"file": CHECKPOINTS_FILE, "sha256": engine.checkpoints_sha256})
     return outs
 
 

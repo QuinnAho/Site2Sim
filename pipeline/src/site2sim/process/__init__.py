@@ -33,8 +33,10 @@ from site2sim.package import (
 from site2sim.package.attribution import attribution_md
 from site2sim.package.manifest import manifest, reference_entry, tool_versions
 from site2sim.package.unreal import build_json, ground_build_fields, write_png16
+from site2sim.process import checkpoint_tuning, ground_tuning
 from site2sim.process import ground as ground_step
 from site2sim.process import trees as tree_step
+from site2sim.process.checkpoints import pick_checkpoints
 from site2sim.process.site_grid import (
     DerivedRule,
     GridLayer,
@@ -254,10 +256,13 @@ class EngineOut:
     build: dict
     png_sha256: str
     build_sha256: str
+    checkpoints_sha256: str | None = None
 
 
 def engine_extra(ground, trees) -> dict:
-    paint = [{"id": s["id"], "name": s["name"], **s["png"]} for s in ground.surfaces] if ground else []
+    colour = {s["id"]: s["colour"] for s in ground_tuning.SURFACES}
+    paint = [{"id": s["id"], "name": s["name"], "colour": colour[s["id"]], **s["png"]}
+             for s in ground.surfaces] if ground else []
     tr = None
     if trees:
         tr = {"file": tree_step.TREES_CSV, "sha256": trees.csv_sha256, "count": len(trees.table),
@@ -265,18 +270,31 @@ def engine_extra(ground, trees) -> dict:
     return ground_build_fields(paint, tr)
 
 
-def make_engine_files(stage: Path, req: Request, height: LayerOut, extra: dict | None = None) -> EngineOut:
+def checkpoints_block(doc: dict, sha256: str) -> dict:
+    return {"file": checkpoint_tuning.CHECKPOINTS_FILE, "sha256": sha256, "heights": len(doc["heights"]),
+            "weights": len(doc["weights"])}
+
+
+def make_engine_files(stage: Path, req: Request, height: LayerOut, extra: dict | None = None,
+                      weights=None) -> EngineOut:
+    """height.png, checkpoints.json and build.json. weights are the paint layers in table order, or None."""
     d = height.layer.data
     enc = encoding_for_relief(float(d.min()), float(d.max()))
     png = stage / HEIGHT_PNG
     png.parent.mkdir(parents=True, exist_ok=True)
-    write_png16(png, enc.encode(d))
+    values = enc.encode(d)
+    write_png16(png, values)
     build = build_json(
         req.site_id, request_hash(req), req.layout, req.pitch_m, enc,
         HEIGHT_PNG, file_sha256(png), height.record.get("vertical_datum"), extra,
     )
+    # the checkpoints are placed by build.json's own numbers, the ones the engine builds from
+    doc = pick_checkpoints(values, weights, list(ground_tuning.NAMES), build, req.seed)
+    cp = stage / checkpoint_tuning.CHECKPOINTS_FILE
+    write_json(cp, doc)
+    build["checkpoints"] = checkpoints_block(doc, file_sha256(cp))
     write_json(stage / BUILD_JSON, build)
-    return EngineOut(enc, build, file_sha256(png), file_sha256(stage / BUILD_JSON))
+    return EngineOut(enc, build, file_sha256(png), file_sha256(stage / BUILD_JSON), file_sha256(cp))
 
 
 @dataclass
@@ -321,7 +339,8 @@ def run_process(req: Request, root: Path | None = None) -> ProcessResult:
             )
             trees = tree_step.write_trees(stage, table, grid)
             trees.seconds = time.perf_counter() - t0
-        engine = make_engine_files(stage, req, layers[0], engine_extra(ground, trees))
+        engine = make_engine_files(stage, req, layers[0], engine_extra(ground, trees),
+                                   ground.weights if ground is not None else None)
         credits = [(lay.rule.layer, lay.record["source"]) for lay in layers]
         credits += [(v.vf.id, v.record["source"]) for v in vectors]
         (stage / ATTRIBUTION).write_bytes(attribution_md(credits).encode("utf-8"))

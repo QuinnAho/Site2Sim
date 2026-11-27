@@ -20,12 +20,14 @@ from site2sim.package.manifest import tool_versions
 from site2sim.package.schema import REPORT_SCHEMA, schema_errors
 
 # isort: off
-# each import registers its checks, so the order is the report's order: step 2's, step 3's, then the rungs
+# each import registers its checks, so the order is the report's order: step 2's, step 3's, the rungs,
+# then lane 2a's checkpoints
 from site2sim.validate import layer_checks  # noqa: F401
 from site2sim.validate import ground_checks  # noqa: F401
 from site2sim.validate import tree_checks  # noqa: F401
 from site2sim.validate import rung_checks  # noqa: F401
 from site2sim.validate import complete_check  # noqa: F401
+from site2sim.validate import checkpoint_checks  # noqa: F401
 # isort: on
 from site2sim.validate.package_checks import REGISTRY
 from site2sim.validate.rung_report import rung_sections
