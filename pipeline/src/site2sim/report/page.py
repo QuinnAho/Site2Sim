@@ -117,32 +117,130 @@ def registration_line(report: dict | None) -> str | None:
         v = c.get("measured")
         if c["id"].startswith("registration.") and isinstance(v, dict) and "east_m" in v and "north_m" in v:
             d = style.display_number
-            state = {True: "within its limit", False: "over its starting value", None: "not run"}[c["passed"]]
+            state = {"pass": "within its limit", "over": "over its starting value", "fail": "over its limit",
+                     "nores": "no result, the match is too weak to trust", "skip": "not run"}[outcome(c)]
             gate = "" if c["stage"] == "gating" else ", measured only"
             return (f"{c['id']}: best match at a shift of {d(v['east_m'])} m east and {d(v['north_m'])} m "
                     f"north ({d(v['shift_cells'])} cells), {state}{gate}")
     return None
 
 
+def outcome(c: dict) -> str:
+    """pass, over, fail, nores or skip. the file's `result` when it has one, else its `passed`."""
+    r = c.get("result")
+    if r is None:
+        r = {True: "pass", False: "fail", None: "not_run"}[c.get("passed")]
+    if r == "fail":
+        return "fail" if c.get("stage") == "gating" else "over"
+    return {"pass": "pass", "no_result": "nores", "not_run": "skip"}.get(r, "skip")
+
+
+OUTCOME_WORDS = {"pass": "pass", "over": "measured, over its starting value", "fail": "FAIL",
+                 "nores": "no result", "skip": "not run"}
+
+
+def reason_of(c: dict) -> str:
+    m = c.get("measured")
+    if isinstance(m, dict) and isinstance(m.get("why"), str):
+        return m["why"]
+    return c["evidence"] if isinstance(c.get("evidence"), str) else ""
+
+
+def measured_cell(v) -> str:
+    """a dict is one line per key so a long value stays narrow, anything else is one text."""
+    if isinstance(v, dict):
+        return "<br>".join(escape(f"{k}: {value_text(x, True)}") for k, x in v.items())
+    return escape(value_text(v))
+
+
 def checks_html(report: dict) -> tuple[str, str]:
     s = report["summary"]
     # a verdict that passes with a failed measured check is shown as a pass with a note, not as a failure
-    note = " warn" if s.get("other_failed") else ""
+    note = " warn" if s.get("other_failed") or s.get("no_result") else ""
     verdict = f'<p class="verdict {escape(str(s["verdict"]).lower())}{note}">{escape(s["line"])}</p>'
     rows = []
     for c in report["checks"]:
-        gating = c["stage"] == "gating"
-        mark = {True: "pass", False: "fail" if gating else "over", None: "skip"}[c["passed"]]
-        word = {True: "pass", False: "FAIL" if gating else "measured, over its starting value",
-                None: "not run"}[c["passed"]]
+        mark = outcome(c)
+        word = OUTCOME_WORDS[mark]
+        if mark == "nores" and reason_of(c):
+            word += f": {escape(reason_of(c))}"
         unit = f" {escape(c['unit'])}" if c.get("unit") else ""
         rows.append(
             f'<tr class="{mark}"><td>{escape(c["id"])}</td><td>{escape(c["rule"])}</td>'
-            f'<td class="measured">{escape(value_text(c["measured"]))}{unit}</td>'
+            f'<td class="measured">{measured_cell(c["measured"])}{unit}</td>'
             f'<td class="threshold">{escape(value_text(c["threshold"]))}</td>'
             f"<td>{escape(c['stage'])}</td><td>{word}</td></tr>"
         )
     return verdict, "".join(rows)
+
+
+QUARTERS = ("site", "nw", "ne", "sw", "se")
+
+
+def shift_text(v) -> str:
+    d = style.display_number
+    if not isinstance(v, dict):
+        return "\u2014"
+    if v.get("east_m") is None or v.get("north_m") is None:
+        return "\u2014 (weak)" if v.get("weak") else "\u2014"
+    text = f"{d(v['east_m'])} E, {d(v['north_m'])} N"
+    return text + (" (weak)" if v.get("weak") else "")
+
+
+def rung_check_rows(c: dict) -> str:
+    """a rung check: a registration pair shows the site and its four quarters side by side."""
+    cls = outcome(c)
+    word = OUTCOME_WORDS[cls]
+    quarters = [q for q in QUARTERS if isinstance(c.get(q), dict)]
+    if quarters:
+        cells = "".join(f"<th>{q}</th>" for q in quarters)
+        vals = "".join(f"<td>{escape(shift_text(c[q]))}</td>" for q in quarters)
+        why = "".join(f"<li>{q}: {escape(str(c[q]['why']))}</li>" for q in quarters if c[q].get("why"))
+        body = (f'<table class="q"><tr>{cells}</tr><tr>{vals}</tr></table>'
+                "<small>metres east (E) and north (N) of the best match</small>"
+                + (f'<ul class="why">{why}</ul>' if why else ""))
+    else:
+        rest = {k: v for k, v in c.items() if k not in ("id", "stage", "result")}
+        body = measured_cell(rest)
+    return (f'<tr class="{cls}"><td>{escape(c["id"])}</td>'
+            f'<td class="measured">{body}</td><td>{escape(word)}</td></tr>')
+
+
+def validation_html(report: dict) -> str:
+    """what each validation rung compares, against what, what it can and cannot claim, and its numbers."""
+    out = []
+    for r in report.get("rungs") or []:
+        if not isinstance(r, dict):
+            continue
+        lines = "".join(
+            f"<dt>{label}</dt><dd>{escape(str(r[key]))}</dd>"
+            for label, key in (("compares", "compares"), ("against", "against"),
+                               ("can claim", "can_claim"), ("cannot claim", "cannot_claim"))
+            if r.get(key)
+        )
+        rows = "".join(rung_check_rows(c) for c in r.get("checks") or [] if isinstance(c, dict))
+        out.append(
+            f'<div class="rung"><h3>{escape(str(r.get("id", "")))} {escape(str(r.get("name", "")))}</h3>'
+            f'<dl class="rungdl">{lines}</dl>'
+            f'<table class="rungt"><tbody>{rows}</tbody></table></div>'
+        )
+    return "".join(out) or "<p>the report file lists no validation rungs</p>"
+
+
+def references_html(m: dict) -> str:
+    out = []
+    for ref in m.get("references") or []:
+        if not isinstance(ref, dict):
+            continue
+        s = ref.get("source") or {}
+        bits = [("id", ref.get("id")), ("use", "used only by checks"), ("note", ref.get("use")),
+                ("vertical datum", ref.get("vertical_datum")), ("release", s.get("release")),
+                ("license", s.get("license")), ("license text", s.get("license_url")),
+                ("credit", s.get("credit")), ("accuracy", s.get("accuracy"))]
+        dl = "".join(f"<dt>{k}</dt><dd>{escape(str(v))}</dd>" for k, v in bits if v)
+        out.append(f'<section class="ref"><h3>{escape(str(s.get("name", "unnamed reference")))} '
+                   f"<em>(used only by checks)</em></h3><dl>{dl}</dl></section>")
+    return "".join(out)
 
 
 def sources_html(m: dict) -> str:
@@ -213,7 +311,8 @@ def layer_rows_html(layers: list[dict]) -> str:
 
 
 def build_page(*, title: str, made: str, layers: list[dict], box: dict, radius: float, lattice: dict,
-               facts: str, verdict: str, checks: str, sources: str, vector_svg: str) -> str:
+               facts: str, verdict: str, checks: str, sources: str, vector_svg: str,
+               validation: str = "") -> str:
     imgs = "".join(
         f'<img id="pic-{escape(x["id"])}"{" class=soft" if x.get("soft") else ""} src="{escape(x["pic"])}" '
         f'alt="{escape(x["label"])}" '
@@ -230,7 +329,7 @@ def build_page(*, title: str, made: str, layers: list[dict], box: dict, radius: 
     fill = {
         "TITLE": escape(title), "MADE": escape(made), "DATA": blob, "IMAGES": imgs,
         "VECTORS": vector_svg, "LAYERS": layer_rows_html(layers), "FACTS": facts, "VERDICT": verdict,
-        "CHECKS": checks, "SOURCES": sources,
+        "CHECKS": checks, "SOURCES": sources, "VALIDATION": validation,
         "W": str(box["w"]), "H": str(box["h"]),
     }
     for k, v in fill.items():

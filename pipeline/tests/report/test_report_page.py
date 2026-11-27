@@ -115,13 +115,28 @@ def synthetic(tmp):
         "classes": [{"id": i + 1, "name": nm, "colour": colours[i]} for i, nm in enumerate(names)],
         "ground": ground, "trees": trees,
         "future_block": {"anything": [1, 2]},
+        "references": [{"id": "ref_elevation", "use": "validation only", "source": SOURCE}],
         "request": {"site_id": "syn", "centre": {"lat": 45.0, "lon": 6.0}, "radius_m": 10.0, "pitch_m": 1.0},
         "frame": {"vertical_datum": "NAVD88", "pitch_m": 1.0, "origin": {"lat": 45.0, "lon": 6.0},
                   "grid": {"width": N, "height": N, "transform": [1.0, 0.0, -12.0, 0.0, -1.0, 12.0]}},
         "layers": layers, "vectors": vectors,
     }
     report = {
-        "summary": {"verdict": "FAIL", "line": "FAIL validate syn - 5 checks, 1 failed"},
+        "summary": {"verdict": "FAIL", "line": "FAIL validate syn - 7 checks, 1 failed",
+                    "no_result": ["e.weak"]},
+        "rungs": [
+            {"id": "V9", "name": "pairs", "compares": "two layers that see one thing",
+             "against": "each other", "can_claim": "a shift over 2 cells",
+             "cannot_claim": "absolute accuracy",
+             "checks": [{"id": "registration.pair", "stage": "measured", "result": "pass",
+                         "site": {"east_m": 0.5, "north_m": -2.0, "weak": False},
+                         "nw": {"east_m": 0.7, "north_m": -1.9, "weak": False},
+                         "ne": {"east_m": None, "north_m": None, "weak": True,
+                                "why": "sharpness 1.2 under 3.0"},
+                         "sw": {"east_m": 0.4, "north_m": -2.1, "weak": False},
+                         "se": {"east_m": 0.6, "north_m": -2.2, "weak": False}},
+                        {"id": "terrain.bias", "stage": "proven", "result": "pass", "bias_m": 0.25}]},
+        ],
         "checks": [
             {"id": "a.scalar", "rule": "a number", "stage": "gating", "measured": 0.152001529547715,
              "threshold": 1e-09, "unit": "m", "passed": True},
@@ -130,6 +145,11 @@ def synthetic(tmp):
              "threshold": [-500.0, 9000.0], "unit": None, "passed": False},
             {"id": "c.text", "rule": "a text", "stage": "gating", "measured": "fits",
              "threshold": 0, "unit": None, "passed": None},
+            {"id": "e.weak", "rule": "weak match", "stage": "measured", "unit": "cells", "threshold": 1.5,
+             "passed": False, "result": "no_result",
+             "measured": {"east_m": 0.5, "north_m": -2.0, "why": "sharpness 1.75 under 3.0"}},
+            {"id": "f.gate", "rule": "a gating fail", "stage": "gating", "unit": None, "threshold": 0,
+             "passed": False, "result": "fail", "measured": 4},
             {"id": "d.nested", "rule": "nested, no threshold", "stage": "measured", "unit": "share",
              "measured": {"a": 0.8781, "b": {"c": [1.5, 22.97], "d": 3}, "e": None},
              "threshold": None, "passed": True},
@@ -153,9 +173,15 @@ def flat(v):
         return [x for e in v.values() for x in flat(e)]
     if isinstance(v, list):
         return [x for e in v for x in flat(e)]
+    if isinstance(v, str):  # a number inside a text copied from the file is in the file
+        return numbers(v)
     if isinstance(v, bool) or not isinstance(v, (int, float)):
         return []
     return [float(v) if isinstance(v, int) else float(f"{v:.4g}")]
+
+
+def rep_of(site):
+    return json.loads((site / "validation/report.json").read_text(encoding="utf-8"))
 
 
 def page_of(site):
@@ -225,7 +251,7 @@ def test_synthetic_package_every_kind_of_layer(tmp_path):
     off = html.split('id="pic-land_use"')[1][:60]
     assert "display:none" not in on and "display:none" in off
     # a failed measured check reads as measured, not as a failure, and the verdict is not shown as a failure
-    assert "measured, over its starting value" in html and "FAIL</td>" not in html
+    assert "measured, over its starting value" in html
     # the line from (-8, -8) to (8, 8) with north negated for svg
     assert "M-8.0,8.0L8.0,-8.0" in html
     # the class legend carries every name and the code the table lacks is named as missing
@@ -255,6 +281,21 @@ def test_synthetic_package_every_kind_of_layer(tmp_path):
     assert fil.getpixel((int(N / 2), int(N / 2 + 6)))[3] == 255
     d_px, f_px = det.getpixel((int(-5 + N / 2), int(N / 2 - 5))), fil.getpixel((int(N / 2), int(N / 2 + 6)))
     assert d_px[:3] != f_px[:3]
+    # four outcomes read differently, and a no result row carries its reason
+    for cls in ("pass", "over", "fail", "nores"):
+        assert f'<tr class="{cls}">' in html
+    assert re.search(r'<tr class="nores">.*?no result: sharpness 1.75 under 3.0', html, re.S)
+    assert "<td>FAIL</td>" in html and "measured, over its starting value" in html
+    # the validation panel: words, the pair side by side with weak marked, and the reference listed
+    assert "two layers that see one thing" in html and "absolute accuracy" in html
+    assert "0.5 E, -2.0 N" in html and "\u2014 (weak)" in html and "<th>se</th>" in html
+    assert "(used only by checks)" in html
+    panel = re.search(r'<section id="validation">(.*?)</section>', html, re.S).group(1)
+    import html as h
+    text = h.unescape(re.sub(r"<[^>]+>", " ", panel))
+    allowed = {x for c in rep_of(site)["rungs"] for x in flat(c)}
+    for x in numbers(text):
+        assert x in allowed, x
     # null is a dash and a nested value is readable, with the numbers still the file's
     assert "{c: [1.5, 22.97], d: 3}" in html and "e: —" in html
     # ground shares are on the page, read from the manifest

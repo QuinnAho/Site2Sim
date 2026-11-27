@@ -301,7 +301,8 @@ def run_report(site: Path, now: datetime | None = None) -> Result:
         title=f"{m['site_id']} site report", made=f"made {stamp}", layers=layers, box=box,
         radius=m["request"]["radius_m"], lattice=lattice, verdict=verdict,
         facts=page.facts_html(m, height, report),
-        checks=checks, sources=page.sources_html(m), vector_svg=vec_groups,
+        checks=checks, sources=page.sources_html(m) + page.references_html(m), vector_svg=vec_groups,
+        validation=page.validation_html(report),
     )
     out = site / OUT_DIR
     out.mkdir(exist_ok=True)

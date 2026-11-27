@@ -110,3 +110,13 @@ Built on branch `report`, 2026-11-27.
 - **Unknown things:** an unknown top-level block is ignored, a layer with a kind the page does not know or no file is listed as "no picture". Both are in the synthetic test.
 - **Real run** on `sites/hocking_hills`, 8.2 s: ground_surfaces.png 95,824, the seven weights 32 to 532 KB, trees_detected.png 120,797, trees_filled.png 185,568 bytes. All under 8 MB. Screenshots in `.runs/previews/`: `page_ground.png`, `page_trees.png`, `page_trees_detected.png`.
 - **Not verified:** the whole-site view shows the dots as texture, the crown sizes read only when zoomed in. The weight layers were not looked at one by one. Wheel zoom and sliders by hand. The owner has not opened the page.
+
+### Update for the validation rungs (report file 0.2.0, package 0.4.0)
+
+- **Four outcomes** in the checks table, from the file's `result` (older reports fall back to `passed`): pass (green word), "measured, over its starting value" (amber row), FAIL for a gating fail (red row), and "no result: <reason>" (grey italic row with a dashed edge, never green or red). The reason is the check's own `why` text.
+- **Validation panel** above the checks, from `rungs`: per rung what it compares, against what, what it can claim and what it cannot, then its numbers. A registration pair with `site`, `nw`, `ne`, `sw`, `se` blocks shows them side by side in metres east and north with "(weak)" marked. The real file's registration checks are still flat (one shift each), and they show as lines of numbers.
+- **References** from `site.json` sit beside the sources, marked "used only by checks".
+- **Number test:** a number inside a text copied from the file counts as in the file. The test also checks the Validation panel against the report's numbers.
+- **Measured cells** with a dict show one key per line so they stay narrow. Screenshots: `.runs/previews/page_validation.png`, `page_checks.png`.
+- **Not verified:** the side-by-side quarters on a real report, since the real file has none yet. Not seen in a live browser by hand.
+

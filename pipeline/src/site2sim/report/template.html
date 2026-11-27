@@ -49,10 +49,22 @@ aside h3{margin:8px 0 2px;font-size:13px}
 aside{min-width:0}
 table{border-collapse:collapse;width:100%;table-layout:fixed}
 td,th{overflow-wrap:anywhere}
-#checks th{font-size:11px}#checks th:nth-child(1){width:19%}#checks th:nth-child(2){width:23%}#checks th:nth-child(3){width:17%}#checks th:nth-child(4){width:14%}#checks th:nth-child(5){width:10%}#checks th:nth-child(6){width:17%}
+#checks th{font-size:11px}#checks th:nth-child(1){width:18%}#checks th:nth-child(2){width:20%}#checks th:nth-child(3){width:21%}#checks th:nth-child(4){width:11%}#checks th:nth-child(5){width:13%}#checks th:nth-child(6){width:17%}
 th,td{text-align:left;vertical-align:top;padding:3px 6px;border-bottom:1px solid var(--line);font-size:12px}
 #facts th{width:34%;color:var(--mute);font-weight:600}
 #checks td:nth-child(2){color:var(--mute)}
+#checks td:nth-child(5){font-size:11px;overflow-wrap:normal}
+#validation h3{margin:10px 0 4px;font-size:13px}
+.rungdl{grid-template-columns:90px 1fr}
+.rungt{margin-top:6px}.rungt td:nth-child(1){width:34%}.rungt td:nth-child(3){width:20%}
+.rungt td.measured,#checks td.measured{font-size:11px;line-height:1.3}
+table.q{table-layout:auto;margin:0 0 2px}table.q th,table.q td{font-size:11px;padding:2px 4px;border:1px solid var(--line)}
+.why{margin:2px 0 0;padding-left:14px;font-size:11px;color:var(--mute)}
+.ref h3 em{font-weight:400;color:var(--mute)}
+tr.nores td{background:#e9edf2;color:#3a4650;font-style:italic}
+tr.nores td:first-child{border-left:4px dashed #6c7a89}
+#checks tr.nores td:last-child,.rungt tr.nores td:last-child{font-weight:700}
+tr.skip td{color:var(--mute)}
 tr.fail td{background:#fde8e6}
 tr.over td{background:#fff3d6}
 tr.over td:last-child{color:#8a5a00;font-weight:700}
@@ -84,6 +96,7 @@ dt{color:var(--mute)}dd{margin:0;overflow-wrap:anywhere}
 <aside>
 <section><h2>Layers</h2><ul id="layers">@@LAYERS@@</ul></section>
 <section><h2>Site</h2><table id="facts">@@FACTS@@</table></section>
+<section id="validation"><h2>Validation</h2>@@VALIDATION@@</section>
 <section><h2>Checks</h2>@@VERDICT@@<table id="checks"><thead><tr><th>id</th><th>rule</th><th>measured</th><th>threshold</th><th>stage</th><th>result</th></tr></thead><tbody>@@CHECKS@@</tbody></table></section>
 <section><h2>Sources</h2>@@SOURCES@@</section>
 </aside>
