@@ -26,6 +26,8 @@ if TYPE_CHECKING:
 MODULES = {
     "canopy": {"meta_chm_v2": "site2sim.fetch.meta_chm_v2"},
     "elevation": {"usgs_3dep": "site2sim.fetch.usgs_3dep"},
+    "hydrography": {"usgs_3dhp": "site2sim.fetch.usgs_3dhp"},
+    "vectors": {"overture": "site2sim.fetch.overture"},
 }
 
 RECORD_NAME = "fetch.json"

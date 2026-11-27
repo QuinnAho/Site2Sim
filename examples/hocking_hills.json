@@ -7,6 +7,8 @@
   "fetch_margin_m": 250,
   "modules": {
     "canopy": "meta_chm_v2",
-    "elevation": "usgs_3dep"
+    "elevation": "usgs_3dep",
+    "hydrography": "usgs_3dhp",
+    "vectors": "overture"
   }
 }

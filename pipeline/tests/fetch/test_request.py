@@ -21,7 +21,12 @@ def test_example_request_reads():
     assert req.layout.vertices == 2017
     assert req.site_half_m == 1008.0
     assert req.fetch_half_m == 1258.0
-    assert req.modules == {"canopy": "meta_chm_v2", "elevation": "usgs_3dep"}
+    assert req.modules == {
+        "canopy": "meta_chm_v2",
+        "elevation": "usgs_3dep",
+        "hydrography": "usgs_3dhp",
+        "vectors": "overture",
+    }
 
 
 def test_fetch_window_bounds_worked_by_hand():

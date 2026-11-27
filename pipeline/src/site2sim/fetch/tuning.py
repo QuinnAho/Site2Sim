@@ -32,3 +32,27 @@ CHM_BASE = "https://dataforgood-fb-data.s3.amazonaws.com/forests/v2/global/dinov
 MERC_MAX_LAT = 85.0511287798066
 # a cell taller than this counts as tree canopy in the stats the record keeps
 CANOPY_TALL_M = 3
+
+# arcgis rest queries: records asked per page (the service allows 2500) and a cap on pages so a
+# service that never says "done" cannot loop for ever
+ARCGIS_PAGE_SIZE = 2500
+ARCGIS_MAX_PAGES = 20
+
+# overture types fetched, in file order: type name for the tool -> theme (for the record)
+OVERTURE_TYPES = {
+    "building": "buildings",
+    "building_part": "buildings",
+    "segment": "transportation",
+    "water": "base",
+    "land_use": "base",
+    "land_cover": "base",
+    "infrastructure": "base",
+}
+# a fetch of one overture type that returns more rows than this is a mistake in the window
+OVERTURE_MAX_ROWS = 200_000
+# the file-level size stop for a single download
+OVERTURE_MAX_BYTES = 300 * 1024 * 1024
+# parquet output: fixed so a rerun with the same rows gives the same bytes
+PARQUET_COMPRESSION = "zstd"
+# the pinned overture release. the schema breaks on 2026-12-16 and files are kept about 60 days
+OVERTURE_RELEASE = "2026-11-18.0"
