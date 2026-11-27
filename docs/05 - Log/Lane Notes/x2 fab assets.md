@@ -1,7 +1,7 @@
 ---
 updated: 2026-11-27
 lane: x2
-status: waiting on lane 0b and on the owner's Fab sign-in
+status: in progress. the owner signed in to Fab on 2026-11-27 in the afternoon
 ---
 # Experiment x2: assets through Fab library search
 
@@ -21,8 +21,8 @@ Read from the engine on 2026-11-27, nothing run yet ([[Landscape Look]]):
 ## Steps
 
 1. The owner signs in to Fab once in the editor's Fab tab and accepts its license. Only a person can do this.
-2. Open the editor through the kit's `editor` command, with the MCP server on.
-3. Search the library for three things: a conifer tree, a boulder, a forest-floor ground surface. Keep the raw search results.
+2. Open the editor through the kit's `editor` command, with the MCP server on, and call the Fab tools through the kit's `mcp` verb.
+3. Search the library for three things that fit the first site, a hardwood forest park in Ohio: a broadleaf tree, a sandstone rock or boulder, a forest-floor ground surface. Keep the raw search results. (The first version of this note said a conifer, written before the site was picked.)
 4. Install one of each. Poll `ue/Content/Fab` until the files stop changing.
 5. Read what landed with editor Python: asset paths, classes, Nanite on or off, LOD count, material type, size on disk.
 6. Add one ignore line per installed pack folder, with no trailing slash.

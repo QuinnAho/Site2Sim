@@ -9,7 +9,7 @@ Phase: stage 1, data in hand, on the first site: Hocking Hills, Ohio (D-016). Ge
 
 ## Waiting on the owner
 
-1. **The Fab sign-in.** Sign in on the editor's Fab tab and accept the license once. Experiment x2 starts after that. While the owner's editor is open the Unreal slot is taken, so say when it is closed again.
+1. **The Unreal slot.** Two builders are using it in turn. While the owner's editor is open the slot is taken, so say before opening it.
 2. **Experiment x4, PVE trees and wind: go or later.** PVE is the owner's pick for trees (D-016). The experiment turns on two experimental plugins, on its own branch.
 3. **The Android file server plugin stays off in the project file (D-012): yes or revert.**
 4. **The public wording.** The README and the one-line pitch still name drones. Reword them to plain environment generation while the flight side is parked, or leave them.
@@ -27,7 +27,7 @@ Standing unless the owner objects: "the owner" as the public wording, and the ki
 | Lane | What | Unreal | Note |
 |---|---|---|---|
 | 2a | The real terrain in a level, with its seven paint layers, built from the package by one command and read back by a second process. It stays on its branch until the owner has seen the frames | yes | [[2a terrain level]] |
-| x2 | Assets through Fab library search: find, install and inspect a tree, a rock and a ground surface. Parked on the sign-in: the library search still answered "Not signed in" on 2026-11-27 in the afternoon | yes | [[x2 fab assets]] |
+| x2 | Assets through Fab library search: find, install and inspect a tree, a rock and a ground surface. Running: the owner signed in to Fab. It shares the Unreal slot with lane 2a, one at a time | yes | [[x2 fab assets]] |
 
 ## Next, not started
 
