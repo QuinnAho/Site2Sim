@@ -164,3 +164,14 @@ Append-only. Read the tail, never the whole note.
 - **Why it matters:** two of these are now hard rules. The third moves the scan layer up from "its own decision, later" to the next thing to understand, while the current build carries on.
 - **What changed at once:** the build step gets a start above the ground and a saved view over the site. The rules are in the project's instructions and in [[Architecture]]. A research pass on the closer layer started, with an approaches note to follow.
 - **Not verified:** nothing in this entry is a result. The terrain lane's own checks and frames are still to be rerun by the orchestrator before it merges.
+
+### 7:40 PM, Nov 27  Lane 2a built on its branch: the real terrain in a level
+
+- **What happened:** one command builds the Hocking Hills terrain from the package in a level: 2017 x 2017 vertices, seven paint layers, a sun, a start above the ground, and a plain material that shows each paint layer in its colour. A second process reads the level back at 100 height checkpoints and 20 weight checkpoints that the package itself carries.
+- **Why it matters:** it is the first real-size landscape, and the first level built from a package. The engine step works nothing out: every number comes from the build file.
+- **Evidence:** rerun by the orchestrator on the branch. `PASS gate all (72.4s) - 384 tests, lint clean`. `PASS s2sue check (41.6s) - player start 2.00 m above the ground, merged 100/100 heights within 2 steps (worst 0.000 cm, 0.00 steps), trace 100/100 heights within 2 steps (worst 0.082 cm, 0.42 steps), 140 weights within 2 of 255 (worst 0.00)`. The builder's true FAILs: a Z scale 10% high gives `FAIL ... worst low 536.78 cm`, and a start left at the origin gives `FAIL ... no ground under the player start`.
+- **From the owner on the way:** the level opened with its view under the ground. It keeps real heights, so its origin is far below the terrain. The build file now carries a start, and the build step places it 2 m above the ground. A level's saved editor view cannot be set by script in 5.9, so a helper moves an open editor's view to a named pose.
+- **Seen:** four frames and one in the collision view. The lake frame is the clearest. The sunlit slopes are washed out and the sky is black: there is no sky and no exposure work yet.
+- **Measured:** 70 s to build warm, 316 s on a cold shader cache, 41 s to check, 37 MB on disk.
+- **Not merged:** it waits for the owner's look at the frames. Not verified: a play session, the level in the owner's own project, and the helper on an editor the owner opened.
+- **A handoff is on the [[Board]]:** this session ran too long, and the next block starts fresh.

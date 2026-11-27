@@ -7,10 +7,30 @@ Open work only. A finished item moves to the [[Devlog]] in the same turn. Rules:
 
 Phase: stage 1, data in hand, on the first site: Hocking Hills, Ohio (D-016). Generation only for now. The flight side is parked.
 
+## Handoff, 2026-11-27 evening
+
+Written at the end of a long session, so the next one starts fresh. Read this, then the tables below.
+
+**Done and on main** (`6b1f7ef` and this note's commit): stage 1 for Hocking Hills. Fetch for seven sources and one reference, the package with every layer, ground masks, a tree table and the engine's files, 35 checks with rungs V1 and V2, the report page, the MCP tools. Gate on main: `PASS gate all - 369 tests, lint clean`.
+
+**In flight: lane 2a, the real terrain in a level.** Branch `terrain` at `ac03b52`, pushed, worktree `.wt/terrain`, no builder running. Rerun by the orchestrator: `PASS gate all (72.4s) - 384 tests, lint clean` and `PASS s2sue check (41.6s) - player start 2.00 m above the ground, merged 100/100 heights within 2 steps (worst 0.000 cm), trace 100/100 heights within 2 steps (worst 0.082 cm), 140 weights within 2 of 255`. It waits for one thing: the owner's look at the frames in `.runs/previews/terrain_*.png`. Its result is in [[2a terrain level]] on the branch.
+
+**One trap until 2a merges:** the builder ran `process` on `sites/hocking_hills` with the branch's code, so the package on disk has the newer build file. `validate` from main fails it on `unreal.build_matches`. Merging 2a fixes that. So does running `process` from main again.
+
+**The next three steps:**
+1. On the owner's OK of the frames: merge `terrain` in order onto main, run the gate (384 tests or more), push. Then build the level in the owner's own project from the main checkout, with the editor closed: `python tools/site2sim-ue/s2sue.py build sites/hocking_hills --level /Game/Sites/hocking_hills/hocking_hills`, then the same with `check`. The first build there may sit silent for five minutes on a cold shader cache. Tell the owner how to open it: `python tools/ue-kit/uekit.py editor`, open the level, then `python tools/site2sim-ue/s2sue.py view start_view --poses tools/site2sim-ue/poses/hocking_hills.json`.
+2. Experiment x4, PVE trees and wind, has its go (D-021) and its scope ([[x4 pve trees and wind]]). It needs the Unreal slot, its own worktree, and a copy of the oak pack from `ue/Content/Megaplant_Library`.
+3. The second asset pass (x2b): the two scans again with a save, allowed by D-020, and a tiling forest floor surface from the library. Then the ground material, with library surfaces chosen by mask (D-022).
+
+**Open calls for the owner:** the terrain frames. The six picks in [[Closer Layer - Approaches]]. The ground surfaces and the tree density (D-018). Who labels points for rung V3. The Android file server plugin (D-012). The README's wording. A leftover scratch folder at the top of the data drive, `s2s-scratch`, 22 MB, safe to delete.
+
+**How to work from here:** a fresh session per block of work, a handoff at each milestone, and effort no higher than it needs. The owner's settings now cap effort at xhigh.
+
 ## Waiting on the owner
 
 1. **The closer layer: six picks** in [[Closer Layer - Approaches]]. What it should give first, a scan's own texture, the capture tool (an install), where to prove it, when, and whether the owner can fly a site. Nothing is built before the pick (D-022).
-1. **The Unreal slot.** A builder is using it for lane 2a. While the owner's editor is open the slot is taken, so say before opening it. An editor window that opens by itself is a builder's.
+1. **The terrain frames:** `.runs/previews/terrain_site.png`, `terrain_lake.png`, `terrain_gorge.png`, `terrain_car_parks.png` and `terrain_gorge_collision.png`. Merge, or say what to change. The flat colours are a debug view of the masks, not the look.
+1. **The Unreal slot.** Free now. While the owner's editor is open the slot is taken, so say before opening it. An editor window that opens by itself is a builder's.
 3. **A tiling forest floor surface.** The library has 24 materials. Pick one, or add one to the library.
 2. **Experiment x4, PVE trees and wind: go or later.** PVE is the owner's pick for trees (D-016). The experiment turns on two experimental plugins, on its own branch.
 3. **The Android file server plugin stays off in the project file (D-012): yes or revert.**
@@ -28,7 +48,7 @@ Standing unless the owner objects: "the owner" as the public wording, and the ki
 
 | Lane | What | Unreal | Note |
 |---|---|---|---|
-| 2a | The real terrain in a level, with its seven paint layers, built from the package by one command and read back by a second process. It stays on its branch until the owner has seen the frames | yes | [[2a terrain level]] |
+| 2a | The real terrain in a level. Built and proven on its branch, `terrain`: one command builds it, a second process reads it back exactly, and two faults turn the check red. It waits for the owner's look at the frames | yes | [[2a terrain level]] |
 
 ## Next, not started
 
