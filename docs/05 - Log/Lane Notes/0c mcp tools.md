@@ -78,37 +78,63 @@ Stop and report if the toolset cannot be registered from a plugin folder outside
 
 ## Result
 
-Run on 2026-11-27, offline part only. The owner's editor held the Unreal slot for the whole 30-minute wait (12:42 to 13:12), so the stop clause applied and nothing ran in the engine.
+Offline part built on 2026-11-27 while the owner's editor held the slot. Editor part run the same day, once the slot was free. Engine 5.9.0.
 
 **Built:**
-- `uekit.py mcp list | describe <toolset> | call <toolset> <tool> --args <json> [--expect <text>]`, in `tools/ue-kit/kitmcp.py`. It uses Epic's client, loaded from the engine folder. Image parts are saved into the run folder, the raw reply goes to `reply.json`, and the run record goes to `run.json` and `history.jsonl` as `run` writes them. It takes no Unreal slot, because it only talks to a server that is already up.
-- `uekit.py smoke <scenario.json> [--level <path>] [--no-open]`, in `tools/ue-kit/kitsmoke.py`. If no editor answers it opens one, taking the slot only then, and it closes what it opened. It checks that the toolset is listed, loads the level through `execute_python` (load_level, then load_actors), calls the three tools and judges the answers. `judge()` is a pure function.
-- The plugin `tools/ue-kit/VerifyKit/`: content only, toolset `verify_kit.toolset.VerifyKit` with `level_summary`, `trace_points` and `capture_pose`, all with access mode READ. `capture_pose` calls `SceneCaptureToolset.ListWorlds` and `Capture` through `toolset_registry.execute_tool`, then works out the mean and spread with a standard-library PNG reader (`verify_kit/pixels.py`).
-- `ue/Site2Sim.uproject`: `AdditionalPluginDirectories: ["../tools/ue-kit"]` and a `VerifyKit` entry, enabled, editor only.
-- `make_landscape_fixture.py` also writes `scenario.json`. It has 5 points (nw, ne, sw, se, c), each stepped 10 cm in from its vertex, with the exact surface height there (119.984, 119.984, 100.016, 100.016 and 110.060 m), a 5 cm limit, resolution 127, and one 640 x 360 Unlit pose looking north. Taking the x3 traces as given, the built level would be within 0.5 cm and the flat level about 10 m off at four of the five points.
-- Gate step `kit` in `tools/gate.json` (part of `all`): 25 offline tests of the kit.
+- `uekit.py mcp list | describe <toolset> | call <toolset> <tool> --args <json> [--expect <text>]`, in `tools/ue-kit/kitmcp.py`. It uses Epic's client from the engine folder. Image parts go into the run folder, the raw reply to `reply.json`, the run record to `run.json` and `history.jsonl`.
+- `uekit.py smoke <scenario.json> [--level <path>] [--no-open]`, in `tools/ue-kit/kitsmoke.py`. It opens an editor only if none answers, and closes what it opened. `judge()` is pure.
+- `uekit.py editor` now waits until the editor runs tools, not just until the port answers (`kitmcp.wait_ready`). `editor --stop` asks the editor to quit through MCP (`kitmcp.ask_quit`, which calls `quit_editor`) and kills it only if it is still up after `editor_quit_wait_sec`.
+- The plugin `tools/ue-kit/VerifyKit/`: content only, toolset `verify_kit.toolset.VerifyKit` with `level_summary`, `trace_points` and `capture_pose`, all READ.
+- The probe fixture now carries a sun (`fixture.json` key `sun`), and `landscape_build.py` adds one movable directional light, so a Lit frame of the probe level is not black.
+- Gate step `kit`: 30 offline tests of the kit.
 
 | Acceptance check | Verdict |
 |---|---|
-| `python tools/gate.py` on the branch | `PASS gate all (10.8s) - 84 tests, 8 skipped, lint clean` (the 8 skips are the pipeline's data tests, the kit has none) |
-| Offline: good call, tool error, refused connection, no content | PASS in the gate. The lines were `PASS uekit mcp ... call TS.good ok`, `FAIL ... tool error: Error: no tool named nope`, `FAIL ... no MCP server at http://127.0.0.1:<port>/mcp: ...` and `FAIL ... reply has no content`. The same good call also passes through Epic's real client where the engine folder exists, and skips where it does not. |
-| The gate's true FAIL | A wrong expectation in a kit test gave `FAIL gate kit (10.1s) - 1 failed: ...test_smoke_fails_on_flat_ground` |
-| `mcp list` shows the VerifyKit toolset | not run (slot taken) |
-| `smoke` on x3_b: PASS | not run. Offline against a fake editor: `PASS uekit smoke` |
-| `smoke` on x3_a: FAIL on the heights | not run. Offline: `FAIL ... heights 0/2 within 5 cm, worst a off by 600.0 cm` |
-| `smoke --no-open` with no editor: FAIL, no hang | Offline on a closed port: `FAIL ... no editor answers on port <port> and --no-open was given`, in under 15 s |
-| `mcp call` with an unknown tool: FAIL | not run in the editor. Offline: the tool-error FAIL above |
-| 1,000 traces in one call | not run |
-| Seconds: warm `mcp call`, `smoke` from a closed editor | not measured |
+| `python tools/gate.py` on the branch | `PASS gate all (67.2s) - 352 tests, lint clean` (with `S2S_DATA_DIR` at the main data folder) |
+| Offline: good call, tool error, refused connection, no content | PASS in the gate, as before |
+| `mcp list` shows the VerifyKit toolset | `PASS uekit mcp (0.2s) - list ok, 1 text, 0 image parts, 0.07s` with `--expect verify_kit.toolset.VerifyKit`. The first try, 25 s after start, gave `FAIL ... tool error: Not run: the Unreal Editor is running a slow task` (fixed, see below) |
+| `smoke` on x3_b (built with rendering): PASS | `PASS uekit smoke (4.2s) - resolution 127, 5/5 heights within 5 cm (worst 0.0 cm), frame south_overview 640x360 spread 45.9` |
+| `smoke` on x3_a (plain commandlet): FAIL on the heights | `FAIL uekit smoke (3.5s) - heights 1/5 within 5 cm, worst sw off by 1004.4 cm`. The true FAIL |
+| `smoke --no-open` with no editor: FAIL, no hang | `FAIL uekit smoke (2.1s) - no editor answers on port 8000 and --no-open was given` |
+| `mcp call` with an unknown tool: FAIL | `FAIL uekit mcp (1.2s) - tool error: Unknown tool no_such_tool in toolset verify_kit.toolset.VerifyKit. Closest tools: capture_pose, trace_points, level_summary`. An unknown toolset gives `FAIL ... Toolset 'no.such.Toolset' not found` |
+| 1,000 traces in one call | `PASS uekit mcp (1.4s) - call verify_kit.toolset.VerifyKit.trace_points ok`: 1000 points, 1000 hits, 0.081 s inside the engine, 1.34 s for the call |
+| `smoke` from a closed editor, after the fixes, on x3_c (x3_b plus the sun) | `PASS uekit smoke (31.2s) - resolution 127, 5/5 heights within 5 cm (worst 0.0 cm), frame south_overview 640x360 spread 45.9` |
 
-**Differs from the research note:** nothing seen yet, since nothing ran in the editor. The registry names a Python toolset `<module>.<Class>`, as Epic's own Python toolsets are named (`editor_toolset.toolsets.python_scripting.PythonScriptingTools`), so this one should be `verify_kit.toolset.VerifyKit`.
+The 5 traces on x3_b read 11998.409, 11998.405, 10001.581, 10001.580 and 11005.972 cm, against 11998.413, 11998.413, 10001.587, 10001.587 and 11005.976 expected: all within 0.01 cm.
+
+**Seconds, measured:**
+- Warm `mcp call`, one fresh session per call: 1.0 to 1.4 s. Inside one session, calls after the first take 0.02 to 0.7 s (`level_summary` 0.03, `trace_points` 0.02, `capture_pose` 0.24 to 0.57, the `execute_python` level load 0.7 to 1.1).
+- `uekit.py editor` from closed: 24 s, of which 7 s busy with the slow task.
+- Full `smoke` from a closed editor: 58.5 s with the old stop (30 s of it waiting for a close that never came), 31.2 s with the quit through MCP.
+- `smoke` with the editor already up: 3.5 to 4.2 s.
+- `editor --stop`: 32 s by taskkill (forced in the end), about 6 s by `quit_editor`.
+
+**Frames** (in `.runs/previews/` of the main checkout, ignored), 1280 x 720 from the south overview pose on x3_c:
+- `verifykit_capture_lit.png`: the grey checker landscape with the bump in the north east, lit from the south east, its far side in shadow. Mean 53.2, spread 51.9. The same pose on x3_b, which has no light, was black (mean 0.09, spread 0.29). The engine's own `SceneCaptureToolset.Capture` gave the same numbers there, so the black came from the level, not the tool.
+- `verifykit_capture_collision.png` (VisibilityCollision): the flat grey collision surface with the bump shaded. Mean 63.3, spread 61.1.
+
+**What the engine proved wrong:**
+- A fresh editor answers `initialize` well before it runs tools. For about 7 to 10 s every tool, even `list_toolsets`, is refused with "the Unreal Editor is running a slow task". `editor` used to return then, so a smoke from a closed editor would have failed. It now waits for a tool to run (`busy_marker`, `ready_wait_sec` and `ready_retry_sec` in `tools/ue-kit.json`).
+- `taskkill` without `/F` never closed the editor: 30 s, then a forced kill, and the log has no exit lines. `quit_editor` through `execute_python` exits cleanly in about 6 s. Its reply is `tool error: Canceled`, since the editor exits mid call, so the kit judges by the process.
+- `level_summary` gave `bounds: null` for a World Partition landscape. The `Landscape` actor holds no components, its streaming proxies do. It now uses `Landscape.get_loaded_bounds()`.
+- `capture_pose` wrote paths with mixed slashes. Now normalised.
+- A new probe level has no light, so Lit is black. The fixture now adds a sun.
+
+**What the guesses got right:**
+- The plugin is found through `AdditionalPluginDirectories` ("Mounting External plugin VerifyKit"), its `init_unreal.py` runs at start (159 ms), and the toolset registers as `verify_kit.toolset.VerifyKit`.
+- `list[float]` comes through as an array of numbers, `unreal.Vector` as `{x,y,z}` and `unreal.Rotator` as `{pitch,yaw,roll}`, with the docstring `Args` as descriptions.
+- `execute_tool` inside the editor hands back the capture with the image inline, and `find_image` finds it. Over MCP the same `Capture` answer carries a `urn:toolresult:` string in `returnValue.image` and the image as a separate part.
+- `get_actor_descs()` returned a plain list. World Partition was told apart by the data layer manager (true on x3_b).
+- Unlit on a landscape with no material is not blank: the default checker, spread 45.9.
+
+**Differs from the research note:** nothing. `toolset_registry.reload_module(verify_kit)`, run through `execute_python`, re-registered the toolset in the running editor ("Re-instancing VerifyKit after reload", then a `tools/list_changed` broadcast), and the next call ran the new code. No restart was needed.
 
 **Not verified:**
-- That `init_unreal.py` runs for a plugin found through `AdditionalPluginDirectories` (relative paths resolve from the project folder, per ProjectDescriptor.cpp), and that the toolset registers.
-- That `list[float]`, `unreal.Vector` and `unreal.Rotator` arguments come through MCP as `{"x","y","z"}` and `{"pitch","yaw","roll"}`, as in Epic's demo toolset.
-- What `execute_tool` returns for `Capture`. `find_image` searches the whole answer for a `data` and `mimeType` pair.
-- Telling World Partition apart by whether the world has a data layer manager, and the return shape of `get_actor_descs` (both are handled defensively).
-- That Unlit gives a frame that is not blank on a landscape with no material.
-- Every acceptance check marked "not run" above.
+- `level_summary` on a level without World Partition.
+- The 100,000-point limit of `trace_points`, and a `--args` that long on a Windows command line.
+- Why a fresh MCP session costs about 1 s. The editor log shows about 0.33 s between frames while it is in the background, so the editor's background throttle is the likely cause. Not tested.
+- `editor` failing with "answers but runs no tools", and `editor --stop` falling back to a kill. Both are written, and tested offline only.
+- x3_a and x3_b were not smoked again after the fixes. The fixes did not touch traces or the judge, and x3_c was smoked from a closed editor instead.
+- Captures in a PIE world.
 
-**Next, with the slot:** build x3_b and x3_a, `uekit.py editor`, `uekit.py mcp list --expect verify_kit.toolset.VerifyKit`, `uekit.py smoke <fixture>/scenario.json` and the same with `--level /Game/Sites/_probe/x3_a`, a 1,000-point `mcp call ... trace_points`, an unknown tool, then `editor --stop` and `smoke --no-open`.
+**Next:** stage 2 can call the three tools through `uekit.py mcp` or `smoke`. Turning off the background throttle for the kit's own editor might bring a call down from about 1 s.
