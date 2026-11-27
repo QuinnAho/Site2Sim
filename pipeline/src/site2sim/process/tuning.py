@@ -11,7 +11,3 @@ COG_COMPRESS = "DEFLATE"
 COG_PREDICTOR_FLOAT = "FLOATING_POINT"
 COG_BLOCK = 512
 COG_OVERVIEW_RESAMPLING = "BILINEAR"
-
-# the ground heights a site on earth can have. anything outside is a unit or datum mistake
-HEIGHT_MIN_M = -500.0
-HEIGHT_MAX_M = 9000.0
