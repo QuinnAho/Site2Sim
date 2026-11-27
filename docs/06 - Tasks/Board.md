@@ -23,7 +23,7 @@ Standing unless the owner objects: "the owner" as the public wording, and the ki
 
 | Lane | What | Unreal | Note |
 |---|---|---|---|
-| 1c | Package, step 2: canopy, imagery, the two biome maps, slope and the vectors on the site grid, the attribution file, and a first measure of how well the layers register. Step 1 is merged: the height layer end to end, contract 0.1.0, and the real site passes `validate` | no | [[1c package]] |
+| 1c | Package, step 3: ground masks by rules for seven surfaces, and the tree table from the canopy layer. Steps 1 and 2 are merged: six raster layers and nine vector files on the site grid, the attribution file, 17 checks, schema 0.2.0 | no | [[1c package]] |
 | 1d | The report page: one page that stacks every layer of a package, with the checks and the sources beside the map. It stays on its branch until the owner has opened it | no | [[1d report page]] |
 | 0c | MCP: the client verb, the VerifyKit plugin with three tools, a smoke check. The offline half is built and green on branch `mcp`, not merged. Its editor checks have not run: they wait for the Unreal slot | yes | [[0c mcp tools]] |
 | x2 | Assets through Fab library search: find, install and inspect a tree, a rock and a ground surface. Parked on the sign-in and the Unreal slot | yes | [[x2 fab assets]] |
@@ -32,7 +32,7 @@ Standing unless the owner objects: "the owner" as the public wording, and the ki
 
 | Lane | What | Unreal | Blocked by |
 |---|---|---|---|
-| 1c | Package, steps 3 and 4: ground masks and trees, then rungs V1 to V3 of [[Validation]] | no | 1c step 2 |
+| 1c | Package, step 4: rungs V1 to V3 of [[Validation]]. V1 needs a second elevation source, and V3 needs points labelled by eye | no | 1c step 3 |
 | 2 | Milestone 2: the level from the package, with its checks and frames. Runs as the commandlet with rendering allowed (x3). Its first step, the real terrain in a level, can start now: the package has heights and a build file. Needs its own go, and the Unreal slot | yes | the owner's go |
 
 ## Experiments queued
@@ -71,6 +71,7 @@ Not dropped. They come back when the owner reopens the flight side.
 - Every Python name in the material, grass, water and PVE notes is inferred from its C++ name.
 - Each fetch module's terms were read by its builder and are in its record ([[Third Party]]). No terms page was found for LANDFIRE: its product metadata says no constraints. The Fab license text that could be read says nothing on machine learning (D-008).
 - Not verified in the fetched data: the canopy map's no-data value and image dates, what the forest type map's value 0 means, and whether the imagery service resampled.
+- The canopy layer sits about 2 m south of the imagery, by a weak match (0.629 against 0.625 with no shift). That is over the 1.5-cell starting value of rung V2 and does not gate. The cause is not known: the datum step, the canopy model's own placement, or both. Streams against the terrain's low lines is the next measure.
 - All seven source windows for the first site are on disk ([[1b fetch]]). The square holds 107 m of relief, a slot gorge, a valley and a lake. It is a busy park, not empty: 41 buildings, about 33 km of roads and trails, a campground.
 - The mapped streams and the lake outline come from the older national hydrography lines and sit tens of metres off the lidar terrain in places.
 - The Overture release is pinned at 2026-11-18.0 in the fetch tuning. Its files are public for about 60 days, and the schema breaks on 2026-12-16, so the pin needs a new look before mid January 2027.

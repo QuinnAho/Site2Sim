@@ -104,3 +104,12 @@ Append-only. Read the tail, never the whole note.
 - **Evidence:** run by the orchestrator on main. `PASS gate all (7.0s) - 204 tests, lint clean`. `ok   process: hocking_hills, 2.9 s`. `PASS validate hocking_hills - 10 checks, 10 passed (4.8s)`. The seven window hashes did not change. A true FAIL on the real package: with the height image flipped in a scratch copy, `FAIL validate hocking_hills - failed: files.hashes, unreal.height_roundtrip, unreal.build_matches`, exit code 1. CI was green on the package merge, so the golden site also rebuilds on another machine.
 - **Lane 0c:** its offline half is built on its branch, with the kit's own tests as a new gate step. Its editor checks did not run, because the owner's editor held the Unreal slot. It is not merged.
 - **Not verified:** the engine reading the package's two files.
+
+### 2:05 PM, Nov 27  Lane 1c step 2 merged: every layer on one grid
+
+- **What happened:** `process` now puts canopy, 4-band imagery, the two class maps and slope on the site grid beside the height, clips the nine vector files to the square in site metres, and writes `ATTRIBUTION.md` from the layers' own source blocks. The manifest is at schema 0.2.0, by optional fields only. `validate` runs 17 checks.
+- **Why it matters:** every later step, the ground masks, the trees and the engine build, reads layers that already line up cell for cell. The attribution duty no longer depends on memory.
+- **Evidence:** run by the orchestrator on main. `PASS gate all (30.0s) - 238 tests, lint clean`. `ok   process: hocking_hills, 28.2 s`. `PASS validate hocking_hills - 17 checks, 16 passed, not gating: registration.canopy_ndvi (12.7s)`. The height layer's hash did not change. Eight new faults each turn a named check red. The slope picture shows the gorge walls steep and the lake flat.
+- **The first registration number:** the canopy layer sits 0.54 m east and 2.02 m south of the imagery. The match is weak: 0.629 at the best shift against 0.625 with none. It is over the 1.5-cell starting value of rung V2, and the check is at the "measured" stage, so it reports and does not gate. It cannot tell the datum step from the canopy model's own placement.
+- **Lane 1d:** the report page is built on its branch and shows the terrain. It is being brought up to the new manifest so it draws the class maps and the vectors too. It waits for the owner's eyes before it merges.
+- **Not verified:** the golden site with its new layers on another machine (CI decides), and other readers of the GeoParquet files than the one used.

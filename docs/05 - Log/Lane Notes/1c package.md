@@ -1,9 +1,9 @@
 ---
 updated: 2026-11-27
 lane: 1c
-branch: layers (step 1 was on package)
-worktree: .wt/layers
-status: step 1 merged on 2026-11-27, step 2 built on layers, not merged
+branch: masks (earlier steps were on package and layers)
+worktree: .wt/masks
+status: steps 1 and 2 merged on 2026-11-27, step 3 in progress
 ---
 # Lane 1c: process, package, validate
 
@@ -268,3 +268,34 @@ Known and not caught, listed in `NOT_CAUGHT`: a layer's data moved 3 cells on a 
 - How any reader other than pyarrow and this code reads the GeoParquet files (QGIS, GDAL's own driver, the engine). The files follow GeoParquet 1.1 with the site frame as PROJJSON, but no other reader opened them.
 - Each new fault was turned red in the gate only. None was injected by hand into the real package.
 - The `build.json` hash on the real site, `127759be2bd1`, was not compared with main's run. Its inputs (the request and `height.png`) did not change, and `height.png` is byte-identical (`59335ddc77ae`).
+
+## Step 3 scope: ground masks by rules, and the tree table
+
+Written by the orchestrator on 2026-11-27, after step 2 was merged. On the site grid there are now height, slope, canopy, 4-band imagery, the two class maps and nine clipped vector files.
+
+**The ground surfaces, a first cut.** Seven, so one landscape paint layer is left spare. They are a starting table for a temperate forest park, meant to be changed by looking at the result:
+
+| Id | Name | Where the rules put it first |
+|---|---|---|
+| 1 | `forest_floor` | under tree canopy |
+| 2 | `grass` | green and open: a high vegetation index with low canopy |
+| 3 | `bare_soil` | open, not green, not paved, on gentle ground |
+| 4 | `rock` | very steep ground, such as the gorge walls, whatever grows above it |
+| 5 | `gravel` | mapped tracks, paths and service roads |
+| 6 | `asphalt` | mapped paved roads and car parks |
+| 7 | `water_bed` | ground under water: flat terrain that the imagery and the mapped water agree is water |
+
+1. **The rules** are pure functions from the layers to one score per surface and cell, then to weights. Each cell's weights sum to exactly 255. Edges are soft over a cell or two, not stair-stepped. Every threshold is tuning data. Research and starting values: [[Land Cover Mapping]], section 1, read and not measured.
+2. **Vectors help, the terrain decides.** A mapped road or track becomes a ribbon of its class with a width from its kind. The mapped water outlines are coarse here, so water is flat terrain confirmed by the imagery or the mapped water, not the outline itself.
+3. **Outputs:** `layers/surface_<name>.tif` for each surface, one `layers/surface_class.tif` with the strongest surface per cell for looking at, and `unreal/layer_<name>.png` for the engine, 8-bit, north up, the height image's size. `build.json` lists the paint layers in order. The manifest's `classes` block holds the table: id, name and a colour.
+4. **The tree table:** tree tops as local maxima of the smoothed canopy layer, with a height and a crown radius, and a species group drawn from the forest type and biome maps with the request's seed. `layers/trees.parquet` in site metres, and `unreal/trees.csv` in engine units with the ground height under each tree. The search window grows with tree height, and both rules are tuning data. scipy is the one new dependency, BSD, on the take list of [[Third Party]].
+5. **The manifest and schemas** grow by optional fields: 0.3.0. `build.json` gains its paint layers and the tree file, so its own version goes up too. Nothing is renamed.
+6. **Checks, each gating one with a fault:** every cell's weights sum to 255. No surface is empty everywhere unless its rule says it may be. The engine's layer images equal the layers. Trees stand inside the square, on cells with canopy, with heights that match the canopy layer under them, and no two closer than the smallest spacing. The tree count is the same on a rerun with the same seed and differs with another seed only in species, not in place.
+7. **Measured, not gating:** the share of the site per surface, trees per hectare of canopy, and the height distribution of trees against the canopy layer's. These go in the report for a person to judge. There are no labelled points yet, so nothing here can call the masks right (rung V3).
+8. **The golden fixture** grows with the new outputs, regenerated on purpose.
+
+**Acceptance checks:** the gate passes with no network. On the real site `process` then `validate` pass and a rerun gives the same hashes. Reported: the share per surface, the tree count and density, the tallest tree against the canopy maximum, the seconds for masks and for trees, and peak memory.
+
+**Not in step 3:** a trained model, wetness, lidar points, placing anything in the engine, the materials, rung V3's labelled points, a choice of tree assets.
+
+**Stop clause:** stop and report if forest floor comes out under 50% or over 98% of a site that is plainly forest with roads and a lake, if the tree count is under 20,000 or over 400,000, or if a hand-worked value and the code disagree and the reason is not found in 10 minutes.
