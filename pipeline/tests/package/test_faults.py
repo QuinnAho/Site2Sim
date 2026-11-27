@@ -99,6 +99,11 @@ def test_rung_v1_is_green_on_the_true_open_ground_site(open_ground):
     assert abs(m["residual_bias_m"]) < 0.05
     assert rows["terrain.v1_rmse"]["measured"]["rmse_m"] < 0.1
     assert rows["terrain.v1_shift"]["measured"]["shift_cells"] < 0.15
+    # the v1 block of the report carries the same numbers, beside what the rung can claim
+    v1 = next(b for b in rep["rungs"] if b["id"] == "V1")
+    print(v1["checks"])
+    assert v1["checks"][0]["bias_m"] == m["bias_m"] and v1["checks"][0]["result"] == "pass"
+    assert v1["checks"][1]["rmse_m"] == rows["terrain.v1_rmse"]["measured"]["rmse_m"]
 
 
 def test_rung_v1_says_no_result_where_there_is_no_open_ground(tmp_path):

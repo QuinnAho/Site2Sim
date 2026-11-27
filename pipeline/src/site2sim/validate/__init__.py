@@ -27,6 +27,7 @@ from site2sim.validate import tree_checks  # noqa: F401
 from site2sim.validate import rung_checks  # noqa: F401
 # isort: on
 from site2sim.validate.package_checks import REGISTRY
+from site2sim.validate.rung_report import rung_sections
 from site2sim.validate.subject import SitePackage
 
 VERB = "validate"
@@ -85,7 +86,8 @@ def run_validate(folder: Path) -> dict:
             previous = None
     t0 = time.perf_counter()
     results = REGISTRY.run(pkg)
-    report = build_report(VERB, header(pkg), results, time.perf_counter() - t0, NOT_VERIFIED, previous)
+    report = build_report(VERB, header(pkg), results, time.perf_counter() - t0, NOT_VERIFIED, previous,
+                          rung_sections(results))
     errs = schema_errors(report, REPORT_SCHEMA)
     if errs:
         raise RuntimeError(f"the report breaks its own schema: {errs[:3]}")

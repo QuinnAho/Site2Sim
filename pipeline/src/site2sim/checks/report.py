@@ -8,7 +8,8 @@ from __future__ import annotations
 
 from site2sim.checks.registry import SEVERITIES, Result, plain
 
-# 0.2.0 adds each row's result, the no_result count and the summary's no_result list, all optional
+# 0.2.0 adds each row's result, the no_result count, the summary's no_result list and the rung
+# sections, all optional
 REPORT_SCHEMA_VERSION = "0.2.0"
 
 
@@ -84,9 +85,11 @@ def verdict_line(verb: str, subject: str, results: list[Result], seconds: float)
 
 
 def build_report(verb: str, header: dict, results: list[Result], seconds: float,
-                 not_verified: list[str], previous: dict | None = None) -> dict:
+                 not_verified: list[str], previous: dict | None = None,
+                 sections: list[dict] | None = None) -> dict:
+    """sections: optional blocks the caller words about its checks, such as one per rung."""
     line = verdict_line(verb, header["subject"], results, seconds)
-    return {
+    out = {
         "schema_version": REPORT_SCHEMA_VERSION,
         "header": header,
         "checks": [check_row(r) for r in results],
@@ -102,6 +105,9 @@ def build_report(verb: str, header: dict, results: list[Result], seconds: float,
             "not_verified": list(not_verified),
         },
     }
+    if sections:
+        out["rungs"] = plain(sections)
+    return out
 
 
 def exit_code(report: dict) -> int:

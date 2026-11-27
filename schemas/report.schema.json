@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "validation report (validation/report.json)",
-  "description": "version 0.2.0. one file per run. 0.2.0 added the optional fields result on each check (pass, fail, no_result or not_run, beside passed), no_result in the counts, and no_result in the summary. no result is a check that ran and could not measure: never a pass, never a gating fail. a page for people is generated from it, never written beside it.",
+  "description": "version 0.2.0. one file per run. 0.2.0 added the optional fields result on each check (pass, fail, no_result or not_run, beside passed), no_result in the counts, no_result in the summary, and the rungs list: one block per rung with what it compared against what, the numbers of its checks, and what it can and cannot claim. no result is a check that ran and could not measure: never a pass, never a gating fail. a page for people is generated from it, never written beside it.",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema_version", "header", "checks", "summary"],
@@ -39,6 +39,33 @@
           "where": {"type": ["string", "null"]},
           "evidence": {"type": "string"},
           "seconds": {"type": "number", "minimum": 0}
+        }
+      }
+    },
+    "rungs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "compares", "against", "can_claim", "cannot_claim", "checks"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "name": {"type": "string", "minLength": 1},
+          "compares": {"type": "string", "minLength": 1},
+          "against": {"type": "string", "minLength": 1},
+          "can_claim": {"type": "string", "minLength": 1},
+          "cannot_claim": {"type": "string", "minLength": 1},
+          "checks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "stage", "result"],
+              "properties": {
+                "id": {"type": "string"},
+                "stage": {"enum": ["proposed", "measured", "proven", "gating"]},
+                "result": {"enum": ["pass", "fail", "no_result", "not_run"]}
+              }
+            }
+          }
         }
       }
     },

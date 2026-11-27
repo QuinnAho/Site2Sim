@@ -192,6 +192,13 @@ def test_golden_package_validates(golden):
     assert all(r["result"] == "no_result" for r in v1.values()) and len(v1) == 3
     assert v1["terrain.v1_bias"]["measured"]["cells"] < v1["terrain.v1_bias"]["measured"]["min_cells"]
     assert set(rep["summary"]["no_result"]) == {*weak, *v1}
+    # the report's rung sections: v1 says it catches gross errors only, and both carry their results
+    rungs = {b["id"]: b for b in rep["rungs"]}
+    print({k: [(c["id"], c["result"]) for c in b["checks"]] for k, b in rungs.items()})
+    assert list(rungs) == ["V1", "V2"]
+    assert "gross errors only" in rungs["V1"]["cannot_claim"]
+    assert [c["result"] for c in rungs["V1"]["checks"]] == ["no_result"] * 3
+    assert rungs["V1"]["checks"][0]["cells"] < rungs["V1"]["checks"][0]["min_cells"]
 
 
 def test_rerun_is_bit_identical(tmp_path):
