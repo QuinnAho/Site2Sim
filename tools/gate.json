@@ -1,0 +1,23 @@
+{
+  "project_dir": "pipeline",
+  "runs_dir": ".runs",
+  "crash_strings": ["Fatal Python error", "Segmentation fault", "Access violation"],
+  "steps": {
+    "lint": {
+      "command": "uv run --locked ruff check .",
+      "timeout_sec": 120
+    },
+    "test": {
+      "command": "uv run --locked pytest -q --junitxml={report}",
+      "timeout_sec": 600,
+      "junit": true,
+      "min_tests": 1,
+      "filter_arg": "-k"
+    }
+  },
+  "verbs": {
+    "lint": ["lint"],
+    "test": ["test"],
+    "all": ["lint", "test"]
+  }
+}
