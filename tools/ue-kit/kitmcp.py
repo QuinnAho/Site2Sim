@@ -91,6 +91,24 @@ def wait_ready(mod, url, mcp_cfg, clock, sleep):
         sleep(mcp_cfg["ready_retry_sec"])
 
 
+QUIT_SCRIPT = 'import unreal\nunreal.SystemLibrary.quit_editor()\n"quitting"'
+
+
+def ask_quit(mod, url, python_toolset, timeout):
+    """ask the editor to quit cleanly. returns the reason when the ask fails.
+
+    the reply is usually a 'Canceled' tool error, since the editor exits mid call, so the caller
+    judges by whether the process is gone, never by this answer.
+    """
+    try:
+        with Session(mod, url, timeout) as s:
+            s.call("call_tool", call_tool_args(python_toolset, "execute_python",
+                                               {"script": {"content": QUIT_SCRIPT, "language": "Python"}}))
+    except McpFail as e:
+        return str(e)
+    return None
+
+
 def read_reply(res):
     """split a tools/call result into text, parsed JSON and decoded images; fail on error or empty."""
     if not isinstance(res, dict):

@@ -150,6 +150,25 @@ def test_wait_ready_does_not_retry_other_errors(dead_port):
     assert sleeps == []  # failed on the first try, no retry
 
 
+def test_ask_quit_sends_quit_editor_and_ignores_the_canceled_reply():
+    asked = []
+
+    def answer(name, args):
+        asked.append(args)
+        return {"content": [{"type": "text", "text": "Canceled"}], "isError": True}
+    srv, port = fakes.serve(answer)
+    reason = kitmcp.ask_quit(fakes.StandInModule, f"http://127.0.0.1:{port}/mcp", "PY.Tools", 5)
+    srv.shutdown()
+    print("asked", asked, "reason", reason)
+    assert reason is None and asked[0]["tool_name"] == "execute_python"
+    assert "quit_editor()" in asked[0]["arguments"]["script"]["content"]
+
+
+def test_ask_quit_reports_a_dead_server(dead_port):
+    reason = kitmcp.ask_quit(fakes.StandInModule, f"http://127.0.0.1:{dead_port}/mcp", "PY.Tools", 5)
+    assert reason and "no MCP server" in reason
+
+
 # smoke
 
 SCENARIO = {"level": "/Game/Probe/flat", "height_tol_cm": 5.0, "landscape_resolution": 127,

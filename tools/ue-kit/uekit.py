@@ -254,16 +254,20 @@ def do_editor(args, cfg, engine):
             return "recorded editor already gone"
         if facts[0] != info["startTime"] or facts[1].lower() != info["exe"].lower():
             raise Refuse(f"pid {info['pid']} no longer matches the recorded editor, not stopping it")
-        kill_tree(info["pid"], force=False)
-        for _ in range(30):
-            if proc_facts(info["pid"]) is None:
-                break
+        # taskkill without /F never closed the editor in 30 s, quit_editor closes it in about 6
+        wait = cfg["editor_quit_wait_sec"]
+        kitmcp.ask_quit(kitmcp.load_client_module(engine), kitmcp.url_for(info.get("port", port), cfg),
+                        cfg["verify_kit"]["python_toolset"], wait)
+        t = time.monotonic()
+        while proc_facts(info["pid"]) is not None and time.monotonic() - t < wait:
             time.sleep(1)
-        else:
+        how = "quit"
+        if proc_facts(info["pid"]) is not None:
             kill_tree(info["pid"])
             time.sleep(2)
+            how = "killed after no quit"
         pidfile.unlink(missing_ok=True)
-        return f"stopped editor pid {info['pid']}"
+        return f"stopped editor pid {info['pid']} ({how})"
     refuse_if_unreal_running(cfg, engine)
     exe = engine / "Engine/Binaries/Win64/UnrealEditor.exe"
     argv = [str(exe), str(cfg["uproject_path"]), "-ModelContextProtocolStartServer",
