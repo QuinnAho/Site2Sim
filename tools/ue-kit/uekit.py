@@ -2,7 +2,7 @@
 """Generic Unreal kit: run an editor Python script headless and tell the truth.
 
 Standard library only, Windows only. Project facts live in tools/ue-kit.json.
-Verbs: info, run <script.py>, editor [--stop].
+Verbs: info, run <script.py> [--ue-arg <switch>]... [--env KEY=VALUE]..., editor [--stop].
 A run passes only when the exit code is 0, the engine's result file says "ok"
 and the script wrote its own sentinel JSON (path in env UEKIT_SENTINEL).
 The last output line is PASS|FAIL uekit <verb> (time) - note, exit 0 only on PASS.
@@ -171,8 +171,15 @@ def do_run(args, cfg, engine, run_dir, rec):
         argv += [f"-ExecutePythonScript={script}"]
     argv += [f"-ResultFile={result_file}", f"-abslog={run_dir / 'engine.log'}",
              f"-ExitTimeout={timeout}", f"-NoProgressTimeout={cfg['no_progress_sec']}"]
-    env = {**os.environ, "UEKIT_SENTINEL": str(sentinel), "MSYS_NO_PATHCONV": "1"}
-    rec["steps"].append({"name": "unreal", "command": " ".join(argv)})
+    argv += args.ue_arg
+    extra = {}
+    for kv in args.env:
+        key, sep, value = kv.partition("=")
+        if not sep or not key:
+            raise Refuse(f"--env wants KEY=VALUE, got {kv!r}")
+        extra[key] = value
+    env = {**os.environ, **extra, "UEKIT_SENTINEL": str(sentinel), "MSYS_NO_PATHCONV": "1"}
+    rec["steps"].append({"name": "unreal", "command": " ".join(argv), "env": extra})
     outer_hit = False
     with open(log, "wb") as lf:
         proc = subprocess.Popen(argv, env=env, stdout=lf, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
@@ -284,9 +291,15 @@ def main():
     r.add_argument("script")
     r.add_argument("--form", choices=["commandlet", "editor"], default="commandlet")
     r.add_argument("--timeout-sec", type=int)
+    r.add_argument("--ue-arg", action="append", default=[], help="engine switch, repeatable")
+    r.add_argument("--env", action="append", default=[], help="KEY=VALUE for the script, repeatable")
     e = sub.add_parser("editor")
     e.add_argument("--stop", action="store_true")
-    args = ap.parse_args()
+    # argparse reads "--ue-arg -Switch" as two options, so glue the value on first
+    argv, it = [], iter(sys.argv[1:])
+    for a in it:
+        argv.append(f"{a}={next(it, '')}" if a == "--ue-arg" else a)
+    args = ap.parse_args(argv)
 
     t0 = time.monotonic()
     started = datetime.now(UTC)
