@@ -159,3 +159,20 @@ Newest last. A changed decision gets a new entry, and the old one is marked supe
 - **Challenged:** nothing.
 - **Left out on purpose:** removing what is already built for flights. The flight log slot and its first reader stay, unused. The public wording of the README is an open question on the [[Board]].
 - **Fallback:** none needed.
+
+## D-017 The contract calls of stage 1
+
+- **Status:** taken by the orchestrator at the desk on 2026-11-27, while lanes 1b and 1c were built. Each is small on its own, and together they fix names other code now relies on, so they are logged. Open to the owner's review.
+- **What was decided:**
+  1. **One fetch module is one source and one record.** Two sources are two slots. The slots are `elevation`, `imagery`, `canopy`, `biome`, `forest_type`, `hydrography` and `vectors`.
+  2. **A raw record is tied to the site, not to the request.** It holds a hash of the site's geometry (id, centre, radius, pitch, margin) and the module that made it. Adding a layer to a request leaves the earlier windows valid.
+  3. **The package contract is at version 0.1.0.** Its folders are `raw/`, `layers/`, `unreal/` and `validation/`, with `site.json` beside them. The field names are in [[1c package]]. A new optional field is a minor bump. A rename or a removal is a major bump with a Decision Log entry.
+  4. **The verbs** are `fetch`, `process` and `validate`, with `report` being built.
+  5. **Heights stay in the source's vertical datum,** NAVD88, with no geoid step until something brings ellipsoid heights.
+  6. **The step between the sources' NAD83 grids and the site frame is PROJ's default,** a zero shift stated at 4 m. The manifest says so. How far off the layers really are is measured, not assumed (rung V2 of [[Validation]]).
+  7. **A request for a public example site lives in `examples/`,** and a small golden site lives in `fixtures/sites/`. The ignore rules for `sites/` and `cache/` cover the repo root only.
+  8. **Requests to outside services carry a generic client name,** with no project name and no contact details.
+- **Why now:** each of these was the first of its kind, and the second builder had to follow the first.
+- **Challenged:** point 2 replaced the first design within the day. A record tied to the whole request orphaned every window as soon as one layer was added, and the package builder's own check caught it.
+- **Left out on purpose:** a precise datum shift with grid files, a finer imagery grid, and any choice between two sources of the same thing, such as the two sets of water outlines.
+- **Fallback:** none needed. Every name can still change through a version bump while nothing outside this repo reads a package.

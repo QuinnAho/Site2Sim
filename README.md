@@ -2,7 +2,7 @@
 
 Site2Sim turns a real-world site into a simulation-ready 3D environment. Give it coordinates, and it builds a georeferenced Unreal Engine level from open map data, so a drone can be flown there in simulation and real flights can be replayed in place.
 
-It is early. The data pipeline's foundations and the checks around them exist. Nothing builds a level yet.
+It is early. The data side works for one public example site: it fetches seven open sources, puts the terrain on the site grid, writes the files the engine will read, and checks the result. Nothing builds a level yet.
 
 ## How it works
 
@@ -27,6 +27,8 @@ The first target is natural landscape seen from a drone at 2 to 120 m above grou
 | `pipeline/` | The Python package and its tests |
 | `tools/` | The gate, and the kit that runs Unreal headless |
 | `ue/` | The Unreal Engine 5.9 project |
+| `examples/` | Request files for public example sites |
+| `schemas/` | The JSON Schemas of the site package and its reports |
 | `fixtures/` | Small public test data that is allowed in git |
 | `data/` | Downloaded example data. Not in git, see `data/README.md` |
 | `docs/` | Design notes, research and the decision log. It is an Obsidian vault, start at `docs/00 - Start Here.md` |
@@ -43,6 +45,19 @@ python tools/gate.py
 ```
 
 The last line is `PASS` or `FAIL`. Tests that need the example data skip when it is absent, and the line says how many.
+
+## Build a site package
+
+The example site is a 2 km square in Hocking Hills State Park, Ohio. The first command downloads about 130 MB into `sites/`, which is not in git.
+
+```
+cd pipeline
+uv run python -m site2sim fetch ../examples/hocking_hills.json
+uv run python -m site2sim process ../examples/hocking_hills.json
+uv run python -m site2sim validate ../sites/hocking_hills
+```
+
+`fetch` keeps each source's window untouched, with its hash, license and credit line. `process` writes the layers and the engine's files. `validate` prints one `PASS` or `FAIL` line and a report.
 
 ## See a real flight
 

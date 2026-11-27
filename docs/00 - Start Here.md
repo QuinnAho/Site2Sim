@@ -10,8 +10,8 @@ This vault is the project's memory. Every session reads this note and [[Board]] 
 | | |
 |---|---|
 | What | One command turns a real site into a georeferenced Unreal 5.9 level. Spec: [[Spec Site2Sim]]. The spec's flight side is parked for now (D-016) |
-| Phase | Stage 1, data in hand, on the first site: Hocking Hills, Ohio (D-016). The foundations are built: the gate, CI, the Unreal kit, the frame maths. Order: [[Roadmap]] |
-| Done | Two research passes: [[Research Index]]. The `uv` environment, the gate with CI, the Unreal kit, the frame maths, and the flight log slot with its first reader |
+| Phase | Stage 1, data in hand, on the first site: Hocking Hills, Ohio (D-016). All seven sources are fetched, and the package exists for its first layer. Order: [[Roadmap]] |
+| Done | Two research passes: [[Research Index]]. The `uv` environment, the gate with CI, the Unreal kit, the frame maths, the flight log slot with its first reader, seven fetch modules ([[1b fetch]]), and the package contract 0.1.0 with its validator ([[1c package]]) |
 | Design | The target: [[Architecture]]. The proof: [[Validation]]. Outside software: [[Third Party]] |
 | Latest report | [[2026-11-27 Night Loop]]: what to look at after the night on loop |
 | Example data | Two public flights in `data/` (not in git): `data/README.md` |
@@ -21,6 +21,7 @@ This vault is the project's memory. Every session reads this note and [[Board]] 
 | Repo | Public. Push is allowed. Unreal project in `ue/`, vault in `docs/`, pipeline in `pipeline/` |
 | Engine | UE 5.9.0 (CL 60738873), launcher build |
 | Gate | `python tools/gate.py`. Unreal runs go through `python tools/ue-kit/uekit.py` |
+| Try it | From `pipeline/`: `uv run python -m site2sim fetch ../examples/hocking_hills.json`, then `process` with the same file, then `validate ../sites/hocking_hills` |
 
 ## Map of the vault
 

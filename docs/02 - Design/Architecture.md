@@ -32,12 +32,12 @@ flowchart TB
 
 | Part | Its job | Built with | State |
 |---|---|---|---|
-| `pipeline` | Request, fetch, process, package | Python, `uv` | Foundations built: frame maths, flight log slot |
-| Site package | The contract between data and engine | Files plus a JSON Schema | Designed below, not built |
+| `pipeline` | Request, fetch, process, package | Python, `uv` | Fetch works for seven sources on the first site. Process and validate work for the first layer ([[1b fetch]], [[1c package]]) |
+| Site package | The contract between data and engine | Files plus a JSON Schema | Version 0.1.0 is built for the height layer, with schemas in `schemas/` (D-017) |
 | `Site2SimBuild` | Package to level | An Unreal content plugin, editor Python | Not built. Its landscape recipe is proven on a fixture ([[x3 landscape probe]]) |
 | `Site2SimRuntime` | Fly it: the drone, its sensors, the flight stack bridge | An Unreal C++ plugin | Parked with the flight side (D-016, [[PX4 with Unreal]]) |
 | `ue-kit` and `VerifyKit` | Run Unreal headless and probe it over MCP. Generic, no project names | Python on Epic's agent tools | `info`, `run`, `editor` built and proven |
-| `validation` | Does the result match the real place | Python checks and one report | Designed in [[Validation]] |
+| `validation` | Does the result match the real place | Python checks and one report | The check registry, the report and ten package checks are built, each gating check with an injected fault. The six rungs of [[Validation]] are not built yet |
 | Gate and CI | Is the code right | `tools/gate.py`, GitHub Actions | Built and proven |
 
 ## Four contracts that stay stable
@@ -81,7 +81,7 @@ What the manifest holds:
 
 Two rules follow from it. A rerun with the same request, seed and data versions must give the same hashes, and the gate tests that on the golden site. And the lowest-quality input caps how far the output can be trusted, so each layer records how accurate its source claims to be.
 
-A sketch of the manifest, with one layer shown. The values are made up and the field names are a first draft for lane 1c:
+A sketch of the manifest, with one layer shown. The values are made up. This was the draft that lane 1c started from: the field names as built are in [[1c package]], and they win where the two differ.
 
 ```json
 {
@@ -172,6 +172,7 @@ Python builds the world and the tools. C++ is only for what must run in a packag
 ```
 pipeline/                 the Python package: frames, slots, cli, tests
 schemas/                  the package schema and the record schemas
+examples/                 request files for public example sites
 fixtures/                 small public data that tests need, with their licenses
 tools/
   gate.py                 the Python gate
