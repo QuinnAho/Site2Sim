@@ -2,7 +2,7 @@
 
 env: UEKIT_FIXTURE and UEKIT_LEVEL as for landscape_build.py.
 checks, as metrics: stored heights, both masks, the merged read and the collision height by a trace.
-the run passes when the script gets to the end; each check carries its own ok flag.
+the run fails when any check fails. the sentinel is written first, so the numbers survive a fail.
 """
 
 import os
@@ -136,7 +136,8 @@ def main():
         flags = {"heights": out["stored"]["ok"], "masks": out["masks_ok"], "merged": out["merged"]["ok"],
                  "collision": out["collision_ok"]}
         note = ", ".join(f"{k} {'ok' if v else 'FAIL'}" for k, v in flags.items())
-        error = None
+        failed = [k for k, v in flags.items() if not v]
+        error = f"checks failed: {', '.join(failed)}" if failed else None
     except Exception as ex:  # report what broke, then fail the run
         error = f"{type(ex).__name__}: {ex}"
         note = f"verify failed: {error}"
@@ -145,7 +146,7 @@ def main():
     out["error"] = error
     write_sentinel({"note": note, "metrics": out})
     if error:
-        raise RuntimeError(note)
+        raise RuntimeError(f"{note} ({error})")
 
 
 main()

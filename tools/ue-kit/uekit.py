@@ -2,7 +2,8 @@
 """Generic Unreal kit: run an editor Python script headless and tell the truth.
 
 Standard library only, Windows only. Project facts live in tools/ue-kit.json.
-Verbs: info, run <script.py> [--ue-arg <switch>]... [--env KEY=VALUE]..., editor [--stop].
+Verbs: info, run <script.py> [--ue-arg <switch>]... [--env KEY=VALUE]... [--no-progress-sec N],
+editor [--stop].
 A run passes only when the exit code is 0, the engine's result file says "ok"
 and the script wrote its own sentinel JSON (path in env UEKIT_SENTINEL).
 The last output line is PASS|FAIL uekit <verb> (time) - note, exit 0 only on PASS.
@@ -170,7 +171,8 @@ def do_run(args, cfg, engine, run_dir, rec):
     else:
         argv += [f"-ExecutePythonScript={script}"]
     argv += [f"-ResultFile={result_file}", f"-abslog={run_dir / 'engine.log'}",
-             f"-ExitTimeout={timeout}", f"-NoProgressTimeout={cfg['no_progress_sec']}"]
+             f"-ExitTimeout={timeout}",
+             f"-NoProgressTimeout={args.no_progress_sec or cfg['no_progress_sec']}"]
     argv += args.ue_arg
     extra = {}
     for kv in args.env:
@@ -293,6 +295,8 @@ def main():
     r.add_argument("--timeout-sec", type=int)
     r.add_argument("--ue-arg", action="append", default=[], help="engine switch, repeatable")
     r.add_argument("--env", action="append", default=[], help="KEY=VALUE for the script, repeatable")
+    # a cold shader cache can block one engine call for minutes with no log line
+    r.add_argument("--no-progress-sec", type=int, help="watchdog limit for this run, default from the config")
     e = sub.add_parser("editor")
     e.add_argument("--stop", action="store_true")
     # argparse reads "--ue-arg -Switch" as two options, so glue the value on first
