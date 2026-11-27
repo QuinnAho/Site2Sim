@@ -56,7 +56,13 @@ def synthetic(tmp):
              shapely.Point(0, 0)]
     tbl = pa.table({"geometry": pa.array([g.wkb for g in geoms], type=pa.binary())})
     (site / "layers/vectors").mkdir(parents=True)
-    pq.write_table(tbl, site / "layers/vectors/roads.parquet")
+    pq.write_table(tbl, site / "layers/vectors/segment.parquet")
+    pq.write_table(pa.table({"geometry": pa.array([geoms[1].wkb], type=pa.binary())}),
+                   site / "layers/vectors/land_use.parquet")
+    nothing = pa.table({"geometry": pa.array([], type=pa.binary())})
+    pq.write_table(nothing, site / "layers/vectors/empty.parquet")
+    (site / "layers/biome.classes.json").write_text(
+        json.dumps({"source": "x", "classes": {"11": "water", "21": None, "31": "field"}}), encoding="utf-8")
 
     def entry(lid, file, dtype, units, lo, hi, **more):
         return {"id": lid, "file": file, "dtype": dtype, "units": units, "stats": {"min": lo, "max": hi},
@@ -65,19 +71,26 @@ def synthetic(tmp):
     layers = [
         entry("height", "layers/height.tif", "float32", "metre", 194.0, 211.5),
         entry("canopy", "layers/canopy.tif", "float32", "metre", 0.0, 22.0),
-        entry("imagery", "layers/imagery.tif", "uint8", None, 0, 255),
-        entry("biome", "layers/biome.tif", "uint8", "class", 11, 31,
-              classes=[{"code": 11, "name": "water"}, {"code": 21, "name": "forest"},
-                       {"code": 31, "name": "field"}]),
+        entry("imagery", "layers/imagery.tif", "uint8", "digital number", 46, 254,
+              bands=["red", "green", "blue", "nir"]),
+        entry("biome", "layers/biome.tif", "uint8", "class code", 11, 31,
+              classes={"file": "layers/biome.classes.json", "sha256": "0" * 64}),
         entry("odd", "layers/odd.tif", "float32", "metre", 0, 23),
-        {"id": "roads", "file": "layers/vectors/roads.parquet", "source": SOURCE},
+    ]
+    vectors = [
+        {"id": "segment", "file": "layers/vectors/segment.parquet", "format": "geoparquet",
+         "features": {"raw": 5, "kept": 3}, "source": SOURCE},
+        {"id": "land_use", "file": "layers/vectors/land_use.parquet", "features": {"raw": 1, "kept": 1},
+         "source": SOURCE},
+        {"id": "empty", "file": "layers/vectors/empty.parquet", "features": {"raw": 0, "kept": 0},
+         "source": SOURCE},
     ]
     manifest = {
         "schema_version": "0.1.0", "site_id": "syn",
         "request": {"site_id": "syn", "centre": {"lat": 45.0, "lon": 6.0}, "radius_m": 10.0, "pitch_m": 1.0},
         "frame": {"vertical_datum": "NAVD88", "pitch_m": 1.0, "origin": {"lat": 45.0, "lon": 6.0},
                   "grid": {"width": N, "height": N, "transform": [1.0, 0.0, -12.0, 0.0, -1.0, 12.0]}},
-        "layers": layers,
+        "layers": layers, "vectors": vectors,
     }
     report = {
         "summary": {"verdict": "FAIL", "line": "FAIL validate syn - 3 checks, 1 failed"},
@@ -102,11 +115,14 @@ def numbers(text):
 
 
 def flat(v):
+    """the numbers in a json value, floats rounded the way the page rounds them (4 significant digits)."""
     if isinstance(v, dict):
         return [x for e in v.values() for x in flat(e)]
     if isinstance(v, list):
         return [x for e in v for x in flat(e)]
-    return [float(v)] if isinstance(v, (int, float)) and not isinstance(v, bool) else []
+    if isinstance(v, bool) or not isinstance(v, (int, float)):
+        return []
+    return [float(v) if isinstance(v, int) else float(f"{v:.4g}")]
 
 
 def page_of(site):
@@ -123,7 +139,7 @@ def check_page(site):
     m = json.loads((site / "site.json").read_text(encoding="utf-8"))
     rep = json.loads((site / "validation/report.json").read_text(encoding="utf-8"))
     # every listed layer has a picture file or a no-picture line
-    for lay in m["layers"]:
+    for lay in [*m["layers"], *m.get("vectors", [])]:
         key = re.sub(r"[^a-z0-9_]+", "_", lay["id"])
         has_row = re.search(rf'<li[^>]*data-layer="{key}[^"]*"', html)
         assert has_row, lay["id"]
@@ -154,17 +170,27 @@ def test_synthetic_package_every_kind_of_layer(tmp_path):
     html = check_page(site)
     kinds = dict(res.layers)
     assert kinds == {"height": "height", "canopy": "ramp", "imagery_true": "imagery_true",
-                     "imagery_ir": "imagery_ir", "biome": "class", "odd": "no picture", "roads": "vector"}
+                     "imagery_ir": "imagery_ir", "biome": "class", "odd": "no picture", "segment": "vector",
+                     "land_use": "vector", "empty": "no picture"}
     out = site / "report"
     assert sorted(p.name for p in out.iterdir()) == sorted(
         ["index.html", "height.png", "canopy.png", "imagery_true.jpg", "imagery_ir.jpg", "biome.png"])
     # no picture says so on the page, and the vector is in the svg in site metres
     assert re.search(r'class="nopic" data-layer="odd".*?no picture', html, re.S)
-    assert 'id="pic-roads"' in html and 'class="ln"' in html and 'class="pg"' in html and 'class="pt"' in html
+    assert re.search(r'class="nopic" data-layer="empty".*?no picture', html, re.S)
+    assert 'id="pic-segment"' in html and 'id="pic-empty"' not in html
+    assert 'class="ln"' in html and 'class="pg"' in html and 'class="pt"' in html
+    # land use is outline only, the road file starts off and shows its kept count beside the name
+    assert 'class="po"' in html and "segment, 3" in html and "3 kept of 5 before the clip" in html
+    on = html.split('id="pic-segment"')[1][:60]
+    off = html.split('id="pic-land_use"')[1][:60]
+    assert "display:none" not in on and "display:none" in off
+    # a failed measured check reads as measured, not as a failure, and the verdict is not shown as a failure
+    assert "measured, over its starting value" in html and "FAIL</td>" not in html
     # the line from (-8, -8) to (8, 8) with north negated for svg
     assert "M-8.0,8.0L8.0,-8.0" in html
     # the class legend carries every name and the code the table lacks is named as missing
-    for word in ("water", "forest", "field"):
+    for word in ("water", "not named by the source", "field", "33.3%"):
         assert word in html
     # pictures are the grid's own size
     from PIL import Image
@@ -240,5 +266,8 @@ def test_golden_package_page(golden_site):
     res = run_report(golden_site, now=FIXED)
     print(res.files, res.layers)
     html = check_page(golden_site)
-    assert res.layers == [("height", "height")]
+    kinds = dict(res.layers)
+    assert kinds["height"] == "height" and kinds["slope"] == "ramp" and kinds["canopy"] == "ramp"
+    assert kinds["biome"] == "class" and kinds["forest_type"] == "class"
+    assert kinds["imagery_true"] == "imagery_true" and kinds["imagery_ir"] == "imagery_ir"
     assert 'id="pic-height"' in html

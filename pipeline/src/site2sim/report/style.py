@@ -3,6 +3,7 @@ coordinate maths. no file or page work in here."""
 
 from __future__ import annotations
 
+import colorsys
 import math
 
 import numpy as np
@@ -105,7 +106,7 @@ def parse_class_table(obj) -> dict[int, dict]:
                 nk = next((n for n in T.CLASS_NAME_KEYS if n in v), None)
                 out[code] = {"name": str(v[nk]) if nk else str(code), "colour": v.get("colour")}
             else:
-                out[code] = {"name": str(v), "colour": None}
+                out[code] = {"name": None if v is None else str(v), "colour": None}
     elif isinstance(obj, list):
         for row in obj:
             if isinstance(row, dict):
@@ -117,7 +118,8 @@ def parse_class_table(obj) -> dict[int, dict]:
                     code = int(row[ck])
                 except (TypeError, ValueError):
                     continue
-                out[code] = {"name": str(row[nk]) if nk else str(code), "colour": row.get("colour")}
+                name = row[nk] if nk else str(code)
+                out[code] = {"name": None if name is None else str(name), "colour": row.get("colour")}
             elif isinstance(row, (list, tuple)) and len(row) >= 2:
                 try:
                     out[int(row[0])] = {"name": str(row[1]), "colour": None}
@@ -134,7 +136,10 @@ def class_colour(code: int, given: str | None = None) -> str:
             return given.lower()
         except ValueError:
             pass
-    return T.CLASS_COLOURS[code % len(T.CLASS_COLOURS)]
+    # golden-angle hue by code, lightness alternating so codes next to each other still differ
+    h = (code * T.CLASS_HUE_STEP) % 360.0 / 360.0
+    r, g, b = colorsys.hls_to_rgb(h, (0.45, 0.60, 0.35)[code % 3], 0.65)
+    return f"#{round(r * 255):02x}{round(g * 255):02x}{round(b * 255):02x}"
 
 
 def hex_to_rgb(c: str) -> tuple[int, int, int]:
@@ -159,3 +164,16 @@ def latlon_lattice(frame, box: dict, n: int, to_geo) -> dict:
     ee, nn = np.meshgrid(es, ns)
     lat, lon = to_geo(frame, ee, nn)
     return {"n": n, "lat": np.round(lat, 7).tolist(), "lon": np.round(lon, 7).tolist()}
+
+
+def display_number(v):
+    """a measured number for the page: floats to a few significant digits, whole numbers as they are.
+    display only, the report file keeps every digit."""
+    if isinstance(v, bool) or isinstance(v, int):
+        return v
+    return float(f"{v:.{T.DISPLAY_DIGITS}g}")
+
+
+def share_text(count: int, total: int) -> str:
+    p = 100.0 * count / total
+    return "under 0.1%" if p < 0.05 else f"{p:.1f}%"

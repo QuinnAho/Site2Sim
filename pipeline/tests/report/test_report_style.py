@@ -88,10 +88,23 @@ def test_class_table_shapes_and_stable_colours():
     assert style.parse_class_table([{"code": 11, "name": "water"}, {"value": 42, "label": "forest"}]) == want
     assert style.parse_class_table([[11, "water"], [42, "forest"]]) == want
     assert style.parse_class_table("junk") == {} and style.parse_class_table([{"x": 1}]) == {}
-    # 13 % 12 = 1, so code 13 and code 1 share a colour, and a given colour wins
-    assert style.class_colour(13) == style.class_colour(1) == T.CLASS_COLOURS[1]
+    assert style.parse_class_table({"0": None})[0]["name"] is None
+    # the same code always gets the same colour, near codes differ, and a given colour wins
+    near = [style.class_colour(c) for c in range(7292, 7300)]
+    print(near)
+    assert near == [style.class_colour(c) for c in range(7292, 7300)] and len(set(near)) == len(near)
     assert style.class_colour(5, "#AABBCC") == "#aabbcc"
-    assert style.class_colour(5, "red") == T.CLASS_COLOURS[5]
+    assert style.class_colour(5, "red") == style.class_colour(5)
+
+
+def test_display_numbers_and_shares_by_hand():
+    # 4 significant digits: 218.70379638671875 -> 218.7, 0.152001529547715 -> 0.152, 1e-09 stays, ints stay
+    vals = (218.70379638671875, 0.152001529547715, 1e-09, 4062749, -2.021788742996451)
+    got = [style.display_number(v) for v in vals]
+    print(got)
+    assert got == [218.7, 0.152, 1e-09, 4062749, -2.022]
+    # 1 of 8 cells is 12.5 percent, 1 of 10000 is under a tenth
+    assert style.share_text(1, 8) == "12.5%" and style.share_text(1, 10000) == "under 0.1%"
 
 
 def test_grid_box_and_lattice():

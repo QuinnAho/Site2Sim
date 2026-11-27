@@ -61,22 +61,14 @@ def ramp_picture(path: Path, lo: float, hi: float, ramp: str) -> bytes:
     return indexed_png(style.ramp_indices(v, lo, hi), style.ramp_palette(T.RAMPS[ramp]))
 
 
-def class_picture(path: Path, colours: dict[int, str]) -> bytes:
-    """codes map to palette slots 1.. in code order, nodata and codes of 256 or more are transparent."""
-    with rasterio.open(path) as ds:
-        a = ds.read(1)
-        nodata = ds.nodata
-    codes = sorted({int(c) for c in np.unique(a)} | set(colours))
-    if nodata is not None:
-        codes = [c for c in codes if c != int(nodata)]
-    codes = codes[:255]
-    lut = {c: i + 1 for i, c in enumerate(codes)}
+def class_picture(a: np.ndarray, colours: dict[int, str]) -> bytes:
+    """codes present map to palette slots 1.. in code order. a code with no slot is transparent."""
+    codes = sorted(colours)[:255]
     idx = np.zeros(a.shape, dtype=np.uint8)
-    for c, i in lut.items():
-        idx[a == c] = i
     palette = [0, 0, 0]
-    for c in codes:
-        palette += list(style.hex_to_rgb(colours.get(c) or style.class_colour(c)))
+    for i, c in enumerate(codes):
+        idx[a == c] = i + 1
+        palette += list(style.hex_to_rgb(colours[c]))
     return indexed_png(idx, palette)
 
 

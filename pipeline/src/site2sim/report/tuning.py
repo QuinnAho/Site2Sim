@@ -34,18 +34,18 @@ RAMP_BY_UNITS = {
 # how a layer is told apart, from its manifest entry and the file's own shape
 HEIGHT_ID_HINTS = ("height", "elevation", "dem", "dtm", "terrain")
 METRE_UNITS = ("metre", "metres", "meter", "meters", "m")
-CLASS_UNITS = ("class", "classes", "code", "codes", "category", "categorical")
+CLASS_UNITS = ("class", "classes", "class code", "code", "codes", "category", "categorical")
 IMAGERY_MIN_BANDS = 3
 INFRARED_MIN_BANDS = 4
 CLASS_TABLE_KEYS = ("classes", "class_table", "table", "legend", "codes", "class_names")
 CLASS_CODE_KEYS = ("code", "id", "value", "class")
 CLASS_NAME_KEYS = ("name", "label", "description")
 
-# stable colour for a class code with no colour of its own
-CLASS_COLOURS = (
-    "#4e79a7", "#f28e2b", "#59a14f", "#e15759", "#b07aa1", "#9c755f",
-    "#edc948", "#76b7b2", "#ff9da7", "#bab0ac", "#2f4b7c", "#a05195",
-)
+# vector files that start on, and polygon files drawn as outlines only
+VECTOR_DEFAULT_ON = ("segment", "building", "flowlines", "waterbodies")
+VECTOR_OUTLINE_ONLY = ("land_use", "land_cover", "infrastructure")
+DISPLAY_DIGITS = 4  # significant digits for measured floats on the page. display only
+CLASS_HUE_STEP = 137.508  # golden angle in degrees, so near codes get far apart hues
 VECTOR_COLOURS = ("#d62728", "#1f77b4", "#ff7f0e", "#9467bd", "#17becf", "#bcbd22", "#e377c2", "#8c564b")
 
 # stack order from the bottom: imagery first, vectors last

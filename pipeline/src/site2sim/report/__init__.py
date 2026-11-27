@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 
+import numpy as np
 import rasterio
 
 from site2sim.frames.site_frame import SiteFrame, site_to_geo
@@ -50,7 +51,10 @@ def safe_name(s: str) -> str:
 def class_table(folder: Path, entry: dict) -> dict[int, dict]:
     for k in T.CLASS_TABLE_KEYS:
         if k in entry:
-            t = style.parse_class_table(entry[k])
+            val = entry[k]
+            if isinstance(val, dict) and "file" in val:  # 0.2.0: a file beside the layer, {"classes": {...}}
+                val = read_json(inside(folder, val["file"])).get("classes", {})
+            t = style.parse_class_table(val)
             if t:
                 return t
     side = inside(folder, entry["file"]).with_suffix(".json")
@@ -90,7 +94,9 @@ def make_layers(site: Path, m: dict, box: dict) -> tuple[list[dict], list[tuple[
             "kind": kind_key, "z": 0, "on": False, "opacity": 100, "why": why, "src": entry["id"],
         })
 
-    for entry in m["layers"]:
+    # vectors sit in their own list in 0.2.0, and may sit among the layers in an older shape
+    entries = list(m["layers"]) + list(m.get("vectors", []))
+    for entry in entries:
         lid = safe_name(entry["id"])
         path = inside(site, entry["file"])
         if not path.is_file():
@@ -98,11 +104,17 @@ def make_layers(site: Path, m: dict, box: dict) -> tuple[list[dict], list[tuple[
         units = entry.get("units")
         try:
             if style.is_vector_entry(entry):
-                paths, count = read_vector(path)
                 colour = style.vector_colour(vec_index)
                 vec_index += 1
-                legend = page.vector_legend(colour, count)
-                add(entry, lid, entry["id"], "vector", None, legend, vec=(paths, colour))
+                feats = entry.get("features") or {}
+                if feats.get("kept") == 0:
+                    add(entry, lid, entry["id"], "vector", None, "", why="no feature inside the site square")
+                    continue
+                paths, count = read_vector(path)
+                legend = page.vector_legend(colour, feats.get("kept", count), feats.get("raw"))
+                add(entry, lid, f"{entry['id']}, {feats.get('kept', count)}", "vector", None, legend,
+                    vec=(paths, colour, entry["id"] in T.VECTOR_OUTLINE_ONLY))
+                layers[-1]["on"] = entry["id"] in T.VECTOR_DEFAULT_ON
                 continue
             count, dtype, w, h = raster_shape(path)
             if (w, h) != (box["w"], box["h"]):
@@ -124,12 +136,16 @@ def make_layers(site: Path, m: dict, box: dict) -> tuple[list[dict], list[tuple[
                 add(entry, lid, entry["id"], "ramp", f"{lid}.png", legend)
             elif kind == "class":
                 with rasterio.open(path) as ds:
-                    present = sorted({int(c) for c in set(ds.read(1).ravel().tolist())})
-                codes = sorted(set(present) | set(table))
-                rows = [(c, table.get(c, {}).get("name", "not in the table"),
-                         style.class_colour(c, table.get(c, {}).get("colour"))) for c in codes]
-                colours = {c: col for c, _n, col in rows}
-                blobs.append((f"{lid}.png", class_picture(path, colours)))
+                    cells = ds.read(1)
+                codes, counts = np.unique(cells, return_counts=True)
+                rows = []
+                for c, n in sorted(zip(codes.tolist(), counts.tolist(), strict=True), key=lambda r: -r[1]):
+                    row = table.get(c, {"name": "not in the table", "colour": None})
+                    name = row["name"] if row["name"] is not None else "not named by the source"
+                    colour = style.class_colour(c, row["colour"])
+                    rows.append((c, name, colour, style.share_text(n, cells.size)))
+                colours = {c: col for c, _n, col, _s in rows}
+                blobs.append((f"{lid}.png", class_picture(cells, colours)))
                 add(entry, lid, entry["id"], "class", f"{lid}.png", page.class_legend(rows))
             elif kind == "imagery":
                 true, ir = imagery_pictures(path)
@@ -153,6 +169,7 @@ def make_layers(site: Path, m: dict, box: dict) -> tuple[list[dict], list[tuple[
     first = next((x for x in layers if x["kind"] == "height"), next((x for x in layers if x["pic"]), None))
     if first:
         first["on"] = True
+
     return layers, blobs
 
 
@@ -176,11 +193,13 @@ def run_report(site: Path, now: datetime | None = None) -> Result:
     lattice = style.latlon_lattice(frame, box, T.LATLON_LATTICE, site_to_geo)
     height_id = next((x["src"] for x in layers if x["kind"] == "height"), None)
     height = next((e for e in m["layers"] if e["id"] == height_id), None)
+    # (facts read the report too, for the registration line)
     verdict, checks = page.checks_html(report)
     stamp = (now or datetime.now(UTC)).strftime("%Y-%m-%d %H:%M UTC")
     html = page.build_page(
         title=f"{m['site_id']} site report", made=f"made {stamp}", layers=layers, box=box,
-        radius=m["request"]["radius_m"], lattice=lattice, facts=page.facts_html(m, height), verdict=verdict,
+        radius=m["request"]["radius_m"], lattice=lattice, verdict=verdict,
+        facts=page.facts_html(m, height, report),
         checks=checks, sources=page.sources_html(m), vector_svg=vec_groups,
     )
     out = site / OUT_DIR

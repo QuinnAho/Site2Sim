@@ -7,6 +7,7 @@ import json
 from html import escape
 from pathlib import Path
 
+from site2sim.report import style
 from site2sim.report import tuning as T
 
 TEMPLATE = Path(__file__).with_name("template.html")
@@ -18,13 +19,14 @@ def num(v) -> str:
 
 
 def value_text(v) -> str:
+    """a measured value for display: floats rounded to a few digits, the file keeps all of them."""
     if isinstance(v, dict):
         return ", ".join(f"{k}: {value_text(x)}" for k, x in v.items())
     if isinstance(v, (list, tuple)):
         return "[" + ", ".join(value_text(x) for x in v) + "]"
     if isinstance(v, str):
         return v
-    return json.dumps(v)
+    return json.dumps(style.display_number(v))
 
 
 def short(v: float) -> str:
@@ -44,14 +46,15 @@ def ramp_legend(stops, lo, hi, units: str | None) -> str:
     )
 
 
-def class_legend(rows: list[tuple[int, str, str]]) -> str:
+def class_legend(rows: list[tuple[int, str, str, str]]) -> str:
     items = "".join(
-        f'<li><i style="background:{c}"></i>{code} {escape(name)}</li>' for code, name, c in rows
+        f'<li><i style="background:{c}"></i><span>{code} {escape(name)}</span><em>{share}</em></li>'
+        for code, name, c, share in rows
     )
     return f'<ul class="classes">{items}</ul>'
 
 
-def facts_html(m: dict, height: dict | None) -> str:
+def facts_html(m: dict, height: dict | None, report: dict | None = None) -> str:
     req, fr = m["request"], m["frame"]
     rows = [
         ("site", m["site_id"]),
@@ -63,23 +66,48 @@ def facts_html(m: dict, height: dict | None) -> str:
     ]
     if height and height.get("stats"):
         s = height["stats"]
-        rows.insert(3, ("height", f"{num(s['min'])} to {num(s['max'])} m"))
+        rows.insert(3, ("height", f"{short(s['min'])} to {short(s['max'])} m"))
         rows.insert(4, ("relief", f"{short(s['max'] - s['min'])} m"))
     op = (height or {}).get("datum_operation")
     if op:
         acc = op.get("accuracy_m")
         step = next((s["name"] for s in op.get("steps", []) if s.get("accuracy_m") == acc), None)
         rows.append(("datum step", f"{step or op.get('description', '')}, stated accuracy {num(acc)} m"))
+    by_id = {x["id"]: x for x in m["layers"]}
+    if "imagery" in by_id and by_id["imagery"].get("source", {}).get("release"):
+        rows.append(("imagery date", str(by_id["imagery"]["source"]["release"])))
+    if "canopy" in by_id and by_id["canopy"].get("source", {}).get("name"):
+        rows.append(("canopy source", str(by_id["canopy"]["source"]["name"])))
+    reg = registration_line(report)
+    if reg:
+        rows.append(("registration", reg))
     return "".join(f"<tr><th>{escape(k)}</th><td>{escape(v)}</td></tr>" for k, v in rows)
+
+
+def registration_line(report: dict | None) -> str | None:
+    """the canopy against imagery shift in one plain line, from the report's own measured value."""
+    for c in (report or {}).get("checks", []):
+        v = c.get("measured")
+        if c["id"].startswith("registration.") and isinstance(v, dict) and "east_m" in v and "north_m" in v:
+            d = style.display_number
+            state = {True: "within its limit", False: "over its starting value", None: "not run"}[c["passed"]]
+            gate = "" if c["stage"] == "gating" else ", measured only"
+            return (f"{c['id']}: best match at a shift of {d(v['east_m'])} m east and {d(v['north_m'])} m "
+                    f"north ({d(v['shift_cells'])} cells), {state}{gate}")
+    return None
 
 
 def checks_html(report: dict) -> tuple[str, str]:
     s = report["summary"]
-    verdict = f'<p class="verdict {escape(str(s["verdict"]).lower())}">{escape(s["line"])}</p>'
+    # a verdict that passes with a failed measured check is shown as a pass with a note, not as a failure
+    note = " warn" if s.get("other_failed") else ""
+    verdict = f'<p class="verdict {escape(str(s["verdict"]).lower())}{note}">{escape(s["line"])}</p>'
     rows = []
     for c in report["checks"]:
-        mark = {True: "pass", False: "fail", None: "skip"}[c["passed"]]
-        word = {True: "pass", False: "FAIL", None: "not run"}[c["passed"]]
+        gating = c["stage"] == "gating"
+        mark = {True: "pass", False: "fail" if gating else "over", None: "skip"}[c["passed"]]
+        word = {True: "pass", False: "FAIL" if gating else "measured, over its starting value",
+                None: "not run"}[c["passed"]]
         unit = f" {escape(c['unit'])}" if c.get("unit") else ""
         rows.append(
             f'<tr class="{mark}"><td>{escape(c["id"])}</td><td>{escape(c["rule"])}</td>'
@@ -92,7 +120,7 @@ def checks_html(report: dict) -> tuple[str, str]:
 
 def sources_html(m: dict) -> str:
     seen: dict[tuple, dict] = {}
-    for lay in m["layers"]:
+    for lay in [*m["layers"], *m.get("vectors", [])]:
         s = lay.get("source") or {}
         key = (s.get("name"), s.get("license"), s.get("credit"))
         seen.setdefault(key, {"s": s, "layers": []})["layers"].append(lay["id"])
@@ -162,10 +190,10 @@ def build_page(*, title: str, made: str, layers: list[dict], box: dict, radius: 
     return text
 
 
-def vector_group(lay: dict, paths: dict[str, str], colour: str) -> str:
+def vector_group(lay: dict, paths: dict[str, str], colour: str, outline: bool = False) -> str:
     inner = ""
     if paths["polygons"]:
-        inner += f'<path class="pg" d="{paths["polygons"]}"/>'
+        inner += f'<path class="{"po" if outline else "pg"}" d="{paths["polygons"]}"/>'
     if paths["lines"]:
         inner += f'<path class="ln" d="{paths["lines"]}"/>'
     if paths["points"]:
@@ -176,6 +204,7 @@ def vector_group(lay: dict, paths: dict[str, str], colour: str) -> str:
     )
 
 
-def vector_legend(colour: str, count: int) -> str:
-    return f'<ul class="classes"><li><i style="background:{colour}"></i>{count} features</li></ul>'
+def vector_legend(colour: str, kept: int, raw: int | None = None) -> str:
+    more = f" of {raw} before the clip" if raw is not None else ""
+    return f'<ul class="classes"><li><i style="background:{colour}"></i>{kept} kept{more}</li></ul>'
 
