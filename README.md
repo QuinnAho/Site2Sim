@@ -2,7 +2,7 @@
 
 Site2Sim turns a real-world site into a simulation-ready 3D environment. Give it coordinates, and it builds a georeferenced Unreal Engine level from open map data, so a drone can be flown there in simulation and real flights can be replayed in place.
 
-It is early. The data side works for one public example site: it fetches seven open sources, puts the terrain on the site grid, writes the files the engine will read, and checks the result. Nothing builds a level yet.
+It is early. The data side works for one public example site: it fetches eight open sources, puts every layer on one site grid, derives ground masks and a tree table, writes the files the engine will read, and checks the result. Nothing builds a level yet.
 
 ## How it works
 
@@ -55,9 +55,10 @@ cd pipeline
 uv run python -m site2sim fetch ../examples/hocking_hills.json
 uv run python -m site2sim process ../examples/hocking_hills.json
 uv run python -m site2sim validate ../sites/hocking_hills
+uv run python -m site2sim report ../sites/hocking_hills
 ```
 
-`fetch` keeps each source's window untouched, with its hash, license and credit line. `process` writes the layers and the engine's files. `validate` prints one `PASS` or `FAIL` line and a report.
+`fetch` keeps each source's window untouched, with its hash, license and credit line. `process` writes the layers, the ground masks, the tree table and the engine's files. `validate` prints one `PASS` or `FAIL` line and a report. `report` writes one page, `sites/hocking_hills/report/index.html`, where every layer stacks over every other, with the checks and the sources beside the map.
 
 ## See a real flight
 

@@ -26,7 +26,7 @@ Standing unless the owner objects: "the owner" as the public wording, and the ki
 
 | Lane | What | Unreal | Note |
 |---|---|---|---|
-| 1d | The report page: one page that stacks every layer of a package, with the checks and the sources beside the map. It stays on its branch until the owner has opened it | no | [[1d report page]] |
+| 2a | The real terrain in a level, with its seven paint layers, built from the package by one command and read back by a second process. It stays on its branch until the owner has seen the frames | yes | [[2a terrain level]] |
 | x2 | Assets through Fab library search: find, install and inspect a tree, a rock and a ground surface. Parked on the sign-in: the library search still answered "Not signed in" on 2026-11-27 in the afternoon | yes | [[x2 fab assets]] |
 
 ## Next, not started
@@ -34,7 +34,6 @@ Standing unless the owner objects: "the owner" as the public wording, and the ki
 | Lane | What | Unreal | Blocked by |
 |---|---|---|---|
 | 1c | Rung V3 of [[Validation]]: the ground masks against points labelled by eye and kept away from the builder | no | who labels the points, the owner's call |
-| 2a | The real terrain in a level, with its seven paint layers, built from the package by one command and read back by a second process. The scope is written: [[2a terrain level]] | yes | the owner's go, and the Unreal slot |
 | 2 | The rest of milestone 2: a plain material, the georeference, the level's own checks and frames | yes | 2a |
 
 ## Experiments queued

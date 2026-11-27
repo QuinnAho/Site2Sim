@@ -10,7 +10,7 @@ This vault is the project's memory. Every session reads this note and [[Board]] 
 | | |
 |---|---|
 | What | One command turns a real site into a georeferenced Unreal 5.9 level. Spec: [[Spec Site2Sim]]. The spec's flight side is parked for now (D-016) |
-| Phase | Stage 1, data in hand, is built on the first site: Hocking Hills, Ohio (D-016). The package holds terrain, layers, ground masks, trees and the engine's files, with 35 checks. Stage 2, the level, waits for the owner's go and the Unreal slot. Order: [[Roadmap]] |
+| Phase | Stage 1, data in hand, is built on the first site: Hocking Hills, Ohio (D-016). The package holds terrain, layers, ground masks, trees and the engine's files, with 35 checks. Stage 2, the level, has started with the real terrain (lane 2a, D-019). Order: [[Roadmap]] |
 | Done | Two research passes: [[Research Index]]. The `uv` environment, the gate with CI, the Unreal kit, the frame maths, the flight log slot with its first reader, the fetch modules ([[1b fetch]]), and the site package with its validator and the first two validation rungs ([[1c package]]) |
 | Design | The target: [[Architecture]]. The proof: [[Validation]]. Outside software: [[Third Party]] |
 | Latest report | [[2026-11-27 Stage 1]]: the data side built for the first site, with pictures. Before it: [[2026-11-27 Night Loop]] |
@@ -21,7 +21,7 @@ This vault is the project's memory. Every session reads this note and [[Board]] 
 | Repo | Public. Push is allowed. Unreal project in `ue/`, vault in `docs/`, pipeline in `pipeline/` |
 | Engine | UE 5.9.0 (CL 60738873), launcher build |
 | Gate | `python tools/gate.py`. Unreal runs go through `python tools/ue-kit/uekit.py` |
-| Try it | From `pipeline/`: `uv run python -m site2sim fetch ../examples/hocking_hills.json`, then `process` with the same file, then `validate ../sites/hocking_hills` |
+| Try it | From `pipeline/`: `uv run python -m site2sim fetch ../examples/hocking_hills.json`, then `process` with the same file, then `validate ../sites/hocking_hills`, then `report ../sites/hocking_hills` and open `sites/hocking_hills/report/index.html` |
 
 ## Map of the vault
 

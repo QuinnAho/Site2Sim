@@ -3,7 +3,7 @@ updated: 2026-11-27
 lane: 1d
 branch: report
 worktree: .wt/report
-status: in progress
+status: done, merged on 2026-11-27 on the owner's word (D-019)
 ---
 # Lane 1d: the report page
 

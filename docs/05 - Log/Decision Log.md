@@ -186,3 +186,13 @@ Newest last. A changed decision gets a new entry, and the old one is marked supe
 - **Challenged:** the 130 per hectare is the orchestrator's figure from general knowledge of eastern hardwood stands. No source was opened for it. It is a starting value to be changed by looking and, later, by lidar (rung V4 of [[Validation]]).
 - **Left out on purpose:** small trees and the understory. They belong to the engine's scatter step, driven by the ground masks.
 - **Fallback:** detected trees only, with the count floor lowered.
+
+## D-019 Merge the report page, and go on the terrain level
+
+- **Status:** decided by the owner, 2026-11-27, after the stage 1 report.
+- **What was decided:** the report page is merged. A go for lane 2a, the real terrain in a level.
+- **What it changes:** `report` is the fourth verb on main. Stage 2 of the [[Roadmap]] starts with its first step: one command builds the Hocking Hills terrain and its paint layers in a level, and a second process reads it back ([[2a terrain level]]). It is the first real-size landscape.
+- **Still open from the same list:** the ground surfaces and the tree density (D-018), who labels points for rung V3, the PVE and wind experiment (x4), the Android file server plugin (D-012), the README's wording, and the Fab sign-in.
+- **Challenged:** nothing.
+- **Left out on purpose:** a material, trees and sky in the level. They are later steps.
+- **Fallback:** none needed.

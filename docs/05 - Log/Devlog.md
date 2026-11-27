@@ -141,3 +141,10 @@ Append-only. Read the tail, never the whole note.
 - **Measured:** a warm tool call takes 1.0 to 1.4 s. 1,000 traces take 1.34 s in one call, 0.08 s of it in the engine. A smoke from a closed editor takes about 31 s.
 - **Fab:** the library search still answers "Not signed in", so experiment x2 waits.
 - **Not verified:** a level that is not World Partition, very large trace lists, and why a call takes a second when the engine needs a tenth of it.
+
+### 5:00 PM, Nov 27  The report page merged, and a go for the terrain level
+
+- **What happened:** the owner said to merge the report page and to go on the real terrain in a level (D-019). `report` is now the fourth verb on main.
+- **Why it matters:** one page shows a whole site package: every layer over every other, each validation rung in plain words with what it can and cannot claim, the checks with four outcomes, and the sources. It is how a site is judged before anything is built in the engine.
+- **Evidence:** run by the orchestrator on main. `PASS gate all (72.0s) - 369 tests, lint clean`. `ok   report: 8.3 s`. The instructions given to the owner were tried first: with one row removed from the tree file, `FAIL validate hocking_hills - failed: files.hashes, unreal.build_matches, unreal.trees_csv`, exit code 1, and after `process` again, `PASS`. From the main checkout, `PASS uekit smoke (34.6s) - 5/5 heights within 5 cm` on the test landscape and `FAIL uekit smoke (34.4s) - heights 1/5 within 5 cm, worst sw off by 1004.4 cm` on the flat one.
+- **Not verified:** the page in a live browser by the orchestrator. Zoom, drag and the sliders were only seen in still screenshots.
