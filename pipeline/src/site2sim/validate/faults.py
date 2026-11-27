@@ -511,8 +511,40 @@ FAULTS = [
           ("terrain.v1_shift",), heights_moved_30m_east, "open_ground"),
 ]
 
+def imagery_moved_3_cells(folder: Path) -> None:
+    # the image's content 3 cells east on a correct grid, as a wrong origin upstream of the warp gives
+    _rewrite_layer(folder, "imagery", lambda d, tr: (np.roll(d, 3, axis=-1), tr))
+    rehash(folder)
+
+
+def vectors_rotated_2deg(folder: Path) -> None:
+    # every mapped feature turned 2 degrees about the site centre, as grid north taken for true north gives
+    folder = Path(folder)
+    for v in read_json(folder / MANIFEST).get("vectors", []):
+        p = folder / v["file"]
+        t = pq.read_table(p)
+        geoms = shapely.from_wkb(t.column("geometry").to_numpy(zero_copy_only=False))
+        turned = [affinity.rotate(g, 2.0, origin=(0.0, 0.0)) for g in geoms]
+        wkb = pa.array([shapely.to_wkb(g, byte_order=1) for g in turned], pa.binary())
+        t = t.set_column(t.column_names.index("geometry"), t.schema.field("geometry"), wkb)
+        pq.write_table(t, p, compression=VECTOR_COMPRESSION)
+    rehash(folder)
+
+
+# rung v2's faults, run by hand on a copy of the real site: the golden gorge has no mapped feature and no
+# water inside its square, so no v2 pair there has anything to move. listed in NOT_CAUGHT with the result
+BY_HAND = {"imagery_moved_3_cells": imagery_moved_3_cells, "vectors_rotated_2deg": vectors_rotated_2deg}
+
 # faults this step knows it does not catch, and where they will be
 NOT_CAUGHT = {
+    "imagery_moved_3_cells": (
+        "by hand on the example site the roads pair moves from -1.6 to -4.6 m east and the canopy pair "
+        "from +0.5 to -2.5 m, but both are measured and do not gate, and the gorge has no mapped road "
+        "to prove it in the gate"),
+    "vectors_rotated_2deg": (
+        "by hand on the example site the roads pair turns weak (sharpness 5.5 to 2.1, every quarter "
+        "weak), so it says no result. vectors.geometry goes red only because the turn runs after the "
+        "clip. no v2 pair can see it in the gate"),
     "canopy_shifted_3_cells": "a layer's data moved on a correct grid: registration.canopy_ndvi measures it "
                               "but does not gate yet (rung V2)",
     "vectors_left_in_lon_lat": "lon/lat numbers like (-82.5, 39.4) sit inside a 1 km square in metres, so "
@@ -525,6 +557,8 @@ def by_id(fault_id: str) -> Fault:
     for f in FAULTS:
         if f.id == fault_id:
             return f
+    if fault_id in BY_HAND:
+        return Fault(fault_id, "a rung v2 fault run by hand", (), BY_HAND[fault_id], "by_hand")
     raise KeyError(f"no fault {fault_id!r}, known: {[f.id for f in FAULTS]}")
 
 

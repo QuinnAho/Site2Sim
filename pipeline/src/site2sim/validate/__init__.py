@@ -33,9 +33,11 @@ VERB = "validate"
 
 # what passing this validator does not prove. the report carries it so nobody reads more into a pass
 NOT_VERIFIED = [
-    "heights against an independent reference: rung V1. heights in feet pass every check here",
-    "registration between layers: canopy against the imagery is measured but does not gate yet, and streams "
-    "against the terrain and the top-down render are not run (rung V2)",
+    "the accuracy of the heights: rung V1 compares open ground with a coarser 30 m surface model, so it "
+    "catches gross errors only (a datum, feet, a shift of a cell). it does not gate, and on an all-forest "
+    "site it has no result",
+    "registration between layers: canopy, water, roads and streams against their partners are measured "
+    "but none gates yet, and the top-down render is not run (rung V2)",
     "vector coordinates left in lon/lat would pass the geometry check, since they fall inside the square",
     "how the engine imports the files: rung L3, nothing on the unreal side runs here",
     "whether the ground masks are right: no labelled points exist yet (rung V3), so the checks prove "

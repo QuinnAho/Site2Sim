@@ -5,6 +5,11 @@ pairs of layers from different sources that see the same thing. the rules are pu
 registration.py, pairs.py). the glue here gathers the package's arrays, calls them and words the
 result. one check per function, so each is easy to delete.
 
+stages: v1's three are proven (green on the example site, red on their faults in the gate) but do not
+gate, since the golden gorge is all forest and a gating v1 would fail it with no result. v2's new pairs
+stay measured: on the example site water and streams are weak matches, and roads sit 1.56 cells off
+against the 1.5 cell starting value. see the lane note, result of step 4.
+
 a comparison that has too little to go on says "no result" and does not pass: a green here has to
 mean the two sources agreed, never that there was nothing to compare.
 """
@@ -166,7 +171,7 @@ def v1_no_result(v: dict) -> Outcome:
 @REGISTRY.check(
     "terrain.v1_bias", "on open ground, the package's heights averaged to the reference's 30 m cells sit "
     "within 2 m of the reference once the datum gap is taken off (rung v1, catches gross errors only)",
-    stage="measured", threshold=T.V1_BIAS_MAX_M, unit="m",
+    stage="proven", threshold=T.V1_BIAS_MAX_M, unit="m",
 )
 def terrain_v1_bias(pkg: SitePackage) -> Outcome:
     v = memo(pkg, "v1", v1_compute)
@@ -183,7 +188,7 @@ def terrain_v1_bias(pkg: SitePackage) -> Outcome:
 @REGISTRY.check(
     "terrain.v1_rmse", "on open ground, the rms difference between the package's heights averaged to the "
     "reference's cells and the reference, less the datum gap, is under 5 m (rung v1, gross errors only)",
-    stage="measured", threshold=T.V1_RMSE_MAX_M, unit="m",
+    stage="proven", threshold=T.V1_RMSE_MAX_M, unit="m",
 )
 def terrain_v1_rmse(pkg: SitePackage) -> Outcome:
     v = memo(pkg, "v1", v1_compute)
@@ -198,7 +203,7 @@ def terrain_v1_rmse(pkg: SitePackage) -> Outcome:
 @REGISTRY.check(
     "terrain.v1_shift", "the horizontal shift that lines the package's open-ground heights up best with the "
     "reference is under half a reference cell, and sliding off it raises the spread enough to trust it",
-    stage="measured", threshold=T.V1_SHIFT_MAX_CELLS, unit="cells",
+    stage="proven", threshold=T.V1_SHIFT_MAX_CELLS, unit="cells",
 )
 def terrain_v1_shift(pkg: SitePackage) -> Outcome:
     v = memo(pkg, "v1", v1_compute)
