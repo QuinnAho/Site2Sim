@@ -1,0 +1,1 @@
+Saved replies of the National Map products api (`tnmaccess.nationalmap.gov/api/v1/products`, 1 m DEM dataset), fetched 2026-11-27 for the Hocking Hills window and for a no-cover window near Mount Rainier's Paradise area.

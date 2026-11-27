@@ -1,0 +1,9 @@
+{
+  "site_id": "hocking_hills",
+  "centre": {"lat": 39.4300, "lon": -82.5400},
+  "radius_m": 1000,
+  "pitch_m": 1.0,
+  "seed": 1,
+  "fetch_margin_m": 250,
+  "modules": {"elevation": "usgs_3dep"}
+}
