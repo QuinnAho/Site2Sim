@@ -1,0 +1,19 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "0.1",
+	"FriendlyName": "Site2SimBuild",
+	"Description": "Builds a level from a Site2Sim site package's unreal/build.json. Editor Python only, one file per build step, no modules.",
+	"Category": "Editor",
+	"CanContainContent": true,
+	"IsExperimentalVersion": true,
+	"EnabledByDefault": false,
+	"Installed": false,
+	"Plugins": [
+		{
+			"Name": "PythonScriptPlugin",
+			"Enabled": true,
+			"TargetAllowList": [ "Editor" ]
+		}
+	]
+}

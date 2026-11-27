@@ -16,6 +16,13 @@
 			]
 		},
 		{
+			"Name": "Site2SimBuild",
+			"Enabled": true,
+			"TargetAllowList": [
+				"Editor"
+			]
+		},
+		{
 			"Name": "VerifyKit",
 			"Enabled": true,
 			"TargetAllowList": [

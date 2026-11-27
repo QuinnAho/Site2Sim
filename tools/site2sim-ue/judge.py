@@ -1,0 +1,84 @@
+"""the read-back judge: what a second process read off the built level, against the package's checkpoints.
+
+pure and standard library only. heights in engine cm, weights out of 255 in the package and 0 to 1 as
+the engine reads them. a height off by more than the tolerance in height steps fails, by either read:
+the landscape's merged data or a straight-down trace. a weight off by more than its tolerance fails.
+"""
+
+
+def _worst(rows, key):
+    got = [r for r in rows if r.get(key) is not None]
+    return max(got, key=lambda r: r[key]) if got else None
+
+
+def height_rows(cps, rb):
+    step = cps["height_step_cm"]
+    read = {h["name"]: h for h in rb.get("heights") or []}
+    rows = []
+    for p in cps["heights"]:
+        h = read.get(p["name"]) or {}
+        row = {"name": p["name"], "want_cm": p["z_cm"]}
+        for src in ("merged", "trace"):
+            z = h.get(f"{src}_cm")
+            row[f"{src}_cm"] = z
+            row[f"{src}_err_cm"] = None if z is None else abs(z - p["z_cm"])
+            row[f"{src}_err_steps"] = None if z is None else abs(z - p["z_cm"]) / step
+        rows.append(row)
+    return rows
+
+
+def weight_rows(cps, rb):
+    read = {w["name"]: w for w in rb.get("weights") or []}
+    rows = []
+    for p in cps["weights"]:
+        got = (read.get(p["name"]) or {}).get("merged") or {}
+        for layer, want in p["weights"].items():
+            w = got.get(layer)
+            v = None if w is None else w * 255
+            rows.append({"name": p["name"], "layer": layer, "want": want, "got": v,
+                         "err": None if v is None else abs(v - want)})
+    return rows
+
+
+def judge(cps, rb, vertices, height_tol_steps, weight_tol):
+    """(fails, facts, numbers) for a read-back rb against checkpoints cps on a landscape of vertices."""
+    fails, facts = [], []
+    res = list(rb.get("resolution") or [])
+    if res != [vertices, vertices]:
+        fails.append(f"landscape resolution {res or 'unknown'}, want {vertices} x {vertices}")
+    hs, ws = height_rows(cps, rb), weight_rows(cps, rb)
+    nums = {"heights": len(hs), "weights": len(cps["weights"]), "step_cm": cps["height_step_cm"]}
+    for src in ("merged", "trace"):
+        missing = [r["name"] for r in hs if r[f"{src}_cm"] is None]
+        errs = [(r, r[f"{src}_err_steps"]) for r in hs]
+        off = [r for r, e in errs if e is not None and e > height_tol_steps]
+        worst = _worst(hs, f"{src}_err_steps")
+        nums[f"{src}_worst_cm"] = worst[f"{src}_err_cm"] if worst else None
+        nums[f"{src}_worst_steps"] = worst[f"{src}_err_steps"] if worst else None
+        nums[f"{src}_worst_at"] = worst["name"] if worst else None
+        nums[f"{src}_off"] = len(off)
+        if missing:
+            fails.append(f"{src}: no height read at {len(missing)} points, first {missing[0]}")
+        if off:
+            w = max(off, key=lambda r: r[f"{src}_err_steps"])
+            fails.append(f"{src}: {len(off)}/{len(hs)} heights off by more than {height_tol_steps:g} steps, "
+                         f"worst {w['name']} {w[f'{src}_err_cm']:.2f} cm ({w[f'{src}_err_steps']:.1f} steps)")
+        elif worst and not missing:
+            facts.append(f"{src} {len(hs)}/{len(hs)} heights within {height_tol_steps:g} steps "
+                         f"(worst {worst[f'{src}_err_cm']:.3f} cm, {worst[f'{src}_err_steps']:.2f} steps)")
+    missing = [r for r in ws if r["got"] is None]
+    off = [r for r in ws if r["err"] is not None and r["err"] > weight_tol]
+    worst = _worst(ws, "err")
+    nums["weight_worst"] = worst["err"] if worst else None
+    nums["weight_worst_at"] = f"{worst['name']}:{worst['layer']}" if worst else None
+    nums["weight_off"] = len(off)
+    if missing:
+        first = f"{missing[0]['name']}:{missing[0]['layer']}"
+        fails.append(f"weights: {len(missing)} of {len(ws)} not read, first {first}")
+    if off:
+        w = max(off, key=lambda r: r["err"])
+        fails.append(f"weights: {len(off)}/{len(ws)} off by more than {weight_tol:g} of 255, worst "
+                     f"{w['name']}:{w['layer']} {w['got']:.1f} want {w['want']}")
+    elif worst and not missing:
+        facts.append(f"{len(ws)} weights within {weight_tol:g} of 255 (worst {worst['err']:.2f})")
+    return fails, facts, nums
