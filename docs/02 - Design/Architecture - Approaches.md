@@ -110,7 +110,7 @@ The owner's requirement ([[Decision Log]], D-004): an idea is built as a small M
 | canopy | `layers/trees.tif` in metres | `meta_chm_v2` | canopy from lidar |
 | vectors | buildings, roads, water, hazards as GeoJSON | `overture` | OpenStreetMap through QuackOSM |
 | trees | a table of tree points with heights | local maxima | crown segmentation, density only |
-| flight log | a track table: time, latitude, longitude, altitude, orientation | `gopro_gpmf` | Zurich MAV CSV, DJI SRT, PX4 ULog, ArduPilot, Betaflight blackbox |
+| flight log | a track table: time, latitude, longitude, altitude, orientation | `gopro_gpmf` (built) | `zurich_mav`, `telemetry-parser` for GoPro, DJI and Betaflight, PX4 ULog, ArduPilot |
 | terrain builder | a level with terrain | `landscape` | `mesh_terrain` |
 | buildings builder | meshes per tile | Geometry Script extrusion | PCG polygons, shape grammar |
 | roads builder | road surfaces | weight masks | draped ribbons, splines through C++ |

@@ -10,8 +10,9 @@ This vault is the project's memory. Every session reads this note and [[Board]] 
 | | |
 |---|---|
 | What | One command turns a real site into a georeferenced Unreal 5.9 level a drone can fly in SITL. Spec: [[Spec Site2Sim]] |
-| Phase | Planning and setup. The Python environment and the gate come first, then milestone 1 |
-| Done | Research pass 1: [[Research Index]] |
+| Phase | Setup is done on the Python side. Milestone 1 (data in hand) is next |
+| Done | Research pass 1: [[Research Index]]. The `uv` environment, the gate, and the flight log slot with its first reader |
+| Example data | Two public flights in `data/` (not in git): `data/README.md` |
 | Waiting | The owner's answers to the questions on the [[Board]] |
 | Unreal project | The owner's boilerplate from 2026-11-27. It cannot build yet, see the [[Board]] |
 | Repo | Public. Push is allowed. Unreal project in `Site2Sim/`, vault in `docs/`, pipeline in `pipeline/` |

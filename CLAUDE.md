@@ -38,7 +38,15 @@ The vault is `docs/`. Read `docs/00 - Start Here.md`, then `docs/06 - Tasks/Boar
 
 ## Checks
 
-`python tools/gate.py` is the only gate once it exists. Until a check has been proven with a deliberate failure, nothing it covers counts as done.
+`python tools/gate.py` is the only gate: lint, then tests, one PASS or FAIL line, exit 0 only on pass. Run it bare, never through a pipe. Its config is `tools/gate.json`, and each run leaves a record under `.runs/`.
+
+- Tests that need downloaded data read `S2S_DATA_DIR` (default `data/`) and skip when it is absent. A verdict that says "skipped" is not full proof.
+- A new check is trusted only after one true PASS and one true FAIL.
+- Nothing on the Unreal side has a gate yet.
+
+## Python
+
+The pipeline lives in `pipeline/` and is run with `uv`: `cd pipeline && uv sync`, then `uv run ...`. Add a dependency only when a lane needs it, and commit `uv.lock` with it.
 
 ## Git
 

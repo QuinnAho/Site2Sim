@@ -191,6 +191,9 @@ def main():
         parts = []
         if any(s["is_test"] for s in state["steps"]):
             parts.append(f"{c['run']} tests")
+            if c["skipped"]:
+                # a skip is a hole in the proof, so it shows in the verdict line
+                parts.append(f"{c['skipped']} skipped")
         parts += [f"{s['name']} clean" for s in state["steps"] if not s["is_test"]]
         note = ", ".join(parts)
     else:
@@ -203,7 +206,8 @@ def main():
         "startedUtc": started.isoformat(), "durationSec": round(duration, 2),
         "pass": ok, "exitCode": 0 if ok else 1, "reason": state["reason"],
         "steps": [{k: v for k, v in s.items() if k != "is_test"} for s in state["steps"]],
-        "counts": c, "failedTests": state["failed_tests"][:MAX_FAILED], "notVerified": [],
+        "counts": c, "failedTests": state["failed_tests"][:MAX_FAILED],
+        "notVerified": [f"{c['skipped']} tests skipped"] if c["skipped"] else [],
     }
     if run_dir is not None:
         try:
