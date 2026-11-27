@@ -54,3 +54,39 @@ Changing the package or the checks. A tile pyramid. A 3D view. Frames from the e
 ## Stop clause
 
 Stop and report if a full-size picture of a layer passes 8 MB, if the page needs an outside library to stay usable, or if the manifest lacks something the page must show.
+
+## Result
+
+Built on branch `report`, 2026-11-27.
+
+**Command:** `uv run python -m site2sim report <site folder>`. It writes `report/index.html` and one picture per raster layer inside the package, prints each file with its size, and exits 1 with a `FAIL report` line if a listed layer's file is missing, if `validation/report.json` is missing, or if a picture passes 8 MB.
+
+**Code:** `pipeline/src/site2sim/report/`: `style.py` (pure rules: kind of layer, ramps, hillshade, class tables, grid and lattice maths), `tuning.py` (colours, light, limits), `pictures.py`, `vectors.py`, `page.py`, `template.html` (the page, plain HTML, CSS and JS), `__init__.py` (the run). `cli.py` gained the verb only.
+
+**Real run** on a scratch copy of the Hocking Hills package (`sites/` untouched). Only the height layer existed in the package at the time, so the page shows height only:
+
+| File | Bytes |
+|---|---|
+| `report/height.png` (2017 x 2017 shaded relief with height tint) | 4,972,639 |
+| `report/index.html` | 14,014 |
+
+2.5 s for the run. The picture is under the 8 MB limit, so the stop clause did not fire. A headless browser at 1366 px showed the map, legend, facts, checks and the PASS line with no console error output.
+
+| Acceptance check | Verdict |
+|---|---|
+| `python tools/gate.py` | PASS gate all (8.8s) - 219 tests, lint clean |
+| Every listed layer has a picture or a "no picture" line | PASS, synthetic package (float, 4-band uint8, class table, GeoParquet, a 2-band layer) |
+| Every number in the checks table equals the report file's | PASS, synthetic (scalar, dict, list, text, null) and golden gorge |
+| No outside address loaded | PASS, tested by pattern on both pages |
+| Rerun gives the same bytes | PASS: same bytes with a fixed time, and with a later time only the `made` line differs |
+| Listed layer with a missing file fails loudly | PASS, error and CLI exit 1 |
+
+**A layer it does not know** (for example two bands of float) is listed in the layer panel as "no picture" with the reason, and never drawn. A field it does not know in a manifest entry is ignored. The kind comes from the entry (id, units, optional class table under `classes`, `class_table`, `table`, `legend` or `codes`, or a `.json` or `.csv` beside the file), the band count and the number type. A whole-number single band with no table is drawn as classes, with the code's name given as "not in the table".
+
+**Not verified:**
+- Canopy, imagery, class maps, slope and vectors on the real site: the files did not exist yet. They are proven on a 24 x 24 synthetic package only.
+- The exact shape of the class table in the real manifest: guessed from the step 2 scope, several shapes accepted.
+- Pointer latitude and longitude against a known point in a browser: the lattice maths is tested, the page's JavaScript is not.
+- Wheel zoom, pan and the sliders by hand: not tried in a browser.
+- Other browsers than one Chromium build, and print layout.
+- Eyes before merge: the owner has not opened the page.
