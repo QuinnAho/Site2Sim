@@ -16,6 +16,7 @@ The rule behind the "leave out" table: nothing research-only, non-commercial or 
 | rasterio on GDAL, pyproj on PROJ, numpy, shapely, pillow | Rasters, projections, geometry, images | permissive |
 | `overturemaps`, which brings pyarrow, orjson, tqdm and pyfiglet | Vector download by box from a pinned Overture release, and reading GeoParquet | MIT, Apache-2.0, MIT or Apache-2.0, MIT or MPL-2.0, MIT. About 98 MB of wheels. The data rows are mostly ODbL |
 | `jsonschema` | Checking the manifest and the reports against their schemas | MIT |
+| scipy | Smoothing, local maxima and distances for the ground masks and the tree table | BSD |
 | imageio-ffmpeg | Frames from flight video | A permissive wrapper. The license of the ffmpeg program it bundles was not checked. It runs as a separate program, for previews only |
 | Epic's agent tools, agent mode and the MCP server | The Unreal kit: headless runs with exit codes, the result file, the MCP client | part of the engine. MCP and the toolsets are experimental |
 | GitHub Actions, pinned to commits | The gate on every push | hosted service |
@@ -24,7 +25,7 @@ The rule behind the "leave out" table: nothing research-only, non-commercial or 
 
 | Tool | For | License | Watch |
 |---|---|---|---|
-| scipy, scikit-image | Slope, curvature, tree tops by local maxima, crowns by watershed | BSD | none |
+| scikit-image | Crowns by watershed, if the tree table needs real crown shapes | BSD | none |
 | WhiteboxTools through `whitebox` | Breaching, flow accumulation, wetness | MIT | The repo is marked legacy and the program is fetched on first use, so pin it and keep it inside the repo folder. The breach tool's name was not confirmed |
 | laspy with the lazrs backend | Reading lidar points with no PDAL | laspy is BSD-2. lazrs was not checked | About 150 lines of our own to walk the public point-cloud tiles |
 | pyulog | PX4 flight logs | permissive | none |

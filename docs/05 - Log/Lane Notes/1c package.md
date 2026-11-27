@@ -1,9 +1,9 @@
 ---
 updated: 2026-11-27
 lane: 1c
-branch: masks (earlier steps were on package and layers)
-worktree: .wt/masks
-status: steps 1 and 2 merged on 2026-11-27, step 3 built on branch masks and waiting for review
+branch: rungs (earlier steps were on package, layers and masks)
+worktree: .wt/rungs
+status: steps 1 to 3 merged on 2026-11-27, step 4 in progress
 ---
 # Lane 1c: process, package, validate
 
@@ -387,3 +387,22 @@ uv run python -m site2sim validate <sites>/hocking_hills              # after ea
 - How the engine reads the paint images, `trees.csv` or the new build blocks. No Unreal code yet.
 - The golden comparison of the masks and trees on another machine. The 1-step tolerance on the weights is a guess until CI runs it.
 - Each new fault was turned red in the gate only, not injected by hand into the real package.
+
+## Step 4 scope: rungs V1 and V2 of the validation ladder
+
+Written by the orchestrator on 2026-11-27, after step 3 was merged. The package now holds heights, six other raster layers, nine vector files, seven ground masks and a tree table, with 28 checks. All of those checks ask "was it built right". This step adds the first that ask "does it match the real place", by comparing with data the build did not use ([[Validation]]).
+
+1. **A reference the build does not use.** A new fetch module, `copernicus_glo30`, in a slot of its own, `ref_elevation`: the open 30 m global surface model, window read like the terrain. Its terms are read and recorded like any source. The process stage never reads this slot. Only checks do, and the manifest lists it as a reference, not as a layer.
+2. **Rung V1, terrain:** the package's heights against the reference, on open ground only (little canopy, gentle slope, no water), with the package averaged down to the reference's cells. Reported: the bias, the RMSE, the count of cells compared, and the shift east and north that lines the two up best. The reference includes treetops and uses another vertical datum, so the check states what part of a bias is expected.
+3. **V1's faults,** each on a copy of the golden package: heights raised by 5 m, heights multiplied by 0.3048 (feet read as metres), and a geoid offset of the size found here added to every height (ellipsoid heights taken as heights above sea level). Each must turn V1 red.
+4. **Rung V2, registration,** as more pairs of layers that see the same thing through different sources. The canopy against the imagery's vegetation index exists. Add: water as flat terrain against water as the imagery sees it, mapped roads against the bare ribbons in the imagery, and the mapped streams against the terrain's low lines. Each reports a shift in metres and how sharp the match is, for the whole site and for its four quarters, so a rotation or a scale error shows as quarters that disagree.
+5. **V2's faults:** one layer moved by 3 cells, and the vectors rotated by 2 degrees about the centre. Each must turn a V2 check red, or be listed as not caught with the reason.
+6. **Stages, honestly:** a check starts as "measured". It may call itself "proven" only when it is green on the true site and red on its fault. It gates only when its threshold is the value measured here plus a stated margin. A check whose match is too weak to trust says so and stays "measured".
+7. **The report** gains a short section per rung: what was compared against what, the numbers, and what the rung can and cannot claim. V1 cannot measure the accuracy of 1 m lidar terrain: it catches gross errors only, and it says so.
+8. **The golden fixture** gains its reference window, fetched for real.
+
+**Acceptance checks:** the gate passes with no network. On the real site `fetch`, `process` and `validate` pass. Reported: V1's bias, RMSE, cell count and best shift, every V2 pair's shift and sharpness with its quarters, each fault with the check that caught it, which checks ended at which stage and why, and the seconds `validate` takes.
+
+**Not in step 4:** rung V3 (it needs points labelled by eye and kept away from the builder, which is the owner's call), rungs V4 to V6, any correction of a layer's position, the grid-based datum shift, wetness.
+
+**Stop clause:** stop and report if V1's bias on the true site is over 5 m or its RMSE over 10 m, since that would mean the heights or the datum are wrong, if the reference cannot be read as a window, or if a hand-worked value and the code disagree and the reason is not found in 10 minutes.
