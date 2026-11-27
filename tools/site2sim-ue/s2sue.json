@@ -1,0 +1,14 @@
+{
+  "uekit": "tools/ue-kit/uekit.py",
+  "build_runner": "ue/Plugins/Site2SimBuild/Content/Python/site2sim_build_run.py",
+  "readback_script": "tools/site2sim-ue/readback.py",
+  "runs_dir": ".runs",
+  "ue_args": ["-AllowCommandletRendering"],
+  "no_progress_sec": 1200,
+  "timeout_sec": 3000,
+  "height_tol_steps": 2,
+  "weight_tol_255": 2,
+  "trace_top_cm": 1000000.0,
+  "trace_bottom_cm": -1000000.0,
+  "smoke_points": 12
+}

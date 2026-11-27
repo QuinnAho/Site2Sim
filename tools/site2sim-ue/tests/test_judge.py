@@ -1,0 +1,68 @@
+"""the read-back judge, with no unreal: worked numbers on a tiny checkpoint set."""
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import judge as J  # noqa: E402
+
+STEP = 0.1953125  # z scale 25 / 128 steps per scale, cm
+
+
+def cps():
+    return {"height_step_cm": STEP, "paint_layers": ["a", "b"],
+            "heights": [{"name": "p1", "z_cm": 1000.0}, {"name": "p2", "z_cm": 2000.0}],
+            "weights": [{"name": "w1", "weights": {"a": 255, "b": 0}},
+                        {"name": "w2", "weights": {"a": 100, "b": 155}}]}
+
+
+def rb(dz=0.0, tz=0.0, wa=100 / 255, res=(5, 5)):
+    return {"resolution": list(res),
+            "heights": [{"name": "p1", "merged_cm": 1000.0 + dz, "trace_cm": 1000.0 + tz},
+                        {"name": "p2", "merged_cm": 2000.0, "trace_cm": 2000.0}],
+            "weights": [{"name": "w1", "merged": {"a": 1.0, "b": 0.0}},
+                        {"name": "w2", "merged": {"a": wa, "b": 155 / 255}}]}
+
+
+def test_an_exact_read_passes():
+    fails, facts, nums = J.judge(cps(), rb(), 5, 2, 2)
+    print(fails, facts, nums)
+    assert fails == [] and nums["merged_worst_cm"] == 0 and nums["weight_worst"] == 0
+
+
+def test_two_steps_pass_and_a_bit_more_fails():
+    # 2 steps = 0.390625 cm. 0.39 cm passes, 0.40 cm is 2.05 steps and fails
+    assert J.judge(cps(), rb(dz=0.39), 5, 2, 2)[0] == []
+    fails, _, nums = J.judge(cps(), rb(dz=0.40), 5, 2, 2)
+    print(fails, nums["merged_worst_steps"])
+    assert len(fails) == 1 and fails[0].startswith("merged: 1/2")
+    assert round(nums["merged_worst_steps"], 2) == 2.05
+
+
+def test_a_trace_off_fails_on_its_own():
+    # a flat collision, as the plain commandlet leaves it: the merged data is right, the trace is not
+    fails, _, nums = J.judge(cps(), rb(tz=-500.0), 5, 2, 2)
+    print(fails)
+    assert len(fails) == 1 and fails[0].startswith("trace:") and nums["trace_off"] == 1
+
+
+def test_a_missed_trace_fails():
+    r = rb()
+    r["heights"][1]["trace_cm"] = None
+    fails, _, _ = J.judge(cps(), r, 5, 2, 2)
+    assert fails == ["trace: no height read at 1 points, first p2"]
+
+
+def test_weights_two_of_255_pass_and_three_fail():
+    assert J.judge(cps(), rb(wa=102 / 255), 5, 2, 2)[0] == []
+    fails, _, nums = J.judge(cps(), rb(wa=103 / 255), 5, 2, 2)
+    print(fails, nums["weight_worst"])
+    assert len(fails) == 1 and fails[0].startswith("weights: 1/4") and round(nums["weight_worst"], 6) == 3
+
+
+def test_a_missing_weight_and_a_wrong_size_fail():
+    r = rb(res=(4, 4))
+    del r["weights"][0]["merged"]["b"]
+    fails, _, _ = J.judge(cps(), r, 5, 2, 2)
+    print(fails)
+    assert fails[0] == "landscape resolution [4, 4], want 5 x 5"
+    assert any(f.startswith("weights: 1 of 4 not read") for f in fails)

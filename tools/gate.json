@@ -20,12 +20,20 @@
       "junit": true,
       "min_tests": 1,
       "filter_arg": "-k"
+    },
+    "ue": {
+      "command": "uv run --locked pytest -q -p no:cacheprovider ../tools/site2sim-ue/tests --junitxml={report}",
+      "timeout_sec": 120,
+      "junit": true,
+      "min_tests": 1,
+      "filter_arg": "-k"
     }
   },
   "verbs": {
     "lint": ["lint"],
     "test": ["test"],
     "kit": ["kit"],
-    "all": ["lint", "test", "kit"]
+    "ue": ["ue"],
+    "all": ["lint", "test", "kit", "ue"]
   }
 }

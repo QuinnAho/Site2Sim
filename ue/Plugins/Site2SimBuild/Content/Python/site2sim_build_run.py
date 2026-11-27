@@ -1,0 +1,51 @@
+"""thin runner for the site2sim build steps, run inside unreal by `uekit.py run`.
+
+env: S2S_PACKAGE (the site package folder), S2S_LEVEL (e.g. /Game/Sites/hocking_hills/hocking_hills),
+S2S_STEPS (optional, comma separated step names, default every step in order).
+each step first clears what an earlier run of it made, then builds. the sentinel gets what each step
+made and seconds per call, and the run fails when a step fails.
+"""
+
+import importlib
+import json
+import os
+import sys
+import time
+import traceback
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from site2sim_build import STEPS, common  # noqa: E402
+
+
+def main():
+    package, level = os.environ["S2S_PACKAGE"], os.environ["S2S_LEVEL"]
+    steps = [s for s in os.environ.get("S2S_STEPS", ",".join(STEPS)).split(",") if s]
+    out = {"runner": "site2sim_build", "package": package, "level": level, "steps": steps}
+    error, t0 = None, time.perf_counter()
+    ctx = None
+    try:
+        unknown = [s for s in steps if s not in STEPS]
+        if unknown:
+            raise RuntimeError(f"unknown steps {unknown}, known {list(STEPS)}")
+        ctx = common.Context(package, level)
+        out["build_schema_version"] = ctx.build.get("schema_version")
+        out["level_was"] = common.open_level(ctx)
+        for s in steps:
+            mod = importlib.import_module(f"site2sim_build.{s}")
+            out[f"cleared:{s}"] = common.clear(ctx, s)
+            ctx.timed(s, mod.run, ctx)
+        common.save(ctx)
+    except Exception as ex:  # report what broke, then fail the run
+        error = f"{type(ex).__name__}: {ex}"
+        out["traceback"] = traceback.format_exc()[-2000:]
+    if ctx is not None:
+        out.update(made=ctx.out, seconds=ctx.seconds)
+    out["error"], out["total_sec"] = error, round(time.perf_counter() - t0, 2)
+    note = f"built {level} ({', '.join(steps)})" if not error else f"build failed: {error}"
+    with open(os.environ["UEKIT_SENTINEL"], "w", encoding="utf-8") as f:
+        json.dump({"note": note, "metrics": out}, f, indent=2)
+    if error:
+        raise RuntimeError(note)
+
+
+main()
