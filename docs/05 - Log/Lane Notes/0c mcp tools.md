@@ -75,3 +75,40 @@ One Unreal process at a time, and the owner's open editor takes the slot. The bu
 ## Stop clause
 
 Stop and report if the toolset cannot be registered from a plugin folder outside `ue/` after 30 minutes of trying, if a tool turns out to need C++, or if the Unreal slot is still taken 30 minutes after the offline part is done.
+
+## Result
+
+Run on 2026-11-27, offline part only. The owner's editor held the Unreal slot for the whole 30-minute wait (12:42 to 13:12), so the stop clause applied and nothing ran in the engine.
+
+**Built:**
+- `uekit.py mcp list | describe <toolset> | call <toolset> <tool> --args <json> [--expect <text>]`, in `tools/ue-kit/kitmcp.py`. It uses Epic's client, loaded from the engine folder. Image parts are saved into the run folder, the raw reply goes to `reply.json`, and the run record goes to `run.json` and `history.jsonl` as `run` writes them. It takes no Unreal slot, because it only talks to a server that is already up.
+- `uekit.py smoke <scenario.json> [--level <path>] [--no-open]`, in `tools/ue-kit/kitsmoke.py`. If no editor answers it opens one, taking the slot only then, and it closes what it opened. It checks that the toolset is listed, loads the level through `execute_python` (load_level, then load_actors), calls the three tools and judges the answers. `judge()` is a pure function.
+- The plugin `tools/ue-kit/VerifyKit/`: content only, toolset `verify_kit.toolset.VerifyKit` with `level_summary`, `trace_points` and `capture_pose`, all with access mode READ. `capture_pose` calls `SceneCaptureToolset.ListWorlds` and `Capture` through `toolset_registry.execute_tool`, then works out the mean and spread with a standard-library PNG reader (`verify_kit/pixels.py`).
+- `ue/Site2Sim.uproject`: `AdditionalPluginDirectories: ["../tools/ue-kit"]` and a `VerifyKit` entry, enabled, editor only.
+- `make_landscape_fixture.py` also writes `scenario.json`. It has 5 points (nw, ne, sw, se, c), each stepped 10 cm in from its vertex, with the exact surface height there (119.984, 119.984, 100.016, 100.016 and 110.060 m), a 5 cm limit, resolution 127, and one 640 x 360 Unlit pose looking north. Taking the x3 traces as given, the built level would be within 0.5 cm and the flat level about 10 m off at four of the five points.
+- Gate step `kit` in `tools/gate.json` (part of `all`): 25 offline tests of the kit.
+
+| Acceptance check | Verdict |
+|---|---|
+| `python tools/gate.py` on the branch | `PASS gate all (10.8s) - 84 tests, 8 skipped, lint clean` (the 8 skips are the pipeline's data tests, the kit has none) |
+| Offline: good call, tool error, refused connection, no content | PASS in the gate. The lines were `PASS uekit mcp ... call TS.good ok`, `FAIL ... tool error: Error: no tool named nope`, `FAIL ... no MCP server at http://127.0.0.1:<port>/mcp: ...` and `FAIL ... reply has no content`. The same good call also passes through Epic's real client where the engine folder exists, and skips where it does not. |
+| The gate's true FAIL | A wrong expectation in a kit test gave `FAIL gate kit (10.1s) - 1 failed: ...test_smoke_fails_on_flat_ground` |
+| `mcp list` shows the VerifyKit toolset | not run (slot taken) |
+| `smoke` on x3_b: PASS | not run. Offline against a fake editor: `PASS uekit smoke` |
+| `smoke` on x3_a: FAIL on the heights | not run. Offline: `FAIL ... heights 0/2 within 5 cm, worst a off by 600.0 cm` |
+| `smoke --no-open` with no editor: FAIL, no hang | Offline on a closed port: `FAIL ... no editor answers on port <port> and --no-open was given`, in under 15 s |
+| `mcp call` with an unknown tool: FAIL | not run in the editor. Offline: the tool-error FAIL above |
+| 1,000 traces in one call | not run |
+| Seconds: warm `mcp call`, `smoke` from a closed editor | not measured |
+
+**Differs from the research note:** nothing seen yet, since nothing ran in the editor. The registry names a Python toolset `<module>.<Class>`, as Epic's own Python toolsets are named (`editor_toolset.toolsets.python_scripting.PythonScriptingTools`), so this one should be `verify_kit.toolset.VerifyKit`.
+
+**Not verified:**
+- That `init_unreal.py` runs for a plugin found through `AdditionalPluginDirectories` (relative paths resolve from the project folder, per ProjectDescriptor.cpp), and that the toolset registers.
+- That `list[float]`, `unreal.Vector` and `unreal.Rotator` arguments come through MCP as `{"x","y","z"}` and `{"pitch","yaw","roll"}`, as in Epic's demo toolset.
+- What `execute_tool` returns for `Capture`. `find_image` searches the whole answer for a `data` and `mimeType` pair.
+- Telling World Partition apart by whether the world has a data layer manager, and the return shape of `get_actor_descs` (both are handled defensively).
+- That Unlit gives a frame that is not blank on a landscape with no material.
+- Every acceptance check marked "not run" above.
+
+**Next, with the slot:** build x3_b and x3_a, `uekit.py editor`, `uekit.py mcp list --expect verify_kit.toolset.VerifyKit`, `uekit.py smoke <fixture>/scenario.json` and the same with `--level /Game/Sites/_probe/x3_a`, a 1,000-point `mcp call ... trace_points`, an unknown tool, then `editor --stop` and `smoke --no-open`.
