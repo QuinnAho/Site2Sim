@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "validation report (validation/report.json)",
+  "description": "version 0.1.0. one file per run. a page for people is generated from it, never written beside it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "header", "checks", "summary"],
+  "properties": {
+    "schema_version": {"type": "string", "pattern": "^0\\.1\\.[0-9]+$"},
+    "header": {
+      "type": "object",
+      "required": ["run_id", "date", "commit", "subject", "data_versions", "tool_versions"],
+      "properties": {
+        "run_id": {"type": "string", "minLength": 1},
+        "date": {"type": "string", "format": "date-time"},
+        "commit": {"type": ["string", "null"]},
+        "subject": {"type": "string", "minLength": 1},
+        "data_versions": {"type": "object"},
+        "tool_versions": {"type": "object"}
+      }
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "rule", "severity", "stage", "measured", "threshold", "unit", "passed", "where",
+                     "evidence", "seconds"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z0-9_.]+$"},
+          "rule": {"type": "string", "minLength": 1},
+          "severity": {"enum": ["error", "warning", "info"]},
+          "stage": {"enum": ["proposed", "measured", "proven", "gating"]},
+          "measured": {},
+          "threshold": {},
+          "unit": {"type": ["string", "null"]},
+          "passed": {"type": ["boolean", "null"]},
+          "where": {"type": ["string", "null"]},
+          "evidence": {"type": "string"},
+          "seconds": {"type": "number", "minimum": 0}
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["verdict", "line", "counts", "gating_failed", "other_failed", "duration_s",
+                   "changed_since_last", "not_verified"],
+      "properties": {
+        "verdict": {"enum": ["PASS", "FAIL"]},
+        "line": {"type": "string", "pattern": "^(PASS|FAIL) "},
+        "counts": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": ["passed", "failed", "not_run"],
+            "properties": {
+              "passed": {"type": "integer", "minimum": 0},
+              "failed": {"type": "integer", "minimum": 0},
+              "not_run": {"type": "integer", "minimum": 0}
+            }
+          }
+        },
+        "gating_failed": {"type": "array", "items": {"type": "string"}},
+        "other_failed": {"type": "array", "items": {"type": "string"}},
+        "duration_s": {"type": "number", "minimum": 0},
+        "changed_since_last": {"type": "array"},
+        "not_verified": {"type": "array", "items": {"type": "string"}}
+      }
+    }
+  }
+}

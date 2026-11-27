@@ -68,6 +68,22 @@ def cmd_process(a) -> int:
     return 0
 
 
+def cmd_validate(a) -> int:
+    # imported here so fetch and process never pay for the validator's imports
+    from site2sim.validate import exit_code, run_validate
+
+    if not (a.site / "site.json").exists():
+        print(f"FAIL validate {a.site.name} - no site.json in {a.site}")
+        return 1
+    report = run_validate(a.site)
+    for row in report["checks"]:
+        mark = {True: "ok  ", False: "FAIL", None: "--  "}[row["passed"]]
+        unit = row["unit"] or ""
+        print(f"{mark} {row['id']} [{row['stage']}]: {row['measured']} {unit} {row['evidence'][:160]}")
+    print(report["summary"]["line"])
+    return exit_code(report)
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="site2sim")
     sub = ap.add_subparsers(dest="verb", required=True)
@@ -76,8 +92,10 @@ def main(argv: list[str] | None = None) -> int:
     f.add_argument("--slot", help="fetch only this slot")
     p = sub.add_parser("process", help="build the site package beside sites/<id>/raw/")
     p.add_argument("request", type=Path)
+    v = sub.add_parser("validate", help="run the package checks, write validation/report.json")
+    v.add_argument("site", type=Path, help="the site folder, sites/<id>")
     a = ap.parse_args(argv)
-    return {"fetch": cmd_fetch, "process": cmd_process}[a.verb](a)
+    return {"fetch": cmd_fetch, "process": cmd_process, "validate": cmd_validate}[a.verb](a)
 
 
 if __name__ == "__main__":

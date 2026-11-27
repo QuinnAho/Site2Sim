@@ -1,0 +1,82 @@
+"""validate: run the site package checks through the generic registry and write validation/report.json.
+
+the glue gathers the header (run id, date, commit, versions), runs the registry, checks the
+report against its own schema and writes it all or nothing.
+"""
+
+from __future__ import annotations
+
+import os
+import subprocess
+import time
+import uuid
+from datetime import UTC, datetime
+from pathlib import Path
+
+from site2sim.checks.report import build_report, exit_code
+from site2sim.fetch import REPO_ROOT
+from site2sim.package import REPORT, VALIDATION_DIR, read_json, write_json
+from site2sim.package.manifest import tool_versions
+from site2sim.package.schema import REPORT_SCHEMA, schema_errors
+from site2sim.validate.package_checks import REGISTRY
+from site2sim.validate.subject import SitePackage
+
+VERB = "validate"
+
+# what passing this validator does not prove. the report carries it so nobody reads more into a pass
+NOT_VERIFIED = [
+    "heights against an independent reference: rung V1. heights in feet pass every check here",
+    "the horizontal offset against other layers or imagery: rung V2",
+    "how the engine imports the files: rung L3, nothing on the unreal side runs here",
+]
+
+
+def git_commit() -> str | None:
+    try:
+        out = subprocess.run(["git", "rev-parse", "HEAD"], cwd=REPO_ROOT, capture_output=True, text=True,
+                             timeout=10, check=True)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return out.stdout.strip() or None
+
+
+def header(pkg: SitePackage) -> dict:
+    try:
+        m = pkg.manifest
+        subject = m.get("site_id") or pkg.folder.name
+        data = {lay["id"]: lay["source"].get("release") for lay in m.get("layers", [])}
+    except Exception:  # noqa: BLE001 - a broken manifest is a check's job to report, not the header's
+        subject, data = pkg.folder.name, {}
+    return {
+        "run_id": uuid.uuid4().hex,
+        "date": datetime.now(UTC).isoformat(timespec="seconds"),
+        "commit": git_commit(),
+        "subject": str(subject),
+        "data_versions": data,
+        "tool_versions": tool_versions(),
+    }
+
+
+def run_validate(folder: Path) -> dict:
+    pkg = SitePackage(folder)
+    out = Path(folder) / REPORT
+    previous = None
+    if out.exists():
+        try:
+            previous = read_json(out)
+        except ValueError:
+            previous = None
+    t0 = time.perf_counter()
+    results = REGISTRY.run(pkg)
+    report = build_report(VERB, header(pkg), results, time.perf_counter() - t0, NOT_VERIFIED, previous)
+    errs = schema_errors(report, REPORT_SCHEMA)
+    if errs:
+        raise RuntimeError(f"the report breaks its own schema: {errs[:3]}")
+    (Path(folder) / VALIDATION_DIR).mkdir(exist_ok=True)
+    tmp = out.with_suffix(".json.partial")
+    write_json(tmp, report)
+    os.replace(tmp, out)
+    return report
+
+
+__all__ = ["NOT_VERIFIED", "REGISTRY", "VERB", "exit_code", "run_validate"]
