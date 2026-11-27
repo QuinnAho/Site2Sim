@@ -176,3 +176,13 @@ Newest last. A changed decision gets a new entry, and the old one is marked supe
 - **Challenged:** point 2 replaced the first design within the day. A record tied to the whole request orphaned every window as soon as one layer was added, and the package builder's own check caught it.
 - **Left out on purpose:** a precise datum shift with grid files, a finer imagery grid, and any choice between two sources of the same thing, such as the two sets of water outlines.
 - **Fallback:** none needed. Every name can still change through a version bump while nothing outside this repo reads a package.
+
+## D-018 Trees: found where the data shows them, filled where it cannot
+
+- **Status:** taken by the orchestrator at the desk on 2026-11-27, when lane 1c step 3 stopped on its own stop clause. Open to the owner's review, because it decides how dense the forest reads.
+- **What was measured first:** the canopy map supports about 16,000 tree tops on the first site, 43 per hectare of canopy, with a median spacing near 10 m. It is a smooth model in whole metres, and a third of its canopy cells sit on flats, so neighbouring crowns merge. Dropping the smoothing gives 35,000 tops, many of them made from noise.
+- **What was decided:** the tree table holds two kinds of tree, marked apart. Detected trees are the tops the canopy map really shows. Filled trees are added inside canopy until the stand reaches a target density, placed with a seeded minimum spacing, never on a road, a building or water, and never taller than the canopy map says. The target is tuning data per forest type group. It starts at 130 canopy trees per hectare.
+- **Why:** a forest that reads as forest needs more stems than a 1 m canopy model can resolve, and invented trees should say they are invented. Any later check against measured canopy can then judge the two kinds separately.
+- **Challenged:** the 130 per hectare is the orchestrator's figure from general knowledge of eastern hardwood stands. No source was opened for it. It is a starting value to be changed by looking and, later, by lidar (rung V4 of [[Validation]]).
+- **Left out on purpose:** small trees and the understory. They belong to the engine's scatter step, driven by the ground masks.
+- **Fallback:** detected trees only, with the count floor lowered.
