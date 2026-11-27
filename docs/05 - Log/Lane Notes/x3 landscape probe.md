@@ -41,3 +41,36 @@ A real site, materials, PCG, anything C++.
 ## Stop clause
 
 Stop and report if the landscape calls are not reachable from Python at all, if no form keeps the terrain after a reload, or if an Unreal process is left running.
+
+## Result
+
+Run 2026-11-27 on UE 5.9.0, real GPU, never `-nullrhi`. Fixture: 127 x 127 vertices (2 components of 1 x 63 quads), 1 m per quad, Z scale 5 (step 0.039 cm), centre height 110.06 m, made by `tools/ue-kit/probes/make_landscape_fixture.py`. Build then verify in a fresh process, one level per form under `/Game/Sites/_probe/`.
+
+| Form | Stored heights after reload | Both masks after reload | Merged read | Collision within 0.5 m | Seconds (build / verify) |
+|---|---|---|---|---|---|
+| (a) commandlet | PASS (error 0.000 cm) | PASS | FAIL | FAIL (flat at 110.06 m, error 10.06 m) | 13.0 / 13.2 |
+| (b) commandlet + `-AllowCommandletRendering` | PASS (0.000 cm) | PASS | PASS (0.000 cm) | PASS (1.6 cm) | 18.2 / 19.3 warm; first build 307.6 |
+| (c) `--form editor` | PASS (0.000 cm) | PASS | PASS (0.000 cm) | PASS (1.6 cm) | 49.3 / 28.2 |
+
+The 1.6 cm collision error is the probe's own 10 cm step in from the edge on a 16 % slope, not an engine error.
+
+**North:** no flip. Image row 0 lands on the landscape's min Y row, which is north since engine Y points south. The stored data matched as-is with 0.000 cm error and the flipped order was off by 20 m. Traces at engine Y = -north hit 120 m on the north corners and 100 m on the south corners. Import with `bFlipY = False`.
+
+**What failed:**
+- (a) merged read: `LandscapeEditorSubsystem: landscape 'Landscape' has no merged result without rendering (commandlet or -NullRHI). Read an edit layer by name.` Collision was never rebuilt, so every trace hit the flat landscape at the actor's Z. The edit layer and masks do save and reload exactly, so this form keeps the data but not usable terrain.
+- (b) first builds: two runs were killed by the kit's no-progress watchdog (`exit 125 (no progress) ... watchdog: no_progress after 352.8 s`). The game thread sat inside `create_landscape` waiting on landscape material shaders, which compile in one blocking go here, with no log lines for over 300 s. The third run got through in 286 s for that one call. After that the shader cache was warm and a new build took 18.2 s. A verify that hit a cold cache spent 161 s in `load_actors` for the same reason.
+- (c) nothing failed. It is slower per run because the full editor starts.
+
+**Use form (b), the commandlet with `-AllowCommandletRendering`.** It keeps everything, it is the fastest form that does, and it is the commandlet form the research says Epic recommends. One catch: the first build on a cold shader cache can run past the 300 s no-progress limit, so warm the cache once (one build or one editor start) or give that first run a longer limit. Form (c) is the fallback. Never use form (a) for terrain.
+
+**Other findings:**
+- The landscape calls are all reachable from Python under the plain commandlet. The research note was wrong to say `-run=pythonscript` does not get the subsystem reliably.
+- After `load_level` on a World Partition level the streaming proxy is not loaded, and every data read raises `has unloaded streaming proxies`. Load all actors first: `WorldPartitionBlueprintLibrary.load_actors` with the guids from `get_actor_descs`.
+- With no material, `create_landscape` makes no target layers, so `add_target_layer` is needed before `set_target_layer_info`.
+- `HitResult` fields cannot be read with `get_editor_property`, and `GameplayStatics.break_hit_result` is not exposed. Use `hit.to_tuple()`, which follows `BreakHitResult`'s order.
+- World Partition puts the level's actors under `ue/Content/__ExternalActors__/Sites/...`, not under `ue/Content/Sites/`. Git ignores them only because the `sites/` rule matches without regard to case. They would be safer with an explicit ignore line.
+- In Git Bash, pass `MSYS_NO_PATHCONV=1` or `/Game/...` values are rewritten into a Windows path before the kit sees them.
+
+Python names on `LandscapeEditorSubsystem`, as found: `add_target_layer, create_edit_layer, create_landscape, create_target_layer_info, delete_edit_layer, delete_landscape, export_heightmap_to_file, export_weightmap_to_file, get_active_edit_layer, get_edit_layer_heightmap_alpha, get_edit_layer_index, get_edit_layer_names, get_edit_layer_type, get_edit_layer_weightmap_alpha, get_heightmap_data, get_landscape_component_count, get_landscape_resolution, get_landscapes, get_target_layer_info, get_target_layer_info_default_folder, get_target_layer_names, get_weightmap_data, import_heightmap_from_file, import_weightmap_from_file, is_edit_layer_locked, is_edit_layer_visible, move_edit_layer, remove_target_layer, rename_edit_layer, retrieve_target_layer_names_from_material, set_active_edit_layer, set_edit_layer_heightmap_alpha, set_edit_layer_locked, set_edit_layer_visible, set_edit_layer_weightmap_alpha, set_heightmap_data, set_target_layer_info, set_weightmap_data, supports_edit_layer_heightmap_alpha, supports_edit_layer_weightmap_alpha`.
+
+Not verified: whether a level built under (a) gets fixed collision when it is later opened in a rendering form, Nanite, a real-size landscape, and how long a cold shader cache takes on another machine.
