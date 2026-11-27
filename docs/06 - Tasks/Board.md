@@ -10,22 +10,27 @@ Phase: setup is done on the Python side. The direction is landscape first (D-007
 ## Waiting on the owner
 
 1. **The first site.** A natural US landscape with 1 m lidar terrain. Candidates are being researched. The owner picks one.
-2. **The frame-rate target** with collision on. The spec leaves it blank and the perf check needs a limit.
-3. **Build tools, when C++ is wanted** (D-009): update Visual Studio 2022 to 17.14 with the C++ game workload and the Windows 11 SDK 26100. Nothing in the landscape slice needs it.
-4. **Fab sign-in.** The Fab toolset needs the owner signed in, with the license accepted once in the editor's Fab tab, before an agent can search the library.
-5. **A go** for the next lanes: 1a (grid maths), 0b (the Unreal kit MVP) and the asset experiment below.
+2. **A Fab sign-in**, when lane 0b is done: sign in on the editor's Fab tab and accept its license once. Experiment x2 needs it.
+3. **Keep the editor closed** while lane 0b runs. The dev PC runs one Unreal process at a time.
+4. **Build tools, when C++ is wanted** (D-009): Visual Studio 2022 at 17.14 with the C++ game workload and the Windows 11 SDK 26100. Nothing in the landscape slice needs it.
 
 Standing unless the owner objects: "the owner" as the public wording, and the kit living in a folder of this repo.
+
+## In progress (go given 2026-11-27, D-010)
+
+| Lane | What | Unreal | Note |
+|---|---|---|---|
+| 1a | Grid and frame maths as pure, tested functions | no | [[1a grid maths]] |
+| 0b | The Unreal kit on Epic's agent tools: `info`, `run`, `editor`, the mutex, the run record, proven with deliberate failures | yes | [[0b unreal kit]] |
+| x2 | Assets through Fab library search: find, install and inspect a tree, a rock and a ground surface | yes | [[x2 fab assets]]. Starts after 0b |
 
 ## Next, not started (each needs a go)
 
 | Lane | What | Unreal | Blocked by |
 |---|---|---|---|
-| 1a | Grid and frame maths as pure, tested functions | no | nothing |
 | 1b | Fetch modules in parallel: elevation, land cover, canopy, aerial imagery, vectors | no | the first site |
 | 1c | Process, package, validator, golden fixture. Masks are computed from land cover plus terrain rules (slope, height, wetness) | no | 1a, 1b |
 | 1d | Report page where the layers line up. Milestone 1 demo | no | 1c |
-| 0b | Kit MVP on Epic's agent tools: one headless run under agent mode with the mutex and run record, then 5 deliberate failures. Its first check: the project opens | yes | nothing |
 | 0c | MCP: client, three VerifyKit tools, smoke check | yes | 0b |
 | 2 | Milestone 2: the level from the package, with its checks and frames | yes | 0b, 1c |
 
@@ -33,7 +38,6 @@ Standing unless the owner objects: "the owner" as the public wording, and the ki
 
 | Idea | Slot | Decided by |
 |---|---|---|
-| Fab library search over MCP: find one tree, one rock and one ground surface, install them, then read what landed (format, Nanite, size) | assets | the listed files and their mesh settings |
 | A `px4_ulog` reader on a public PX4 log | flight log | the same track checks as the GoPro reader |
 | A `zurich_mav` reader, with the GPS track drawn against the ground truth | flight log | the same track checks |
 | `telemetry-parser` as one reader for GoPro, DJI and Betaflight | flight log | the GoPro sample read both ways, same numbers |

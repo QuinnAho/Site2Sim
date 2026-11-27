@@ -76,6 +76,8 @@ What it moves:
 - **Masks get smarter.** Slope, height and wetness are computed from the terrain in Python and baked into the masks, so the material stays simple. Epic's own survey-data guide does the same: 8 layers, every pixel summing to exactly 255, edges warped with noise ([[Landscape Look]]).
 - **Assets** are found with Fab library search over MCP and installed under `Content/Fab`, outside git (D-008).
 
+**Collision** is not extra work for the environment. The landscape builds its own when the heightmap is imported. Scatter gets it per asset: trunks and rocks on, grass off. It exists because the level is meant to be flown in: crashes, lidar and rangefinder rays, and height above ground all hit collision, not what is drawn.
+
 Urban is harder for reasons the research measured: buildings are boxes without facades, landscape splines cannot be scripted, and GPS in the Zurich sample sits 3.6 m from the ground truth on average.
 
 ## The calls
@@ -170,7 +172,7 @@ The owner's requirement ([[Decision Log]], D-002): a solid verification loop, ge
 | L2 | The level builds headless from the fixture package | a cold run with exit code and result file | yes |
 | L3 | The level matches the package: heights at 100 points, georeference round trip, layer weights, orientation, a collision trace | Python tests inside the editor | yes |
 | L4 | Frames from fixed geographic camera poses, compared with the accepted ones, then shown to the owner | scene capture | yes |
-| L5 | Frame time in play with collision on | perf tools, at milestones | yes |
+| L5 | Frame time in play. Recorded with no limit until the sim slice sets one | perf tools, at milestones | yes |
 | L6 | The packaged build runs. Only once runtime C++ exists | package and smoke | yes |
 
 Rules carried over from DEEP: one PASS or FAIL line, exit code 0 only on pass, zero tests is a fail, a missing report is a fail, crash strings are a fail, timeouts kill the whole process tree. One Unreal process at a time through a real named mutex (DEEP's `main` has none).

@@ -89,3 +89,12 @@ Newest last. A changed decision gets a new entry, and the old one is marked supe
 - **Challenged:** nothing.
 - **Left out on purpose:** doing the Visual Studio update now. Nothing in the landscape slice needs it.
 - **Fallback:** none needed.
+
+## D-010 Go on three lanes, and no frame-rate limit yet
+
+- **Status:** decided by the owner, 2026-11-27.
+- **What was decided:** a go for lane 1a (grid maths), lane 0b (the Unreal kit) and experiment x2 (assets through Fab). The owner asked why collision matters when the work is only an environment.
+- **What it changes:** the frame-rate target is dropped as an open question. Frame time is measured and recorded with no pass or fail limit until the sim slice sets one. Collision stays as it comes: free on the landscape, a per-asset switch on scatter.
+- **Challenged:** nothing.
+- **Left out on purpose:** a perf gate.
+- **Fallback:** none needed.
