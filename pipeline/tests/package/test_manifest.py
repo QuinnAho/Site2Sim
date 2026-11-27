@@ -26,9 +26,10 @@ def test_site_json_fits_its_schema(package):
     m = load(package / "site.json")
     errs = schema_errors(m, SITE_SCHEMA)
     print(list(m), errs)
-    assert m["schema_version"] == "0.3.0"
+    assert m["schema_version"] == "0.4.0"
     # 0.2.0 adds vectors and attribution after layers. every 0.1.0 field keeps its name and place.
-    # 0.3.0 adds ground and trees after classes, only when the package has canopy and imagery
+    # 0.3.0 adds ground and trees after classes, only when the package has canopy and imagery.
+    # 0.4.0 adds references, only when the request names a reference slot
     assert list(m) == ["schema_version", "site_id", "request_sha256", "request", "frame", "layers", "vectors",
                        "attribution", "classes", "provenance", "determinism", "checks"]
     assert errs == []

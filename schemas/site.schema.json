@@ -1,13 +1,13 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "site package manifest (site.json)",
-  "description": "version 0.3.0. adding a field is a minor bump, renaming or removing one is a major bump. 0.2.0 added the optional vectors and attribution blocks, and the optional layer fields bands, classes, derived_from and method. 0.3.0 added the optional ground and trees blocks.",
+  "description": "version 0.4.0. adding a field is a minor bump, renaming or removing one is a major bump. 0.2.0 added the optional vectors and attribution blocks, and the optional layer fields bands, classes, derived_from and method. 0.3.0 added the optional ground and trees blocks. 0.4.0 added the optional references block: data the checks compare with, which the build never reads.",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema_version", "site_id", "request_sha256", "request", "frame", "layers", "classes",
                "provenance", "determinism", "checks"],
   "properties": {
-    "schema_version": {"type": "string", "pattern": "^0\\.[123]\\.[0-9]+$"},
+    "schema_version": {"type": "string", "pattern": "^0\\.[1234]\\.[0-9]+$"},
     "site_id": {"type": "string", "pattern": "^[a-z0-9_]{1,64}$"},
     "request_sha256": {"$ref": "#/$defs/sha256"},
     "request": {

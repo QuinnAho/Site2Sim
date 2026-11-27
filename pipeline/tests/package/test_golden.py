@@ -146,8 +146,8 @@ def test_build_and_manifest_match_the_stored_ones(golden):
 
 
 def test_older_manifests_and_build_files_still_fit(golden):
-    # 0.3.0 and build 0.2.0 only add optional blocks, so a 0.2.0 manifest and a 0.1.0 build file without
-    # them still fit, with every older field in its place
+    # site 0.3.0 and 0.4.0 and build 0.2.0 only add optional blocks, so a 0.2.0 manifest and a 0.1.0
+    # build file without them still fit, with every older field in its place
     from site2sim.package.schema import BUILD_SCHEMA, SITE_SCHEMA, schema_errors
 
     m = load(golden / "site.json")
@@ -157,8 +157,8 @@ def test_older_manifests_and_build_files_still_fit(golden):
     assert list(m)[:9] == old
     assert [c["name"] for c in m["classes"]] == list(NAMES)
     m["schema_version"], m["classes"] = "0.2.0", []
-    for k in ("ground", "trees"):
-        m.pop(k)
+    for k in ("ground", "trees", "references"):
+        m.pop(k, None)
     b = load(golden / "unreal/build.json")
     b["schema_version"] = "0.1.0"
     for k in ("paint_layers", "trees"):
