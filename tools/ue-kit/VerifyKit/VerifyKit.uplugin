@@ -1,0 +1,27 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "0.1",
+	"FriendlyName": "VerifyKit",
+	"Description": "Read-only agent tools for a verification loop: a level summary, ground traces at points and frames from poses. Python only, no modules.",
+	"Category": "Editor",
+	"CanContainContent": true,
+	"IsExperimentalVersion": true,
+	"EnabledByDefault": false,
+	"Installed": false,
+	"Plugins": [
+		{
+			"Name": "PythonScriptPlugin",
+			"Enabled": true,
+			"TargetAllowList": [ "Editor" ]
+		},
+		{
+			"Name": "ToolsetRegistry",
+			"Enabled": true
+		},
+		{
+			"Name": "SceneCaptureToolset",
+			"Enabled": true
+		}
+	]
+}

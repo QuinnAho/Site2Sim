@@ -3,9 +3,12 @@
 
 Standard library only, Windows only. Project facts live in tools/ue-kit.json.
 Verbs: info, run <script.py> [--ue-arg <switch>]... [--env KEY=VALUE]... [--no-progress-sec N],
-editor [--stop].
+editor [--stop], mcp list|describe <toolset>|call <toolset> <tool> [--args <json>] [--expect <text>]...,
+smoke <scenario.json> [--level <path>] [--no-open].
 A run passes only when the exit code is 0, the engine's result file says "ok"
 and the script wrote its own sentinel JSON (path in env UEKIT_SENTINEL).
+An mcp call passes only on a reply with content and no tool error. A smoke passes only
+when every expectation in its scenario holds.
 The last output line is PASS|FAIL uekit <verb> (time) - note, exit 0 only on PASS.
 Epic's agent tools are called from the engine folder, never copied.
 """
@@ -19,6 +22,9 @@ import time
 from ctypes import wintypes
 from datetime import UTC, datetime
 from pathlib import Path
+
+import kitmcp
+import kitsmoke
 
 HERE = Path(__file__).resolve().parent
 MUTEX_NAME = "Local\\uekit-one-unreal-at-a-time"
@@ -284,7 +290,28 @@ def do_editor(args, cfg, engine):
     return f"editor pid {proc.pid} on MCP port {port}"
 
 
-def main():
+def add_mcp_parser(sub):
+    m = sub.add_parser("mcp")
+    acts = m.add_subparsers(dest="action", required=True)
+    acts.add_parser("list")
+    acts.add_parser("describe").add_argument("toolset")
+    c = acts.add_parser("call")
+    c.add_argument("toolset")
+    c.add_argument("tool")
+    c.add_argument("--args", default="", help="the tool's arguments as a JSON object")
+    for p in acts.choices.values():
+        p.add_argument("--port", type=int, help="MCP port, default from the config")
+        p.add_argument("--timeout-sec", type=float)
+        p.add_argument("--expect", action="append", default=[], help="text the reply must hold, repeatable")
+
+
+def run_dir_for(cfg, stamp, verb):
+    d = cfg["root"] / cfg["runs_dir"] / f"{stamp}-uekit-{verb}"
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
+def main(argv=None):
     sys.stdout.reconfigure(errors="replace")
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="verb", required=True)
@@ -299,11 +326,16 @@ def main():
     r.add_argument("--no-progress-sec", type=int, help="watchdog limit for this run, default from the config")
     e = sub.add_parser("editor")
     e.add_argument("--stop", action="store_true")
+    add_mcp_parser(sub)
+    s = sub.add_parser("smoke")
+    s.add_argument("scenario")
+    s.add_argument("--level", help="level to load instead of the scenario's")
+    s.add_argument("--no-open", action="store_true", help="fail rather than open an editor")
     # argparse reads "--ue-arg -Switch" as two options, so glue the value on first
-    argv, it = [], iter(sys.argv[1:])
+    glued, it = [], iter(sys.argv[1:] if argv is None else argv)
     for a in it:
-        argv.append(f"{a}={next(it, '')}" if a == "--ue-arg" else a)
-    args = ap.parse_args(argv)
+        glued.append(f"{a}={next(it, '')}" if a == "--ue-arg" else a)
+    args = ap.parse_args(glued)
 
     t0 = time.monotonic()
     started = datetime.now(UTC)
@@ -321,17 +353,31 @@ def main():
             state = f"unreal running pid {','.join(map(str, running))}" if running else "no unreal running"
             return finish("info", True, t0, started, rec, None, cfg["root"],
                           f"engine {rec['engineVersion']}, project {cfg['uproject_path'].name}, {state}")
-        _mutex = take_mutex()  # noqa: F841 - held until this process exits
-        if args.verb == "run":
-            refuse_if_unreal_running(cfg, engine)
-            run_dir = cfg["root"] / cfg["runs_dir"] / f"{stamp}-uekit-run"
-            run_dir.mkdir(parents=True, exist_ok=True)
-            note = do_run(args, cfg, engine, run_dir, rec)
+        if args.verb == "mcp":
+            # talks to a server that is already up, so it needs no unreal slot
+            run_dir = run_dir_for(cfg, stamp, "mcp")
+            note = kitmcp.do_mcp(args, cfg, engine, run_dir, rec, time.monotonic)
+        elif args.verb == "smoke":
+            run_dir = run_dir_for(cfg, stamp, "smoke")
+            held = []
+
+            def open_editor():
+                held.append(take_mutex())  # the slot is taken only when this smoke starts unreal
+                do_editor(argparse.Namespace(stop=False), cfg, engine)
+
+            note = kitsmoke.do_smoke(args, cfg, engine, run_dir, rec, time.monotonic, open_editor,
+                                     lambda: do_editor(argparse.Namespace(stop=True), cfg, engine))
         else:
-            note = do_editor(args, cfg, engine)
+            _mutex = take_mutex()  # noqa: F841 - held until this process exits
+            if args.verb == "run":
+                refuse_if_unreal_running(cfg, engine)
+                run_dir = run_dir_for(cfg, stamp, "run")
+                note = do_run(args, cfg, engine, run_dir, rec)
+            else:
+                note = do_editor(args, cfg, engine)
         return finish(args.verb, True, t0, started, rec, run_dir, cfg["root"],
                       f"{note} (engine {rec['engineVersion']})")
-    except Refuse as ex:
+    except (Refuse, kitmcp.McpFail) as ex:
         root = cfg["root"] if cfg else HERE.parents[1]
         return finish(args.verb, False, t0, started, rec, run_dir, root, str(ex))
     except (OSError, ValueError, KeyError) as ex:

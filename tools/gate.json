@@ -13,11 +13,19 @@
       "junit": true,
       "min_tests": 1,
       "filter_arg": "-k"
+    },
+    "kit": {
+      "command": "uv run --locked pytest -q -p no:cacheprovider ../tools/ue-kit/tests --junitxml={report}",
+      "timeout_sec": 300,
+      "junit": true,
+      "min_tests": 1,
+      "filter_arg": "-k"
     }
   },
   "verbs": {
     "lint": ["lint"],
     "test": ["test"],
-    "all": ["lint", "test"]
+    "kit": ["kit"],
+    "all": ["lint", "test", "kit"]
   }
 }

@@ -1,9 +1,10 @@
 """make the x3 landscape fixture: a 127 x 127 height png, two weight masks and fixture.json.
 
 run with the pipeline's python, from pipeline/:
-    uv run python ../tools/ue-kit/probes/make_landscape_fixture.py <out>
+    uv run python ../tools/ue-kit/probes/make_landscape_fixture.py <out> [<level>]
 row 0 of every image is the north edge. heights: a 100 m base rising 20 m from south to north,
 plus a 10 m bump centred in the east half, so north and east can be read off the terrain.
+it also writes scenario.json for `uekit.py smoke`: points with the exact ground height under them.
 """
 
 import json
@@ -27,13 +28,44 @@ BUMP_EAST_M, BUMP_NORTH_M = 32.0, 0.0  # centre of the east half
 BUMP_SIGMA_M = 10.0
 LAYERS = ("ProbeWest", "ProbeEast")
 
+# smoke scenario design
+DEFAULT_LEVEL = "/Game/Sites/_probe/x3_b"
+SCENARIO_POINTS = ("nw", "ne", "sw", "se", "c")  # 4 of 5 sit off the centre height, so flat ground fails
+SCENARIO_INSET_M = 0.1  # edge vertices sit on the landscape's border, so step in toward the centre
+HEIGHT_TOL_CM = 5.0
+# looks north from 150 m south and 200 m up, so the whole square is in frame
+POSE = {"name": "south_overview", "location": {"x": 0.0, "y": 15000.0, "z": 20000.0},
+        "rotation": {"pitch": -35.0, "yaw": -90.0, "roll": 0.0}, "fov": 60.0,
+        "mode": "Unlit", "width": 640, "height": 360}
+
+
+def height_at_m(east, north, n, pitch_m):
+    """the fixture surface at any site point; the grid and the smoke scenario both read it."""
+    _, ytop = vertex_xy(n, pitch_m, 0, 0)
+    j = (ytop - north) / pitch_m  # row as a float, 0 at the north edge
+    slope = SLOPE_RISE_M * (n - 1 - j) / (n - 1)
+    r2 = (east - BUMP_EAST_M) ** 2 + (north - BUMP_NORTH_M) ** 2
+    return BASE_M + slope + BUMP_HEIGHT_M * np.exp(-r2 / (2 * BUMP_SIGMA_M**2))
+
 
 def heights_m(n, pitch_m):
     i, j = np.meshgrid(np.arange(n), np.arange(n))  # i column (east), j row (south)
     east, north = vertex_xy(n, pitch_m, i, j)
-    slope = SLOPE_RISE_M * (n - 1 - j) / (n - 1)
-    r2 = (east - BUMP_EAST_M) ** 2 + (north - BUMP_NORTH_M) ** 2
-    return BASE_M + slope + BUMP_HEIGHT_M * np.exp(-r2 / (2 * BUMP_SIGMA_M**2))
+    return height_at_m(east, north, n, pitch_m)
+
+
+def scenario(named, n, pitch_m, level):
+    """points stepped in from their vertex, in engine cm: x east, y south (as landscape_common)."""
+    points = []
+    for key in SCENARIO_POINTS:
+        e, nn = named[key]["east_m"], named[key]["north_m"]
+        e -= SCENARIO_INSET_M * np.sign(e)
+        nn -= SCENARIO_INSET_M * np.sign(nn)
+        # adding 0.0 turns a -0.0 into 0.0
+        points.append({"name": key, "x_cm": round(e * 100, 3) + 0.0, "y_cm": round(-nn * 100, 3) + 0.0,
+                       "z_cm": round(float(height_at_m(e, nn, n, pitch_m)) * 100, 3)})
+    return {"level": level, "points": points, "height_tol_cm": HEIGHT_TOL_CM,
+            "landscape_resolution": n, "poses": [POSE]}
 
 
 def masks(n):
@@ -74,6 +106,9 @@ def main():
                "height_png": "height.png", "layers": {name: f"{name}.png" for name in LAYERS},
                "row0": "north", "named": named}
     (out / "fixture.json").write_text(json.dumps(fixture, indent=2), encoding="utf-8")
+    level = sys.argv[2] if len(sys.argv) > 2 else DEFAULT_LEVEL
+    scn = scenario(named, n, PITCH_M, level)
+    (out / "scenario.json").write_text(json.dumps(scn, indent=2), encoding="utf-8")
     print(f"fixture in {out}: {n} x {n}, z0 {enc.z0_m} m, scale z {enc.scale_z}, "
           f"heights {h.min():.2f}..{h.max():.2f} m")
 

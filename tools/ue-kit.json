@@ -4,5 +4,11 @@
   "run_timeout_sec": 900,
   "no_progress_sec": 300,
   "editor_wait_sec": 300,
-  "mcp_ports": {"editor": 8000, "headless": 8011}
+  "mcp_ports": {"editor": 8000, "headless": 8011},
+  "mcp": {"path": "/mcp", "timeout_sec": 300, "probe_timeout_sec": 5, "print_chars": 4000},
+  "verify_kit": {
+    "toolset": "verify_kit.toolset.VerifyKit",
+    "python_toolset": "editor_toolset.toolsets.python_scripting.PythonScriptingTools"
+  },
+  "smoke": {"min_pixel_spread": 2.0}
 }
