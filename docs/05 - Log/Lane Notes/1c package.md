@@ -1,9 +1,9 @@
 ---
 updated: 2026-11-27
 lane: 1c
-branch: rungs (earlier steps were on package, layers and masks)
-worktree: .wt/rungs
-status: steps 1 to 3 merged on 2026-11-27, step 4 in progress
+branch: none open (the steps were on package, layers, masks and rungs)
+worktree: none open
+status: steps 1 to 4 merged on 2026-11-27. rung V3 waits for labelled points
 ---
 # Lane 1c: process, package, validate
 

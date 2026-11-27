@@ -32,12 +32,12 @@ flowchart TB
 
 | Part | Its job | Built with | State |
 |---|---|---|---|
-| `pipeline` | Request, fetch, process, package | Python, `uv` | Fetch works for seven sources on the first site. Process and validate work for the first layer ([[1b fetch]], [[1c package]]) |
-| Site package | The contract between data and engine | Files plus a JSON Schema | Version 0.1.0 is built for the height layer, with schemas in `schemas/` (D-017) |
+| `pipeline` | Request, fetch, process, package | Python, `uv` | Fetch works for seven sources and one reference on the first site. Process writes every layer, seven ground masks, a tree table and the engine's files ([[1b fetch]], [[1c package]]) |
+| Site package | The contract between data and engine | Files plus a JSON Schema | Built at schema 0.4.0, grown from 0.1.0 by optional fields only, with schemas in `schemas/` (D-017) |
 | `Site2SimBuild` | Package to level | An Unreal content plugin, editor Python | Not built. Its landscape recipe is proven on a fixture ([[x3 landscape probe]]) |
 | `Site2SimRuntime` | Fly it: the drone, its sensors, the flight stack bridge | An Unreal C++ plugin | Parked with the flight side (D-016, [[PX4 with Unreal]]) |
 | `ue-kit` and `VerifyKit` | Run Unreal headless and probe it over MCP. Generic, no project names | Python on Epic's agent tools | `info`, `run`, `editor` built and proven |
-| `validation` | Does the result match the real place | Python checks and one report | The check registry, the report and ten package checks are built, each gating check with an injected fault. The six rungs of [[Validation]] are not built yet |
+| `validation` | Does the result match the real place | Python checks and one report | The check registry, the report with four outcomes, 35 checks with their faults, and rungs V1 and V2 of [[Validation]] are built. Rung V3 waits for labelled points, and V4 to V6 for later stages |
 | Gate and CI | Is the code right | `tools/gate.py`, GitHub Actions | Built and proven |
 
 ## Four contracts that stay stable

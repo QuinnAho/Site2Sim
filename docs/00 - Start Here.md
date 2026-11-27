@@ -10,8 +10,8 @@ This vault is the project's memory. Every session reads this note and [[Board]] 
 | | |
 |---|---|
 | What | One command turns a real site into a georeferenced Unreal 5.9 level. Spec: [[Spec Site2Sim]]. The spec's flight side is parked for now (D-016) |
-| Phase | Stage 1, data in hand, on the first site: Hocking Hills, Ohio (D-016). All seven sources are fetched, and the package exists for its first layer. Order: [[Roadmap]] |
-| Done | Two research passes: [[Research Index]]. The `uv` environment, the gate with CI, the Unreal kit, the frame maths, the flight log slot with its first reader, seven fetch modules ([[1b fetch]]), and the package contract 0.1.0 with its validator ([[1c package]]) |
+| Phase | Stage 1, data in hand, is built on the first site: Hocking Hills, Ohio (D-016). The package holds terrain, layers, ground masks, trees and the engine's files, with 35 checks. Stage 2, the level, waits for the owner's go and the Unreal slot. Order: [[Roadmap]] |
+| Done | Two research passes: [[Research Index]]. The `uv` environment, the gate with CI, the Unreal kit, the frame maths, the flight log slot with its first reader, the fetch modules ([[1b fetch]]), and the site package with its validator and the first two validation rungs ([[1c package]]) |
 | Design | The target: [[Architecture]]. The proof: [[Validation]]. Outside software: [[Third Party]] |
 | Latest report | [[2026-11-27 Night Loop]]: what to look at after the night on loop |
 | Example data | Two public flights in `data/` (not in git): `data/README.md` |

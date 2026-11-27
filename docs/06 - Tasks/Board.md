@@ -26,7 +26,6 @@ Standing unless the owner objects: "the owner" as the public wording, and the ki
 
 | Lane | What | Unreal | Note |
 |---|---|---|---|
-| 1c | Package, step 4: rungs V1 and V2 of the validation ladder, with a second elevation source as the reference. Steps 1 to 3 are merged: every layer on the site grid, seven ground masks, a tree table of 47,870 trees, the engine's files, 28 checks, schema 0.3.0 | no | [[1c package]] |
 | 1d | The report page: one page that stacks every layer of a package, with the checks and the sources beside the map. It stays on its branch until the owner has opened it | no | [[1d report page]] |
 | 0c | MCP: the client verb, the VerifyKit plugin with three tools, a smoke check. The offline half is built and green on branch `mcp`, not merged. Its editor checks have not run: they wait for the Unreal slot | yes | [[0c mcp tools]] |
 | x2 | Assets through Fab library search: find, install and inspect a tree, a rock and a ground surface. Parked on the sign-in and the Unreal slot | yes | [[x2 fab assets]] |
@@ -74,9 +73,13 @@ Not dropped. They come back when the owner reopens the flight side.
 - Every Python name in the material, grass, water and PVE notes is inferred from its C++ name.
 - Each fetch module's terms were read by its builder and are in its record ([[Third Party]]). No terms page was found for LANDFIRE: its product metadata says no constraints. The Fab license text that could be read says nothing on machine learning (D-008).
 - Not verified in the fetched data: the canopy map's no-data value and image dates, what the forest type map's value 0 means, and whether the imagery service resampled.
+- Lane 1c is merged through step 4: the package, 35 checks, and rungs V1 and V2 of the ladder. On the real site 31 checks pass, one is over its starting value without gating (roads sit 1.6 m west of the imagery), and three say "no result" because their match is too weak to trust.
+- Rung V1 is proven by four faults and does not gate. It had 46 open cells to compare here, and a site with no open ground gives it no result.
+- No registration check gates yet. Two faults, a layer moved by 3 cells and vectors rotated by 2 degrees, are listed as not caught at gating strength. Tests show the measures move under them.
+- Two checks, the ground shares and the tree stand, only print numbers. They compare nothing and still count as passed.
 - The masks and the tree table are unmeasured: there are no labelled points and no lidar canopy yet, so the checks prove they are well formed, not that they are right.
 - A third of the tree table is trees the canopy map really shows. Two thirds are filled in, marked as such.
-- The canopy layer sits about 2 m south of the imagery, by a weak match (0.629 against 0.625 with no shift). That is over the 1.5-cell starting value of rung V2 and does not gate. The cause is not known: the datum step, the canopy model's own placement, or both. Streams against the terrain's low lines is the next measure.
+- The canopy against the imagery gives no result: its best match, 2 m south, is too weak to trust (0.629 against 0.625 with no shift). So how well the canopy map registers is still unknown.
 - All seven source windows for the first site are on disk ([[1b fetch]]). The square holds 107 m of relief, a slot gorge, a valley and a lake. It is a busy park, not empty: 41 buildings, about 33 km of roads and trails, a campground.
 - The mapped streams and the lake outline come from the older national hydrography lines and sit tens of metres off the lidar terrain in places.
 - The Overture release is pinned at 2026-11-18.0 in the fetch tuning. Its files are public for about 60 days, and the schema breaks on 2026-12-16, so the pin needs a new look before mid January 2027.

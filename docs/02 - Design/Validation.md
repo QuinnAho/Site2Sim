@@ -1,6 +1,6 @@
 ---
 updated: 2026-11-27
-status: proposed on the night loop (D-015). every threshold is a starting value until it is measured
+status: proposed on the night loop (D-015). every threshold is a starting value until it is measured. built so far: the registry, the report, rungs V1 and V2 ([[1c package]])
 ---
 # Validation
 
@@ -41,7 +41,7 @@ What each rung can honestly claim:
 - **V1 runs on open ground.** The free global model includes the treetops, so forest cells would show a false bias.
 - **V4 is a real validation in the US.** The canopy map the build uses is a model's estimate from imagery, and lidar canopy is measured. They are independent.
 - **V5 and V6 need a real flight over the built site.** The public example flights are not over the candidate sites. The owner's own flights are the real validation data, and they stay out of this public repo.
-- **Under 30 matched keypoints is "no result", never zero error.** Renders and photos match badly on sky and grass.
+- **Under 30 matched keypoints is "no result", never zero error.** Renders and photos match badly on sky and grass. The same rule is built into every check: one that ran and could not measure reports "no result", which is not a pass, not a fail, and never gates.
 - **V5 lights the render for the frame's own time.** The sun direction comes from the frame's UTC time and the site's position, with exposure fixed, so shadows fall the same way ([[Sun Sky and Weather]]). Colour is still not comparable: a real camera has its own tone curve and white balance.
 
 ## A check's life
@@ -117,7 +117,7 @@ Reusable in any Unreal project: the check registry with the four stages, the rep
 
 | With stage | Built |
 |---|---|
-| 1, data in hand | The report format, the check registry, V1, V2 between layers, V3, and their faults. All without Unreal |
+| 1, data in hand | The report format, the check registry, V1, V2 between layers, V3, and their faults. All without Unreal. Built on 2026-11-27 except V3, which waits for labelled points. Nothing from the ladder gates yet |
 | 2, base world | The L3 read-back, V2 on a top-down render, frames from poses |
 | 3, living world | V4, then V5 once real frames of a built site exist |
 | F, fly (parked, D-016) | V6 |
