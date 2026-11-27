@@ -113,8 +113,7 @@ def run_steps(cfg, args, project, run_dir, state):
         step = cfg["steps"][name]
         log_path = run_dir / f"{name}.log"
         report = run_dir / f"{name}.junit.xml"
-        cmd = step["command"].replace("{report}", report.as_posix())
-        argv = shlex.split(cmd)
+        argv = [a.replace("{report}", report.as_posix()) for a in shlex.split(step["command"])]
         if args.flt and step.get("filter_arg"):
             argv += [step["filter_arg"], args.flt]
         timeout = args.timeout_sec or step.get("timeout_sec", 600)
@@ -156,8 +155,9 @@ def run_steps(cfg, args, project, run_dir, state):
 
 
 def main():
+    sys.stdout.reconfigure(errors="replace")
     here = Path(__file__).resolve().parent
-    ap = argparse.ArgumentParser(description="project gate")
+    ap =argparse.ArgumentParser(description="project gate")
     ap.add_argument("verb", nargs="?", default="all")
     ap.add_argument("--filter", dest="flt", help="test filter, passed as the step's filter_arg")
     ap.add_argument("--timeout-sec", type=int, help="override every step timeout")

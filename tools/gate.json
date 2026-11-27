@@ -4,7 +4,7 @@
   "crash_strings": ["Fatal Python error", "Segmentation fault", "Access violation"],
   "steps": {
     "lint": {
-      "command": "uv run --locked ruff check .",
+      "command": "uv run --locked ruff check . ../tools",
       "timeout_sec": 120
     },
     "test": {
