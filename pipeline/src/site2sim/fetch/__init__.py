@@ -24,6 +24,7 @@ if TYPE_CHECKING:
 
 # slot -> module name -> python module (imported on demand)
 MODULES = {
+    "canopy": {"meta_chm_v2": "site2sim.fetch.meta_chm_v2"},
     "elevation": {"usgs_3dep": "site2sim.fetch.usgs_3dep"},
 }
 

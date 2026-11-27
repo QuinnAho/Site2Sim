@@ -16,7 +16,14 @@ from rasterio.transform import Affine
 from rasterio.windows import Window
 
 from site2sim.fetch import FetchError
-from site2sim.fetch.tuning import EDGE_POINTS, GRID_TOLERANCE_PX, OUT_BLOCK, OUT_COMPRESS, OUT_PREDICTOR
+from site2sim.fetch.tuning import (
+    EDGE_POINTS,
+    GRID_TOLERANCE_PX,
+    OUT_BLOCK,
+    OUT_COMPRESS,
+    OUT_PREDICTOR,
+    OUT_PREDICTOR_INT,
+)
 from site2sim.frames.site_frame import SiteFrame
 from site2sim.request import square_ring
 
@@ -83,7 +90,7 @@ def overlap(win: PixelWindow, offset: tuple[int, int], shape: tuple[int, int]):
 
 @dataclass
 class WindowRead:
-    data: np.ndarray  # float32, empty cells set to nodata
+    data: np.ndarray  # the source's own number type, empty cells set to nodata (0 if it has none)
     empty: np.ndarray  # bool, true where no tile gave a value
     crs: rasterio.crs.CRS
     transform: Affine  # of the window
@@ -116,11 +123,16 @@ def read_window(paths: list[str], frame: SiteFrame, half_m: float) -> WindowRead
                 raise FetchError(f"tiles are in different projections ({ref.crs} and {ds.crs}), no mosaic")
             if ds.nodata != ref.nodata:
                 raise FetchError(f"tiles have different nodata values ({ref.nodata} and {ds.nodata})")
+            if ds.dtypes[0] != ref.dtypes[0]:
+                raise FetchError(f"tiles have different number types ({ref.dtypes[0]} and {ds.dtypes[0]})")
         win = pixel_window(ref.transform, native_bounds(frame, half_m, ref.crs))
         offsets = [grid_offset(ref.transform, ds.transform) for ds in dsets]
 
-        fill = ref.nodata if ref.nodata is not None else np.nan
-        data = np.full((win.height, win.width), fill, dtype=np.float32)
+        dtype = np.dtype(ref.dtypes[0])
+        is_float = dtype.kind == "f"
+        # the empty mask says what is missing, the fill only has to be a valid number of the type
+        fill = ref.nodata if ref.nodata is not None else (np.nan if is_float else 0)
+        data = np.full((win.height, win.width), fill, dtype=dtype)
         empty = np.ones((win.height, win.width), dtype=bool)
         block_bytes = 0
         for ds, off in zip(dsets, offsets, strict=True):
@@ -130,7 +142,9 @@ def read_window(paths: list[str], frame: SiteFrame, half_m: float) -> WindowRead
             src, dst = hit
             block_bytes += _block_bytes(ds, src)
             vals = ds.read(1, window=src, masked=True)
-            good = ~np.ma.getmaskarray(vals) & np.isfinite(vals.filled(np.nan))
+            good = ~np.ma.getmaskarray(vals)
+            if is_float:
+                good &= np.isfinite(vals.data)
             take = good & empty[dst]
             data[dst][take] = vals.data[take]
             empty[dst][take] = False
@@ -149,8 +163,10 @@ def read_window(paths: list[str], frame: SiteFrame, half_m: float) -> WindowRead
 
 
 def write_geotiff(path: Path, w: WindowRead) -> None:
-    """one band float32 in the source's projection and grid, nodata kept, deflate, tiled."""
+    """one band in the source's number type, projection and grid, nodata kept, deflate, tiled."""
     h, wd = w.data.shape
+    # the float predictor only suits floats, whole numbers take the horizontal one
+    predictor = OUT_PREDICTOR if w.data.dtype.kind == "f" else OUT_PREDICTOR_INT
     with rasterio.open(
         path,
         "w",
@@ -158,12 +174,12 @@ def write_geotiff(path: Path, w: WindowRead) -> None:
         width=wd,
         height=h,
         count=1,
-        dtype="float32",
+        dtype=w.data.dtype.name,
         crs=w.crs,
         transform=w.transform,
         nodata=w.nodata,
         compress=OUT_COMPRESS,
-        predictor=OUT_PREDICTOR,
+        predictor=predictor,
         tiled=True,
         blockxsize=OUT_BLOCK,
         blockysize=OUT_BLOCK,
