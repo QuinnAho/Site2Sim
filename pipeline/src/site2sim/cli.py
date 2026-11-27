@@ -1,4 +1,4 @@
-"""python -m site2sim <verb> ...: the pipeline's command line. one verb so far, fetch."""
+"""python -m site2sim <verb> ...: the pipeline's command line. the verbs are an interface."""
 
 from __future__ import annotations
 
@@ -8,6 +8,7 @@ import time
 from pathlib import Path
 
 from site2sim.fetch import FetchError, run_slot
+from site2sim.process import ProcessError, run_process
 from site2sim.request import RequestError, load_request
 
 
@@ -39,14 +40,39 @@ def cmd_fetch(a) -> int:
     return 1 if failed else 0
 
 
+def cmd_process(a) -> int:
+    try:
+        req = load_request(a.request)
+    except RequestError as e:
+        print(f"FAIL request: {e}")
+        return 2
+    t0 = time.perf_counter()
+    try:
+        site, layers = run_process(req)
+    except ProcessError as e:
+        print(f"FAIL process: {e}")
+        return 1
+    seconds = time.perf_counter() - t0
+    for lay in layers:
+        d = lay.layer.data
+        print(
+            f"ok   layer {lay.rule.layer}: {d.shape[1]} x {d.shape[0]}, {float(d.min()):.2f} .. "
+            f"{float(d.max()):.2f} {lay.rule.units}, sha256 {lay.sha256[:12]}, data {lay.data_sha256[:12]}"
+        )
+    print(f"ok   process: {req.site_id}, {seconds:.1f} s -> {site}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="site2sim")
     sub = ap.add_subparsers(dest="verb", required=True)
     f = sub.add_parser("fetch", help="bring each slot's source window into sites/<id>/raw/")
     f.add_argument("request", type=Path)
     f.add_argument("--slot", help="fetch only this slot")
+    p = sub.add_parser("process", help="build the site package beside sites/<id>/raw/")
+    p.add_argument("request", type=Path)
     a = ap.parse_args(argv)
-    return cmd_fetch(a)
+    return {"fetch": cmd_fetch, "process": cmd_process}[a.verb](a)
 
 
 if __name__ == "__main__":

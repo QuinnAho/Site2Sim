@@ -5,6 +5,7 @@ description = "Site2Sim pipeline: turns a real-world site into a simulation-read
 requires-python = ">=3.12,<3.14"
 dependencies = [
     "imageio-ffmpeg>=0.5",
+    "jsonschema>=4.26.0",
     "numpy>=2.1",
     "overturemaps>=2.1.1",
     "pillow>=11.0",
