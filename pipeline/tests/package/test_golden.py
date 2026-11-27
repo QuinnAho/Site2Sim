@@ -24,7 +24,7 @@ OUTPUTS = [
     *[f"layers/{lid}.tif" for lid in FLOAT_LAYERS + CODE_LAYERS],
     "layers/biome.classes.json", "layers/forest_type.classes.json",
     "layers/vectors/flowlines.parquet", "layers/vectors/waterbodies.parquet",
-    "unreal/height.png", "unreal/build.json", "ATTRIBUTION.md", "site.json",
+    "unreal/height.png", "unreal/build.json", "unreal/checkpoints.json", "ATTRIBUTION.md", "site.json",
     *[f"layers/surface_{n}.tif" for n in NAMES], "layers/surface_class.tif",
     *[f"unreal/layer_{n}.png" for n in NAMES], "layers/trees.parquet", "unreal/trees.csv",
 ]
@@ -146,7 +146,7 @@ def test_build_and_manifest_match_the_stored_ones(golden):
 
 
 def test_older_manifests_and_build_files_still_fit(golden):
-    # site 0.3.0 and 0.4.0 and build 0.2.0 only add optional blocks, so a 0.2.0 manifest and a 0.1.0
+    # site 0.3.0 and 0.4.0 and build 0.2.0 and 0.3.0 only add optional blocks, so a 0.2.0 manifest and a 0.1.0
     # build file without them still fit, with every older field in its place
     from site2sim.package.schema import BUILD_SCHEMA, SITE_SCHEMA, schema_errors
 
@@ -161,7 +161,7 @@ def test_older_manifests_and_build_files_still_fit(golden):
         m.pop(k, None)
     b = load(golden / "unreal/build.json")
     b["schema_version"] = "0.1.0"
-    for k in ("paint_layers", "trees"):
+    for k in ("paint_layers", "trees", "checkpoints"):
         b.pop(k)
     errs = schema_errors(m, SITE_SCHEMA) + schema_errors(b, BUILD_SCHEMA)
     print(errs)
@@ -216,3 +216,10 @@ def test_rerun_is_bit_identical(tmp_path):
     for rel in OUTPUTS:
         print(rel, first[rel][:12], again[rel][:12], fresh[rel][:12])
     assert first == again == fresh
+
+
+def test_checkpoints_match_the_stored_ones(golden):
+    got, want = load(golden / "unreal/checkpoints.json"), load(EXPECTED / "unreal/checkpoints.json")
+    d = diff_fields(want, got, T.GOLDEN_FIELD_REL_TOL)
+    print("heights", len(got["heights"]), "weights", len(got["weights"]), d[:3])
+    assert d == []

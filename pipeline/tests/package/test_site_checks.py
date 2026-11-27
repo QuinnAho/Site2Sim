@@ -54,6 +54,8 @@ def test_the_ids_of_steps_1_to_4(results):
         "registration.water_terrain", "registration.roads_imagery", "registration.streams_terrain",
         # step 4, a package holds what its request named
         "layers.complete",
+        # lane 2a, the points the built level is read back at
+        "unreal.checkpoints",
     ]
 
 

@@ -53,6 +53,8 @@ def rehash(folder: Path) -> None:
         p["sha256"] = file_sha256(folder / p["file"])
     if "trees" in b:
         b["trees"]["sha256"] = file_sha256(folder / b["trees"]["file"])
+    if "checkpoints" in b:
+        b["checkpoints"]["sha256"] = file_sha256(folder / b["checkpoints"]["file"])
     write_json(folder / BUILD_JSON, b)
     m = read_json(folder / MANIFEST)
     for lay in m["layers"]:
@@ -452,6 +454,18 @@ def geoid_left_out(folder: Path) -> None:
     _change_raw_elevation(folder, lambda d: d + n["geoid_m"])
 
 
+def checkpoint_height_off(folder: Path) -> None:
+    # one checkpoint 3 height steps high, as a z worked out from the float layer instead of the image gives
+    folder = Path(folder)
+    b = read_json(folder / BUILD_JSON)
+    step = b["scale_cm"]["z"] / b["height_encoding"]["steps_per_scale"]
+
+    def lift(d):
+        d["heights"][0]["z_cm"] += 3 * step
+    _edit_json(folder, b["checkpoints"]["file"], lift)
+    rehash(folder)
+
+
 def layer_dropped(folder: Path) -> None:
     # a writer that forgot a whole layer: the file and every manifest line that names it are gone, so the
     # package agrees with itself and only the request says what is missing
@@ -516,6 +530,8 @@ FAULTS = [
           trees_csv_north_as_y),
     Fault("tree_species_reshuffled", "species not drawn from the seed", ("trees.seeded",),
           tree_species_reshuffled),
+    Fault("checkpoint_height_off", "a checkpoint height that is not the image's", ("unreal.checkpoints",),
+          checkpoint_height_off),
     Fault("layer_dropped", "a whole layer the request names left out of the package", ("layers.complete",),
           layer_dropped),
     Fault("heights_up_5m", "a wrong vertical reference", ("terrain.v1_bias",), heights_up_5m, "open_ground"),

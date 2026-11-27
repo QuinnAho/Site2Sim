@@ -1,0 +1,1401 @@
+{
+  "schema_version": "0.1.0",
+  "site_id": "hocking_hills_gorge",
+  "engine_axes": "X east, Y south, Z up, centimetres",
+  "rule": "vertices inside a border margin: the highest, the lowest, the steepest kept apart, per paint layer the vertex nearest the middle of where it is strongest plus seeded picks there, then seeded picks anywhere. weight points: each layer's middle, seeded blends, then seeded picks anywhere",
+  "seed": 1,
+  "height_step_cm": 0.15625,
+  "paint_layers": [
+    "forest_floor",
+    "grass",
+    "bare_soil",
+    "rock",
+    "gravel",
+    "asphalt",
+    "water_bed"
+  ],
+  "heights": [
+    {
+      "name": "high",
+      "col": 2,
+      "row": 2,
+      "x_cm": -6100.0,
+      "y_cm": -6100.0,
+      "z_cm": 29660.50308227539,
+      "value": 56590,
+      "why": "highest vertex"
+    },
+    {
+      "name": "low",
+      "col": 120,
+      "row": 121,
+      "x_cm": 5700.0,
+      "y_cm": 5800.0,
+      "z_cm": 22193.47183227539,
+      "value": 8801,
+      "why": "lowest vertex"
+    },
+    {
+      "name": "steep_001",
+      "col": 108,
+      "row": 86,
+      "x_cm": 4500.0,
+      "y_cm": 2300.0,
+      "z_cm": 25012.69058227539,
+      "value": 26844,
+      "why": "among the steepest ground"
+    },
+    {
+      "name": "steep_002",
+      "col": 24,
+      "row": 113,
+      "x_cm": -3900.0,
+      "y_cm": 5000.0,
+      "z_cm": 25880.97183227539,
+      "value": 32401,
+      "why": "among the steepest ground"
+    },
+    {
+      "name": "steep_003",
+      "col": 124,
+      "row": 43,
+      "x_cm": 6100.0,
+      "y_cm": -2000.0,
+      "z_cm": 25607.06558227539,
+      "value": 30648,
+      "why": "among the steepest ground"
+    },
+    {
+      "name": "steep_004",
+      "col": 54,
+      "row": 102,
+      "x_cm": -900.0,
+      "y_cm": 3900.0,
+      "z_cm": 25376.28433227539,
+      "value": 29171,
+      "why": "among the steepest ground"
+    },
+    {
+      "name": "steep_005",
+      "col": 81,
+      "row": 88,
+      "x_cm": 1800.0,
+      "y_cm": 2500.0,
+      "z_cm": 25496.59683227539,
+      "value": 29941,
+      "why": "among the steepest ground"
+    },
+    {
+      "name": "steep_006",
+      "col": 99,
+      "row": 85,
+      "x_cm": 3600.0,
+      "y_cm": 2200.0,
+      "z_cm": 25434.72183227539,
+      "value": 29545,
+      "why": "among the steepest ground"
+    },
+    {
+      "name": "steep_007",
+      "col": 70,
+      "row": 91,
+      "x_cm": 700.0,
+      "y_cm": 2800.0,
+      "z_cm": 25528.62808227539,
+      "value": 30146,
+      "why": "among the steepest ground"
+    },
+    {
+      "name": "steep_008",
+      "col": 38,
+      "row": 107,
+      "x_cm": -2500.0,
+      "y_cm": 4400.0,
+      "z_cm": 25943.15933227539,
+      "value": 32799,
+      "why": "among the steepest ground"
+    },
+    {
+      "name": "steep_009",
+      "col": 116,
+      "row": 44,
+      "x_cm": 5300.0,
+      "y_cm": -1900.0,
+      "z_cm": 26004.25308227539,
+      "value": 33190,
+      "why": "among the steepest ground"
+    },
+    {
+      "name": "steep_010",
+      "col": 106,
+      "row": 52,
+      "x_cm": 4300.0,
+      "y_cm": -1100.0,
+      "z_cm": 25905.50308227539,
+      "value": 32558,
+      "why": "among the steepest ground"
+    },
+    {
+      "name": "steep_011",
+      "col": 91,
+      "row": 87,
+      "x_cm": 2800.0,
+      "y_cm": 2400.0,
+      "z_cm": 25924.25308227539,
+      "value": 32678,
+      "why": "among the steepest ground"
+    },
+    {
+      "name": "steep_012",
+      "col": 62,
+      "row": 95,
+      "x_cm": -100.0,
+      "y_cm": 3200.0,
+      "z_cm": 26040.03433227539,
+      "value": 33419,
+      "why": "among the steepest ground"
+    },
+    {
+      "name": "forest_floor_middle",
+      "col": 62,
+      "row": 61,
+      "x_cm": -100.0,
+      "y_cm": -200.0,
+      "z_cm": 27594.09683227539,
+      "value": 43365,
+      "why": "middle of where forest_floor is strongest"
+    },
+    {
+      "name": "forest_floor_002",
+      "col": 123,
+      "row": 5,
+      "x_cm": 6000.0,
+      "y_cm": -5800.0,
+      "z_cm": 26820.81558227539,
+      "value": 38416,
+      "why": "forest_floor is strongest"
+    },
+    {
+      "name": "forest_floor_003",
+      "col": 20,
+      "row": 57,
+      "x_cm": -4300.0,
+      "y_cm": -600.0,
+      "z_cm": 28369.87808227539,
+      "value": 48330,
+      "why": "forest_floor is strongest"
+    },
+    {
+      "name": "forest_floor_004",
+      "col": 97,
+      "row": 61,
+      "x_cm": 3400.0,
+      "y_cm": -200.0,
+      "z_cm": 26508.62808227539,
+      "value": 36418,
+      "why": "forest_floor is strongest"
+    },
+    {
+      "name": "forest_floor_005",
+      "col": 37,
+      "row": 93,
+      "x_cm": -2600.0,
+      "y_cm": 3000.0,
+      "z_cm": 26962.37808227539,
+      "value": 39322,
+      "why": "forest_floor is strongest"
+    },
+    {
+      "name": "forest_floor_006",
+      "col": 84,
+      "row": 118,
+      "x_cm": 2100.0,
+      "y_cm": 5500.0,
+      "z_cm": 23134.40933227539,
+      "value": 14823,
+      "why": "forest_floor is strongest"
+    },
+    {
+      "name": "rock_middle",
+      "col": 74,
+      "row": 89,
+      "x_cm": 1100.0,
+      "y_cm": 2600.0,
+      "z_cm": 25218.00308227539,
+      "value": 28158,
+      "why": "middle of where rock is strongest"
+    },
+    {
+      "name": "rock_002",
+      "col": 101,
+      "row": 83,
+      "x_cm": 3800.0,
+      "y_cm": 2000.0,
+      "z_cm": 26373.31558227539,
+      "value": 35552,
+      "why": "rock is strongest"
+    },
+    {
+      "name": "rock_003",
+      "col": 74,
+      "row": 85,
+      "x_cm": 1100.0,
+      "y_cm": 2200.0,
+      "z_cm": 26462.22183227539,
+      "value": 36121,
+      "why": "rock is strongest"
+    },
+    {
+      "name": "rock_004",
+      "col": 108,
+      "row": 87,
+      "x_cm": 4500.0,
+      "y_cm": 2400.0,
+      "z_cm": 24261.59683227539,
+      "value": 22037,
+      "why": "rock is strongest"
+    },
+    {
+      "name": "rock_005",
+      "col": 26,
+      "row": 111,
+      "x_cm": -3700.0,
+      "y_cm": 4800.0,
+      "z_cm": 26534.25308227539,
+      "value": 36582,
+      "why": "rock is strongest"
+    },
+    {
+      "name": "rock_006",
+      "col": 79,
+      "row": 114,
+      "x_cm": 1600.0,
+      "y_cm": 5100.0,
+      "z_cm": 23635.97183227539,
+      "value": 18033,
+      "why": "rock is strongest"
+    },
+    {
+      "name": "any_001",
+      "col": 55,
+      "row": 4,
+      "x_cm": -800.0,
+      "y_cm": -5900.0,
+      "z_cm": 28791.44058227539,
+      "value": 51028,
+      "why": "seeded pick anywhere"
+    },
+    {
+      "name": "any_002",
+      "col": 48,
+      "row": 5,
+      "x_cm": -1500.0,
+      "y_cm": -5800.0,
+      "z_cm": 28956.59683227539,
+      "value": 52085,
+      "why": "seeded pick anywhere"
+    },
+    {
+      "name": "any_003",
+      "col": 109,
+      "row": 6,
+      "x_cm": 4600.0,
+      "y_cm": -5700.0,
+      "z_cm": 27200.19058227539,
+      "value": 40844,
+      "why": "seeded pick anywhere"
+    },
+    {
+      "name": "any_004",
+      "col": 76,
+      "row": 9,
+      "x_cm": 1300.0,
+      "y_cm": -5400.0,
+      "z_cm": 28218.62808227539,
+      "value": 47362,
+      "why": "seeded pick anywhere"
+    },
+    {
+      "name": "any_005",
+      "col": 83,
+      "row": 9,
+      "x_cm": 2000.0,
+      "y_cm": -5400.0,
+      "z_cm": 28006.59683227539,
+      "value": 46005,
+      "why": "seeded pick anywhere"
+    },
+    {
+      "name": "any_006",
+      "col": 62,
+      "row": 12,
+      "x_cm": -100.0,
+      "y_cm": -5100.0,
+      "z_cm": 28530.19058227539,
+      "value": 49356,
+      "why": "seeded pick anywhere"
+    },
+    {
+      "name": "any_007",
+      "col": 38,
+      "row": 13,
+      "x_cm": -2500.0,
+      "y_cm": -5000.0,
+      "z_cm": 29068.78433227539,
+      "value": 52803,
+      "why": "seeded pick anywhere"
+    },
+    {
+      "name": "any_008",
+      "col": 28,
+      "row": 16,
+      "x_cm": -3500.0,
+      "y_cm": -4700.0,
+      "z_cm": 29250.97183227539,
+      "value": 53969,
+      "why": "seeded pick anywhere"
+    },
+    {
+      "name": "any_009",
+      "col": 42,
+      "row": 16,
+      "x_cm": -2100.0,
+      "y_cm": -4700.0,
+      "z_cm": 28879.25308227539,
+      "value": 51590,
+      "why": "seeded pick anywhere"
+    },
+    {
+      "name": "any_010",
+      "col": 22,
+      "row": 17,
+      "x_cm": -4100.0,
+      "y_cm": -4600.0,
+      "z_cm": 29335.81558227539,
+      "value": 54512,
+      "why": "seeded pick anywhere"
+    },
+    {
+      "name": "any_011",
+      "col": 30,
+      "row": 17,
+      "x_cm": -3300.0,
+      "y_cm": -4600.0,
+      "z_cm": 29208.31558227539,
+      "value": 53696,
+      "why": "seeded pick anywhere"
+    },
+    {
+      "name": "any_012",
+      "col": 52,
+      "row": 18,
+      "x_cm": -1100.0,
+      "y_cm": -4500.0,
+      "z_cm": 28642.37808227539,
+      "value": 50074,
+      "why": "seeded pick anywhere"
+    },
+    {
+      "name": "any_013",
+      "col": 87,
+      "row": 21,
+      "x_cm": 2400.0,
+      "y_cm": -4200.0,
+      "z_cm": 27700.97183227539,
+      "value": 44049,
+      "why": "seeded pick anywhere"
+    },
+    {
+      "name": "any_014",
+      "col": 113,
+      "row": 26,
+      "x_cm": 5000.0,
+      "y_cm": -3700.0,
+      "z_cm": 26873.15933227539,
+      "value": 38751,
+      "why": "seeded pick anywhere"
+    },
+    {
+      "name": "any_015",
+      "col": 49,
+      "row": 28,
+      "x_cm": -1400.0,
+      "y_cm": -3500.0,
+      "z_cm": 28559.56558227539,
+      "value": 49544,
+      "why": "seeded pick anywhere"
+    },
+    {
+      "name": "any_016",
+      "col": 118,
+      "row": 33,
+      "x_cm": 5500.0,
+      "y_cm": -3000.0,
+      "z_cm": 26767.22183227539,
+      "value": 38073,
+      "why": "seeded pick anywhere"
+    },
+    {
+      "name": "any_017",
+      "col": 16,
+      "row": 34,
+      "x_cm": -4700.0,
+      "y_cm": -2900.0,
+      "z_cm": 29003.00308227539,
+      "value": 52382,
+      "why": "seeded pick anywhere"
+    },
+    {
+      "name": "any_018",
+      "col": 116,
+      "row": 35,
+      "x_cm": 5300.0,
+      "y_cm": -2800.0,
+      "z_cm": 26779.40933227539,
+      "value": 38151,
+      "why": "seeded pick anywhere"
+    },
+    {
+      "name": "any_019",
+      "col": 43,
+      "row": 36,
+      "x_cm": -2000.0,
+      "y_cm": -2700.0,
+      "z_cm": 28546.75308227539,
+      "value": 49462,
+      "why": "seeded pick anywhere"
+    },
+    {
+      "name": "any_020",
+      "col": 114,
+      "row": 37,
+      "x_cm": 5100.0,
+      "y_cm": -2600.0,
+      "z_cm": 26773.15933227539,
+      "value": 38111,
+      "why": "seeded pick anywhere"
+    },
+    {
+      "name": "any_021",
+      "col": 115,
+      "row": 37,
+      "x_cm": 5200.0,
+      "y_cm": -2600.0,
+      "z_cm": 26768.47183227539,
+      "value": 38081,
+      "why": "seeded pick anywhere"
+    },
+    {
+      "name": "any_022",
+      "col": 13,
+      "row": 39,
+      "x_cm": -5000.0,
+      "y_cm": -2400.0,
+      "z_cm": 28899.72183227539,
+      "value": 51721,
+      "why": "seeded pick anywhere"
+    },
+    {
+      "name": "any_023",
+      "col": 68,
+      "row": 41,
+      "x_cm": 500.0,
+      "y_cm": -2200.0,
+      "z_cm": 27836.28433227539,
+      "value": 44915,
+      "why": "seeded pick anywhere"
+    },
+    {
+      "name": "any_024",
+      "col": 42,
+      "row": 42,
+      "x_cm": -2100.0,
+      "y_cm": -2100.0,
+      "z_cm": 28455.65933227539,
+      "value": 48879,
+      "why": "seeded pick anywhere"
+    },
+    {
+      "name": "any_025",
+      "col": 43,
+      "row": 44,
+      "x_cm": -2000.0,
+      "y_cm": -1900.0,
+      "z_cm": 28394.72183227539,
+      "value": 48489,
+      "why": "seeded pick anywhere"
+    },
+    {
+      "name": "any_026",
+      "col": 65,
+      "row": 46,
+      "x_cm": 200.0,
+      "y_cm": -1700.0,
+      "z_cm": 27849.25308227539,
+      "value": 44998,
+      "why": "seeded pick anywhere"
+    },
+    {
+      "name": "any_027",
+      "col": 25,
+      "row": 47,
+      "x_cm": -3800.0,
+      "y_cm": -1600.0,
+      "z_cm": 28587.22183227539,
+      "value": 49721,
+      "why": "seeded pick anywhere"
+    },
+    {
+      "name": "any_028",
+      "col": 115,
+      "row": 48,
+      "x_cm": 5200.0,
+      "y_cm": -1500.0,
+      "z_cm": 24930.34683227539,
+      "value": 26317,
+      "why": "seeded pick anywhere"
+    },
+    {
+      "name": "any_029",
+      "col": 44,
+      "row": 51,
+      "x_cm": -1900.0,
+      "y_cm": -1200.0,
+      "z_cm": 28191.75308227539,
+      "value": 47190,
+      "why": "seeded pick anywhere"
+    },
+    {
+      "name": "any_030",
+      "col": 81,
+      "row": 53,
+      "x_cm": 1800.0,
+      "y_cm": -1000.0,
+      "z_cm": 27150.19058227539,
+      "value": 40524,
+      "why": "seeded pick anywhere"
+    },
+    {
+      "name": "any_031",
+      "col": 12,
+      "row": 54,
+      "x_cm": -5100.0,
+      "y_cm": -900.0,
+      "z_cm": 28535.65933227539,
+      "value": 49391,
+      "why": "seeded pick anywhere"
+    },
+    {
+      "name": "any_032",
+      "col": 56,
+      "row": 54,
+      "x_cm": -700.0,
+      "y_cm": -900.0,
+      "z_cm": 27911.75308227539,
+      "value": 45398,
+      "why": "seeded pick anywhere"
+    },
+    {
+      "name": "any_033",
+      "col": 50,
+      "row": 57,
+      "x_cm": -1300.0,
+      "y_cm": -600.0,
+      "z_cm": 27934.56558227539,
+      "value": 45544,
+      "why": "seeded pick anywhere"
+    },
+    {
+      "name": "any_034",
+      "col": 64,
+      "row": 57,
+      "x_cm": 100.0,
+      "y_cm": -600.0,
+      "z_cm": 27656.44058227539,
+      "value": 43764,
+      "why": "seeded pick anywhere"
+    },
+    {
+      "name": "any_035",
+      "col": 112,
+      "row": 57,
+      "x_cm": 4900.0,
+      "y_cm": -600.0,
+      "z_cm": 25302.53433227539,
+      "value": 28699,
+      "why": "seeded pick anywhere"
+    },
+    {
+      "name": "any_036",
+      "col": 19,
+      "row": 58,
+      "x_cm": -4400.0,
+      "y_cm": -500.0,
+      "z_cm": 28352.37808227539,
+      "value": 48218,
+      "why": "seeded pick anywhere"
+    },
+    {
+      "name": "any_037",
+      "col": 50,
+      "row": 58,
+      "x_cm": -1300.0,
+      "y_cm": -500.0,
+      "z_cm": 27915.65933227539,
+      "value": 45423,
+      "why": "seeded pick anywhere"
+    },
+    {
+      "name": "any_038",
+      "col": 56,
+      "row": 61,
+      "x_cm": -700.0,
+      "y_cm": -200.0,
+      "z_cm": 27719.56558227539,
+      "value": 44168,
+      "why": "seeded pick anywhere"
+    },
+    {
+      "name": "any_039",
+      "col": 8,
+      "row": 63,
+      "x_cm": -5500.0,
+      "y_cm": 0.0,
+      "z_cm": 28304.09683227539,
+      "value": 47909,
+      "why": "seeded pick anywhere"
+    },
+    {
+      "name": "any_040",
+      "col": 65,
+      "row": 63,
+      "x_cm": 200.0,
+      "y_cm": 0.0,
+      "z_cm": 27488.62808227539,
+      "value": 42690,
+      "why": "seeded pick anywhere"
+    },
+    {
+      "name": "any_041",
+      "col": 78,
+      "row": 64,
+      "x_cm": 1500.0,
+      "y_cm": 100.0,
+      "z_cm": 27082.06558227539,
+      "value": 40088,
+      "why": "seeded pick anywhere"
+    },
+    {
+      "name": "any_042",
+      "col": 39,
+      "row": 65,
+      "x_cm": -2400.0,
+      "y_cm": 200.0,
+      "z_cm": 27843.00308227539,
+      "value": 44958,
+      "why": "seeded pick anywhere"
+    },
+    {
+      "name": "any_043",
+      "col": 112,
+      "row": 66,
+      "x_cm": 4900.0,
+      "y_cm": 300.0,
+      "z_cm": 25398.47183227539,
+      "value": 29313,
+      "why": "seeded pick anywhere"
+    },
+    {
+      "name": "any_044",
+      "col": 105,
+      "row": 67,
+      "x_cm": 4200.0,
+      "y_cm": 400.0,
+      "z_cm": 25721.90933227539,
+      "value": 31383,
+      "why": "seeded pick anywhere"
+    },
+    {
+      "name": "any_045",
+      "col": 45,
+      "row": 68,
+      "x_cm": -1800.0,
+      "y_cm": 500.0,
+      "z_cm": 27677.37808227539,
+      "value": 43898,
+      "why": "seeded pick anywhere"
+    },
+    {
+      "name": "any_046",
+      "col": 59,
+      "row": 73,
+      "x_cm": -400.0,
+      "y_cm": 1000.0,
+      "z_cm": 27303.78433227539,
+      "value": 41507,
+      "why": "seeded pick anywhere"
+    },
+    {
+      "name": "any_047",
+      "col": 105,
+      "row": 74,
+      "x_cm": 4200.0,
+      "y_cm": 1100.0,
+      "z_cm": 25887.69058227539,
+      "value": 32444,
+      "why": "seeded pick anywhere"
+    },
+    {
+      "name": "any_048",
+      "col": 29,
+      "row": 77,
+      "x_cm": -3400.0,
+      "y_cm": 1400.0,
+      "z_cm": 27615.65933227539,
+      "value": 43503,
+      "why": "seeded pick anywhere"
+    },
+    {
+      "name": "any_049",
+      "col": 62,
+      "row": 78,
+      "x_cm": -100.0,
+      "y_cm": 1500.0,
+      "z_cm": 27063.00308227539,
+      "value": 39966,
+      "why": "seeded pick anywhere"
+    },
+    {
+      "name": "any_050",
+      "col": 95,
+      "row": 80,
+      "x_cm": 3200.0,
+      "y_cm": 1700.0,
+      "z_cm": 26641.75308227539,
+      "value": 37270,
+      "why": "seeded pick anywhere"
+    },
+    {
+      "name": "any_051",
+      "col": 33,
+      "row": 90,
+      "x_cm": -3000.0,
+      "y_cm": 2700.0,
+      "z_cm": 27131.59683227539,
+      "value": 40405,
+      "why": "seeded pick anywhere"
+    },
+    {
+      "name": "any_052",
+      "col": 111,
+      "row": 90,
+      "x_cm": 4800.0,
+      "y_cm": 2700.0,
+      "z_cm": 23914.72183227539,
+      "value": 19817,
+      "why": "seeded pick anywhere"
+    },
+    {
+      "name": "any_053",
+      "col": 8,
+      "row": 91,
+      "x_cm": -5500.0,
+      "y_cm": 2800.0,
+      "z_cm": 27477.37808227539,
+      "value": 42618,
+      "why": "seeded pick anywhere"
+    },
+    {
+      "name": "any_054",
+      "col": 108,
+      "row": 93,
+      "x_cm": 4500.0,
+      "y_cm": 3000.0,
+      "z_cm": 23804.56558227539,
+      "value": 19112,
+      "why": "seeded pick anywhere"
+    },
+    {
+      "name": "any_055",
+      "col": 122,
+      "row": 93,
+      "x_cm": 5900.0,
+      "y_cm": 3000.0,
+      "z_cm": 23457.06558227539,
+      "value": 16888,
+      "why": "seeded pick anywhere"
+    },
+    {
+      "name": "any_056",
+      "col": 31,
+      "row": 94,
+      "x_cm": -3200.0,
+      "y_cm": 3100.0,
+      "z_cm": 27014.72183227539,
+      "value": 39657,
+      "why": "seeded pick anywhere"
+    },
+    {
+      "name": "any_057",
+      "col": 82,
+      "row": 96,
+      "x_cm": 1900.0,
+      "y_cm": 3300.0,
+      "z_cm": 24247.84683227539,
+      "value": 21949,
+      "why": "seeded pick anywhere"
+    },
+    {
+      "name": "any_058",
+      "col": 114,
+      "row": 96,
+      "x_cm": 5100.0,
+      "y_cm": 3300.0,
+      "z_cm": 23477.69058227539,
+      "value": 17020,
+      "why": "seeded pick anywhere"
+    },
+    {
+      "name": "any_059",
+      "col": 47,
+      "row": 97,
+      "x_cm": -1600.0,
+      "y_cm": 3400.0,
+      "z_cm": 26735.50308227539,
+      "value": 37870,
+      "why": "seeded pick anywhere"
+    },
+    {
+      "name": "any_060",
+      "col": 70,
+      "row": 98,
+      "x_cm": 700.0,
+      "y_cm": 3500.0,
+      "z_cm": 24693.78433227539,
+      "value": 24803,
+      "why": "seeded pick anywhere"
+    },
+    {
+      "name": "any_061",
+      "col": 112,
+      "row": 100,
+      "x_cm": 4900.0,
+      "y_cm": 3700.0,
+      "z_cm": 23281.28433227539,
+      "value": 15763,
+      "why": "seeded pick anywhere"
+    },
+    {
+      "name": "any_062",
+      "col": 13,
+      "row": 102,
+      "x_cm": -5000.0,
+      "y_cm": 3900.0,
+      "z_cm": 27014.87808227539,
+      "value": 39658,
+      "why": "seeded pick anywhere"
+    },
+    {
+      "name": "any_063",
+      "col": 72,
+      "row": 104,
+      "x_cm": 900.0,
+      "y_cm": 4100.0,
+      "z_cm": 24394.56558227539,
+      "value": 22888,
+      "why": "seeded pick anywhere"
+    },
+    {
+      "name": "any_064",
+      "col": 36,
+      "row": 105,
+      "x_cm": -2700.0,
+      "y_cm": 4200.0,
+      "z_cm": 26681.12808227539,
+      "value": 37522,
+      "why": "seeded pick anywhere"
+    },
+    {
+      "name": "any_065",
+      "col": 100,
+      "row": 106,
+      "x_cm": 3700.0,
+      "y_cm": 4300.0,
+      "z_cm": 23169.09683227539,
+      "value": 15045,
+      "why": "seeded pick anywhere"
+    },
+    {
+      "name": "any_066",
+      "col": 119,
+      "row": 107,
+      "x_cm": 5600.0,
+      "y_cm": 4400.0,
+      "z_cm": 22746.90933227539,
+      "value": 12343,
+      "why": "seeded pick anywhere"
+    },
+    {
+      "name": "any_067",
+      "col": 20,
+      "row": 109,
+      "x_cm": -4300.0,
+      "y_cm": 4600.0,
+      "z_cm": 26728.31558227539,
+      "value": 37824,
+      "why": "seeded pick anywhere"
+    },
+    {
+      "name": "any_068",
+      "col": 95,
+      "row": 112,
+      "x_cm": 3200.0,
+      "y_cm": 4900.0,
+      "z_cm": 23061.12808227539,
+      "value": 14354,
+      "why": "seeded pick anywhere"
+    },
+    {
+      "name": "any_069",
+      "col": 85,
+      "row": 114,
+      "x_cm": 2200.0,
+      "y_cm": 5100.0,
+      "z_cm": 23292.06558227539,
+      "value": 15832,
+      "why": "seeded pick anywhere"
+    },
+    {
+      "name": "any_070",
+      "col": 62,
+      "row": 115,
+      "x_cm": -100.0,
+      "y_cm": 5200.0,
+      "z_cm": 24095.50308227539,
+      "value": 20974,
+      "why": "seeded pick anywhere"
+    },
+    {
+      "name": "any_071",
+      "col": 119,
+      "row": 119,
+      "x_cm": 5600.0,
+      "y_cm": 5600.0,
+      "z_cm": 22209.72183227539,
+      "value": 8905,
+      "why": "seeded pick anywhere"
+    },
+    {
+      "name": "any_072",
+      "col": 7,
+      "row": 121,
+      "x_cm": -5600.0,
+      "y_cm": 5800.0,
+      "z_cm": 25903.94058227539,
+      "value": 32548,
+      "why": "seeded pick anywhere"
+    },
+    {
+      "name": "any_073",
+      "col": 86,
+      "row": 121,
+      "x_cm": 2300.0,
+      "y_cm": 5800.0,
+      "z_cm": 22912.53433227539,
+      "value": 13403,
+      "why": "seeded pick anywhere"
+    },
+    {
+      "name": "any_074",
+      "col": 36,
+      "row": 122,
+      "x_cm": -2700.0,
+      "y_cm": 5900.0,
+      "z_cm": 24520.50308227539,
+      "value": 23694,
+      "why": "seeded pick anywhere"
+    }
+  ],
+  "weights": [
+    {
+      "name": "forest_floor_middle",
+      "col": 62,
+      "row": 61,
+      "x_cm": -100.0,
+      "y_cm": -200.0,
+      "z_cm": 27594.09683227539,
+      "value": 43365,
+      "why": "middle of where forest_floor is strongest",
+      "weights": {
+        "forest_floor": 255,
+        "grass": 0,
+        "bare_soil": 0,
+        "rock": 0,
+        "gravel": 0,
+        "asphalt": 0,
+        "water_bed": 0
+      }
+    },
+    {
+      "name": "rock_middle",
+      "col": 74,
+      "row": 89,
+      "x_cm": 1100.0,
+      "y_cm": 2600.0,
+      "z_cm": 25218.00308227539,
+      "value": 28158,
+      "why": "middle of where rock is strongest",
+      "weights": {
+        "forest_floor": 0,
+        "grass": 0,
+        "bare_soil": 0,
+        "rock": 255,
+        "gravel": 0,
+        "asphalt": 0,
+        "water_bed": 0
+      }
+    },
+    {
+      "name": "blend_001",
+      "col": 116,
+      "row": 74,
+      "x_cm": 5300.0,
+      "y_cm": 1100.0,
+      "z_cm": 25153.62808227539,
+      "value": 27746,
+      "why": "layers blend here",
+      "weights": {
+        "forest_floor": 200,
+        "grass": 0,
+        "bare_soil": 0,
+        "rock": 55,
+        "gravel": 0,
+        "asphalt": 0,
+        "water_bed": 0
+      }
+    },
+    {
+      "name": "blend_002",
+      "col": 114,
+      "row": 79,
+      "x_cm": 5100.0,
+      "y_cm": 1600.0,
+      "z_cm": 25149.72183227539,
+      "value": 27721,
+      "why": "layers blend here",
+      "weights": {
+        "forest_floor": 60,
+        "grass": 0,
+        "bare_soil": 0,
+        "rock": 195,
+        "gravel": 0,
+        "asphalt": 0,
+        "water_bed": 0
+      }
+    },
+    {
+      "name": "blend_003",
+      "col": 4,
+      "row": 116,
+      "x_cm": -5900.0,
+      "y_cm": 5300.0,
+      "z_cm": 26626.44058227539,
+      "value": 37172,
+      "why": "layers blend here",
+      "weights": {
+        "forest_floor": 75,
+        "grass": 0,
+        "bare_soil": 0,
+        "rock": 180,
+        "gravel": 0,
+        "asphalt": 0,
+        "water_bed": 0
+      }
+    },
+    {
+      "name": "blend_004",
+      "col": 59,
+      "row": 118,
+      "x_cm": -400.0,
+      "y_cm": 5500.0,
+      "z_cm": 24019.72183227539,
+      "value": 20489,
+      "why": "layers blend here",
+      "weights": {
+        "forest_floor": 136,
+        "grass": 0,
+        "bare_soil": 0,
+        "rock": 119,
+        "gravel": 0,
+        "asphalt": 0,
+        "water_bed": 0
+      }
+    },
+    {
+      "name": "blend_005",
+      "col": 6,
+      "row": 120,
+      "x_cm": -5700.0,
+      "y_cm": 5700.0,
+      "z_cm": 25967.22183227539,
+      "value": 32953,
+      "why": "layers blend here",
+      "weights": {
+        "forest_floor": 126,
+        "grass": 0,
+        "bare_soil": 0,
+        "rock": 129,
+        "gravel": 0,
+        "asphalt": 0,
+        "water_bed": 0
+      }
+    },
+    {
+      "name": "blend_006",
+      "col": 47,
+      "row": 120,
+      "x_cm": -1600.0,
+      "y_cm": 5700.0,
+      "z_cm": 24319.09683227539,
+      "value": 22405,
+      "why": "layers blend here",
+      "weights": {
+        "forest_floor": 157,
+        "grass": 0,
+        "bare_soil": 0,
+        "rock": 98,
+        "gravel": 0,
+        "asphalt": 0,
+        "water_bed": 0
+      }
+    },
+    {
+      "name": "any_001",
+      "col": 90,
+      "row": 2,
+      "x_cm": 2700.0,
+      "y_cm": -6100.0,
+      "z_cm": 27876.75308227539,
+      "value": 45174,
+      "why": "seeded pick anywhere",
+      "weights": {
+        "forest_floor": 255,
+        "grass": 0,
+        "bare_soil": 0,
+        "rock": 0,
+        "gravel": 0,
+        "asphalt": 0,
+        "water_bed": 0
+      }
+    },
+    {
+      "name": "any_002",
+      "col": 109,
+      "row": 5,
+      "x_cm": 4600.0,
+      "y_cm": -5800.0,
+      "z_cm": 27211.90933227539,
+      "value": 40919,
+      "why": "seeded pick anywhere",
+      "weights": {
+        "forest_floor": 255,
+        "grass": 0,
+        "bare_soil": 0,
+        "rock": 0,
+        "gravel": 0,
+        "asphalt": 0,
+        "water_bed": 0
+      }
+    },
+    {
+      "name": "any_003",
+      "col": 112,
+      "row": 19,
+      "x_cm": 4900.0,
+      "y_cm": -4400.0,
+      "z_cm": 26978.31558227539,
+      "value": 39424,
+      "why": "seeded pick anywhere",
+      "weights": {
+        "forest_floor": 255,
+        "grass": 0,
+        "bare_soil": 0,
+        "rock": 0,
+        "gravel": 0,
+        "asphalt": 0,
+        "water_bed": 0
+      }
+    },
+    {
+      "name": "any_004",
+      "col": 118,
+      "row": 23,
+      "x_cm": 5500.0,
+      "y_cm": -4000.0,
+      "z_cm": 26803.00308227539,
+      "value": 38302,
+      "why": "seeded pick anywhere",
+      "weights": {
+        "forest_floor": 255,
+        "grass": 0,
+        "bare_soil": 0,
+        "rock": 0,
+        "gravel": 0,
+        "asphalt": 0,
+        "water_bed": 0
+      }
+    },
+    {
+      "name": "any_005",
+      "col": 114,
+      "row": 40,
+      "x_cm": 5100.0,
+      "y_cm": -2300.0,
+      "z_cm": 26742.22183227539,
+      "value": 37913,
+      "why": "seeded pick anywhere",
+      "weights": {
+        "forest_floor": 255,
+        "grass": 0,
+        "bare_soil": 0,
+        "rock": 0,
+        "gravel": 0,
+        "asphalt": 0,
+        "water_bed": 0
+      }
+    },
+    {
+      "name": "any_006",
+      "col": 12,
+      "row": 48,
+      "x_cm": -5100.0,
+      "y_cm": -1500.0,
+      "z_cm": 28686.90933227539,
+      "value": 50359,
+      "why": "seeded pick anywhere",
+      "weights": {
+        "forest_floor": 255,
+        "grass": 0,
+        "bare_soil": 0,
+        "rock": 0,
+        "gravel": 0,
+        "asphalt": 0,
+        "water_bed": 0
+      }
+    },
+    {
+      "name": "any_007",
+      "col": 88,
+      "row": 50,
+      "x_cm": 2500.0,
+      "y_cm": -1300.0,
+      "z_cm": 26957.06558227539,
+      "value": 39288,
+      "why": "seeded pick anywhere",
+      "weights": {
+        "forest_floor": 255,
+        "grass": 0,
+        "bare_soil": 0,
+        "rock": 0,
+        "gravel": 0,
+        "asphalt": 0,
+        "water_bed": 0
+      }
+    },
+    {
+      "name": "any_008",
+      "col": 78,
+      "row": 63,
+      "x_cm": 1500.0,
+      "y_cm": 0.0,
+      "z_cm": 27101.12808227539,
+      "value": 40210,
+      "why": "seeded pick anywhere",
+      "weights": {
+        "forest_floor": 255,
+        "grass": 0,
+        "bare_soil": 0,
+        "rock": 0,
+        "gravel": 0,
+        "asphalt": 0,
+        "water_bed": 0
+      }
+    },
+    {
+      "name": "any_009",
+      "col": 111,
+      "row": 70,
+      "x_cm": 4800.0,
+      "y_cm": 700.0,
+      "z_cm": 25498.62808227539,
+      "value": 29954,
+      "why": "seeded pick anywhere",
+      "weights": {
+        "forest_floor": 255,
+        "grass": 0,
+        "bare_soil": 0,
+        "rock": 0,
+        "gravel": 0,
+        "asphalt": 0,
+        "water_bed": 0
+      }
+    },
+    {
+      "name": "any_010",
+      "col": 122,
+      "row": 86,
+      "x_cm": 5900.0,
+      "y_cm": 2300.0,
+      "z_cm": 23990.50308227539,
+      "value": 20302,
+      "why": "seeded pick anywhere",
+      "weights": {
+        "forest_floor": 158,
+        "grass": 0,
+        "bare_soil": 0,
+        "rock": 97,
+        "gravel": 0,
+        "asphalt": 0,
+        "water_bed": 0
+      }
+    },
+    {
+      "name": "any_011",
+      "col": 62,
+      "row": 93,
+      "x_cm": -100.0,
+      "y_cm": 3000.0,
+      "z_cm": 26428.62808227539,
+      "value": 35906,
+      "why": "seeded pick anywhere",
+      "weights": {
+        "forest_floor": 0,
+        "grass": 0,
+        "bare_soil": 0,
+        "rock": 255,
+        "gravel": 0,
+        "asphalt": 0,
+        "water_bed": 0
+      }
+    },
+    {
+      "name": "any_012",
+      "col": 9,
+      "row": 95,
+      "x_cm": -5400.0,
+      "y_cm": 3200.0,
+      "z_cm": 27329.25308227539,
+      "value": 41670,
+      "why": "seeded pick anywhere",
+      "weights": {
+        "forest_floor": 255,
+        "grass": 0,
+        "bare_soil": 0,
+        "rock": 0,
+        "gravel": 0,
+        "asphalt": 0,
+        "water_bed": 0
+      }
+    }
+  ]
+}

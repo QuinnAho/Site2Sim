@@ -1,13 +1,13 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "engine build file (unreal/build.json)",
-  "description": "version 0.2.0. everything the engine step reads, with nothing left for it to work out. 0.2.0 added the optional paint_layers and trees blocks.",
+  "description": "version 0.3.0. everything the engine step reads, with nothing left for it to work out. 0.2.0 added the optional paint_layers and trees blocks. 0.3.0 added the optional colour per paint layer and the optional checkpoints block.",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema_version", "site_id", "request_sha256", "engine_axes", "landscape", "scale_cm",
                "location_cm", "rotation_deg", "heightmap", "height_encoding", "vertical_datum"],
   "properties": {
-    "schema_version": {"type": "string", "pattern": "^0\\.[12]\\.[0-9]+$"},
+    "schema_version": {"type": "string", "pattern": "^0\\.[123]\\.[0-9]+$"},
     "site_id": {"type": "string", "pattern": "^[a-z0-9_]{1,64}$"},
     "request_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
     "engine_axes": {"const": "X east, Y south, Z up, centimetres"},
@@ -107,6 +107,10 @@
           },
           "weights_sum": {
             "const": 255
+          },
+          "colour": {
+            "type": "string",
+            "pattern": "^#[0-9a-f]{6}$"
           }
         }
       }
@@ -142,6 +146,17 @@
         "units": {
           "type": "string"
         }
+      }
+    },
+    "checkpoints": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["file", "sha256", "heights", "weights"],
+      "properties": {
+        "file": {"const": "unreal/checkpoints.json"},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "heights": {"type": "integer", "minimum": 0},
+        "weights": {"type": "integer", "minimum": 0}
       }
     }
   },

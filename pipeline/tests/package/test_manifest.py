@@ -75,7 +75,7 @@ def test_frame_and_provenance(package):
     assert f["grid"]["transform"] == [1.0, 0.0, -11.0, 0.0, -1.0, 11.0]
     outs = {o["file"]: o["sha256"] for o in m["provenance"]["outputs"]}
     assert sorted(outs) == ["ATTRIBUTION.md", "layers/height.tif", "layers/slope.tif", "unreal/build.json",
-                            "unreal/height.png"]
+                            "unreal/checkpoints.json", "unreal/height.png"]
     for rel, h in outs.items():
         assert file_sha256(package / rel) == h
     assert m["checks"] == "validation/report.json"
