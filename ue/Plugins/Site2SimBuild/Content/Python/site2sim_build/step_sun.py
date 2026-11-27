@@ -23,7 +23,7 @@ def run(ctx):
     sky.root_component.set_mobility(unreal.ComponentMobility.MOVABLE)
     comp = sky.get_editor_property("light_component")
     comp.set_editor_property("intensity", T.SKY_LIGHT_INTENSITY)
-    comp.set_editor_property("real_time_capture", True)
+    comp.set_editor_property("real_time_capture", T.SKY_LIGHT_REAL_TIME_CAPTURE)
     lo = T.SKY_LIGHT_LOWER_HEMISPHERE
     comp.set_editor_property("lower_hemisphere_color", unreal.LinearColor(lo[0], lo[1], lo[2], 1.0))
     for a in (sun, sky):
