@@ -4,14 +4,13 @@
 build <package> --level <path> [--steps a,b]: run the Site2SimBuild steps on a site package.
 check <package> --level <path>: read the built level back in a second process and judge it against
     the package's unreal/checkpoints.json.
-frames <package> --level <path> --poses <poses.json> --out <folder>: take the poses' frames through the
-    kit's smoke verb, which also traces a few checkpoints, and copy them to the out folder.
+frames <package> --level <path> --poses <poses.json> --out <folder>: open an editor, load the level,
+    let its textures stream in, take each pose once to warm its view and once for real, and stop the editor.
 each verb leaves a run record under .runs/ and ends on one line: PASS|FAIL s2sue <verb> (time) - note.
 """
 import argparse
 import json
 import os
-import shutil
 import subprocess
 import sys
 import time
@@ -22,6 +21,26 @@ import judge as J
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
+sys.path.insert(0, str(ROOT / "tools" / "ue-kit"))
+import kitmcp  # noqa: E402
+import uekit  # noqa: E402
+
+# loads the level with every world partition actor, then sets the console variables. execute_python
+# returns the last expression and allows only top level imports
+FRAME_SCRIPT = """import unreal
+def _load(path, cvars):
+    if not unreal.get_editor_subsystem(unreal.LevelEditorSubsystem).load_level(path):
+        return "load_level failed"
+    descs = unreal.WorldPartitionBlueprintLibrary.get_actor_descs() or []
+    guids = [d.get_editor_property("guid") for d in descs]
+    if guids:
+        unreal.WorldPartitionBlueprintLibrary.load_actors(guids)
+    world = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
+    for c in cvars:
+        unreal.SystemLibrary.execute_console_command(world, c)
+    return f"loaded {{len(guids)}} actor descs"
+_load({level!r}, {cvars!r})
+"""
 
 
 class Fail(Exception):
@@ -32,7 +51,7 @@ def load(p):
     return json.loads(Path(p).read_text(encoding="utf-8"))
 
 
-def uekit(cfg, args, rec):
+def uekit_call(cfg, args, rec):
     """run a kit verb, echo its output, and return its last line. fails when the kit fails."""
     argv = [sys.executable, str(ROOT / cfg["uekit"]), *args]
     rec["steps"].append({"command": argv})
@@ -60,7 +79,7 @@ def do_build(args, cfg, run_dir, rec):
     env = {"S2S_PACKAGE": str(Path(args.package).resolve()), "S2S_LEVEL": args.level}
     if args.steps:
         env["S2S_STEPS"] = args.steps
-    return uekit(cfg, run_args(cfg, cfg["build_runner"], env), rec)
+    return uekit_call(cfg, run_args(cfg, cfg["build_runner"], env), rec)
 
 
 def do_check(args, cfg, run_dir, rec):
@@ -71,7 +90,7 @@ def do_check(args, cfg, run_dir, rec):
     cps_path = pkg / build["checkpoints"]["file"]
     out = run_dir / "readback.json"
     env = {"S2S_CHECKPOINTS": str(cps_path), "S2S_LEVEL": args.level, "S2S_READBACK_OUT": str(out)}
-    uekit(cfg, run_args(cfg, cfg["readback_script"], env), rec)
+    uekit_call(cfg, run_args(cfg, cfg["readback_script"], env), rec)
     fails, facts, nums = J.judge(load(cps_path), load(out), build["landscape"]["vertices"],
                                  cfg["height_tol_steps"], cfg["weight_tol_255"])
     rec["metrics"] = nums
@@ -80,31 +99,48 @@ def do_check(args, cfg, run_dir, rec):
     return ", ".join(facts)
 
 
+def capture_args(pose, out_dir):
+    keys = ("location", "rotation", "fov", "mode", "width", "height", "name")
+    return {**{k: pose[k] for k in keys}, "out_dir": str(out_dir)}
+
+
 def do_frames(args, cfg, run_dir, rec):
-    pkg = Path(args.package).resolve()
-    build = load(pkg / "unreal" / "build.json")
-    cps = load(pkg / build["checkpoints"]["file"])
-    poses = load(args.poses)
-    pts = [{"name": p["name"], "x_cm": p["x_cm"], "y_cm": p["y_cm"], "z_cm": p["z_cm"]}
-           for p in cps["heights"][:cfg["smoke_points"]]]
-    tol = cfg["height_tol_steps"] * cps["height_step_cm"]
-    scn = {"level": args.level, "points": pts, "height_tol_cm": tol,
-           "landscape_resolution": build["landscape"]["vertices"], "poses": poses["poses"]}
-    scn_path = run_dir / "scenario.json"
-    scn_path.write_text(json.dumps(scn, indent=2), encoding="utf-8")
-    line = uekit(cfg, ["smoke", str(scn_path)], rec)
-    smoke = sorted((ROOT / cfg["runs_dir"]).glob("*-uekit-smoke"))[-1]
+    poses = load(args.poses)["poses"]
+    kcfg = uekit.load_config()
+    engine = uekit.find_engine(kcfg["uproject_path"])
+    mod = kitmcp.load_client_module(engine)
+    url = kitmcp.url_for(kcfg["mcp_ports"]["editor"], kcfg)
+    vk, py = kcfg["verify_kit"]["toolset"], kcfg["verify_kit"]["python_toolset"]
+    if kitmcp.answers(mod, url, kcfg["mcp"]["probe_timeout_sec"]):
+        # an editor this verb did not open may be the owner's, so never use it
+        raise Fail("an editor already answers on the MCP port, not using it")
+    uekit_line = uekit_call(cfg, ["editor"], rec)
     out = Path(args.out)
-    out.mkdir(parents=True, exist_ok=True)
-    copied = []
-    for p in poses["poses"]:
-        src = smoke / "frames" / f"{p['name']}.png"
-        if not src.is_file():
-            raise Fail(f"no frame {src.name} in {smoke}")
-        shutil.copyfile(src, out / src.name)
-        copied.append(str(out / src.name))
-    rec["metrics"] = {"frames": copied, "smoke_run": str(smoke)}
-    return f"{len(copied)} frames in {out} ({line})"
+    frames = []
+    try:
+        with kitmcp.Session(mod, url, kcfg["mcp"]["timeout_sec"]) as s:
+            script = {"content": FRAME_SCRIPT.format(level=args.level, cvars=cfg["frame_cvars"]),
+                      "language": "Python"}
+            _, loaded = kitmcp.tool(s, py, "execute_python", {"script": script}, rec, time.monotonic)
+            if not str(loaded).startswith("loaded"):
+                raise Fail(f"could not load {args.level}: {loaded}")
+            time.sleep(cfg["frame_settle_sec"])
+            # the first capture from a pose asks for its textures, the second sees them streamed in
+            for p in poses:
+                kitmcp.tool(s, vk, "capture_pose", capture_args(p, run_dir / "warmup"), rec, time.monotonic)
+            time.sleep(cfg["frame_settle_sec"])
+            for p in poses:
+                _, fr = kitmcp.tool(s, vk, "capture_pose", capture_args(p, out), rec, time.monotonic)
+                frames.append(fr)
+    finally:
+        uekit_call(cfg, ["editor", "--stop"], rec)
+    rec["metrics"] = {"frames": frames, "editor": uekit_line}
+    blank = [p["name"] for p, f in zip(poses, frames, strict=True)
+             if (f or {}).get("spread", 0) < cfg["min_pixel_spread"]]
+    if blank:
+        raise Fail(f"frames look blank: {', '.join(blank)}")
+    return f"{len(frames)} frames in {out}: " + ", ".join(
+        f"{p['name']} spread {f['spread']:.1f}" for p, f in zip(poses, frames, strict=True))
 
 
 def main(argv=None):
@@ -137,6 +173,8 @@ def main(argv=None):
         ok = True
     except Fail as e:
         ok, note = False, str(e)
+    except kitmcp.McpFail as e:
+        ok, note = False, f"mcp: {e}"
     except (OSError, ValueError, KeyError) as e:
         ok, note = False, f"setup error: {type(e).__name__}: {e}"
     dur = time.monotonic() - t0
