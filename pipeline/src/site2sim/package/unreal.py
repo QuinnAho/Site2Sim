@@ -93,6 +93,20 @@ def write_png16(path: Path, values: np.ndarray) -> None:
     Image.fromarray(values).save(path, format="PNG")
 
 
+def write_png8(path: Path, values: np.ndarray) -> None:
+    """a paint layer image: 8-bit grey, north up, one value per landscape vertex."""
+    if values.dtype != np.uint8 or values.ndim != 2:
+        raise ValueError("a paint layer image is a 2d uint8 array")
+    Image.fromarray(values).save(path, format="PNG")
+
+
+def read_png8(path: Path) -> np.ndarray:
+    with Image.open(path) as im:
+        if im.format != "PNG" or im.mode != "L":
+            raise ValueError(f"{Path(path).name} is {im.format} {im.mode}, not an 8-bit grey png")
+        return np.asarray(im).copy()
+
+
 def read_png16(path: Path) -> np.ndarray:
     with Image.open(path) as im:
         if im.format != "PNG" or im.mode not in ("I;16", "I;16B", "I"):
