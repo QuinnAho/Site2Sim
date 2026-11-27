@@ -1,7 +1,7 @@
 ---
 updated: 2026-11-27
 lane: 1b
-status: built and proven on Hocking Hills, branch fetch-vectors, waiting for merge
+status: merged on 2026-11-27
 ---
 # Lane 1b: fetch vectors
 
@@ -24,7 +24,7 @@ uv run --locked python -m site2sim fetch ../examples/hocking_hills.json --slot v
 | Files | `flowlines.geojson` 62,614 B, `waterbodies.geojson` 6,951 B | 7 GeoParquet files, 1,434,395 B in all (largest `land_cover` 1,039,231 B) |
 | Rows in the fetch window | 28 flowlines, 3 water bodies | 83 buildings, 0 building parts, 226 segments, 44 water, 22 land use, 4 land cover, 147 infrastructure |
 | Seconds, run 1 and 2 | 0.9, 0.8 | 15.0, 13.8 |
-| Reruns match | yes, both files (`61eb97994a12`, `e90f08d5eff4`) | yes, all 7 files (first is `building` `38fda6d93df8`) |
+| Reruns match | yes, both files (`61eb97994a1d`, `e90f08d5eff4`) | yes, all 7 files (first is `building` `38fda6d93df8`) |
 | Pin | none on offer. The record keeps the service's own line, "Data refreshed September 4, 2026" | release `2026-11-18.0`, explicit, in `tuning.py` |
 
 - **Hydrography paging:** `resultOffset` and `resultRecordCount` 2500, ordered by `OBJECTID`, until the reply stops saying `exceededTransferLimit`. Here one page per layer. Features are sorted by id and written one per line with sorted keys, so reruns give the same bytes. Zero features is a valid answer and the record counts them. All 31 features come from the NHD fallback (`workunitid` NHD), not elevation-derived lines.
