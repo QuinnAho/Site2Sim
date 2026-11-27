@@ -228,3 +228,12 @@ Newest last. A changed decision gets a new entry, and the old one is marked supe
 - **Challenged:** one point is raised, not decided. A patch reconstructed from photographs carries a texture made from those photographs. Whether that counts as projecting imagery onto geometry, or is the point of a scan, is a question for the approaches note.
 - **Left out on purpose:** starting any build of the closer layer. It is research first.
 - **Fallback:** none needed.
+
+## D-023 The terrain level is fine for now, with a detail pass noted for later
+
+- **Status:** decided by the owner, 2026-11-27, after looking at the terrain frames.
+- **What was decided:** the terrain level is fine for now, so lane 2a may merge. The owner finds the terrain low in resolution, and wants a geometry pass noted for later, with erosion as the example.
+- **What it changes:** the look at the frames that lane 2a waited for is given. A terrain detail experiment goes on the [[Board]].
+- **Challenged:** one tension is written into the experiment, not decided here. The terrain is one measured height per square metre, and the owner's own rule is that things stay physically accurate (D-022). An erosion simulation moves the ground to where it never was. So the experiment has to add detail finer than the data without moving the measured surface, or say plainly where it does.
+- **Left out on purpose:** doing it now.
+- **Fallback:** none needed.
