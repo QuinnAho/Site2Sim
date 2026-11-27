@@ -1,0 +1,208 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "site package manifest (site.json)",
+  "description": "version 0.1.0. adding a field is a minor bump, renaming or removing one is a major bump.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "site_id", "request_sha256", "request", "frame", "layers", "classes",
+               "provenance", "determinism", "checks"],
+  "properties": {
+    "schema_version": {"type": "string", "pattern": "^0\\.1\\.[0-9]+$"},
+    "site_id": {"type": "string", "pattern": "^[a-z0-9_]{1,64}$"},
+    "request_sha256": {"$ref": "#/$defs/sha256"},
+    "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["site_id", "centre", "radius_m", "pitch_m", "seed", "fetch_margin_m", "modules"],
+      "properties": {
+        "site_id": {"type": "string"},
+        "centre": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["lat", "lon"],
+          "properties": {
+            "lat": {"type": "number", "exclusiveMinimum": -90, "exclusiveMaximum": 90},
+            "lon": {"type": "number", "minimum": -180, "maximum": 180}
+          }
+        },
+        "radius_m": {"type": "number", "exclusiveMinimum": 0},
+        "pitch_m": {"type": "number", "exclusiveMinimum": 0},
+        "seed": {"type": "integer"},
+        "fetch_margin_m": {"type": "number", "minimum": 0},
+        "modules": {"type": "object", "minProperties": 1, "additionalProperties": {"type": "string"}}
+      }
+    },
+    "frame": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["crs", "origin", "vertical_datum", "geoid_offset_m", "geoid_offset_reason", "pitch_m",
+                   "landscape", "grid"],
+      "properties": {
+        "crs": {"type": "string", "pattern": "^\\+proj=tmerc "},
+        "origin": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["lat", "lon"],
+          "properties": {"lat": {"type": "number"}, "lon": {"type": "number"}}
+        },
+        "vertical_datum": {"type": ["string", "null"]},
+        "geoid_offset_m": {"type": ["number", "null"]},
+        "geoid_offset_reason": {"type": "string", "minLength": 1},
+        "pitch_m": {"type": "number", "exclusiveMinimum": 0},
+        "landscape": {"$ref": "#/$defs/layout"},
+        "grid": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["width", "height", "transform", "row0", "pixel_centres"],
+          "properties": {
+            "width": {"type": "integer", "minimum": 2},
+            "height": {"type": "integer", "minimum": 2},
+            "transform": {"type": "array", "items": {"type": "number"}, "minItems": 6, "maxItems": 6},
+            "row0": {"const": "north"},
+            "pixel_centres": {"type": "string"}
+          }
+        }
+      }
+    },
+    "layers": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/layer"}},
+    "classes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "colour"],
+        "properties": {
+          "id": {"type": "integer", "minimum": 0},
+          "name": {"type": "string", "minLength": 1},
+          "colour": {"type": "string", "pattern": "^#[0-9a-f]{6}$"}
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["inputs", "parameters", "tools", "outputs"],
+      "properties": {
+        "inputs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["file", "sha256", "href"],
+            "properties": {
+              "file": {"$ref": "#/$defs/relpath"},
+              "sha256": {"$ref": "#/$defs/sha256"},
+              "href": {"type": "array", "items": {"type": "string"}}
+            }
+          }
+        },
+        "parameters": {"type": "object"},
+        "tools": {
+          "type": "object",
+          "required": ["site2sim", "python", "gdal", "proj", "lock_sha256"],
+          "additionalProperties": {"type": ["string", "null"]}
+        },
+        "outputs": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/output"}}
+      }
+    },
+    "determinism": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["scope", "bit_identical", "not_identical", "across_machines"],
+      "properties": {
+        "scope": {"type": "string"},
+        "bit_identical": {"type": "array", "items": {"type": "string"}},
+        "not_identical": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["file", "why"],
+            "properties": {"file": {"type": "string"}, "why": {"type": "string", "minLength": 1}}
+          }
+        },
+        "across_machines": {"type": "string"}
+      }
+    },
+    "checks": {"const": "validation/report.json"}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "relpath": {"type": "string", "pattern": "^[a-z0-9_]+(/[A-Za-z0-9_.-]+)+$"},
+    "output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["file", "sha256"],
+      "properties": {"file": {"$ref": "#/$defs/relpath"}, "sha256": {"$ref": "#/$defs/sha256"}}
+    },
+    "layout": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["components", "sections", "quads_per_section", "vertices"],
+      "properties": {
+        "components": {"type": "integer", "minimum": 1, "maximum": 16},
+        "sections": {"enum": [1, 2]},
+        "quads_per_section": {"enum": [7, 15, 31, 63, 127, 255]},
+        "vertices": {"type": "integer", "minimum": 8, "maximum": 8192}
+      }
+    },
+    "source": {
+      "type": "object",
+      "required": ["name", "address", "release", "license", "license_url", "credit", "accuracy"],
+      "properties": {
+        "name": {"type": "string"},
+        "address": {"type": "array", "items": {"type": "string"}},
+        "release": {"type": "string"},
+        "license": {"type": "string"},
+        "license_url": {"type": "string"},
+        "credit": {"type": "string"},
+        "accuracy": {"type": "string"}
+      }
+    },
+    "layer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "file", "sha256", "data_sha256", "module", "module_version", "dtype", "units",
+                   "resampling", "empty_cells", "stats", "datum_operation", "raw", "source"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z0-9_]+$"},
+        "file": {"$ref": "#/$defs/relpath"},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "data_sha256": {"$ref": "#/$defs/sha256"},
+        "module": {"type": "string", "minLength": 1},
+        "module_version": {"type": "integer", "minimum": 1},
+        "dtype": {"type": "string"},
+        "units": {"type": "string"},
+        "resampling": {"type": "string"},
+        "empty_cells": {"type": "integer", "minimum": 0},
+        "stats": {
+          "type": "object",
+          "required": ["min", "max"],
+          "properties": {"min": {"type": "number"}, "max": {"type": "number"}}
+        },
+        "datum_operation": {
+          "type": "object",
+          "required": ["from_crs", "description", "accuracy_m", "pipeline"],
+          "properties": {
+            "from_crs": {"type": "string"},
+            "description": {"type": "string"},
+            "accuracy_m": {"type": "number"},
+            "pipeline": {"type": "string"}
+          }
+        },
+        "raw": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["slot", "module", "module_version", "file", "record"],
+          "properties": {
+            "slot": {"type": "string"},
+            "module": {"type": "string"},
+            "module_version": {"type": "integer"},
+            "file": {"$ref": "#/$defs/relpath"},
+            "record": {"$ref": "#/$defs/relpath"}
+          }
+        },
+        "source": {"$ref": "#/$defs/source"}
+      }
+    }
+  }
+}

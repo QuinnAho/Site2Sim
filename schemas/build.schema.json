@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "engine build file (unreal/build.json)",
+  "description": "version 0.1.0. everything the engine step reads, with nothing left for it to work out.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "site_id", "request_sha256", "engine_axes", "landscape", "scale_cm",
+               "location_cm", "rotation_deg", "heightmap", "height_encoding", "vertical_datum"],
+  "properties": {
+    "schema_version": {"type": "string", "pattern": "^0\\.1\\.[0-9]+$"},
+    "site_id": {"type": "string", "pattern": "^[a-z0-9_]{1,64}$"},
+    "request_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "engine_axes": {"const": "X east, Y south, Z up, centimetres"},
+    "landscape": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["components", "sections", "quads_per_section", "vertices"],
+      "properties": {
+        "components": {"type": "integer", "minimum": 1, "maximum": 16},
+        "sections": {"enum": [1, 2]},
+        "quads_per_section": {"enum": [7, 15, 31, 63, 127, 255]},
+        "vertices": {"type": "integer", "minimum": 8, "maximum": 8192}
+      }
+    },
+    "scale_cm": {"$ref": "#/$defs/xyz", "properties": {"z": {"exclusiveMinimum": 0}}},
+    "location_cm": {"$ref": "#/$defs/xyz"},
+    "rotation_deg": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pitch", "yaw", "roll"],
+      "properties": {"pitch": {"const": 0.0}, "yaw": {"const": 0.0}, "roll": {"const": 0.0}}
+    },
+    "heightmap": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["file", "sha256", "width", "height", "bit_depth", "row0", "col0", "flip_x", "flip_y"],
+      "properties": {
+        "file": {"const": "unreal/height.png"},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "width": {"type": "integer", "minimum": 8},
+        "height": {"type": "integer", "minimum": 8},
+        "bit_depth": {"const": 16},
+        "row0": {"const": "north"},
+        "col0": {"const": "west"},
+        "flip_x": {"const": false},
+        "flip_y": {"const": false}
+      }
+    },
+    "height_encoding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["z0_m", "scale_z", "mid_value", "steps_per_scale", "step_cm", "min_m", "max_m", "formula"],
+      "properties": {
+        "z0_m": {"type": "number"},
+        "scale_z": {"type": "number", "exclusiveMinimum": 0},
+        "mid_value": {"const": 32768},
+        "steps_per_scale": {"const": 128},
+        "step_cm": {"type": "number", "exclusiveMinimum": 0},
+        "min_m": {"type": "number"},
+        "max_m": {"type": "number"},
+        "formula": {"type": "string"}
+      }
+    },
+    "vertical_datum": {"type": ["string", "null"]}
+  },
+  "$defs": {
+    "xyz": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["x", "y", "z"],
+      "properties": {"x": {"type": "number"}, "y": {"type": "number"}, "z": {"type": "number"}}
+    }
+  }
+}

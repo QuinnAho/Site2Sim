@@ -13,7 +13,17 @@ from pathlib import Path
 
 from site2sim.fetch import RECORD_NAME, file_entry, file_sha256, sites_dir
 from site2sim.frames.height_encoding import HeightEncoding, encoding_for_relief
-from site2sim.package import BUILD_JSON, HEIGHT_PNG, LAYERS_DIR, RAW_DIR, read_json, staged, write_json
+from site2sim.package import (
+    BUILD_JSON,
+    HEIGHT_PNG,
+    LAYERS_DIR,
+    MANIFEST,
+    RAW_DIR,
+    read_json,
+    staged,
+    write_json,
+)
+from site2sim.package.manifest import manifest, tool_versions
 from site2sim.package.unreal import build_json, write_png16
 from site2sim.process.site_grid import GridLayer, ProcessError, RasterRule, warp_to_site_grid, write_cog
 from site2sim.request import Request, request_hash
@@ -124,4 +134,5 @@ def run_process(req: Request, root: Path | None = None) -> ProcessResult:
     with staged(site) as stage:
         layers = [make_layer(site, stage, req, lid) for lid in LAYERS]
         engine = make_engine_files(stage, req, layers[0])
+        write_json(stage / MANIFEST, manifest(req, layers, engine, tool_versions()))
     return ProcessResult(site, layers, engine)
