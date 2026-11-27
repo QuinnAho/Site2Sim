@@ -39,7 +39,7 @@ Fixed in step 1. The other modules follow it.
 - **A request file:** site id, centre, radius, pitch, seed, a fetch margin, and the module picked for each slot.
 - **A fetch module** is one file with one `fetch` function, plus one registry line.
 - **It writes** `sites/<site id>/raw/<slot>/`: the window in the source's own grid and values, and a `fetch.json` record.
-- **The record holds:** the slot, the module and its version, the request's hash, the site id, each file with its sha256 and size (and a hash of its pixel values for rasters), the source (name, address, release or date, license, the address of the license text, credit line, stated accuracy), the native projection, bounds and pixel size, the vertical datum where there is one, and an `extra` block for what only that module knows.
+- **The record holds:** the slot, the module and its version, the site's hash (the geometry only: site id, centre, radius, pitch and fetch margin, no seed and no module map) and the record's own format number, the site id, each file with its sha256 and size (and a hash of its pixel values for rasters), the source (name, address, release or date, license, the address of the license text, credit line, stated accuracy), the native projection, bounds and pixel size, the vertical datum where there is one, and an `extra` block for what only that module knows.
 - **The window** covers the site square plus the margin, in full.
 - **A rerun gives the same hashes,** or the record says why it cannot.
 - **A module fails loudly and writes nothing** when the source has no cover there, when the window has a hole, or when its terms were not read.

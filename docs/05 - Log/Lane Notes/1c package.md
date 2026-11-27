@@ -159,3 +159,15 @@ The smooth-ground maximum is 15 cm, not the few centimetres expected. It is unde
 - The datum shift's real size here. PROJ applied a zero shift stated at 4 m. Measuring it is rung V2.
 - The PROJ grid shifts that were passed over. Their files are not installed and the network is off, by design.
 - The overview levels inside the COG. They were written, but nothing reads them yet.
+
+## Result, the record's hash
+
+The raw record now holds `site_sha256` (site id, centre, radius, pitch and fetch margin, nothing else) and `schema: 1`, in place of `request_sha256`. `process` and the check `raw.belongs_to_request` refuse a record only when its site hash differs or its module is not the one the request names for that slot. The manifest keeps `request_sha256` for the whole request. The golden fixture's record was fetched again for real (the GeoTIFF came back byte-identical, `ba3032f2e603`) and `expected/` was regenerated, since `site.json` embeds the record's hash. A test holds the case that started this: a record from a one-slot request is accepted by a seven-slot request, and refused on another margin or another module.
+
+Real run on the shared folder, after fetching all seven slots again (the seven windows keep the same file and data hashes as before):
+
+- `ok   process: hocking_hills, 3.5 s`
+- `PASS validate hocking_hills - 10 checks, 10 passed (5.4s)`
+- `fetch`: `ok` for all seven slots, exit 0.
+
+The shared folder now passes `process` and `validate`.
