@@ -24,12 +24,17 @@ Site2Sim/Content/Sites/
 sites/
 cache/
 
+# Downloaded example data (flights, imagery). Each example keeps a small manifest, the files stay local
+data/*
+!data/README.md
+
 # Packaged builds
 Builds/
 *.zip
 
 # Python
 .venv/
+.uv-cache/
 __pycache__/
 *.pyc
 .pytest_cache/
