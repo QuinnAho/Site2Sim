@@ -1,5 +1,5 @@
 {
-  "schema_version": "0.2.0",
+  "schema_version": "0.3.0",
   "site_id": "hocking_hills_gorge",
   "request_sha256": "dad334586bec1797d8a8e3ea85e9880f46967b29b35d04d855578774214015c3",
   "request": {
@@ -682,7 +682,449 @@
     "file": "ATTRIBUTION.md",
     "sha256": "0cb8b9c048ac978aaa1a1d8fa55a71e9bb7cc0d25dfa0dcea37e0c9921b98f40"
   },
-  "classes": [],
+  "classes": [
+    {
+      "id": 1,
+      "name": "forest_floor",
+      "colour": "#3b5a2a"
+    },
+    {
+      "id": 2,
+      "name": "grass",
+      "colour": "#8fbf4a"
+    },
+    {
+      "id": 3,
+      "name": "bare_soil",
+      "colour": "#a0805a"
+    },
+    {
+      "id": 4,
+      "name": "rock",
+      "colour": "#8c8c8c"
+    },
+    {
+      "id": 5,
+      "name": "gravel",
+      "colour": "#c8b98c"
+    },
+    {
+      "id": 6,
+      "name": "asphalt",
+      "colour": "#303030"
+    },
+    {
+      "id": 7,
+      "name": "water_bed",
+      "colour": "#2f5f8f"
+    }
+  ],
+  "ground": {
+    "module": "ground_rules",
+    "module_version": 1,
+    "method": "rules only: ribbons of the mapped roads and car parks first, then flat open ground the imagery or the mapped water confirms, then very steep ground, then canopy, green and bare ground share the rest",
+    "inputs": {
+      "layers": [
+        "canopy",
+        "imagery",
+        "slope"
+      ],
+      "vectors": []
+    },
+    "parameters": {
+      "SURFACES": [
+        {
+          "id": 1,
+          "name": "forest_floor",
+          "colour": "#3b5a2a",
+          "may_be_empty": false
+        },
+        {
+          "id": 2,
+          "name": "grass",
+          "colour": "#8fbf4a",
+          "may_be_empty": true
+        },
+        {
+          "id": 3,
+          "name": "bare_soil",
+          "colour": "#a0805a",
+          "may_be_empty": true
+        },
+        {
+          "id": 4,
+          "name": "rock",
+          "colour": "#8c8c8c",
+          "may_be_empty": true
+        },
+        {
+          "id": 5,
+          "name": "gravel",
+          "colour": "#c8b98c",
+          "may_be_empty": true
+        },
+        {
+          "id": 6,
+          "name": "asphalt",
+          "colour": "#303030",
+          "may_be_empty": true
+        },
+        {
+          "id": 7,
+          "name": "water_bed",
+          "colour": "#2f5f8f",
+          "may_be_empty": true
+        }
+      ],
+      "NAMES": [
+        "forest_floor",
+        "grass",
+        "bare_soil",
+        "rock",
+        "gravel",
+        "asphalt",
+        "water_bed"
+      ],
+      "CANOPY_RAMP_M": [
+        2.0,
+        4.0
+      ],
+      "GREEN_NDVI_RAMP": [
+        0.05,
+        0.18
+      ],
+      "ROCK_SLOPE_RAMP_DEG": [
+        40.0,
+        55.0
+      ],
+      "FLAT_RAMP_DEG": [
+        1.0,
+        0.2
+      ],
+      "WATER_OPEN_CANOPY_RAMP_M": [
+        1.5,
+        0.5
+      ],
+      "WATER_NDWI_RAMP": [
+        0.03,
+        0.08
+      ],
+      "WATER_MAP_NEAR_M": 15.0,
+      "EDGE_M": 1.0,
+      "SOFTEN_SIGMA_CELLS": 1.0,
+      "ROAD_WIDTH_M": {
+        "motorway": 12.0,
+        "trunk": 10.0,
+        "primary": 8.0,
+        "secondary": 7.0,
+        "tertiary": 6.5,
+        "residential": 5.5,
+        "unclassified": 5.0,
+        "living_street": 5.0,
+        "service": 4.0,
+        "track": 3.0,
+        "cycleway": 2.0,
+        "bridleway": 2.0,
+        "path": 1.5,
+        "footway": 1.5,
+        "steps": 1.5,
+        "pedestrian": 3.0
+      },
+      "ROAD_WIDTH_DEFAULT_M": 3.0,
+      "PAVED_CLASSES": [
+        "living_street",
+        "motorway",
+        "primary",
+        "residential",
+        "secondary",
+        "tertiary",
+        "trunk",
+        "unclassified"
+      ],
+      "PAVED_TAGS": [
+        "asphalt",
+        "concrete",
+        "metal",
+        "paved",
+        "paving_stones"
+      ],
+      "UNPAVED_TAGS": [
+        "compacted",
+        "dirt",
+        "fine_gravel",
+        "gravel",
+        "ground",
+        "sand",
+        "unpaved"
+      ],
+      "SKIP_FLAGS": [
+        "is_bridge",
+        "is_tunnel"
+      ],
+      "PARKING_CLASSES": [
+        "parking"
+      ],
+      "WATER_FILES": [
+        "waterbodies",
+        "water"
+      ],
+      "WATER_SKIP_CLASSES": [
+        "swimming_pool"
+      ],
+      "BUILDING_FILE": "building",
+      "SEGMENT_FILE": "segment",
+      "INFRASTRUCTURE_FILE": "infrastructure",
+      "QUANTISE_BLOCK_ROWS": 256
+    },
+    "surfaces": [
+      {
+        "id": 1,
+        "name": "forest_floor",
+        "file": "layers/surface_forest_floor.tif",
+        "sha256": "ced1e54d6a3e34f414a3af714e78e899e35b62e1af4d983344083bcfcd4f0b03",
+        "data_sha256": "147967aba3590d3a7e8055f782c889fc8fd2d436ceddd1d59fdce59d0ade7ab4",
+        "may_be_empty": false,
+        "share": 0.9276166787627693,
+        "png": {
+          "file": "unreal/layer_forest_floor.png",
+          "sha256": "2f3c969cf18805085a7d607ec20a152a0baee89ac47e6fe149fa7c26e3b68d2a"
+        }
+      },
+      {
+        "id": 2,
+        "name": "grass",
+        "file": "layers/surface_grass.tif",
+        "sha256": "b40e8f7fc573d05c7daf150d907573ea30115fd237ce0efe7bf0f0e139662e9e",
+        "data_sha256": "1b26a797b98448697df320eee12b1a190d41f8af0fd672d6f6708e4c8c12a278",
+        "may_be_empty": true,
+        "share": 0.00027109858141284907,
+        "png": {
+          "file": "unreal/layer_grass.png",
+          "sha256": "f730b010ff85bb1c782983a855dd90605e077c6b14453bc035c328986252b045"
+        }
+      },
+      {
+        "id": 3,
+        "name": "bare_soil",
+        "file": "layers/surface_bare_soil.tif",
+        "sha256": "3936af8e4beafd1c617a9bb736eba5b914710c775b8d90a9f55a6f28430d72f6",
+        "data_sha256": "aa36754f9f9772850f27cbcacc972d65b389df4650f5e75180ecf98acc8e2262",
+        "may_be_empty": true,
+        "share": 0.0,
+        "png": {
+          "file": "unreal/layer_bare_soil.png",
+          "sha256": "e2db28254e8bcc7df05820db9a479cf1460ca984bbfbde356113d217a3c02bce"
+        }
+      },
+      {
+        "id": 4,
+        "name": "rock",
+        "file": "layers/surface_rock.tif",
+        "sha256": "085f1c23c626fc46117cf72e65cf52d31a998244d8f89a7e64564b4389bc83b2",
+        "data_sha256": "bc49bda5a59de37b909cfe58dcca468813a80835875c944f1937bdba1a8fc93e",
+        "may_be_empty": true,
+        "share": 0.07211222265581786,
+        "png": {
+          "file": "unreal/layer_rock.png",
+          "sha256": "6a3a9ab0549b64a5b7369b9290ec1bc3d1aa52a49d4e4777f12f970aa32c01d6"
+        }
+      },
+      {
+        "id": 5,
+        "name": "gravel",
+        "file": "layers/surface_gravel.tif",
+        "sha256": "3936af8e4beafd1c617a9bb736eba5b914710c775b8d90a9f55a6f28430d72f6",
+        "data_sha256": "aa36754f9f9772850f27cbcacc972d65b389df4650f5e75180ecf98acc8e2262",
+        "may_be_empty": true,
+        "share": 0.0,
+        "png": {
+          "file": "unreal/layer_gravel.png",
+          "sha256": "e2db28254e8bcc7df05820db9a479cf1460ca984bbfbde356113d217a3c02bce"
+        }
+      },
+      {
+        "id": 6,
+        "name": "asphalt",
+        "file": "layers/surface_asphalt.tif",
+        "sha256": "3936af8e4beafd1c617a9bb736eba5b914710c775b8d90a9f55a6f28430d72f6",
+        "data_sha256": "aa36754f9f9772850f27cbcacc972d65b389df4650f5e75180ecf98acc8e2262",
+        "may_be_empty": true,
+        "share": 0.0,
+        "png": {
+          "file": "unreal/layer_asphalt.png",
+          "sha256": "e2db28254e8bcc7df05820db9a479cf1460ca984bbfbde356113d217a3c02bce"
+        }
+      },
+      {
+        "id": 7,
+        "name": "water_bed",
+        "file": "layers/surface_water_bed.tif",
+        "sha256": "3936af8e4beafd1c617a9bb736eba5b914710c775b8d90a9f55a6f28430d72f6",
+        "data_sha256": "aa36754f9f9772850f27cbcacc972d65b389df4650f5e75180ecf98acc8e2262",
+        "may_be_empty": true,
+        "share": 0.0,
+        "png": {
+          "file": "unreal/layer_water_bed.png",
+          "sha256": "e2db28254e8bcc7df05820db9a479cf1460ca984bbfbde356113d217a3c02bce"
+        }
+      }
+    ],
+    "class_layer": {
+      "file": "layers/surface_class.tif",
+      "sha256": "93012e8aee980905b905e7cf76b7c9e35bc4d6480f739eb3dc044479c0a09d0a",
+      "data_sha256": "a05b5ad4147b33387cc1ee5875285c065916be99e7cb69c607b2ce5fcbe573b7"
+    }
+  },
+  "trees": {
+    "module": "canopy_maxima",
+    "module_version": 1,
+    "fill_module": {
+      "name": "blue_noise_fill",
+      "version": 1
+    },
+    "species_module": {
+      "name": "class_mix",
+      "version": 1
+    },
+    "method": "detected: local maxima of the canopy smoothed with a gaussian, in a window that grows with height, flats collapsed to one top. filled: seeded blue noise inside canopy, off ribbons, water and buildings, up to a target number of canopy trees per hectare per forest group",
+    "seed": 1,
+    "file": "layers/trees.parquet",
+    "sha256": "14428ddd182da27c6bd0563ccb12c926202949e6c74cb0cdc761107898c7a51b",
+    "csv": {
+      "file": "unreal/trees.csv",
+      "sha256": "04d8110f036ee3b7c974096c25c0b431ecc041bc32358fba9cb510e9298ea239"
+    },
+    "count": 210,
+    "counts": {
+      "detected": 81,
+      "filled": 129
+    },
+    "groups": [
+      {
+        "group": 500,
+        "canopy_ha": 1.6125,
+        "per_ha": 130.0,
+        "target": 210,
+        "detected": 81,
+        "need": 129
+      }
+    ],
+    "height_m": {
+      "detected": {
+        "min": 17.043975830078125,
+        "p10": 20.0,
+        "p50": 23.0,
+        "p90": 25.0,
+        "max": 27.76131820678711,
+        "mean": 22.83882854602955
+      },
+      "filled": {
+        "min": 6.248178559265176,
+        "p10": 15.111889731507576,
+        "p50": 18.70247760725952,
+        "p90": 21.303603762664046,
+        "max": 23.796666568447804,
+        "mean": 18.24373122796648
+      }
+    },
+    "species": [
+      "oak",
+      "hickory",
+      "maple",
+      "beech",
+      "tulip_poplar",
+      "hemlock",
+      "pine",
+      "ash_elm",
+      "sycamore"
+    ],
+    "parameters": {
+      "MIN_TREE_M": 3.0,
+      "SMOOTH_SIGMA_CELLS": 1.0,
+      "WINDOW_PER_HEIGHT": 0.1,
+      "WINDOW_MIN_M": 2.0,
+      "WINDOW_MAX_M": 5.0,
+      "MIN_SPACING_M": 2.0,
+      "TARGET_PER_HA_DEFAULT": 130.0,
+      "TARGET_PER_HA": {
+        "100": 130.0,
+        "160": 130.0,
+        "400": 130.0,
+        "500": 130.0,
+        "700": 130.0,
+        "800": 130.0
+      },
+      "FILL_SPACING_M": 4.0,
+      "FILL_JITTER_M": 0.49,
+      "FILL_HEIGHT_DROP_MAX": 0.15,
+      "FILL_BATCH": 4096,
+      "CROWN_PER_HEIGHT": 0.2,
+      "CROWN_NN_SHARE": 0.6,
+      "CROWN_MIN_M": 1.0,
+      "CROWN_MAX_M": 8.0,
+      "SPECIES": [
+        "oak",
+        "hickory",
+        "maple",
+        "beech",
+        "tulip_poplar",
+        "hemlock",
+        "pine",
+        "ash_elm",
+        "sycamore"
+      ],
+      "MIX": {
+        "100": {
+          "pine": 700,
+          "hemlock": 100,
+          "oak": 100,
+          "maple": 100
+        },
+        "160": {
+          "pine": 750,
+          "oak": 150,
+          "hickory": 100
+        },
+        "400": {
+          "oak": 450,
+          "pine": 400,
+          "hickory": 150
+        },
+        "500": {
+          "oak": 450,
+          "hickory": 200,
+          "maple": 150,
+          "tulip_poplar": 100,
+          "beech": 100
+        },
+        "700": {
+          "ash_elm": 500,
+          "sycamore": 300,
+          "maple": 200
+        },
+        "800": {
+          "maple": 450,
+          "beech": 300,
+          "hemlock": 150,
+          "tulip_poplar": 100
+        }
+      },
+      "MIX_TOTAL": 1000,
+      "BIOME_TO_GROUP": {
+        "7321": 800,
+        "9224": 700,
+        "9314": 700,
+        "7906": 100,
+        "7926": 100,
+        "7907": 400,
+        "7927": 400,
+        "9312": 100
+      },
+      "DEFAULT_GROUP": 500,
+      "STREAM_FILL": 1,
+      "STREAM_SPECIES": 2
+    }
+  },
   "provenance": {
     "inputs": [
       {
@@ -812,10 +1254,11 @@
       "jsonschema": "4.26.0",
       "shapely": "2.2.0",
       "pyarrow": "26.0.1",
+      "scipy": "1.18.1",
       "python": "3.13.2",
       "gdal": "3.12.2",
       "proj": "9.8.1",
-      "lock_sha256": "c2daeccd7a2778379152aea8a1ca1f95031cada867e95b83d543effba8085955"
+      "lock_sha256": "f206117519ead412d13eab72a6389241f8c7371e6cd81581dea253c5e63d7c28"
     },
     "outputs": [
       {
@@ -859,12 +1302,80 @@
         "sha256": "18d5788ec1a726ac039c6f964fda4a81c0812781e47b572df7970516a03f382d"
       },
       {
+        "file": "layers/surface_forest_floor.tif",
+        "sha256": "ced1e54d6a3e34f414a3af714e78e899e35b62e1af4d983344083bcfcd4f0b03"
+      },
+      {
+        "file": "unreal/layer_forest_floor.png",
+        "sha256": "2f3c969cf18805085a7d607ec20a152a0baee89ac47e6fe149fa7c26e3b68d2a"
+      },
+      {
+        "file": "layers/surface_grass.tif",
+        "sha256": "b40e8f7fc573d05c7daf150d907573ea30115fd237ce0efe7bf0f0e139662e9e"
+      },
+      {
+        "file": "unreal/layer_grass.png",
+        "sha256": "f730b010ff85bb1c782983a855dd90605e077c6b14453bc035c328986252b045"
+      },
+      {
+        "file": "layers/surface_bare_soil.tif",
+        "sha256": "3936af8e4beafd1c617a9bb736eba5b914710c775b8d90a9f55a6f28430d72f6"
+      },
+      {
+        "file": "unreal/layer_bare_soil.png",
+        "sha256": "e2db28254e8bcc7df05820db9a479cf1460ca984bbfbde356113d217a3c02bce"
+      },
+      {
+        "file": "layers/surface_rock.tif",
+        "sha256": "085f1c23c626fc46117cf72e65cf52d31a998244d8f89a7e64564b4389bc83b2"
+      },
+      {
+        "file": "unreal/layer_rock.png",
+        "sha256": "6a3a9ab0549b64a5b7369b9290ec1bc3d1aa52a49d4e4777f12f970aa32c01d6"
+      },
+      {
+        "file": "layers/surface_gravel.tif",
+        "sha256": "3936af8e4beafd1c617a9bb736eba5b914710c775b8d90a9f55a6f28430d72f6"
+      },
+      {
+        "file": "unreal/layer_gravel.png",
+        "sha256": "e2db28254e8bcc7df05820db9a479cf1460ca984bbfbde356113d217a3c02bce"
+      },
+      {
+        "file": "layers/surface_asphalt.tif",
+        "sha256": "3936af8e4beafd1c617a9bb736eba5b914710c775b8d90a9f55a6f28430d72f6"
+      },
+      {
+        "file": "unreal/layer_asphalt.png",
+        "sha256": "e2db28254e8bcc7df05820db9a479cf1460ca984bbfbde356113d217a3c02bce"
+      },
+      {
+        "file": "layers/surface_water_bed.tif",
+        "sha256": "3936af8e4beafd1c617a9bb736eba5b914710c775b8d90a9f55a6f28430d72f6"
+      },
+      {
+        "file": "unreal/layer_water_bed.png",
+        "sha256": "e2db28254e8bcc7df05820db9a479cf1460ca984bbfbde356113d217a3c02bce"
+      },
+      {
+        "file": "layers/surface_class.tif",
+        "sha256": "93012e8aee980905b905e7cf76b7c9e35bc4d6480f739eb3dc044479c0a09d0a"
+      },
+      {
+        "file": "layers/trees.parquet",
+        "sha256": "14428ddd182da27c6bd0563ccb12c926202949e6c74cb0cdc761107898c7a51b"
+      },
+      {
+        "file": "unreal/trees.csv",
+        "sha256": "04d8110f036ee3b7c974096c25c0b431ecc041bc32358fba9cb510e9298ea239"
+      },
+      {
         "file": "unreal/height.png",
         "sha256": "4b8df730ad8da67fa97561963a2f7c0743d253466800c0d0bcbc07544b5c6dc2"
       },
       {
         "file": "unreal/build.json",
-        "sha256": "870e1473c966fd4a2de428993844b4b285c48d432ba8bfa61957a2a73d693834"
+        "sha256": "5118de79704908ecfafe949375a064edb7162d2f6d18c78a3657013444ffd9f5"
       },
       {
         "file": "ATTRIBUTION.md",
@@ -885,6 +1396,23 @@
       "layers/slope.tif",
       "layers/vectors/flowlines.parquet",
       "layers/vectors/waterbodies.parquet",
+      "layers/surface_forest_floor.tif",
+      "unreal/layer_forest_floor.png",
+      "layers/surface_grass.tif",
+      "unreal/layer_grass.png",
+      "layers/surface_bare_soil.tif",
+      "unreal/layer_bare_soil.png",
+      "layers/surface_rock.tif",
+      "unreal/layer_rock.png",
+      "layers/surface_gravel.tif",
+      "unreal/layer_gravel.png",
+      "layers/surface_asphalt.tif",
+      "unreal/layer_asphalt.png",
+      "layers/surface_water_bed.tif",
+      "unreal/layer_water_bed.png",
+      "layers/surface_class.tif",
+      "layers/trees.parquet",
+      "unreal/trees.csv",
       "unreal/height.png",
       "unreal/build.json",
       "ATTRIBUTION.md",

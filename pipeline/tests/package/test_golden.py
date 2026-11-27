@@ -9,8 +9,10 @@ import rasterio
 from pkg_helpers import GOLDEN, golden_sites
 
 from site2sim.fetch import file_sha256
-from site2sim.package.unreal import read_png16
+from site2sim.package.unreal import read_png8, read_png16
 from site2sim.process import run_process
+from site2sim.process.ground_tuning import NAMES
+from site2sim.process.vector_grid import read_site_vector
 from site2sim.request import load_request
 from site2sim.validate import exit_code, run_validate
 from site2sim.validate import tuning as T
@@ -23,6 +25,8 @@ OUTPUTS = [
     "layers/biome.classes.json", "layers/forest_type.classes.json",
     "layers/vectors/flowlines.parquet", "layers/vectors/waterbodies.parquet",
     "unreal/height.png", "unreal/build.json", "ATTRIBUTION.md", "site.json",
+    *[f"layers/surface_{n}.tif" for n in NAMES], "layers/surface_class.tif",
+    *[f"unreal/layer_{n}.png" for n in NAMES], "layers/trees.parquet", "unreal/trees.csv",
 ]
 EXPECTED = GOLDEN / "expected"
 
@@ -89,6 +93,32 @@ def test_code_layers_match_exactly(golden, lid):
     assert diff <= (T.GOLDEN_IMAGE_TOL_STEPS if lid == "imagery" else 0)
 
 
+@pytest.mark.parametrize("name", NAMES)
+def test_surface_weights_match_within_1_step(golden, name):
+    # 8-bit weights from float rules: a last-bit difference on another machine may move one by 1
+    rel = f"layers/surface_{name}.tif"
+    with rasterio.open(golden / rel) as a, rasterio.open(EXPECTED / rel) as b:
+        got, want = a.read(1).astype(np.int32), b.read(1).astype(np.int32)
+    png = read_png8(golden / f"unreal/layer_{name}.png").astype(np.int32)
+    diff = int(np.max(np.abs(got - want)))
+    print(name, "share", round(float(got.mean() / 255), 4), "max diff", diff)
+    assert diff <= T.GOLDEN_IMAGE_TOL_STEPS
+    assert np.array_equal(png, got)
+
+
+def test_tree_table_matches(golden):
+    got, _, _ = read_site_vector(golden / "layers/trees.parquet")
+    want, _, _ = read_site_vector(EXPECTED / "layers/trees.parquet")
+    print("trees", got.num_rows, "stored", want.num_rows)
+    assert got.num_rows == want.num_rows
+    for col in ("east_m", "north_m", "height_m", "crown_radius_m"):
+        d = float(np.max(np.abs(np.asarray(got.column(col)) - np.asarray(want.column(col))), initial=0.0))
+        print(col, "max diff", d)
+        assert d <= T.GOLDEN_FLOAT_TOL_M
+    assert got.column("species").to_pylist() == want.column("species").to_pylist()
+    assert got.column("origin").to_pylist() == want.column("origin").to_pylist()
+
+
 def test_attribution_matches(golden):
     assert (golden / "ATTRIBUTION.md").read_bytes() == (EXPECTED / "ATTRIBUTION.md").read_bytes()
 
@@ -113,6 +143,29 @@ def test_build_and_manifest_match_the_stored_ones(golden):
     assert b["height_encoding"]["step_cm"] == 0.15625
     assert (b["location_cm"]["x"], b["location_cm"]["y"]) == (-6300.0, -6300.0)
     assert b["landscape"] == {"components": 1, "sections": 2, "quads_per_section": 63, "vertices": 127}
+
+
+def test_older_manifests_and_build_files_still_fit(golden):
+    # 0.3.0 and build 0.2.0 only add optional blocks, so a 0.2.0 manifest and a 0.1.0 build file without
+    # them still fit, with every older field in its place
+    from site2sim.package.schema import BUILD_SCHEMA, SITE_SCHEMA, schema_errors
+
+    m = load(golden / "site.json")
+    print(list(m))
+    old = ["schema_version", "site_id", "request_sha256", "request", "frame", "layers", "vectors",
+           "attribution", "classes"]
+    assert list(m)[:9] == old
+    assert [c["name"] for c in m["classes"]] == list(NAMES)
+    m["schema_version"], m["classes"] = "0.2.0", []
+    for k in ("ground", "trees"):
+        m.pop(k)
+    b = load(golden / "unreal/build.json")
+    b["schema_version"] = "0.1.0"
+    for k in ("paint_layers", "trees"):
+        b.pop(k)
+    errs = schema_errors(m, SITE_SCHEMA) + schema_errors(b, BUILD_SCHEMA)
+    print(errs)
+    assert errs == []
 
 
 def test_golden_package_validates(golden):

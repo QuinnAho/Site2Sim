@@ -65,6 +65,15 @@ def cmd_process(a) -> int:
     for v in res.vectors:
         kept, raw = v.vf.features_kept, v.vf.features_raw
         print(f"ok   vectors {v.vf.id}: {kept} of {raw} features inside the square, sha256 {v.sha256[:12]}")
+    if res.ground:
+        shares = ", ".join(f"{s['name']} {s['share'] * 100:.1f}%" for s in res.ground.surfaces)
+        print(f"ok   ground: {shares}, {res.ground.seconds:.1f} s")
+    if res.trees:
+        t = res.trees.table
+        det = int((t.origin == 0).sum())
+        print(f"ok   trees: {len(t)} ({det} detected, {len(t) - det} filled), "
+              f"tallest {float(t.height.max()):.2f} m, parquet {res.trees.sha256[:12]}, "
+              f"csv {res.trees.csv_sha256[:12]}, {res.trees.seconds:.1f} s")
     enc = res.engine.encoding
     print(
         f"ok   unreal: z scale {enc.scale_z:g}, step {enc.step_cm * 10:.3f} mm, z0 {enc.z0_m:.3f} m, "

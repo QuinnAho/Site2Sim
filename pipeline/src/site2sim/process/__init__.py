@@ -10,6 +10,7 @@ layer and swaps the outputs in only when everything worked.
 from __future__ import annotations
 
 import importlib
+import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -31,7 +32,9 @@ from site2sim.package import (
 )
 from site2sim.package.attribution import attribution_md
 from site2sim.package.manifest import manifest, tool_versions
-from site2sim.package.unreal import build_json, write_png16
+from site2sim.package.unreal import build_json, ground_build_fields, write_png16
+from site2sim.process import ground as ground_step
+from site2sim.process import trees as tree_step
 from site2sim.process.site_grid import (
     DerivedRule,
     GridLayer,
@@ -237,7 +240,16 @@ class EngineOut:
     build_sha256: str
 
 
-def make_engine_files(stage: Path, req: Request, height: LayerOut) -> EngineOut:
+def engine_extra(ground, trees) -> dict:
+    paint = [{"id": s["id"], "name": s["name"], **s["png"]} for s in ground.surfaces] if ground else []
+    tr = None
+    if trees:
+        tr = {"file": tree_step.TREES_CSV, "sha256": trees.csv_sha256, "count": len(trees.table),
+              "columns": list(tree_step.CSV_COLUMNS)}
+    return ground_build_fields(paint, tr)
+
+
+def make_engine_files(stage: Path, req: Request, height: LayerOut, extra: dict | None = None) -> EngineOut:
     d = height.layer.data
     enc = encoding_for_relief(float(d.min()), float(d.max()))
     png = stage / HEIGHT_PNG
@@ -245,7 +257,7 @@ def make_engine_files(stage: Path, req: Request, height: LayerOut) -> EngineOut:
     write_png16(png, enc.encode(d))
     build = build_json(
         req.site_id, request_hash(req), req.layout, req.pitch_m, enc,
-        HEIGHT_PNG, file_sha256(png), height.record.get("vertical_datum"),
+        HEIGHT_PNG, file_sha256(png), height.record.get("vertical_datum"), extra,
     )
     write_json(stage / BUILD_JSON, build)
     return EngineOut(enc, build, file_sha256(png), file_sha256(stage / BUILD_JSON))
@@ -257,6 +269,8 @@ class ProcessResult:
     layers: list[LayerOut]
     vectors: list[VectorOut]
     engine: EngineOut
+    ground: ground_step.GroundOut | None = None
+    trees: tree_step.TreesOut | None = None
 
 
 def run_process(req: Request, root: Path | None = None) -> ProcessResult:
@@ -271,10 +285,31 @@ def run_process(req: Request, root: Path | None = None) -> ProcessResult:
             if importlib.import_module(modname).RULE.slot in req.modules
             for v in make_vectors(site, stage, req, sid)
         ]
-        engine = make_engine_files(stage, req, layers[0])
+        built = {lay.rule.layer: lay for lay in layers}
+        grid = site_grid(req)
+        ground = None
+        if all(n in built for n in ground_step.NEEDS):
+            t0 = time.perf_counter()
+            arrays = {n: built[n].layer.data for n in ground_step.NEEDS}
+            ground = ground_step.make_ground(arrays, {v.vf.id: v.vf for v in vectors}, grid,
+                                             list(built["imagery"].rule.bands))
+            ground = ground_step.write_ground(stage, ground, grid)
+            ground.seconds = time.perf_counter() - t0
+        trees = None
+        if ground is not None:
+            t0 = time.perf_counter()
+            classes = {n: built[n].layer.data if n in built else None for n in ("forest_type", "biome")}
+            table = tree_step.tree_table(
+                built["canopy"].layer.data, built["height"].layer.data, classes["forest_type"],
+                classes["biome"], ground.blocked, grid, req.seed,
+            )
+            trees = tree_step.write_trees(stage, table, grid)
+            trees.seconds = time.perf_counter() - t0
+        engine = make_engine_files(stage, req, layers[0], engine_extra(ground, trees))
         credits = [(lay.rule.layer, lay.record["source"]) for lay in layers]
         credits += [(v.vf.id, v.record["source"]) for v in vectors]
         (stage / ATTRIBUTION).write_bytes(attribution_md(credits).encode("utf-8"))
         attribution_sha = file_sha256(stage / ATTRIBUTION)
-        write_json(stage / MANIFEST, manifest(req, layers, vectors, engine, tool_versions(), attribution_sha))
-    return ProcessResult(site, layers, vectors, engine)
+        write_json(stage / MANIFEST, manifest(req, layers, vectors, engine, tool_versions(), attribution_sha,
+                                              ground, trees))
+    return ProcessResult(site, layers, vectors, engine, ground, trees)

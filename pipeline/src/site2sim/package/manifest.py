@@ -27,7 +27,7 @@ CROSS_MACHINE = (
     "another machine may differ in the last bits of a resampled float, so the golden test compares "
     "float layers within 1 mm and the height image within 1 step"
 )
-PACKAGES = ("site2sim", "rasterio", "pyproj", "numpy", "pillow", "jsonschema", "shapely", "pyarrow")
+PACKAGES = ("site2sim", "rasterio", "pyproj", "numpy", "pillow", "jsonschema", "shapely", "pyarrow", "scipy")
 LOCK = REPO_ROOT / "pipeline" / "uv.lock"
 
 
@@ -132,13 +132,89 @@ def vector_entry(v) -> dict:
     }
 
 
-def output_files(layers, vectors, engine, attribution_sha: str) -> list[dict]:
+def tuning_snapshot(module) -> dict:
+    """every upper-case number or table of a tuning module, as plain json, so the manifest says what ran."""
+    def plain(v):
+        if isinstance(v, dict):
+            return {str(k): plain(x) for k, x in v.items()}
+        if isinstance(v, set | frozenset):
+            return sorted(plain(x) for x in v)
+        if isinstance(v, list | tuple):
+            return [plain(x) for x in v]
+        return v
+    return {k: plain(v) for k, v in vars(module).items() if k.isupper()}
+
+
+def ground_block(g) -> dict:
+    from site2sim.process import ground as step
+    from site2sim.process import ground_rules as rules
+    from site2sim.process import ground_tuning
+
+    return {
+        "module": rules.NAME,
+        "module_version": rules.VERSION,
+        "method": rules.METHOD,
+        "inputs": {"layers": list(step.NEEDS), "vectors": g.vectors_used},
+        "parameters": tuning_snapshot(ground_tuning),
+        "surfaces": g.surfaces,
+        "class_layer": g.class_layer,
+    }
+
+
+def trees_block(t, seed: int) -> dict:
+    from site2sim.process import species, tree_fill, tree_tops, tree_tuning
+    from site2sim.process import trees as step
+
+    tab = t.table
+    det = int((tab.origin == 0).sum())
+
+    def dist(a):
+        if not len(a):
+            return None
+        p = np.percentile(a, [10, 50, 90])
+        return {"min": float(a.min()), "p10": float(p[0]), "p50": float(p[1]), "p90": float(p[2]),
+                "max": float(a.max()), "mean": float(a.mean())}
+    return {
+        "module": tree_tops.NAME,
+        "module_version": tree_tops.VERSION,
+        "fill_module": {"name": tree_fill.NAME, "version": tree_fill.VERSION},
+        "species_module": {"name": species.NAME, "version": species.VERSION},
+        "method": step.METHOD,
+        "seed": seed,
+        "file": step.TREES_FILE,
+        "sha256": t.sha256,
+        "csv": {"file": step.TREES_CSV, "sha256": t.csv_sha256},
+        "count": len(tab),
+        "counts": {"detected": det, "filled": len(tab) - det},
+        "groups": [{"group": g, **v} for g, v in sorted(tab.quotas.items())],
+        "height_m": {"detected": dist(tab.height[tab.origin == 0]),
+                     "filled": dist(tab.height[tab.origin == 1])},
+        "species": list(tree_tuning.SPECIES),
+        "parameters": tuning_snapshot(tree_tuning),
+    }
+
+
+def ground_files(ground, trees) -> list[dict]:
+    outs = []
+    if ground:
+        for s in ground.surfaces:
+            outs += [{"file": s["file"], "sha256": s["sha256"]}, dict(s["png"])]
+        outs.append({"file": ground.class_layer["file"], "sha256": ground.class_layer["sha256"]})
+    if trees:
+        from site2sim.process import trees as step
+        outs += [{"file": step.TREES_FILE, "sha256": trees.sha256},
+                 {"file": step.TREES_CSV, "sha256": trees.csv_sha256}]
+    return outs
+
+
+def output_files(layers, vectors, engine, attribution_sha: str, ground=None, trees=None) -> list[dict]:
     outs = []
     for lay in layers:
         outs.append({"file": lay.file, "sha256": lay.sha256})
         if lay.classes_file:
             outs.append({"file": lay.classes_file, "sha256": lay.classes_sha256})
     outs += [{"file": v.file, "sha256": v.sha256} for v in vectors]
+    outs += ground_files(ground, trees)
     outs += [
         {"file": HEIGHT_PNG, "sha256": engine.png_sha256},
         {"file": BUILD_JSON, "sha256": engine.build_sha256},
@@ -147,7 +223,8 @@ def output_files(layers, vectors, engine, attribution_sha: str) -> list[dict]:
     return outs
 
 
-def provenance_block(layers, vectors, engine, tools: dict, attribution_sha: str) -> dict:
+def provenance_block(layers, vectors, engine, tools: dict, attribution_sha: str, ground=None,
+                     trees=None) -> dict:
     inputs: dict[str, dict] = {}
     for item in [*[lay for lay in layers if not lay.derived_from], *vectors]:
         href = item.record["source"]["address"]
@@ -163,14 +240,22 @@ def provenance_block(layers, vectors, engine, tools: dict, attribution_sha: str)
             "height_encoding": {"z0_m": engine.encoding.z0_m, "scale_z": engine.encoding.scale_z},
         },
         "tools": tools,
-        "outputs": output_files(layers, vectors, engine, attribution_sha),
+        "outputs": output_files(layers, vectors, engine, attribution_sha, ground, trees),
     }
 
 
-def manifest(req: Request, layers, vectors, engine, tools: dict, attribution_sha: str) -> dict:
+def manifest(req: Request, layers, vectors, engine, tools: dict, attribution_sha: str, ground=None,
+             trees=None) -> dict:
+    from site2sim.process.ground_tuning import SURFACES
+
     height = layers[0]
-    outs = [o["file"] for o in output_files(layers, vectors, engine, attribution_sha)]
-    return {
+    outs = [o["file"] for o in output_files(layers, vectors, engine, attribution_sha, ground, trees)]
+    extra = {}
+    if ground:
+        extra["ground"] = ground_block(ground)
+    if trees:
+        extra["trees"] = trees_block(trees, req.seed)
+    m = {
         "schema_version": SCHEMA_VERSION,
         "site_id": req.site_id,
         "request_sha256": request_hash(req),
@@ -179,8 +264,9 @@ def manifest(req: Request, layers, vectors, engine, tools: dict, attribution_sha
         "layers": [layer_entry(lay) for lay in layers],
         "vectors": [vector_entry(v) for v in vectors],
         "attribution": {"file": ATTRIBUTION, "sha256": attribution_sha},
-        "classes": [],
-        "provenance": provenance_block(layers, vectors, engine, tools, attribution_sha),
+        "classes": [{k: s[k] for k in ("id", "name", "colour")} for s in SURFACES] if ground else [],
+        **extra,
+        "provenance": provenance_block(layers, vectors, engine, tools, attribution_sha, ground, trees),
         "determinism": {
             "scope": "a rerun with the same request and raw data on the same machine",
             "bit_identical": [*outs, "site.json"],
@@ -189,3 +275,4 @@ def manifest(req: Request, layers, vectors, engine, tools: dict, attribution_sha
         },
         "checks": REPORT,
     }
+    return m

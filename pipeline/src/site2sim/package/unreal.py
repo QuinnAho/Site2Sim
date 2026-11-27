@@ -17,7 +17,8 @@ from site2sim.frames.grid_transform import vertex_xy
 from site2sim.frames.height_encoding import CM_PER_M, MID, STEPS_PER_SCALE, HeightEncoding
 from site2sim.frames.landscape_layout import Layout
 
-BUILD_SCHEMA_VERSION = "0.1.0"
+BUILD_SCHEMA_VERSION = "0.2.0"
+PAINT_BIT_DEPTH = 8
 PNG_BIT_DEPTH = 16
 
 
@@ -53,7 +54,7 @@ def encoding_dict(enc: HeightEncoding) -> dict:
 
 def build_json(
     site_id: str, request_sha256: str, layout: Layout, pitch_m: float, enc: HeightEncoding,
-    png_file: str, png_sha256: str, vertical_datum: str | None,
+    png_file: str, png_sha256: str, vertical_datum: str | None, extra: dict | None = None,
 ) -> dict:
     xy_cm = pitch_m * CM_PER_M
     return {
@@ -79,7 +80,26 @@ def build_json(
         },
         "height_encoding": encoding_dict(enc),
         "vertical_datum": vertical_datum,
+        **(extra or {}),
     }
+
+
+def ground_build_fields(paint: list[dict], trees: dict | None) -> dict:
+    """the optional build.json blocks: the paint layers in the surface table's order, and the tree file.
+
+    paint holds (id, name, file, sha256) per surface. trees holds file, sha256, count and columns.
+    """
+    out: dict = {}
+    if paint:
+        out["paint_layers"] = [
+            {"id": p["id"], "name": p["name"], "file": p["file"], "sha256": p["sha256"],
+             "bit_depth": PAINT_BIT_DEPTH, "row0": "north", "col0": "west", "weights_sum": 255}
+            for p in paint
+        ]
+    if trees:
+        units = "X east, Y south, Z up, centimetres. z is the ground under the tree"
+        out["trees"] = {**trees, "units": units}
+    return out
 
 
 def encoding_from_dict(d: dict) -> HeightEncoding:

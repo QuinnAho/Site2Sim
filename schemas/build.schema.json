@@ -1,13 +1,13 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "engine build file (unreal/build.json)",
-  "description": "version 0.1.0. everything the engine step reads, with nothing left for it to work out.",
+  "description": "version 0.2.0. everything the engine step reads, with nothing left for it to work out. 0.2.0 added the optional paint_layers and trees blocks.",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema_version", "site_id", "request_sha256", "engine_axes", "landscape", "scale_cm",
                "location_cm", "rotation_deg", "heightmap", "height_encoding", "vertical_datum"],
   "properties": {
-    "schema_version": {"type": "string", "pattern": "^0\\.1\\.[0-9]+$"},
+    "schema_version": {"type": "string", "pattern": "^0\\.[12]\\.[0-9]+$"},
     "site_id": {"type": "string", "pattern": "^[a-z0-9_]{1,64}$"},
     "request_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
     "engine_axes": {"const": "X east, Y south, Z up, centimetres"},
@@ -61,7 +61,89 @@
         "formula": {"type": "string"}
       }
     },
-    "vertical_datum": {"type": ["string", "null"]}
+    "vertical_datum": {"type": ["string", "null"]},
+    "paint_layers": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "file",
+          "sha256",
+          "bit_depth",
+          "row0",
+          "col0",
+          "weights_sum"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]+$"
+          },
+          "file": {
+            "type": "string",
+            "pattern": "^unreal/layer_[a-z0-9_]+[.]png$"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "bit_depth": {
+            "const": 8
+          },
+          "row0": {
+            "const": "north"
+          },
+          "col0": {
+            "const": "west"
+          },
+          "weights_sum": {
+            "const": 255
+          }
+        }
+      }
+    },
+    "trees": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "file",
+        "sha256",
+        "count",
+        "columns",
+        "units"
+      ],
+      "properties": {
+        "file": {
+          "const": "unreal/trees.csv"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "columns": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "units": {
+          "type": "string"
+        }
+      }
+    }
   },
   "$defs": {
     "xyz": {

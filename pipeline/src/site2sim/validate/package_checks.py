@@ -16,7 +16,7 @@ from site2sim.frames.height_encoding import encoding_for_relief
 from site2sim.package import HEIGHT_PNG, SCHEMA_VERSION, read_json
 from site2sim.package.manifest import frame_block
 from site2sim.package.schema import BUILD_SCHEMA, SITE_SCHEMA, schema_errors
-from site2sim.package.unreal import build_json, encoding_from_dict
+from site2sim.package.unreal import build_json, encoding_from_dict, ground_build_fields
 from site2sim.process.site_grid import site_grid
 from site2sim.request import request_hash, site_hash
 from site2sim.validate import tuning as T
@@ -159,6 +159,26 @@ def height_roundtrip(pkg: SitePackage) -> Outcome:
     return Outcome(ok, worst, note, HEIGHT_PNG)
 
 
+def engine_extra(pkg: SitePackage) -> dict:
+    """the optional build.json blocks as the package's own files give them: the paint layers in the surface
+    table's order, and the tree file."""
+    from site2sim.process.ground import paint_file
+    from site2sim.process.ground_tuning import SURFACES
+    from site2sim.process.trees import CSV_COLUMNS, TREES_CSV
+
+    m = pkg.manifest
+    paint = []
+    if "ground" in m:
+        for s in SURFACES:
+            f = paint_file(s["name"])
+            paint.append({"id": s["id"], "name": s["name"], "file": f, "sha256": file_sha256(pkg.path(f))})
+    trees = None
+    if "trees" in m:
+        trees = {"file": TREES_CSV, "sha256": file_sha256(pkg.path(TREES_CSV)), "count": m["trees"]["count"],
+                 "columns": list(CSV_COLUMNS)}
+    return ground_build_fields(paint, trees)
+
+
 @REGISTRY.check(
     "unreal.build_matches", "build.json fits its schema and every number in it is what the request and the "
     "height layer give",
@@ -172,7 +192,7 @@ def build_matches(pkg: SitePackage) -> Outcome:
     enc = encoding_for_relief(float(np.nanmin(h)), float(np.nanmax(h)))
     want = build_json(
         req.site_id, request_hash(req), req.layout, req.pitch_m, enc, HEIGHT_PNG,
-        file_sha256(pkg.path(HEIGHT_PNG)), pkg.manifest["frame"].get("vertical_datum"),
+        file_sha256(pkg.path(HEIGHT_PNG)), pkg.manifest["frame"].get("vertical_datum"), engine_extra(pkg),
     )
     problems += diff_fields(want, b, T.BUILD_FLOAT_TOLERANCE)
     return Outcome(not problems, len(problems), _first(problems, "matches"), "unreal/build.json")

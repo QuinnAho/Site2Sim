@@ -48,6 +48,7 @@ class GroundOut:
     vectors_used: list[str]
     surfaces: list[dict] = field(default_factory=list)  # per surface: files, hashes, share
     class_layer: dict = field(default_factory=dict)
+    seconds: float = 0.0
 
 
 def rows_of(vectors: dict, vid: str) -> tuple[list[dict], list]:
