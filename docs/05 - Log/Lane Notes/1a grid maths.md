@@ -35,7 +35,7 @@ All in `pipeline/src/site2sim/frames/`, pure functions, no file or network acces
 
 - `python tools/gate.py` passes on the committed branch.
 - Every test prints the values it checks, and its expected value is worked by hand in a comment.
-- Relief of 100, 600 and 2000 m gives Z scales of 25, 120 and 400 with steps of 0.195, 0.94 and 3.1 cm.
+- The Z scale rule is: relief in metres x 100 / 512, plus 10 percent headroom, rounded up to a multiple of 5, and never under 5. Relief of 100, 600 and 2000 m gives Z scales of 25, 130 and 430, with steps of 0.195, 1.02 and 3.36 cm.
 - A height equal to the landscape's centre height encodes to 32768, and values outside the range clamp.
 - Encoding then decoding any height inside the range is off by at most half a step.
 - The centre of pixel (i, j) under the grid transform is the vertex position, for the 4 corners and the centre of a 2017 grid.
