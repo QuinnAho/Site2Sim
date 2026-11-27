@@ -1,0 +1,216 @@
+"""rungs v1 and v2 of the validation ladder: the first checks that ask "does it match the real place".
+
+v1 compares the package's heights with a reference surface model the build never used. v2 lines up
+pairs of layers from different sources that see the same thing. the rules are pure (terrain.py,
+registration.py, pairs.py). the glue here gathers the package's arrays, calls them and words the
+result. one check per function, so each is easy to delete.
+
+a comparison that has too little to go on says "no result" and does not pass: a green here has to
+mean the two sources agreed, never that there was nothing to compare.
+"""
+
+from __future__ import annotations
+
+import weakref
+
+import numpy as np
+import pyproj
+import rasterio
+
+from site2sim.checks.registry import Outcome
+from site2sim.fetch import file_sha256
+from site2sim.package import read_json
+from site2sim.request import site_hash
+from site2sim.validate import tuning as T
+from site2sim.validate.package_checks import REGISTRY
+from site2sim.validate.subject import SitePackage
+from site2sim.validate.terrain import best_offset, block_stats, compared_cells, difference_stats, open_ground
+
+REF_SLOT = "ref_elevation"
+_MEMO: weakref.WeakKeyDictionary = weakref.WeakKeyDictionary()
+
+
+def memo(pkg: SitePackage, key: str, fn):
+    """one computation shared by the checks of a rung, once per package."""
+    d = _MEMO.setdefault(pkg, {})
+    if key not in d:
+        d[key] = fn(pkg)
+    return d[key]
+
+
+def reference(pkg: SitePackage) -> tuple[dict | None, str]:
+    """the reference site.json lists, its record and its pixels, or None and why it cannot be used."""
+    refs = [r for r in pkg.manifest.get("references", []) if r["id"] == REF_SLOT]
+    if not refs:
+        return None, f"site.json lists no {REF_SLOT} reference"
+    e = refs[0]
+    if file_sha256(pkg.path(e["file"])) != e["sha256"]:
+        return None, f"{e['file']} does not match its listed hash"
+    rec = read_json(pkg.path(e["record"]))
+    if rec.get("site_sha256") != site_hash(pkg.request):
+        return None, f"{e['record']} was fetched for another site geometry"
+    with rasterio.open(pkg.path(e["file"])) as ds:
+        data, tr, crs = ds.read(1).astype(np.float64), ds.transform, ds.crs.to_string()
+    return {"entry": e, "record": rec, "data": data, "transform": tr, "crs": crs}, ""
+
+
+def water_mask(pkg: SitePackage) -> tuple[np.ndarray | None, str]:
+    s = pkg.surfaces.get("water_bed") if pkg.manifest.get("ground") else None
+    if s is None:
+        return None, "no water mask in this package, so water is not left out"
+    return s[0] > 0, "water left out by the water_bed mask"
+
+
+def datum_gap(pkg: SitePackage, ref_rec: dict) -> tuple[float | None, str]:
+    """reference minus package expected from the two vertical datums alone, and where the figure is from.
+
+    a height above a geoid is the ellipsoid height less the geoid height, so for one ground point the
+    reference reads higher by n(package datum) - n(reference datum).
+    """
+    pkg_datum = pkg.manifest["frame"].get("vertical_datum")
+    ref_datum = ref_rec.get("vertical_datum")
+    if pkg_datum == ref_datum:
+        return 0.0, f"both heights are {pkg_datum}"
+    geoid = ref_rec.get("extra", {}).get("geoid_at_centre", {})
+    n_pkg = geoid.get(pkg_datum, {}).get("geoid_m")
+    n_ref = geoid.get(ref_datum, {}).get("geoid_m")
+    if n_pkg is None or n_ref is None:
+        return None, f"the gap between {pkg_datum} and {ref_datum} is not known here, so the bias holds it"
+    gap = n_pkg - n_ref
+    return gap, (f"{gap:+.2f} m from the datums: geoid {n_pkg:.2f} m under {pkg_datum} less {n_ref:.2f} m "
+                 f"under {ref_datum}, the proj cdn grids at the site centre (fetch record), with nad83 and "
+                 f"wgs 84 taken as one ellipsoid as the build does, good to about a metre")
+
+
+def site_to_ref_pixels(pkg: SitePackage, ref: dict, tr) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """each package cell centre in the reference's pixel units, and the local metres-to-pixels matrix."""
+    rows, cols = pkg.height().shape
+    t = pyproj.Transformer.from_crs(pkg.manifest["frame"]["crs"], ref["crs"], always_xy=True)
+    e = tr.c + (np.arange(cols) + 0.5) * tr.a
+    n = tr.f + (np.arange(rows) + 0.5) * tr.e
+    ee, nn = np.meshgrid(e, n)
+    x, y = t.transform(ee.ravel(), nn.ravel())
+    rt = ref["transform"]
+    fx = ((np.asarray(x) - rt.c) / rt.a).reshape(rows, cols)
+    fy = ((np.asarray(y) - rt.f) / rt.e).reshape(rows, cols)
+    # reference pixels per metre east and north at the centre, from 100 m steps
+    px, py = t.transform([0.0, 100.0, 0.0], [0.0, 0.0, 100.0])
+    px = (np.asarray(px) - rt.c) / rt.a
+    py = (np.asarray(py) - rt.f) / rt.e
+    jac = np.array([[px[1] - px[0], px[2] - px[0]], [py[1] - py[0], py[2] - py[0]]]) / 100.0
+    return fx, fy, jac
+
+
+def v1_compute(pkg: SitePackage) -> dict:
+    if REF_SLOT not in pkg.request.modules:
+        # the same rule as a missing layer: a request that names no reference has nothing to compare
+        return {"result": None, "reason": f"the request names no {REF_SLOT}", "not_asked": True}
+    ref, why = reference(pkg)
+    if ref is None:
+        return {"result": None, "reason": why}
+    if not (pkg.has_layer("canopy") and pkg.has_layer("slope")):
+        return {"result": None, "reason": "needs the canopy and slope layers to find open ground"}
+    water, water_note = water_mask(pkg)
+    h = pkg.height()
+    canopy = pkg.rasters["canopy"][0]
+    slope = pkg.rasters["slope"][0]
+    is_open = open_ground(canopy, slope, np.zeros(h.shape, bool) if water is None else water,
+                          T.V1_OPEN_CANOPY_M, T.V1_OPEN_SLOPE_DEG)
+    fx, fy, jac = site_to_ref_pixels(pkg, ref, pkg.rasters["height"][1])
+    n, means = block_stats(fx, fy, {"h": h, "open": is_open, "canopy": canopy}, ref["data"].shape)
+    pitch = pkg.request.pitch_m
+    full = 1.0 / abs(np.linalg.det(jac)) / (pitch * pitch)
+    sel = compared_cells(n, means["open"], full, T.V1_COVER_MIN, T.V1_OPEN_SHARE_MIN)
+    gap, gap_note = datum_gap(pkg, ref["record"])
+    stats = difference_stats(ref["data"][sel], means["h"][sel], 0.0 if gap is None else gap)
+    rows, cols = np.nonzero(sel)
+    canopy_on = float(np.mean(means["canopy"][sel])) if stats["cells"] else None
+    out = {
+        "result": stats if stats["cells"] >= T.V1_MIN_CELLS else None,
+        "reason": "" if stats["cells"] >= T.V1_MIN_CELLS else
+        f"{stats['cells']} open reference cells, fewer than {T.V1_MIN_CELLS}",
+        **stats,
+        "open_share_of_site": float(is_open.mean()),
+        "datum_gap_m": gap,
+        "datum_note": gap_note,
+        "canopy_on_compared_m": canopy_on,
+        "water_note": water_note,
+        "ref_cell_m": [float(1 / np.hypot(*jac[:, 0])), float(1 / np.hypot(*jac[:, 1]))],
+        "reference": ref["entry"]["source"]["name"],
+    }
+    if stats["cells"] >= T.V1_MIN_CELLS:
+        s = best_offset(ref["data"], cols + 0.5, rows + 0.5, means["h"][sel], T.V1_SEARCH_CELLS,
+                        T.V1_SEARCH_STEP_CELLS)
+        out["shift"] = s
+        if s["dx_cells"] is not None:
+            # the reference's content sits (dx, dy) pixels from the package's, so the package sits minus that
+            east, north = np.linalg.solve(jac, [-s["dx_cells"], -s["dy_cells"]])
+            out["shift"].update(east_m=float(east), north_m=float(north),
+                                shift_cells=float(np.hypot(s["dx_cells"], s["dy_cells"])))
+    return out
+
+
+def expected_note(v: dict) -> str:
+    canopy = v.get("canopy_on_compared_m")
+    top = "" if canopy is None else (f", plus 0 to {canopy:.2f} m from what stands on the compared cells "
+                                     f"(the canopy layer's mean there: the reference is a surface model)")
+    return f"expected ref - package: {v['datum_note']}{top}"
+
+
+def v1_no_result(v: dict) -> Outcome:
+    if v.get("not_asked"):
+        return Outcome(True, None, f"not run: {v['reason']}")
+    return Outcome(False, None, f"no result: {v['reason']}. this is not a pass")
+
+
+@REGISTRY.check(
+    "terrain.v1_bias", "on open ground, the package's heights averaged to the reference's 30 m cells sit "
+    "within 2 m of the reference once the datum gap is taken off (rung v1, catches gross errors only)",
+    stage="measured", threshold=T.V1_BIAS_MAX_M, unit="m",
+)
+def terrain_v1_bias(pkg: SitePackage) -> Outcome:
+    v = memo(pkg, "v1", v1_compute)
+    if v["result"] is None:
+        return v1_no_result(v)
+    r = v["residual_bias_m"]
+    measured = {k: v[k] for k in ("cells", "bias_m", "residual_bias_m", "datum_gap_m", "canopy_on_compared_m",
+                                  "open_share_of_site", "ref_cell_m")}
+    note = (f"ref - package {v['bias_m']:+.2f} m over {v['cells']} open cells, {r:+.2f} m once the datum gap "
+            f"is off. {expected_note(v)}. {v['water_note']}")
+    return Outcome(abs(r) <= T.V1_BIAS_MAX_M, measured, note, v["reference"])
+
+
+@REGISTRY.check(
+    "terrain.v1_rmse", "on open ground, the rms difference between the package's heights averaged to the "
+    "reference's cells and the reference, less the datum gap, is under 5 m (rung v1, gross errors only)",
+    stage="measured", threshold=T.V1_RMSE_MAX_M, unit="m",
+)
+def terrain_v1_rmse(pkg: SitePackage) -> Outcome:
+    v = memo(pkg, "v1", v1_compute)
+    if v["result"] is None:
+        return v1_no_result(v)
+    measured = {k: v[k] for k in ("cells", "rmse_m", "std_m")}
+    note = (f"rmse {v['rmse_m']:.2f} m, spread {v['std_m']:.2f} m over {v['cells']} open cells. it cannot "
+            f"measure 1 m lidar terrain: the reference is coarser and less accurate than the input")
+    return Outcome(v["rmse_m"] <= T.V1_RMSE_MAX_M, measured, note, v["reference"])
+
+
+@REGISTRY.check(
+    "terrain.v1_shift", "the horizontal shift that lines the package's open-ground heights up best with the "
+    "reference is under half a reference cell, and sliding off it raises the spread enough to trust it",
+    stage="measured", threshold=T.V1_SHIFT_MAX_CELLS, unit="cells",
+)
+def terrain_v1_shift(pkg: SitePackage) -> Outcome:
+    v = memo(pkg, "v1", v1_compute)
+    if v["result"] is None:
+        return v1_no_result(v)
+    s = v["shift"]
+    if s["dx_cells"] is None:
+        return Outcome(False, s, "no result: the shift search runs off the reference window, not a pass")
+    weak = s["rise_m"] is None or s["rise_m"] < T.V1_SHIFT_MIN_RISE_M or s["on_search_edge"]
+    note = (f"the package sits {s['east_m']:.1f} m east and {s['north_m']:.1f} m north of the reference "
+            f"({s['shift_cells']:.2f} cells), spread {s['std_best_m']:.2f} m there against "
+            f"{s['std_zero_m']:.2f} m unshifted, rising {s['rise_m']:.2f} m one cell away")
+    if weak:
+        return Outcome(False, s, f"weak match, no result: {note}. the ground is too even to place a shift")
+    return Outcome(s["shift_cells"] <= T.V1_SHIFT_MAX_CELLS, s, note, v["reference"])

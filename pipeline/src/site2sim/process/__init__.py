@@ -31,7 +31,7 @@ from site2sim.package import (
     write_json,
 )
 from site2sim.package.attribution import attribution_md
-from site2sim.package.manifest import manifest, tool_versions
+from site2sim.package.manifest import manifest, reference_entry, tool_versions
 from site2sim.package.unreal import build_json, ground_build_fields, write_png16
 from site2sim.process import ground as ground_step
 from site2sim.process import trees as tree_step
@@ -60,6 +60,8 @@ LAYERS = {
 }
 # layers a package cannot be without
 REQUIRED = ("height",)
+# slots only checks read (rung v1). process builds nothing from them, it only lists them in site.json
+REFERENCES = ("ref_elevation",)
 # vector source id -> python module, built when the request names its slot
 VECTORS = {
     "hydrography": "site2sim.process.hydrography",
@@ -228,6 +230,20 @@ def build_layers(site: Path, stage: Path, req: Request) -> list[LayerOut]:
     return list(built.values())
 
 
+def reference_entries(site: Path, req: Request) -> list[dict]:
+    """the reference slots the request names, checked like any raw slot, built into nothing."""
+    out = []
+    for slot in REFERENCES:
+        if slot not in req.modules:
+            continue
+        rec = load_record(site, slot, req)
+        name = rec["files"][0]["name"]
+        raw = checked_file(site, slot, rec, name)
+        out.append(reference_entry(rec, f"{RAW_DIR}/{slot}/{name}", file_sha256(raw),
+                                   f"{RAW_DIR}/{slot}/{RECORD_NAME}"))
+    return out
+
+
 def site_folder(req: Request, root: Path | None = None) -> Path:
     return (sites_dir() if root is None else Path(root)) / req.site_id
 
@@ -311,5 +327,5 @@ def run_process(req: Request, root: Path | None = None) -> ProcessResult:
         (stage / ATTRIBUTION).write_bytes(attribution_md(credits).encode("utf-8"))
         attribution_sha = file_sha256(stage / ATTRIBUTION)
         write_json(stage / MANIFEST, manifest(req, layers, vectors, engine, tool_versions(), attribution_sha,
-                                              ground, trees))
+                                              ground, trees, reference_entries(site, req)))
     return ProcessResult(site, layers, vectors, engine, ground, trees)

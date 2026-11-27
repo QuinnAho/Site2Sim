@@ -186,6 +186,26 @@
         }
       }
     },
+    "references": {
+      "description": "sources only checks read (rung v1). the build never reads them",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "use", "file", "sha256", "module", "module_version", "record", "vertical_datum", "source"],
+        "properties": {
+          "id": {"type": "string"},
+          "use": {"type": "string"},
+          "file": {"type": "string"},
+          "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "module": {"type": "string"},
+          "module_version": {"type": "integer"},
+          "record": {"type": "string"},
+          "vertical_datum": {"type": ["string", "null"]},
+          "crs": {"type": ["string", "null"]},
+          "source": {"type": "object", "required": ["name", "license", "license_url", "credit"]}
+        }
+      }
+    },
     "trees": {
       "type": "object",
       "required": [

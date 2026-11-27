@@ -132,6 +132,23 @@ def vector_entry(v) -> dict:
     }
 
 
+def reference_entry(rec: dict, file: str, sha256: str, record: str) -> dict:
+    """a source only checks read (rung v1): listed so the report can say what it compared against, and
+    kept apart from layers so nothing mistakes it for something the build used."""
+    return {
+        "id": rec["slot"],
+        "use": "validation only, the build never reads it",
+        "file": file,
+        "sha256": sha256,
+        "module": rec["module"],
+        "module_version": rec["module_version"],
+        "record": record,
+        "vertical_datum": rec.get("vertical_datum"),
+        "crs": rec.get("native", {}).get("crs"),
+        "source": dict(rec["source"]),
+    }
+
+
 def tuning_snapshot(module) -> dict:
     """every upper-case number or table of a tuning module, as plain json, so the manifest says what ran."""
     def plain(v):
@@ -245,7 +262,7 @@ def provenance_block(layers, vectors, engine, tools: dict, attribution_sha: str,
 
 
 def manifest(req: Request, layers, vectors, engine, tools: dict, attribution_sha: str, ground=None,
-             trees=None) -> dict:
+             trees=None, references=None) -> dict:
     from site2sim.process.ground_tuning import SURFACES
 
     height = layers[0]
@@ -255,6 +272,8 @@ def manifest(req: Request, layers, vectors, engine, tools: dict, attribution_sha
         extra["ground"] = ground_block(ground)
     if trees:
         extra["trees"] = trees_block(trees, req.seed)
+    if references:
+        extra["references"] = list(references)
     m = {
         "schema_version": SCHEMA_VERSION,
         "site_id": req.site_id,

@@ -64,3 +64,25 @@ TREE_CSV_TOL_CM = 0.051
 # the stand's tree count against the target the fill aims for: the fill can fall short only when the
 # open canopy runs out of room at the fill spacing
 TREE_DENSITY_TOL = 0.05
+
+# rung v1, terrain against the reference surface model. open ground: a surface model sees the ground
+# only where nothing stands on it, and the 30 m average is fair only where the ground is gentle
+V1_OPEN_CANOPY_M = 2.0
+V1_OPEN_SLOPE_DEG = 10.0
+# a reference cell is compared when it holds this share of a full cell's package cells (it lies inside
+# the site) and this share of them is open ground
+V1_COVER_MIN = 0.95
+V1_OPEN_SHARE_MIN = 0.9
+# fewer compared cells than this is no result, never a pass
+V1_MIN_CELLS = 30
+# starting values from the validation ladder: bias within 2 m once the datum gap is off, rmse under
+# 5 m, the best shift under half a reference cell
+V1_BIAS_MAX_M = 2.0
+V1_RMSE_MAX_M = 5.0
+V1_SHIFT_MAX_CELLS = 0.5
+# the shift search, in reference cells each way and the step between tries
+V1_SEARCH_CELLS = 2.0
+V1_SEARCH_STEP_CELLS = 0.1
+# a shift is trusted only when sliding the grids one cell off the best raises the spread this much.
+# on flat ground the spread barely changes and the best shift is noise
+V1_SHIFT_MIN_RISE_M = 0.5

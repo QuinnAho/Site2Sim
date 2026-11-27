@@ -25,7 +25,7 @@ def test_every_check_is_green_on_a_true_package(results):
     assert all(r.passed for r in results.values())
 
 
-def test_the_ids_of_steps_1_to_3(results):
+def test_the_ids_of_steps_1_to_4(results):
     # the check ids are names in the report, so a rename is a contract change
     assert list(results) == [
         "manifest.schema", "files.hashes", "frame.matches_request", "layer.grid", "height.values",
@@ -39,6 +39,8 @@ def test_the_ids_of_steps_1_to_3(results):
         "ground.weights_sum", "ground.surfaces_present", "unreal.paint_layers", "ground.shares",
         "trees.placement", "trees.heights", "trees.filled_clear", "trees.density", "unreal.trees_csv",
         "trees.seeded", "trees.stand",
+        # step 4, rung v1
+        "terrain.v1_bias", "terrain.v1_rmse", "terrain.v1_shift",
     ]
 
 
