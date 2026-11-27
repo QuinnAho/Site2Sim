@@ -989,10 +989,10 @@
     "method": "detected: local maxima of the canopy smoothed with a gaussian, in a window that grows with height, flats collapsed to one top. filled: seeded blue noise inside canopy, off ribbons, water and buildings, up to a target number of canopy trees per hectare per forest group",
     "seed": 1,
     "file": "layers/trees.parquet",
-    "sha256": "14428ddd182da27c6bd0563ccb12c926202949e6c74cb0cdc761107898c7a51b",
+    "sha256": "7e29bb6db493ad7d92342b28715ee20aeb1e1983bf8b3aedccfd8b4ccd63fbdc",
     "csv": {
       "file": "unreal/trees.csv",
-      "sha256": "04d8110f036ee3b7c974096c25c0b431ecc041bc32358fba9cb510e9298ea239"
+      "sha256": "170a82f3c0dfc3de044b9200e03600c136bd14658bf54cb6ab1a039c234a8399"
     },
     "count": 210,
     "counts": {
@@ -1363,11 +1363,11 @@
       },
       {
         "file": "layers/trees.parquet",
-        "sha256": "14428ddd182da27c6bd0563ccb12c926202949e6c74cb0cdc761107898c7a51b"
+        "sha256": "7e29bb6db493ad7d92342b28715ee20aeb1e1983bf8b3aedccfd8b4ccd63fbdc"
       },
       {
         "file": "unreal/trees.csv",
-        "sha256": "04d8110f036ee3b7c974096c25c0b431ecc041bc32358fba9cb510e9298ea239"
+        "sha256": "170a82f3c0dfc3de044b9200e03600c136bd14658bf54cb6ab1a039c234a8399"
       },
       {
         "file": "unreal/height.png",
@@ -1375,7 +1375,7 @@
       },
       {
         "file": "unreal/build.json",
-        "sha256": "5118de79704908ecfafe949375a064edb7162d2f6d18c78a3657013444ffd9f5"
+        "sha256": "5ad25c939cc8886149ff4904a123c29c03b4d396e8c1143d058ecd5942df73df"
       },
       {
         "file": "ATTRIBUTION.md",

@@ -6,6 +6,7 @@ from functools import cached_property
 from pathlib import Path
 
 import numpy as np
+import pyarrow.parquet as pq
 import rasterio
 
 from site2sim.package import BUILD_JSON, HEIGHT_PNG, MANIFEST, inside, read_json
@@ -65,3 +66,22 @@ class SitePackage:
     @cached_property
     def height_png(self) -> np.ndarray:
         return read_png16(self.path(HEIGHT_PNG))
+
+    @cached_property
+    def surfaces(self) -> dict:
+        """surface name -> (weights, transform, crs wkt, dtype name), in the order site.json lists them."""
+        out = {}
+        for s in self.manifest.get("ground", {}).get("surfaces", []):
+            with rasterio.open(self.path(s["file"])) as ds:
+                out[s["name"]] = (ds.read(1), ds.transform, ds.crs.to_wkt() if ds.crs else None, ds.dtypes[0])
+        return out
+
+    @cached_property
+    def trees(self) -> dict:
+        """the tree table's columns as numpy arrays (strings as object arrays)."""
+        t = pq.read_table(self.path(self.manifest["trees"]["file"])).drop_columns(["geometry"])
+        out = {}
+        for c in t.column_names:
+            col = t.column(c)
+            out[c] = np.asarray(col.to_pylist(), dtype=object) if col.type == "string" else col.to_numpy()
+        return out

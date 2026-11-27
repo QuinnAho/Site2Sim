@@ -50,3 +50,17 @@ REG_THRESHOLD_CELLS = 1.5
 # 0: no high-pass. on the first site 0, 9, 15 and 31 cell boxes all put the peak 2 cells south,
 # so the simplest one is used
 REG_HIGHPASS_CELLS = 0
+
+# the ground masks: every cell's 8-bit weights sum to exactly this, so the engine shows no seam
+WEIGHTS_SUM = 255
+# shares listed in site.json are recomputed from the layers and must agree to float noise
+SHARE_TOL = 1e-9
+
+# trees: a detected tree is the canopy's height at its cell, to float noise. the ground under a tree is
+# the height layer at its cell
+TREE_HEIGHT_TOL_M = 1e-3
+# unreal/trees.csv is written to 0.1 cm, so it may differ from the table by half of that, plus noise
+TREE_CSV_TOL_CM = 0.051
+# the stand's tree count against the target the fill aims for: the fill can fall short only when the
+# open canopy runs out of room at the fill spacing
+TREE_DENSITY_TOL = 0.05

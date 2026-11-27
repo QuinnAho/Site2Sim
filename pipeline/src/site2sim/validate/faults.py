@@ -22,9 +22,14 @@ from shapely import affinity
 
 from site2sim.fetch import array_sha256, file_sha256
 from site2sim.package import ATTRIBUTION, BUILD_JSON, HEIGHT_PNG, MANIFEST, read_json, write_json
-from site2sim.package.unreal import read_png16, write_png16
+from site2sim.package.unreal import read_png8, read_png16, write_png8, write_png16
+from site2sim.process.ground import CLASS_FILE, paint_file, surface_file
+from site2sim.process.ground_tuning import SURFACES
 from site2sim.process.site_grid import GridLayer, SiteGrid, write_cog
+from site2sim.process.tree_tuning import MIN_TREE_M
+from site2sim.process.trees import CSV_COLUMNS, TREES_CSV, TREES_FILE
 from site2sim.process.tuning import COG_OVERVIEW_FOR, COG_OVERVIEW_RESAMPLING, VECTOR_COMPRESSION
+from site2sim.process.weights import strongest
 
 
 @dataclass(frozen=True)
@@ -40,6 +45,10 @@ def rehash(folder: Path) -> None:
     folder = Path(folder)
     b = read_json(folder / BUILD_JSON)
     b["heightmap"]["sha256"] = file_sha256(folder / HEIGHT_PNG)
+    for p in b.get("paint_layers", []):
+        p["sha256"] = file_sha256(folder / p["file"])
+    if "trees" in b:
+        b["trees"]["sha256"] = file_sha256(folder / b["trees"]["file"])
     write_json(folder / BUILD_JSON, b)
     m = read_json(folder / MANIFEST)
     for lay in m["layers"]:
@@ -49,7 +58,14 @@ def rehash(folder: Path) -> None:
             lay["data_sha256"] = array_sha256(a[0] if ds.count == 1 else a)
         if "classes" in lay:
             lay["classes"]["sha256"] = file_sha256(folder / lay["classes"]["file"])
+    ground = m.get("ground", {})
+    for e in [*ground.get("surfaces", []), *([ground["class_layer"]] if ground else [])]:
+        with rasterio.open(folder / e["file"]) as ds:
+            e["data_sha256"] = array_sha256(ds.read(1))
+    trees = [m["trees"], m["trees"]["csv"]] if "trees" in m else []
     for e in [*m.get("vectors", []), *([m["attribution"]] if "attribution" in m else []),
+              *ground.get("surfaces", []), *[s["png"] for s in ground.get("surfaces", [])],
+              *([ground["class_layer"]] if ground else []), *trees,
               *m.get("provenance", {}).get("inputs", []), *m.get("provenance", {}).get("outputs", [])]:
         e["sha256"] = file_sha256(folder / e["file"])
     write_json(folder / MANIFEST, m)
@@ -226,6 +242,160 @@ def attribution_source_dropped(folder: Path) -> None:
     rehash(folder)
 
 
+def _surfaces(folder: Path) -> tuple[np.ndarray, SiteGrid]:
+    ws = []
+    for s in SURFACES:
+        with rasterio.open(Path(folder) / surface_file(s["name"])) as ds:
+            ws.append(ds.read(1))
+            grid = SiteGrid(ds.width, ds.height, ds.transform, ds.crs.to_string())
+    return np.stack(ws), grid
+
+
+def _write_surfaces(folder: Path, w8: np.ndarray, grid: SiteGrid) -> None:
+    """every surface layer, its paint image, the class layer and the listed shares, all consistent."""
+    folder = Path(folder)
+    for i, s in enumerate(SURFACES):
+        write_cog(folder / surface_file(s["name"]), GridLayer(w8[i], grid, 0, {}), (), "NEAREST")
+        write_png8(folder / paint_file(s["name"]), w8[i])
+    cls = strongest(w8, tuple(s["id"] for s in SURFACES))
+    write_cog(folder / CLASS_FILE, GridLayer(cls, grid, 0, {}), (), "NEAREST")
+
+    def shares(m):
+        for e, row in zip(m["ground"]["surfaces"], w8, strict=True):
+            e["share"] = float(row.mean(dtype=np.float64) / 255)
+    _edit_json(folder, MANIFEST, shares)
+
+
+def weights_off_by_one(folder: Path) -> None:
+    # one cell's grass weight one too high, as a rounding that skipped the 255 rule gives
+    w8, grid = _surfaces(folder)
+    r, c = w8.shape[1] // 2, w8.shape[2] // 2
+    i = [s["name"] for s in SURFACES].index("grass")
+    w8[i, r, c] = min(255, int(w8[i, r, c]) + 1) if w8[i, r, c] < 255 else 254
+    _write_surfaces(folder, w8, grid)
+    rehash(folder)
+
+
+def forest_floor_emptied(folder: Path) -> None:
+    # a rule that never fires: every forest weight handed to grass, the sum still 255
+    w8, grid = _surfaces(folder)
+    names = [s["name"] for s in SURFACES]
+    f, g = names.index("forest_floor"), names.index("grass")
+    w8[g] = w8[g] + w8[f]
+    w8[f] = 0
+    _write_surfaces(folder, w8, grid)
+    rehash(folder)
+
+
+def paint_layer_flipped(folder: Path) -> None:
+    p = Path(folder) / paint_file("forest_floor")
+    write_png8(p, np.ascontiguousarray(np.flipud(read_png8(p))))
+    rehash(folder)
+
+
+def _trees(folder: Path) -> tuple[dict, dict]:
+    t = pq.read_table(Path(folder) / TREES_FILE)
+    return t.drop_columns(["geometry"]).to_pydict(), t.schema.metadata
+
+
+def _csv(d: dict, north_sign: float = -1.0) -> str:
+    lines = [",".join(CSV_COLUMNS)]
+    rows = zip(d["origin"], d["east_m"], d["north_m"], d["ground_m"], d["height_m"], d["crown_radius_m"],
+               d["species"], strict=True)
+    for i, (o, e, n, g, h, cr, sp) in enumerate(rows):
+        lines.append(f"{i},{o},{e * 100:.1f},{north_sign * n * 100:.1f},{g * 100:.1f},{h * 100:.1f},"
+                     f"{cr * 100:.1f},{sp}")
+    return "\n".join(lines) + "\n"
+
+
+def _write_trees(folder: Path, d: dict, meta: dict, north_sign: float = -1.0) -> None:
+    """the tree table, its csv and the listed counts, all consistent with d."""
+    folder = Path(folder)
+    d = dict(d)
+    d["id"] = list(range(len(d["origin"])))
+    pts = zip(d["east_m"], d["north_m"], strict=True)
+    wkb = pa.array([shapely.to_wkb(shapely.Point(e, n), byte_order=1) for e, n in pts], pa.binary())
+    t = pa.table({**{k: pa.array(v) for k, v in d.items()}, "geometry": wkb})
+    pq.write_table(t.replace_schema_metadata(meta), folder / TREES_FILE, compression=VECTOR_COMPRESSION)
+    (folder / TREES_CSV).write_bytes(_csv(d, north_sign).encode("utf-8"))
+    n = len(d["origin"])
+    _edit_json(folder, BUILD_JSON, lambda b: b["trees"].update(count=n))
+
+    def counts(m):
+        det = sum(o == "detected" for o in d["origin"])
+        m["trees"].update(count=n, counts={"detected": det, "filled": n - det})
+    _edit_json(folder, MANIFEST, counts)
+
+
+def _change_trees(folder: Path, change, north_sign: float = -1.0) -> None:
+    d, meta = _trees(folder)
+    change(d)
+    _write_trees(folder, d, meta, north_sign)
+    rehash(folder)
+
+
+def tree_outside_square(folder: Path) -> None:
+    width = 4 * read_json(Path(folder) / MANIFEST)["request"]["radius_m"]
+    _change_trees(folder, lambda d: d["east_m"].__setitem__(0, d["east_m"][0] + width))
+
+
+def trees_duplicated(folder: Path) -> None:
+    # a row written twice, as a fill that forgot its own trees gives
+    _change_trees(folder, lambda d: [d[k].append(d[k][0]) for k in d])
+
+
+def tree_origin_blanked(folder: Path) -> None:
+    _change_trees(folder, lambda d: d.__setitem__("origin", [""] * len(d["origin"])))
+
+
+def tree_height_doubled(folder: Path) -> None:
+    _change_trees(folder, lambda d: d.__setitem__("height_m", [h * 2 for h in d["height_m"]]))
+
+
+def filled_trees_on_road(folder: Path) -> None:
+    # the first filled trees moved onto a ribbon or water with canopy over it, as a fill that ignored the
+    # masks gives. each stands at its new cell's canopy height on its ground, so only the clear rule sees it
+    folder = Path(folder)
+    w8, grid = _surfaces(folder)
+    names = [s["name"] for s in SURFACES]
+    with rasterio.open(folder / "layers/canopy.tif") as ds:
+        canopy = ds.read(1)
+    with rasterio.open(folder / "layers/height.tif") as ds:
+        height = ds.read(1)
+    hard = np.zeros(canopy.shape, bool)
+    for n in ("gravel", "asphalt", "water_bed"):
+        hard |= w8[names.index(n)] > 0
+    cells = np.argwhere(hard & (canopy >= MIN_TREE_M))[::5]
+    tr = grid.transform
+
+    def move(d):
+        filled = [i for i, o in enumerate(d["origin"]) if o == "filled"]
+        for i, (r, c) in zip(filled, cells, strict=False):
+            d["east_m"][i] = tr.c + (c + 0.5) * tr.a
+            d["north_m"][i] = tr.f + (r + 0.5) * tr.e
+            d["height_m"][i] = float(canopy[r, c])
+            d["ground_m"][i] = float(height[r, c])
+    _change_trees(folder, move)
+
+
+def filled_trees_dropped(folder: Path) -> None:
+    def drop(d):
+        keep = [i for i, o in enumerate(d["origin"]) if o == "detected"]
+        for k in d:
+            d[k] = [d[k][i] for i in keep]
+    _change_trees(folder, drop)
+
+
+def trees_csv_north_as_y(folder: Path) -> None:
+    # unreal's y points south. writing north as +y mirrors the forest north to south
+    _change_trees(folder, lambda d: None, north_sign=1.0)
+
+
+def tree_species_reshuffled(folder: Path) -> None:
+    # species drawn without the seed, as an unseeded random pick gives
+    _change_trees(folder, lambda d: d.__setitem__("species", d["species"][1:] + d["species"][:1]))
+
+
 FAULTS = [
     Fault("half_cell_shift", "pixel centre taken for pixel corner, a wrong grid origin", ("layer.grid",),
           half_cell_shift),
@@ -257,6 +427,25 @@ FAULTS = [
     Fault("vector_invalid", "a self-crossing polygon", ("vectors.geometry",), vector_invalid),
     Fault("attribution_source_dropped", "a source left out of ATTRIBUTION.md", ("attribution.file",),
           attribution_source_dropped),
+    Fault("weights_off_by_one", "a cell whose weights sum to 256, a seam in the engine",
+          ("ground.weights_sum",), weights_off_by_one),
+    Fault("forest_floor_emptied", "a surface rule that never fires", ("ground.surfaces_present",),
+          forest_floor_emptied),
+    Fault("paint_layer_flipped", "a paint image flipped north to south", ("unreal.paint_layers",),
+          paint_layer_flipped),
+    Fault("tree_outside_square", "a tree off the site", ("trees.placement",), tree_outside_square),
+    Fault("trees_duplicated", "a tree written twice", ("trees.placement",), trees_duplicated),
+    Fault("tree_origin_blanked", "the detected or filled mark lost", ("trees.placement",),
+          tree_origin_blanked),
+    Fault("tree_height_doubled", "tree heights that do not come from the canopy", ("trees.heights",),
+          tree_height_doubled),
+    Fault("filled_trees_on_road", "filled trees dropped on a road or the lake", ("trees.filled_clear",),
+          filled_trees_on_road),
+    Fault("filled_trees_dropped", "a fill that never ran", ("trees.density",), filled_trees_dropped),
+    Fault("trees_csv_north_as_y", "north written as unreal +y, a mirrored forest", ("unreal.trees_csv",),
+          trees_csv_north_as_y),
+    Fault("tree_species_reshuffled", "species not drawn from the seed", ("trees.seeded",),
+          tree_species_reshuffled),
 ]
 
 # faults this step knows it does not catch, and where they will be

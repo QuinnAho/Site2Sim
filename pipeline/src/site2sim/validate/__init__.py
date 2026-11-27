@@ -18,7 +18,13 @@ from site2sim.fetch import REPO_ROOT
 from site2sim.package import REPORT, VALIDATION_DIR, read_json, write_json
 from site2sim.package.manifest import tool_versions
 from site2sim.package.schema import REPORT_SCHEMA, schema_errors
-from site2sim.validate import layer_checks  # noqa: F401 - registers the step 2 checks after step 1's
+
+# isort: off
+# each import registers its checks, so the order is the report's order: step 2's, then step 3's
+from site2sim.validate import layer_checks  # noqa: F401
+from site2sim.validate import ground_checks  # noqa: F401
+from site2sim.validate import tree_checks  # noqa: F401
+# isort: on
 from site2sim.validate.package_checks import REGISTRY
 from site2sim.validate.subject import SitePackage
 
@@ -31,6 +37,11 @@ NOT_VERIFIED = [
     "against the terrain and the top-down render are not run (rung V2)",
     "vector coordinates left in lon/lat would pass the geometry check, since they fall inside the square",
     "how the engine imports the files: rung L3, nothing on the unreal side runs here",
+    "whether the ground masks are right: no labelled points exist yet (rung V3), so the checks prove "
+    "only that "
+    "the weights are well formed and follow their rules",
+    "filled trees are placed, not found: their density target is a general forestry figure, not a measure of "
+    "this site",
 ]
 
 

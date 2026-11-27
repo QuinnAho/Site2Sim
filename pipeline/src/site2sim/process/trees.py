@@ -69,7 +69,10 @@ def tree_table(canopy: np.ndarray, height: np.ndarray, forest_type: np.ndarray |
     rng = np.random.default_rng([seed, T.STREAM_FILL])
     filled = fill.place(canopy_ok & ~blocked, group, det, {g: v["need"] for g, v in q.items()}, pitch, rng)
     det_xy = cell_centres(det, grid)
-    fill_xy = cell_centres(filled, grid) + fill.jitter(len(filled), rng)
+    # the jitter never takes a tree past the outer vertices, which are the site square's edge
+    edge = cell_centres(np.array([0, grid.rows * grid.cols - 1]), grid)
+    fill_xy = np.clip(cell_centres(filled, grid) + fill.jitter(len(filled), rng), edge.min(axis=0),
+                      edge.max(axis=0))
     c = canopy.ravel().astype(np.float64)
     det_h, fill_h = c[det], fill.heights(c[filled], rng)
     xy = np.vstack([det_xy, fill_xy])
