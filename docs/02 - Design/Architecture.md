@@ -36,7 +36,7 @@ flowchart TB
 | Site package | The contract between data and engine | Files plus a JSON Schema | Built at schema 0.4.0, grown from 0.1.0 by optional fields only, with schemas in `schemas/` (D-017) |
 | `Site2SimBuild` | Package to level | An Unreal content plugin, editor Python | Not built. Its landscape recipe is proven on a fixture ([[x3 landscape probe]]) |
 | `Site2SimRuntime` | Fly it: the drone, its sensors, the flight stack bridge | An Unreal C++ plugin | Parked with the flight side (D-016, [[PX4 with Unreal]]) |
-| `ue-kit` and `VerifyKit` | Run Unreal headless and probe it over MCP. Generic, no project names | Python on Epic's agent tools | `info`, `run`, `editor` built and proven |
+| `ue-kit` and `VerifyKit` | Run Unreal headless and probe it over MCP. Generic, no project names | Python on Epic's agent tools | `info`, `run`, `editor`, `mcp` and `smoke` built and proven. VerifyKit has three tools: a level summary, traces at points, a frame from a pose ([[0c mcp tools]]) |
 | `validation` | Does the result match the real place | Python checks and one report | The check registry, the report with four outcomes, 35 checks with their faults, and rungs V1 and V2 of [[Validation]] are built. Rung V3 waits for labelled points, and V4 to V6 for later stages |
 | Gate and CI | Is the code right | `tools/gate.py`, GitHub Actions | Built and proven |
 

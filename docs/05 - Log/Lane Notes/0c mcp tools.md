@@ -3,7 +3,7 @@ updated: 2026-11-27
 lane: 0c
 branch: mcp
 worktree: .wt/mcp
-status: in progress
+status: done, merged on 2026-11-27
 ---
 # Lane 0c: the MCP client, three VerifyKit tools, a smoke check
 

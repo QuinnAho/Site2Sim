@@ -9,7 +9,7 @@ Phase: stage 1, data in hand, on the first site: Hocking Hills, Ohio (D-016). Ge
 
 ## Waiting on the owner
 
-1. **The Fab sign-in, then closing the editor.** Sign in on the editor's Fab tab and accept the license once. While the owner's editor is open the Unreal slot is taken: experiment x2 and the Unreal half of lane 0c start when it closes.
+1. **The Fab sign-in.** Sign in on the editor's Fab tab and accept the license once. Experiment x2 starts after that. While the owner's editor is open the Unreal slot is taken, so say when it is closed again.
 2. **Experiment x4, PVE trees and wind: go or later.** PVE is the owner's pick for trees (D-016). The experiment turns on two experimental plugins, on its own branch.
 3. **The Android file server plugin stays off in the project file (D-012): yes or revert.**
 4. **The public wording.** The README and the one-line pitch still name drones. Reword them to plain environment generation while the flight side is parked, or leave them.
@@ -27,8 +27,7 @@ Standing unless the owner objects: "the owner" as the public wording, and the ki
 | Lane | What | Unreal | Note |
 |---|---|---|---|
 | 1d | The report page: one page that stacks every layer of a package, with the checks and the sources beside the map. It stays on its branch until the owner has opened it | no | [[1d report page]] |
-| 0c | MCP: the client verb, the VerifyKit plugin with three tools, a smoke check. The offline half is built and green on branch `mcp`, not merged. Its editor checks have not run: they wait for the Unreal slot | yes | [[0c mcp tools]] |
-| x2 | Assets through Fab library search: find, install and inspect a tree, a rock and a ground surface. Parked on the sign-in and the Unreal slot | yes | [[x2 fab assets]] |
+| x2 | Assets through Fab library search: find, install and inspect a tree, a rock and a ground surface. Parked on the sign-in: the library search still answered "Not signed in" on 2026-11-27 in the afternoon | yes | [[x2 fab assets]] |
 
 ## Next, not started
 
@@ -36,7 +35,7 @@ Standing unless the owner objects: "the owner" as the public wording, and the ki
 |---|---|---|---|
 | 1c | Rung V3 of [[Validation]]: the ground masks against points labelled by eye and kept away from the builder | no | who labels the points, the owner's call |
 | 2a | The real terrain in a level, with its seven paint layers, built from the package by one command and read back by a second process. The scope is written: [[2a terrain level]] | yes | the owner's go, and the Unreal slot |
-| 2 | The rest of milestone 2: a plain material, the georeference, the level's own checks and frames | yes | 2a, 0c |
+| 2 | The rest of milestone 2: a plain material, the georeference, the level's own checks and frames | yes | 2a |
 
 ## Experiments queued
 
@@ -65,7 +64,9 @@ Not dropped. They come back when the owner reopens the flight side.
 
 ## Known
 
-- Research notes say what was read, not what was run. What has been run in Unreal so far: the kit's probes, a public Fab search over MCP, and the landscape recipe on a 127-vertex fixture (x3).
+- Research notes say what was read, not what was run. What has been run in Unreal so far: the kit's probes, a public Fab search over MCP, the landscape recipe on a 127-vertex fixture (x3), and the three VerifyKit tools with their smoke check (0c).
+- The project file now names the kit's folder as a plugin folder and turns on the VerifyKit plugin, editor only. The owner's project was opened through the kit after the merge and lists the toolset.
+- A fresh editor refuses tool calls for about 7 seconds after its port answers. The kit waits for it. A tool call takes about 1 s, of which the engine needs under 0.1 s: the rest is not explained yet.
 - A level build runs as the commandlet with `-AllowCommandletRendering`. The plain commandlet saves the data but leaves the terrain flat, and opening the level later does not repair it.
 - The first landscape build on a cold shader cache can sit silent for 5 minutes. Give that run `--no-progress-sec 900`.
 - Not proven yet on the landscape: a real-size terrain (2017 vertices), a material, Nanite.

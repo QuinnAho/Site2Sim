@@ -43,7 +43,8 @@ The vault is `docs/`. Read `docs/00 - Start Here.md`, then `docs/06 - Tasks/Boar
 
 - Tests that need downloaded data read `S2S_DATA_DIR` (default `data/`) and skip when it is absent. A verdict that says "skipped" is not full proof.
 - A new check is trusted only after one true PASS and one true FAIL.
-- Unreal scripts run through `python tools/ue-kit/uekit.py run <script.py>`. It passes only on exit code 0, an `ok` result file and the script's own sentinel. Nothing on the Unreal side is in the gate yet.
+- Unreal scripts run through `python tools/ue-kit/uekit.py run <script.py>`. It passes only on exit code 0, an `ok` result file and the script's own sentinel.
+- `uekit.py mcp call <toolset> <tool> --args <json>` calls a tool in a running editor, and `uekit.py smoke <scenario.json>` proves the whole chain on a level whose heights are known. The kit's offline tests are in the gate. Nothing that needs Unreal is.
 
 ## Python
 
