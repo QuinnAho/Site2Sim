@@ -4,4 +4,4 @@ Golden site fixtures for the package tests. The gate builds each package offline
 
 Regenerate `expected/` only on purpose, after a change that is meant to change the package, and say why in the commit.
 
-The root `.gitignore` ignores every `sites/` folder, this one too, so its files were added with `git add -f`. A new file here needs the same.
+The root `.gitignore` ignores only the `sites/` folder at the repo root, so files here are tracked like any other.

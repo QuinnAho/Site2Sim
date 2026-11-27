@@ -24,8 +24,9 @@ ue/Content/__ExternalActors__/Sites/
 ue/Content/__ExternalObjects__/Sites/
 
 # Site packages and fetched data. Real site coordinates stay on this machine
-sites/
-cache/
+# anchored to the repo root, so the small public fixture sites under fixtures/sites/ can be tracked
+/sites/
+/cache/
 
 # Downloaded example data (flights, imagery). Each example keeps a small manifest, the files stay local
 data/*
