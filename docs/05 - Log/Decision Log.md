@@ -119,7 +119,7 @@ Newest last. A changed decision gets a new entry, and the old one is marked supe
 
 ## D-013 The owner's note on PCG and wind
 
-- **Status:** noted by the owner during the night loop, 2026-11-27. The reading is the orchestrator's and waits for the owner's word.
+- **Status:** noted by the owner during the night loop, 2026-11-27. The reading below was the orchestrator's and was wrong: the owner meant PVE, see D-016.
 - **What was decided:** the owner likes the control the PCG framework gives, and likes newer engine features that act on what it places, such as wind simulation.
 - **The reading:** the note was short. It is read as the PCG framework. The Procedural Vegetation Editor (PVE) is itself built as a PCG graph, so the research covers that reading too ([[PVE and Wind]]).
 - **What it changes:** PCG stays the one placement framework. Wind becomes a designed part of the level: one wind vector with one owner, feeding the foliage now and the drone's physics later. Wind in 5.9 only moves skinned instances, so trees that sway have to be skeletal meshes placed by PCG's Skinned Mesh Spawner. That points to trees grown with PVE. Experiment x4 is queued on the [[Board]].
@@ -144,3 +144,18 @@ Newest last. A changed decision gets a new entry, and the old one is marked supe
 - **Challenged:** one honest limit. No open data can measure the true accuracy of 1 m lidar terrain. The checks catch gross errors, and the accuracy figure is inherited from the source.
 - **Left out on purpose:** image-similarity scores as gates. They are logged as information.
 - **Fallback:** the L0 to L6 checks alone.
+
+## D-016 The first site, PVE, and generation only
+
+- **Status:** decided by the owner, 2026-11-27, after the night loop's report.
+- **What was decided:**
+  1. The first site is Hocking Hills, Ohio.
+  2. The wind note (D-013) meant the Procedural Vegetation Editor, the PCG for vegetation. The owner likes the control it gives, and that new engine features such as wind can act on what it grows.
+  3. No flight stack for now. The work is pure generation of the environment, and drones stay out of the project for the time being.
+  4. The owner will sign in to Fab.
+  5. A go for the tools lane (0c).
+- **The reading:** picking the site and saying to continue is read by the orchestrator as the go for the data lanes 1b to 1d, which waited on the site only. Experiment x4 and D-012 were not answered, so both still wait.
+- **What it changes:** stage 1 starts on Hocking Hills ([[1b fetch]]). PVE is the first choice for tree assets, with library meshes as the fallback, and experiment x4 still has to prove it. The flight side of the [[Roadmap]] is parked with its experiments: the PX4 spike, the other flight log readers, the replay rung of [[Validation]]. Stage 2 ends with a camera path, not a flight. The spec still says "fly it in SITL", and the spec is the owner's to change.
+- **Challenged:** nothing.
+- **Left out on purpose:** removing what is already built for flights. The flight log slot and its first reader stay, unused. The public wording of the README is an open question on the [[Board]].
+- **Fallback:** none needed.

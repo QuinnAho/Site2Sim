@@ -9,14 +9,14 @@ This vault is the project's memory. Every session reads this note and [[Board]] 
 
 | | |
 |---|---|
-| What | One command turns a real site into a georeferenced Unreal 5.9 level a drone can fly in SITL. Spec: [[Spec Site2Sim]] |
-| Phase | Foundations: the gate, CI, the Unreal kit, the frame maths and the flight log slot are built. Stage 1, data in hand, is next: [[Roadmap]] |
+| What | One command turns a real site into a georeferenced Unreal 5.9 level. Spec: [[Spec Site2Sim]]. The spec's flight side is parked for now (D-016) |
+| Phase | Stage 1, data in hand, on the first site: Hocking Hills, Ohio (D-016). The foundations are built: the gate, CI, the Unreal kit, the frame maths. Order: [[Roadmap]] |
 | Done | Two research passes: [[Research Index]]. The `uv` environment, the gate with CI, the Unreal kit, the frame maths, and the flight log slot with its first reader |
 | Design | The target: [[Architecture]]. The proof: [[Validation]]. Outside software: [[Third Party]] |
 | Latest report | [[2026-11-27 Night Loop]]: what to look at after the night on loop |
 | Example data | Two public flights in `data/` (not in git): `data/README.md` |
-| Direction | Landscape first: natural terrain before anything urban (D-007). Assets from Megascans through the Fab library (D-008) |
-| Waiting | The exact first site, a Fab sign-in, and a go for the next lanes: [[Board]] |
+| Direction | Generation only for now, no flight stack (D-016). Landscape first: natural terrain before anything urban (D-007). Trees from PVE, other assets from Megascans through the Fab library (D-008, D-016) |
+| Waiting | A Fab sign-in, and a few yes or no calls: [[Board]] |
 | Unreal project | Blueprint-only, committed as a baseline. The landscape recipe is proven on a fixture ([[x3 landscape probe]]). C++ returns as a plugin when the sim slice needs it (D-009) |
 | Repo | Public. Push is allowed. Unreal project in `ue/`, vault in `docs/`, pipeline in `pipeline/` |
 | Engine | UE 5.9.0 (CL 60738873), launcher build |

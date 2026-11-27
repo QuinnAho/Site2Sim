@@ -101,8 +101,8 @@ The first option of each row is the recommendation.
 | 5 | Base of the kit | Python on Epic's own agent tools and agent mode. Fall back to lifting `ue.ps1` from DEEP, the owner's earlier Unreal project | Lift `ue.ps1` straight away | decided, D-007 |
 | 6 | MCP tools | The engine's toolsets, plus two Python toolsets of ours: generic probes and Site2Sim probes | Engine toolsets only | taken as recommended |
 | 7 | The C++ module in the project | Park it: remove the module until the sim slice needs runtime code | Keep it, fix it and update Visual Studio first | decided and done, D-007 |
-| 8 | First site | A natural US landscape with 1 m lidar terrain | The place an example flight was filmed | landscape decided, D-007. The exact place is open |
-| 9 | SITL stack | Decide at milestone 2. PX4 is the likely one | Pick now | decided, D-007 |
+| 8 | First site | A natural US landscape with 1 m lidar terrain | The place an example flight was filmed | decided: Hocking Hills, Ohio (D-007, D-016) |
+| 9 | SITL stack | Decide at milestone 2. PX4 is the likely one | Pick now | decided, D-007. Parked with the whole flight side, D-016 |
 | 10 | Buy the import tool | No. Skip the trial | 1-day trial of Landscaping System, $49.99 | taken as recommended |
 
 ### Call 1 in detail: who does what

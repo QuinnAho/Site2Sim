@@ -35,7 +35,7 @@ flowchart TB
 | `pipeline` | Request, fetch, process, package | Python, `uv` | Foundations built: frame maths, flight log slot |
 | Site package | The contract between data and engine | Files plus a JSON Schema | Designed below, not built |
 | `Site2SimBuild` | Package to level | An Unreal content plugin, editor Python | Not built. Its landscape recipe is proven on a fixture ([[x3 landscape probe]]) |
-| `Site2SimRuntime` | Fly it: the drone, its sensors, the flight stack bridge | An Unreal C++ plugin | Later ([[PX4 with Unreal]]) |
+| `Site2SimRuntime` | Fly it: the drone, its sensors, the flight stack bridge | An Unreal C++ plugin | Parked with the flight side (D-016, [[PX4 with Unreal]]) |
 | `ue-kit` and `VerifyKit` | Run Unreal headless and probe it over MCP. Generic, no project names | Python on Epic's agent tools | `info`, `run`, `editor` built and proven |
 | `validation` | Does the result match the real place | Python checks and one report | Designed in [[Validation]] |
 | Gate and CI | Is the code right | `tools/gate.py`, GitHub Actions | Built and proven |
@@ -127,9 +127,9 @@ An idea is a new module in one slot, tried against the same checks as the curren
 | flight log | a track table | `gopro_gpmf`, built | `px4_ulog`, `zurich_mav`, `telemetry-parser` |
 | terrain builder | a level with terrain | `landscape` | `mesh_terrain`, for overhangs and scan seams only |
 | ground material | a landscape material and its layer infos | 8 weight-blended layers on shared samplers | height blend, virtual texturing, displacement |
-| tree assets | a small library of meshes per species group and height band | to be picked by experiment: trees grown with PVE, which can sway in wind, or static library meshes ([[PVE and Wind]]) | |
+| tree assets | a small library of meshes per species group and height band | trees grown with PVE, which can sway in wind. The owner's first choice (D-016), still to be proven by experiment x4 ([[PVE and Wind]]) | static library meshes, as the fallback |
 | scatter | instances | PCG on landscape layers, baked per cell. Trees that sway go through PCG's Skinned Mesh Spawner | a runtime grass tier |
-| wind | one wind vector for the whole level | one owner that feeds the foliage wind, and later the drone's physics (D-013) | gusts, rotor wash as a local force |
+| wind | one wind vector for the whole level | one owner that feeds the foliage wind (D-013, D-016) | gusts. Feeding a vehicle's physics, if the flight side returns |
 | grass | grass | Landscape Grass Type | PCG runtime grass |
 | water | water surfaces | a plane at the water level | the Water plugin's bodies |
 | sky | sun direction, fixed exposure and a weather bucket for a date, a time and the place | the sun position worked out in the pipeline, five sky actors spawned by script ([[Sun Sky and Weather]]) | clouds from airport weather reports, seasons |

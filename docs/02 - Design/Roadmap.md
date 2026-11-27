@@ -1,6 +1,6 @@
 ---
 updated: 2026-11-27
-status: proposed on the night loop (D-014). the stage order is the spec's, the content of each stage is a proposal
+status: proposed on the night loop (D-014). the stage order is the spec's, the content of each stage is a proposal. the flight side is parked (D-016)
 ---
 # Roadmap
 
@@ -17,10 +17,10 @@ Design: [[Architecture]]. Checks: [[Validation]]. Outside software: [[Third Part
 | 2 | Base world (milestone 2) | One command builds the level from the package: terrain, 8 paint layers, a plain material, the georeference | Heights read back from the engine at 100 points. Frames from fixed geographic poses | stage 1, lane 0c |
 | 3 | Living world (milestone 3) | Ground material, trees, scatter, grass, water, wind, and stand-ins for tracks and buildings | Canopy cover and tree heights against a canopy model made from lidar. The sim view beside real video | stage 2, the Fab sign-in, the tree asset pick |
 | 4 | One command (milestone 4) | A request becomes a level and a report with no hand editing | A second site builds with no code change | stage 3 |
-| F | Fly, a side track that can start after stage 2 | A logged flight replayed, then PX4 flying in the level | Height above ground along a real track. A PX4 mission flown with its home point matching the georeference | C++ build tools, and Linux or WSL2 for PX4 |
+| F | Fly, a side track. Parked by the owner on 2026-11-27 (D-016) | A logged flight replayed, then PX4 flying in the level | Height above ground along a real track. A PX4 mission flown with its home point matching the georeference | C++ build tools, and Linux or WSL2 for PX4 |
 | 5 | Scan patch (milestone 5, slice 2) | One scanned patch registered into the base world | The measured seam | its own decision, as the spec says |
 
-One proposed change to the spec's order. Its milestone 2 demo is "fly it in SITL". Here stage 2 ends with a camera flown along a path, and the flight stack gets its own track. The reason: the bridge to PX4 needs compiled code, and PX4 does not run natively on Windows ([[PX4 with Unreal]]). Both are installs, so both are the owner's call, and neither should hold up the terrain.
+One change to the spec's order. Its milestone 2 demo is "fly it in SITL". Here stage 2 ends with a camera moved along a path, and the flight stack is a track of its own. The owner has since parked that track: the work is generation only for now (D-016). The first reason still holds for later: the bridge to PX4 needs compiled code, and PX4 does not run natively on Windows ([[PX4 with Unreal]]).
 
 ## What each stage adds, and what it leaves out
 
@@ -37,13 +37,13 @@ One proposed change to the spec's order. Its milestone 2 demo is "fly it in SITL
 ### 3. Living world
 - **Adds:** the ground material recipe, tree assets, the PCG graph and its bake, grass, a water plane, wind.
 - **Leaves out:** facades, scripted road geometry, a frame-rate limit (frame time is recorded, D-010).
-- **Fed by:** assets through Fab (x2), library tree meshes against PVE trees, grass types against runtime grass, a material built by recipe against the engine's sample material ([[Landscape Material Grass and Water]]).
+- **Fed by:** assets through Fab (x2), PVE trees with wind (x4, the owner's first choice, D-016) against library tree meshes, grass types against runtime grass, a material built by recipe against the engine's sample material ([[Landscape Material Grass and Water]]).
 
 ### 4. One command
 - **Adds:** the single entry point, stages that resume, the full report, the first release with a version number.
 - **Proof worth having:** a clean clone on a second machine builds site two.
 
-### F. Fly
+### F. Fly (parked, D-016)
 1. **Replay.** A real track drives a camera through the level. No physics and no flight stack, so it needs only stage 2.
 2. **A first PX4 spike** on PX4's own built-in physics. Unreal only draws the pose stream, so no physics code is written.
 3. **The runtime plugin:** PX4's simulator interface in lockstep, with an inertial unit, GPS, a barometer, a rangefinder traced against the level, and a camera.
