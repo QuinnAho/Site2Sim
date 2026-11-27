@@ -1,9 +1,9 @@
 ---
 updated: 2026-11-27
 lane: 1c
-branch: package
-worktree: .wt/package
-status: step 1 built on branch package, waiting for review
+branch: layers (step 1 was on package)
+worktree: .wt/layers
+status: step 1 merged on 2026-11-27, step 2 in progress
 ---
 # Lane 1c: process, package, validate
 
@@ -171,3 +171,25 @@ Real run on the shared folder, after fetching all seven slots again (the seven w
 - `fetch`: `ok` for all seven slots, exit 0.
 
 The shared folder now passes `process` and `validate`.
+
+## Step 2 scope: the other layers on the site grid
+
+Written by the orchestrator on 2026-11-27, after step 1 and the fetch lane's step 2 were merged. All seven raw windows are on disk for Hocking Hills, each with a record that holds the site's hash.
+
+1. **Canopy:** `layers/canopy.tif`, float32 metres on the site grid, bilinear, from the canopy window (whole metres, web mercator, about 0.95 m on the ground here).
+2. **Imagery:** `layers/imagery.tif`, 4 bands (red, green, blue, near infrared), uint8, on the 1 m site grid. The source is 0.3 m, so the cells are averaged, not picked.
+3. **Biome and forest type:** `layers/biome.tif` and `layers/forest_type.tif`, the 30 m class codes on the site grid by nearest neighbour, each with its table of code and name beside it.
+4. **Slope:** `layers/slope.tif`, degrees, from the height layer on the site grid. It is the first derived layer: a module that reads layers, not a raw window.
+5. **Vectors:** every fetched vector file clipped to the site square and written in the site frame's metres under `layers/vectors/`, as GeoParquet with the projection in its metadata. No merging of sources and no choice between them yet.
+6. **The attribution file:** `ATTRIBUTION.md`, generated from the layers' own source blocks: every source, its license and its credit line. Never written by hand.
+7. **The manifest** lists every layer. A vector layer has no number type or resampling, so the schema grows by optional fields and goes to 0.2.0. Nothing is renamed.
+8. **Checks:** every raster on the site grid, values in a sane range per layer (canopy 0 to 100 m, slope 0 to 90 degrees, imagery not blank and 4 bands, class codes only from their table), every vector inside the square with valid geometry, the attribution file naming every layer's source. Each new gating check gets a fault.
+9. **One measured check, the start of rung V2:** the shift, in metres east and north, that lines the canopy layer up best with the vegetation index from the imagery. The canopy comes from a WGS84 grid and the imagery from a NAD83 grid, and the datum step between them is a zero shift stated at 4 m, so this is the first real measure of how well the layers register. It reports a number and cannot fail the build yet.
+10. **The golden fixture** gains the raw canopy, imagery, biome, forest type and hydrography windows of the gorge square, fetched for real. No Overture rows go in git: their license is share-alike, so tests make their own small files. The fixture stays under 1.2 MB.
+11. **One small repair:** the manifest hashes the lock file as its bytes, which differ with a checkout's line endings. Hash it with line endings normalised, so the same lock gives the same manifest everywhere.
+
+**Acceptance checks:** the gate passes with no network. On the real site, `process` then `validate` pass, and a rerun gives the same hashes. Reported for each layer: size, number type, min, max and mean, seconds. Reported for the vectors: features kept per file inside the square. Reported for the registration check: the shift and how sharp the best match is. Each new fault turns its check red.
+
+**Not in step 2:** ground masks, the tree table, wetness, the report page, rungs V1 and V3, anything Unreal, a finer imagery grid.
+
+**Stop clause:** stop and report if the registration shift comes out over 3 m, since every layer after this would inherit it, if averaging the imagery needs more than 8 GB of memory, or if a hand-worked value and the code disagree and the reason is not found in 10 minutes.

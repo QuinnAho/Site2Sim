@@ -96,3 +96,11 @@ Append-only. Read the tail, never the whole note.
 - **Numbers:** 2017 x 2017 cells, 218.70 to 326.06 m, Z scale 25, a height step of 1.95 mm. Process takes 3.6 s and validate 4.9 s. The layer is within 15 cm of the raw window on smooth ground.
 - **Found on the way:** GDAL's default warp shortcut moved heights by up to 18 mm, so the exact transform is used. The datum step PROJ applies between the source's NAD83 grid and the site frame is a zero shift stated at 4 m, and the manifest says so. A raw record was tied to the whole request, so adding a slot orphaned the earlier windows: a follow-up ties it to the site's geometry and its own module.
 - **Not verified:** the real run on the shared site folder (the follow-up does it), the golden comparison on another machine (CI decides), and the engine reading these files.
+
+### 1:35 PM, Nov 27  The real site passes end to end, and a record is tied to its site
+
+- **What happened:** a raw record now holds a hash of the site's geometry and its own format number, not a hash of the whole request. All seven windows were fetched again under the full request, and `process` then `validate` ran on the shared site folder.
+- **Why it matters:** adding a layer to a request no longer orphans the windows fetched before it. The whole chain for one layer, from a request file to a checked package, has now run on the real site from main.
+- **Evidence:** run by the orchestrator on main. `PASS gate all (7.0s) - 204 tests, lint clean`. `ok   process: hocking_hills, 2.9 s`. `PASS validate hocking_hills - 10 checks, 10 passed (4.8s)`. The seven window hashes did not change. A true FAIL on the real package: with the height image flipped in a scratch copy, `FAIL validate hocking_hills - failed: files.hashes, unreal.height_roundtrip, unreal.build_matches`, exit code 1. CI was green on the package merge, so the golden site also rebuilds on another machine.
+- **Lane 0c:** its offline half is built on its branch, with the kit's own tests as a new gate step. Its editor checks did not run, because the owner's editor held the Unreal slot. It is not merged.
+- **Not verified:** the engine reading the package's two files.

@@ -23,8 +23,8 @@ Standing unless the owner objects: "the owner" as the public wording, and the ki
 
 | Lane | What | Unreal | Note |
 |---|---|---|---|
-| 1c | Package. Step 1 is merged: the height layer end to end, contract 0.1.0. A follow-up is running: a raw record is tied to the site's geometry and its own module, not to the whole request. Step 2 comes next: the other layers on the grid | no | [[1c package]] |
-| 0c | MCP: the client verb, the VerifyKit plugin with three tools, a smoke check. Its offline part runs now, its Unreal part when the slot is free | yes | [[0c mcp tools]] |
+| 1c | Package, step 2: canopy, imagery, the two biome maps, slope and the vectors on the site grid, the attribution file, and a first measure of how well the layers register. Step 1 is merged: the height layer end to end, contract 0.1.0, and the real site passes `validate` | no | [[1c package]] |
+| 0c | MCP: the client verb, the VerifyKit plugin with three tools, a smoke check. The offline half is built and green on branch `mcp`, not merged. Its editor checks have not run: they wait for the Unreal slot | yes | [[0c mcp tools]] |
 | x2 | Assets through Fab library search: find, install and inspect a tree, a rock and a ground surface. Parked on the sign-in and the Unreal slot | yes | [[x2 fab assets]] |
 
 ## Next, not started
