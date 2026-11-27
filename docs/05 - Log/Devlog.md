@@ -63,3 +63,18 @@ Append-only. Read the tail, never the whole note.
 - **Found on the way:** the first build on a cold shader cache sat inside one engine call for about 5 minutes with no log line, and the kit's watchdog killed it twice. `run` now takes `--no-progress-sec` for that. Generated levels also put their actors under `ue/Content/__ExternalActors__/`, which now has its own ignore line.
 - **Seen:** frames of both levels in the collision view are in [[x3 landscape probe]]. The level from the plain commandlet is flat in the editor too, and opening it does not repair it.
 - **Not verified:** a real-size landscape (2017 vertices), Nanite and a landscape material.
+
+### 12:20 PM, Nov 27  The owner's answers: Hocking Hills, PVE, generation only
+
+- **What happened:** the owner read the night loop's report and answered (D-016). The first site is Hocking Hills, Ohio. The wind note meant PVE, so PVE is the first choice for trees. The flight side is parked: generation only for now. A go for the tools lane (0c).
+- **Why it matters:** stage 1 could start. The orchestrator read the site pick as the go for the data lanes 1b to 1d, and said so.
+- **What changed in the notes:** the flight experiments moved to a parked list on the [[Board]], and the [[Roadmap]] marks the flight track as parked. The spec is unchanged.
+
+### 12:50 PM, Nov 27  Lane 1b step 1 merged: the fetch contract and the first real data
+
+- **What happened:** the fetch slot got its contract, and its first module, `usgs_3dep`, brought the 1 m terrain for Hocking Hills onto disk. A request file names the site, and one command fetches it.
+- **Why it matters:** this is the first real data in the project, and the pattern every other source follows: the source's own grid and values, untouched, with a hash, a license and a credit line. A failed fetch leaves nothing behind.
+- **Evidence:** rerun by the orchestrator. `PASS gate all (2.1s) - 104 tests, lint clean` on main. `ok   elevation: usgs_3dep v1, elevation.tif 13116343 bytes, sha256 89dd35cf7f8f, data 1117bb628dd6, 5.9 s`, the same hashes as the builder's two runs. A site with no 1 m cover: `FAIL elevation: no 3dep 1 m tile covers this site`, exit code 1, no folder left. The numbers are in [[1b fetch]].
+- **Seen:** a shaded picture of the window, made by a one-off script. The square holds a slot gorge, a valley along its south edge, a lake, and a road with car parks in the north-west. Relief inside the square is 107 m. The research had guessed 89 m from 25 points.
+- **Found on the way:** the window is 2559 pixels wide, not 2516, because the source's grid is turned about 1 degree from north here. The terrain's grid is NAD83 and the site frame is WGS84, about a metre apart by default. That is recorded for lane 1c.
+- **Not verified:** the geoid model behind the heights, the stated vertical accuracy, and a real mosaic of two tiles.

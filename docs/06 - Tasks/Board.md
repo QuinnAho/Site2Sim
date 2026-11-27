@@ -23,7 +23,8 @@ Standing unless the owner objects: "the owner" as the public wording, and the ki
 
 | Lane | What | Unreal | Note |
 |---|---|---|---|
-| 1b | Fetch. Step 1: the fetch contract, and elevation for Hocking Hills. Step 2: imagery, canopy, biome and vectors, one builder each | no | [[1b fetch]] |
+| 1b | Fetch, step 2: canopy, imagery with the two biome maps, and vectors with hydrography. Three builders. Step 1 is merged: the contract, and the terrain window for Hocking Hills | no | [[1b fetch]] |
+| 1c | Package, step 1: the height layer end to end. Process, the engine's files, the manifest and its schema, the validator on a check registry, a golden fixture, injected faults | no | [[1c package]] |
 | 0c | MCP: the client verb, the VerifyKit plugin with three tools, a smoke check. Its offline part runs now, its Unreal part when the slot is free | yes | [[0c mcp tools]] |
 | x2 | Assets through Fab library search: find, install and inspect a tree, a rock and a ground surface. Parked on the sign-in and the Unreal slot | yes | [[x2 fab assets]] |
 
@@ -31,7 +32,7 @@ Standing unless the owner objects: "the owner" as the public wording, and the ki
 
 | Lane | What | Unreal | Blocked by |
 |---|---|---|---|
-| 1c | Process, package, validator, golden fixture. The report format and the check registry of [[Validation]] start here | no | 1b |
+| 1c | Package, steps 2 to 4: the other layers on the grid, ground masks and trees, rungs V1 to V3 of [[Validation]] | no | 1b step 2, 1c step 1 |
 | 1d | Report page where the layers line up. Milestone 1 demo | no | 1c |
 | 2 | Milestone 2: the level from the package, with its checks and frames. Runs as the commandlet with rendering allowed (x3). Needs its own go | yes | 1c, 0c |
 
@@ -70,7 +71,8 @@ Not dropped. They come back when the owner reopens the flight side.
 - Nothing Unreal runs in CI. The kit's checks run on the dev PC only.
 - Every Python name in the material, grass, water and PVE notes is inferred from its C++ name.
 - The terms pages of four data sources were not read ([[Third Party]]). Each fetch module reads its own before its layer ships. The Fab license text that could be read says nothing on machine learning (D-008).
-- The first site was picked from 25 sampled heights and a tile list. What is built inside its square was not checked.
+- The first site's terrain is on disk: 107 m of relief in the 2 km square, a slot gorge, a valley, a lake, and a road with car parks. What is mapped inside the square comes with the vectors module.
+- The terrain's grid is NAD83 and the site frame is WGS84. The default shift between them is good to about a metre. Lane 1c records what was applied, and rung V2 measures it.
 - Acceptance data for [[Validation]] has no protected home yet. A worktree only hides it from a builder.
 - The Zurich contact sheet and track plot were made by a one-off script outside the repo.
 - `preview.py` carries a file-level lint exemption for its long embedded lines.

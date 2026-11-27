@@ -1,9 +1,9 @@
 ---
 updated: 2026-11-27
 lane: 1b
-branch: fetch for step 1, then one branch per module
-worktree: .wt/fetch
-status: step 1 in progress
+branch: fetch-canopy, fetch-imagery, fetch-vectors (step 1 was on fetch)
+worktree: .wt/fetch-canopy, .wt/fetch-imagery, .wt/fetch-vectors
+status: step 1 merged on 2026-11-27, step 2 in progress
 ---
 # Lane 1b: fetch
 
@@ -50,7 +50,18 @@ Fixed in step 1. The other modules follow it.
 ## Steps
 
 1. **The contract and elevation** (`usgs_3dep`). One builder. It ends with the Hocking Hills terrain window on disk.
-2. **Four modules in parallel,** one builder each, once step 1 is merged: imagery (`naip_usgs`), canopy (`meta_chm_v2`), biome (the LANDFIRE vegetation type and the forest type group map), and vectors (USGS hydrography for water, Overture for tracks and buildings).
+2. **Six modules from three builders in parallel,** once step 1 is merged. One module is one source and one record, so two sources are two slots.
+
+| Builder | Slot | Module | Source |
+|---|---|---|---|
+| canopy | `canopy` | `meta_chm_v2` | the open 1 m canopy height map, read as a window like the terrain |
+| imagery | `imagery` | `naip_usgs` | 4-band aerial imagery from the USGS image service |
+| imagery | `biome` | `landfire_evt` | the 30 m LANDFIRE vegetation type |
+| imagery | `forest_type` | `usfs_bigmap` | the 30 m forest type group map |
+| vectors | `hydrography` | `usgs_3dhp` | streams and water bodies from the USGS hydrography service |
+| vectors | `vectors` | `overture` | tracks, roads and buildings from a pinned Overture release |
+
+The canopy builder also widens the shared window reader to keep a source's own number type. The imagery builder adds one helper for the image services its three modules share. The vectors builder adds the one new dependency. Each builder writes its result in a note of its own: [[1b fetch canopy]], [[1b fetch imagery]], [[1b fetch vectors]].
 
 ## Acceptance checks for step 1
 
