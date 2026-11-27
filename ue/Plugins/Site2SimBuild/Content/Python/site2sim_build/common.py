@@ -53,8 +53,8 @@ def tagged(step):
     return [a for a in actors if tag(step) in [str(t) for t in a.get_editor_property("tags")]]
 
 
-def clear(ctx, step):
-    """remove what an earlier run of step made: its tagged actors and its asset folder."""
+def clear(ctx, step, clear_folder):
+    """remove what an earlier run of step made: its tagged actors and, if asked, its asset folder."""
     found = tagged(step)
     les = unreal.get_editor_subsystem(unreal.LandscapeEditorSubsystem)
     lands = [a for a in found if isinstance(a, unreal.Landscape)]
@@ -66,7 +66,7 @@ def clear(ctx, step):
         unreal.get_editor_subsystem(unreal.EditorActorSubsystem).destroy_actors(rest)
     folder = ctx.folder(step)
     gone = False
-    if unreal.EditorAssetLibrary.does_directory_exist(folder):
+    if clear_folder and unreal.EditorAssetLibrary.does_directory_exist(folder):
         gone = unreal.EditorAssetLibrary.delete_directory(folder)
     return {"actors": len(found), "landscapes": len(lands), "folder_deleted": bool(gone)}
 

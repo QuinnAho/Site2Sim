@@ -30,9 +30,16 @@ def main():
         ctx = common.Context(package, level)
         out["build_schema_version"] = ctx.build.get("schema_version")
         out["level_was"] = common.open_level(ctx)
-        for s in steps:
-            mod = importlib.import_module(f"site2sim_build.{s}")
-            out[f"cleared:{s}"] = common.clear(ctx, s)
+        mods = [importlib.import_module(f"site2sim_build.{s}") for s in steps]
+        # clear every step first and save at once: deleting an asset folder collects garbage, which
+        # drops deleted actors' pending packages, so a later save would leave their files on disk
+        for s in reversed(steps):
+            mod = mods[steps.index(s)]
+            out[f"cleared:{s}"] = common.clear(ctx, s, getattr(mod, "CLEAR_FOLDER", False))
+        if any(c["actors"] or c["folder_deleted"] for k, c in out.items() if k.startswith("cleared:")):
+            common.save(ctx)
+            out["saved_after_clear"] = dict(ctx.out)
+        for s, mod in zip(steps, mods):
             ctx.timed(s, mod.run, ctx)
         common.save(ctx)
     except Exception as ex:  # report what broke, then fail the run

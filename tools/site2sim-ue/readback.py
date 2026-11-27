@@ -55,6 +55,7 @@ def read(cps, level, cfg, sec, out):
     found = les.get_landscapes()
     if not found:
         raise RuntimeError("no landscape in the loaded level")
+    out["landscapes"] = len(found)
     ls = found[0]
     res = les.get_landscape_resolution(ls)
     out["resolution"] = [res.x, res.y]
