@@ -1,0 +1,8 @@
+{
+  "uproject": "ue/Site2Sim.uproject",
+  "runs_dir": ".runs",
+  "run_timeout_sec": 900,
+  "no_progress_sec": 300,
+  "editor_wait_sec": 300,
+  "mcp_ports": {"editor": 8000, "headless": 8011}
+}
