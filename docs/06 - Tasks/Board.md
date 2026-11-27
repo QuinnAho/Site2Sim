@@ -35,7 +35,8 @@ Standing unless the owner objects: "the owner" as the public wording, and the ki
 | Lane | What | Unreal | Blocked by |
 |---|---|---|---|
 | 1c | Rung V3 of [[Validation]]: the ground masks against points labelled by eye and kept away from the builder | no | who labels the points, the owner's call |
-| 2 | Milestone 2: the level from the package, with its checks and frames. Runs as the commandlet with rendering allowed (x3). Its first step, the real terrain in a level, can start now: the package has heights and a build file. Needs its own go, and the Unreal slot | yes | the owner's go |
+| 2a | The real terrain in a level, with its seven paint layers, built from the package by one command and read back by a second process. The scope is written: [[2a terrain level]] | yes | the owner's go, and the Unreal slot |
+| 2 | The rest of milestone 2: a plain material, the georeference, the level's own checks and frames | yes | 2a, 0c |
 
 ## Experiments queued
 
