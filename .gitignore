@@ -1,24 +1,24 @@
-# Unreal Engine: generated folders (the project lives in Site2Sim/)
+# Unreal Engine: generated folders (the project lives in ue/)
 # Saved/ also holds editor logs with a launcher login code in them. It must never be committed.
-Site2Sim/Binaries/
-Site2Sim/DerivedDataCache/
-Site2Sim/Intermediate/
-Site2Sim/Saved/
-Site2Sim/Plugins/**/Binaries/
-Site2Sim/Plugins/**/Intermediate/
+ue/Binaries/
+ue/DerivedDataCache/
+ue/Intermediate/
+ue/Saved/
+ue/Plugins/**/Binaries/
+ue/Plugins/**/Intermediate/
 
 # IDE and solution files (regenerated from the .uproject)
-Site2Sim/.vs/
-Site2Sim/.idea/
-Site2Sim/*.sln
-Site2Sim/*.slnx
-Site2Sim/*.VC.db
-Site2Sim/*.VC.opendb
-Site2Sim/*.suo
+ue/.vs/
+ue/.idea/
+ue/*.sln
+ue/*.slnx
+ue/*.VC.db
+ue/*.VC.opendb
+ue/*.suo
 .vscode/
 
 # Generated levels are build outputs: rebuilt from a site package, never committed
-Site2Sim/Content/Sites/
+ue/Content/Sites/
 
 # Site packages and fetched data. Real site coordinates stay on this machine
 sites/
@@ -62,4 +62,4 @@ docs/.obsidian/workspace-mobile.json
 *.stackdump
 
 # Per-developer scratch content
-Site2Sim/Content/Developers/
+ue/Content/Developers/

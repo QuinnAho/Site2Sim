@@ -76,7 +76,7 @@ Newest last. A changed decision gets a new entry, and the old one is marked supe
 
 - **Status:** decided by the owner, 2026-11-27.
 - **What was decided:** Megascans is the starting asset source, since the library is free to the owner, and Fab library search is the workflow for finding and adding assets.
-- **What it changes:** assets are searched and installed through the engine's Fab toolset, which exposes library search and install as MCP tools on a running editor ([[Landscape Look]]). They land under `Site2Sim/Content/Fab`, which stays outside git like every third-party pack. Ground textures that must live in this public repo come from CC0 sources.
+- **What it changes:** assets are searched and installed through the engine's Fab toolset, which exposes library search and install as MCP tools on a running editor ([[Landscape Look]]). They land under `ue/Content/Fab`, which stays outside git like every third-party pack. Ground textures that must live in this public repo come from CC0 sources.
 - **Challenged:** one point is flagged, not blocked. The Fab license text the research could read has no clause on machine learning or synthetic data. The claim that Megascans may be used to train AI models rests on a press quote of a vendor announcement. It matters only if rendered images are later used as training data.
 - **Left out on purpose:** buying assets.
 - **Fallback:** the engine's own sample trees from the Procedural Vegetation Editor, and CC0 assets.

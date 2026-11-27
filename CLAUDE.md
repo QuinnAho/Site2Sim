@@ -22,7 +22,7 @@ The vault is `docs/`. Read `docs/00 - Start Here.md`, then `docs/06 - Tasks/Boar
 ## Who owns what
 
 - `docs/01 - Spec/` is the owner's. Propose changes there, and edit only when asked.
-- `Site2Sim/` is the Unreal project. The owner made it and works in it. Check for a running editor before any Unreal command, and never save a map or asset that is open.
+- `ue/` is the Unreal project. The owner made it and works in it. Check for a running editor before any Unreal command, and never save a map or asset that is open.
 - Everything else is built by agents, lane by lane, on the owner's go.
 
 ## Hard rules
@@ -31,7 +31,7 @@ The vault is `docs/`. Read `docs/00 - Start Here.md`, then `docs/06 - Tasks/Boar
 - Every stage and build step is a slot with swappable modules, one file each. An idea is a new module, not a rewrite.
 - The engine is pinned at 5.9.0. Experimental features sit behind a switch that is off by default.
 - One Unreal process on the dev PC at a time. The Unreal build needs a real GPU, so never pass `-nullrhi` to a step that touches the landscape.
-- Site packages, caches, downloaded data and generated levels never go in git (`sites/`, `cache/`, `data/`, `Site2Sim/Content/Sites/`).
+- Site packages, caches, downloaded data and generated levels never go in git (`sites/`, `cache/`, `data/`, `ue/Content/Sites/`).
 - Every data layer records its source, date and license in the manifest. Nothing research-only or non-commercial in the default path.
 - Environments and caches stay inside the repo folder, ignored by git. Nothing goes in the user profile.
 - Research notes say what was read, not what was run. Prove a recipe on a small fixture before building on it.
@@ -51,4 +51,4 @@ The pipeline lives in `pipeline/` and is run with `uv`: `cd pipeline && uv sync`
 ## Git
 
 - Commits: all lowercase, casual, two sentences at most, no co-author line.
-- Push is allowed. `Site2Sim/Saved/` holds a login code in its logs and must stay ignored.
+- Push is allowed. `ue/Saved/` holds a login code in its logs and must stay ignored.

@@ -205,7 +205,7 @@ Site2Sim/                      repo root
   tools/
     gate.py                    the gate: one PASS or FAIL line
     ue-kit/                    the generic Unreal kit, including the VerifyKit plugin
-  Site2Sim/                    the Unreal project
+  ue/                          the Unreal project
     Plugins/Site2SimBuild/     build steps, the Site2Sim toolset, material and PCG graph
     Content/Sites/             generated levels, not in git
   sites/                       site packages and caches, not in git

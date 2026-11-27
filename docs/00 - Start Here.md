@@ -16,7 +16,7 @@ This vault is the project's memory. Every session reads this note and [[Board]] 
 | Direction | Landscape first: natural terrain before anything urban (D-007). Assets from Megascans through the Fab library (D-008) |
 | Waiting | The exact first site, and a go for the next lanes: [[Board]] |
 | Unreal project | Blueprint-only, committed as a baseline. C++ returns as a plugin when the sim slice needs it (D-009) |
-| Repo | Public. Push is allowed. Unreal project in `Site2Sim/`, vault in `docs/`, pipeline in `pipeline/` |
+| Repo | Public. Push is allowed. Unreal project in `ue/`, vault in `docs/`, pipeline in `pipeline/` |
 | Engine | UE 5.9.0 (CL 60738873), launcher build |
 | Gate | `python tools/gate.py` |
 
