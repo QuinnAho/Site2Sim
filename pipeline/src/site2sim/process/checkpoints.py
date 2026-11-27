@@ -28,6 +28,14 @@ def vertex_cm(build: dict, col: int, row: int, value: int) -> tuple[float, float
     return float(x), float(y), float(z)
 
 
+def start_block(values: np.ndarray, build: dict) -> dict:
+    """where a player starts: over the centre vertex, a fixed height above the ground there, facing north."""
+    r, c = (values.shape[0] - 1) // 2, (values.shape[1] - 1) // 2
+    x, y, z = vertex_cm(build, c, r, values[r, c])
+    return {"location_cm": {"x": x, "y": y, "z": z + C.START_ABOVE_GROUND_CM}, "yaw_deg": C.START_YAW_DEG,
+            "ground_cm": z, "vertex": {"col": c, "row": r}}
+
+
 def slope_deg(values: np.ndarray, build: dict) -> np.ndarray:
     sc, enc = build["scale_cm"], build["height_encoding"]
     z_cm = values.astype(np.float64) * sc["z"] / enc["steps_per_scale"]

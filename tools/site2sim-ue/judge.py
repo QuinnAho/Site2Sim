@@ -40,14 +40,36 @@ def weight_rows(cps, rb):
     return rows
 
 
-def judge(cps, rb, vertices, height_tol_steps, weight_tol):
-    """(fails, facts, numbers) for a read-back rb against checkpoints cps on a landscape of vertices."""
+def start_fails(rb, drop_cm):
+    """the level's one player start must have ground under it, between drop_cm[0] and drop_cm[1] below."""
+    starts = rb.get("starts") or []
+    if len(starts) != 1:
+        return [f"{len(starts)} player starts, want 1"], None
+    s = starts[0]
+    if s.get("ground_cm") is None:
+        return [f"no ground under the player start at {s['location_cm']}"], None
+    drop = s["location_cm"][2] - s["ground_cm"]
+    if not drop_cm[0] <= drop <= drop_cm[1]:
+        return [f"the ground is {drop / 100:.2f} m under the player start, want "
+                f"{drop_cm[0] / 100:g} to {drop_cm[1] / 100:g} m"], drop
+    return [], drop
+
+
+def judge(cps, rb, vertices, height_tol_steps, weight_tol, start_drop_cm=None):
+    """(fails, facts, numbers) for a read-back rb against checkpoints cps on a landscape of vertices.
+    with start_drop_cm, the player start is held to it too."""
     fails, facts = [], []
+    if start_drop_cm is not None:
+        sf, drop = start_fails(rb, start_drop_cm)
+        fails += sf
+        if not sf:
+            facts.append(f"player start {drop / 100:.2f} m above the ground")
     res = list(rb.get("resolution") or [])
     if res != [vertices, vertices]:
         fails.append(f"landscape resolution {res or 'unknown'}, want {vertices} x {vertices}")
     hs, ws = height_rows(cps, rb), weight_rows(cps, rb)
-    nums = {"heights": len(hs), "weights": len(cps["weights"]), "step_cm": cps["height_step_cm"]}
+    nums = {"heights": len(hs), "weights": len(cps["weights"]), "step_cm": cps["height_step_cm"],
+            "starts": rb.get("starts")}
     for src in ("merged", "trace"):
         missing = [r["name"] for r in hs if r[f"{src}_cm"] is None]
         errs = [(r, r[f"{src}_err_steps"]) for r in hs]

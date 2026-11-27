@@ -6,6 +6,9 @@ check <package> --level <path>: read the built level back in a second process an
     the package's unreal/checkpoints.json.
 frames <package> --level <path> --poses <poses.json> --out <folder>: open an editor, load the level,
     let its textures stream in, take each pose once to warm its view and once for real, and stop the editor.
+view <pose> --poses <poses.json>: move the perspective view of an editor already running with its MCP
+    server to a named pose. unreal 5.9 keeps a level's saved view where python cannot set it, so this is
+    how a person gets put above the site.
 each verb leaves a run record under .runs/ and ends on one line: PASS|FAIL s2sue <verb> (time) - note.
 """
 import argparse
@@ -91,12 +94,35 @@ def do_check(args, cfg, run_dir, rec):
     out = run_dir / "readback.json"
     env = {"S2S_CHECKPOINTS": str(cps_path), "S2S_LEVEL": args.level, "S2S_READBACK_OUT": str(out)}
     uekit_call(cfg, run_args(cfg, cfg["readback_script"], env), rec)
+    drop = cfg["start_drop_cm"] if "start" in build else None
     fails, facts, nums = J.judge(load(cps_path), load(out), build["landscape"]["vertices"],
-                                 cfg["height_tol_steps"], cfg["weight_tol_255"])
+                                 cfg["height_tol_steps"], cfg["weight_tol_255"], drop)
     rec["metrics"] = nums
     if fails:
         raise Fail("; ".join(fails))
     return ", ".join(facts)
+
+
+VIEW_SCRIPT = """import unreal
+unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).set_level_viewport_camera_info(
+    unreal.Vector({x}, {y}, {z}), unreal.Rotator(roll={roll}, pitch={pitch}, yaw={yaw}))
+"moved the view"
+"""
+
+
+def do_view(args, cfg, run_dir, rec):
+    pose = next((p for p in load(args.poses)["poses"] if p["name"] == args.pose), None)
+    if pose is None:
+        raise Fail(f"no pose {args.pose!r} in {args.poses}")
+    kcfg = uekit.load_config()
+    mod = kitmcp.load_client_module(uekit.find_engine(kcfg["uproject_path"]))
+    url = kitmcp.url_for(kcfg["mcp_ports"]["editor"], kcfg)
+    loc, rot = pose["location"], pose["rotation"]
+    script = {"content": VIEW_SCRIPT.format(**loc, **rot), "language": "Python"}
+    with kitmcp.Session(mod, url, kcfg["mcp"]["timeout_sec"]) as s:
+        py = kcfg["verify_kit"]["python_toolset"]
+        _, said = kitmcp.tool(s, py, "execute_python", {"script": script}, rec, time.monotonic)
+    return f"{said}: {args.pose} at {loc}, {rot}"
 
 
 def capture_args(pose, out_dir):
@@ -147,6 +173,9 @@ def main(argv=None):
     sys.stdout.reconfigure(errors="replace")
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="verb", required=True)
+    v = sub.add_parser("view")
+    v.add_argument("pose")
+    v.add_argument("--poses", required=True)
     for v in ("build", "check", "frames"):
         p = sub.add_parser(v)
         p.add_argument("package", help="the site package folder, sites/<id>")
@@ -162,14 +191,16 @@ def main(argv=None):
     stamp = started.strftime("%Y%m%dT%H%M%SZ")
     run_dir = ROOT / cfg["runs_dir"] / f"{stamp}-s2sue-{args.verb}"
     run_dir.mkdir(parents=True, exist_ok=True)
-    rec = {"runId": run_dir.name, "verb": args.verb, "package": args.package, "level": args.level,
+    rec = {"runId": run_dir.name, "verb": args.verb, "package": getattr(args, "package", None),
+           "level": getattr(args, "level", None),
            "steps": [],
            "startedUtc": started.isoformat()}
     try:
-        if not args.level.startswith("/Game/"):
+        if args.verb != "view" and not args.level.startswith("/Game/"):
             # git bash rewrites /Game/... into a windows path unless MSYS_NO_PATHCONV=1 is set
             raise Fail(f"level {args.level!r} is not a /Game/ path (from git bash, set MSYS_NO_PATHCONV=1)")
-        note = {"build": do_build, "check": do_check, "frames": do_frames}[args.verb](args, cfg, run_dir, rec)
+        verbs = {"build": do_build, "check": do_check, "frames": do_frames, "view": do_view}
+        note = verbs[args.verb](args, cfg, run_dir, rec)
         ok = True
     except Fail as e:
         ok, note = False, str(e)

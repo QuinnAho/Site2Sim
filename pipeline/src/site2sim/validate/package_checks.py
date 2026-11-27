@@ -201,6 +201,11 @@ def build_matches(pkg: SitePackage) -> Outcome:
         req.site_id, request_hash(req), req.layout, req.pitch_m, enc, HEIGHT_PNG,
         file_sha256(pkg.path(HEIGHT_PNG)), pkg.manifest["frame"].get("vertical_datum"), engine_extra(pkg),
     )
+    if "start" in b:
+        # 0.3.0: a player start over the centre vertex, placed by build.json's own numbers
+        from site2sim.process.checkpoints import start_block
+
+        want["start"] = start_block(pkg.height_png, want)
     problems += diff_fields(want, b, T.BUILD_FLOAT_TOLERANCE)
     return Outcome(not problems, len(problems), _first(problems, "matches"), "unreal/build.json")
 

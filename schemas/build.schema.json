@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "engine build file (unreal/build.json)",
-  "description": "version 0.3.0. everything the engine step reads, with nothing left for it to work out. 0.2.0 added the optional paint_layers and trees blocks. 0.3.0 added the optional colour per paint layer and the optional checkpoints block.",
+  "description": "version 0.3.0. everything the engine step reads, with nothing left for it to work out. 0.2.0 added the optional paint_layers and trees blocks. 0.3.0 added the optional colour per paint layer, the optional checkpoints block and the optional start block: where a player starts, over the centre vertex and above the ground.",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema_version", "site_id", "request_sha256", "engine_axes", "landscape", "scale_cm",
@@ -145,6 +145,22 @@
         },
         "units": {
           "type": "string"
+        }
+      }
+    },
+    "start": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["location_cm", "yaw_deg", "ground_cm", "vertex"],
+      "properties": {
+        "location_cm": {"$ref": "#/$defs/xyz"},
+        "yaw_deg": {"type": "number"},
+        "ground_cm": {"type": "number"},
+        "vertex": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["col", "row"],
+          "properties": {"col": {"type": "integer", "minimum": 0}, "row": {"type": "integer", "minimum": 0}}
         }
       }
     },

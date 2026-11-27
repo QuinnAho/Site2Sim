@@ -466,6 +466,12 @@ def checkpoint_height_off(folder: Path) -> None:
     rehash(folder)
 
 
+def start_at_origin(folder: Path) -> None:
+    # the player start left at the engine origin, under the terrain, as a build file without it gives
+    _edit_json(folder, BUILD_JSON, lambda b: b["start"]["location_cm"].update(x=0.0, y=0.0, z=0.0))
+    rehash(folder)
+
+
 def layer_dropped(folder: Path) -> None:
     # a writer that forgot a whole layer: the file and every manifest line that names it are gone, so the
     # package agrees with itself and only the request says what is missing
@@ -532,6 +538,7 @@ FAULTS = [
           tree_species_reshuffled),
     Fault("checkpoint_height_off", "a checkpoint height that is not the image's", ("unreal.checkpoints",),
           checkpoint_height_off),
+    Fault("start_at_origin", "a player start under the ground", ("unreal.build_matches",), start_at_origin),
     Fault("layer_dropped", "a whole layer the request names left out of the package", ("layers.complete",),
           layer_dropped),
     Fault("heights_up_5m", "a wrong vertical reference", ("terrain.v1_bias",), heights_up_5m, "open_ground"),

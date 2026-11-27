@@ -117,6 +117,29 @@
       "mode": "PlayerCollision",
       "width": 1280,
       "height": 720
+    },
+    {
+      "name": "start_view",
+      "why": "where a person should start in the editor: about 150 m above the ground 400 m south of the centre, looking north over the site",
+      "target_cm": {
+        "x": 0,
+        "y": 0,
+        "z": 31057.3
+      },
+      "location": {
+        "x": 0,
+        "y": 40000,
+        "z": 46000.0
+      },
+      "rotation": {
+        "pitch": -20.0,
+        "yaw": -90.0,
+        "roll": 0.0
+      },
+      "fov": 65,
+      "mode": "Lit",
+      "width": 1280,
+      "height": 720
     }
   ]
 }

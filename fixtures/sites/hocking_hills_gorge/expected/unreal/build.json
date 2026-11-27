@@ -146,5 +146,18 @@
     "sha256": "86ebba5cba9b58a5c2cab5193e2688b24e64b91f2d193f9a46a3d9f73139fccc",
     "heights": 100,
     "weights": 20
+  },
+  "start": {
+    "location_cm": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 27718.78433227539
+    },
+    "yaw_deg": -90.0,
+    "ground_cm": 27518.78433227539,
+    "vertex": {
+      "col": 63,
+      "row": 63
+    }
   }
 }

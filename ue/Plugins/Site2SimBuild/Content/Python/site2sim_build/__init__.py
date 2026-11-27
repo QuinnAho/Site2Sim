@@ -6,4 +6,4 @@ redo that step alone.
 """
 
 # the steps in build order, as module names in this package
-STEPS = ("step_terrain", "step_sun", "step_preview_material")
+STEPS = ("step_terrain", "step_sun", "step_start", "step_preview_material")

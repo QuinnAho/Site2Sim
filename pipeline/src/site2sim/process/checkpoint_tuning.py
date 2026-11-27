@@ -24,3 +24,8 @@ PER_LAYER_HEIGHT_POINTS = 6
 BLEND_POINTS = 6
 # a blend: no layer above this weight, and at least two above zero
 BLEND_MAX_WEIGHT = 200
+
+# the player start: over the site's centre vertex, this far above the ground there, facing north.
+# engine y points south, so north is yaw -90
+START_ABOVE_GROUND_CM = 200.0
+START_YAW_DEG = -90.0

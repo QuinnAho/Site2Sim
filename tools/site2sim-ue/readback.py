@@ -79,6 +79,15 @@ def read(cps, level, cfg, sec, out):
         for w, p in zip(weights, cps["weights"], strict=True):
             w["merged"][layer] = data[p["row"] * res.x + p["col"]]
     out["weights"] = weights
+    # the player start: a straight-down trace from it must find the ground just below
+    starts = [a for a in unreal.get_editor_subsystem(unreal.EditorActorSubsystem).get_all_level_actors()
+              if isinstance(a, unreal.PlayerStart)]
+    out["starts"] = []
+    for s in starts:
+        at = s.get_actor_location()
+        z, actor = trace(world, at.x, at.y, at.z, cfg["trace_bottom_cm"])
+        out["starts"].append({"name": s.get_name(), "location_cm": [at.x, at.y, at.z], "ground_cm": z,
+                              "ground_actor": actor})
 
 
 def main():
