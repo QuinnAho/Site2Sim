@@ -61,6 +61,8 @@ class Timer:
         self.seconds = seconds
 
     def __call__(self, name, fn, *args):
+        # a log line per call names the step if the engine hangs in it
+        print(f"probe step: {name}", flush=True)
         t = time.perf_counter()
         try:
             return fn(*args)
