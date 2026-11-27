@@ -1,0 +1,103 @@
+"""the golden site: build the gorge package offline from the stored raw window and compare it with
+the stored results by tolerance. a rerun on the same machine must be bit-identical."""
+
+import json
+
+import numpy as np
+import pytest
+import rasterio
+from pkg_helpers import GOLDEN, golden_sites
+
+from site2sim.fetch import file_sha256
+from site2sim.package.unreal import read_png16
+from site2sim.process import run_process
+from site2sim.request import load_request
+from site2sim.validate import exit_code, run_validate
+from site2sim.validate import tuning as T
+from site2sim.validate.sampling import diff_fields
+
+OUTPUTS = ["layers/height.tif", "unreal/height.png", "unreal/build.json", "site.json"]
+EXPECTED = GOLDEN / "expected"
+
+
+def build(tmp):
+    return run_process(load_request(GOLDEN / "request.json"), root=golden_sites(tmp)).site
+
+
+def strip(d, drop=("sha256", "data_sha256", "tools")):
+    """the json without hashes and tool versions, which differ across machines by design."""
+    if isinstance(d, dict):
+        return {k: strip(v, drop) for k, v in d.items() if k not in drop}
+    if isinstance(d, list):
+        return [strip(v, drop) for v in d]
+    return d
+
+
+def load(p):
+    return json.loads(p.read_text(encoding="utf-8"))
+
+
+@pytest.fixture(scope="module")
+def golden(tmp_path_factory):
+    return build(tmp_path_factory.mktemp("golden"))
+
+
+def test_fixture_stays_small():
+    total = sum(p.stat().st_size for p in GOLDEN.rglob("*") if p.is_file())
+    print("fixture bytes", total)
+    assert total < 400_000
+
+
+def test_height_layer_matches_the_stored_one_within_1_mm(golden):
+    with rasterio.open(golden / "layers/height.tif") as a, rasterio.open(EXPECTED / "layers/height.tif") as b:
+        got, want = a.read(1), b.read(1)
+        assert a.transform == b.transform and a.crs == b.crs
+    diff = float(np.max(np.abs(got.astype(np.float64) - want)))
+    # the gorge: 127 x 127, about 221.87 .. 296.89 m, read off the first real run
+    print("shape", got.shape, "range", got.min(), got.max(), "max diff m", diff)
+    assert got.shape == (127, 127)
+    assert diff <= T.GOLDEN_FLOAT_TOL_M
+
+
+def test_height_image_matches_within_1_step(golden):
+    got, want = read_png16(golden / "unreal/height.png"), read_png16(EXPECTED / "unreal/height.png")
+    diff = int(np.max(np.abs(got.astype(np.int32) - want)))
+    print("max diff steps", diff)
+    assert diff <= T.GOLDEN_IMAGE_TOL_STEPS
+
+
+def test_build_and_manifest_match_the_stored_ones(golden):
+    for rel in ("unreal/build.json", "site.json"):
+        d = diff_fields(strip(load(EXPECTED / rel)), strip(load(golden / rel)), T.GOLDEN_FIELD_REL_TOL)
+        print(rel, d)
+        assert d == []
+    b = load(golden / "unreal/build.json")
+    # relief 296.89 - 221.87 = 75.02 m -> 7502 / 512 * 1.1 = 16.1 units -> up to a multiple of 5 = 20.
+    # one step 20 / 128 = 0.15625 cm. 127 vertices at 1 m: vertex 0 at (-63, 63) m -> (-6300, -6300) cm
+    print(b["scale_cm"], b["location_cm"], b["height_encoding"]["step_cm"])
+    assert b["scale_cm"] == {"x": 100.0, "y": 100.0, "z": 20.0}
+    assert b["height_encoding"]["step_cm"] == 0.15625
+    assert (b["location_cm"]["x"], b["location_cm"]["y"]) == (-6300.0, -6300.0)
+    assert b["landscape"] == {"components": 1, "sections": 2, "quads_per_section": 63, "vertices": 127}
+
+
+def test_golden_package_validates(golden):
+    rep = run_validate(golden)
+    print(rep["summary"]["line"])
+    assert exit_code(rep) == 0
+    raw = next(r for r in rep["checks"] if r["id"] == "height.matches_raw")
+    print(raw["measured"])
+    assert raw["passed"]
+
+
+def test_rerun_is_bit_identical(tmp_path):
+    a = build(tmp_path / "a")
+    first = {rel: file_sha256(a / rel) for rel in OUTPUTS}
+    # a second run in the same folder replaces the package, a third in a fresh folder starts clean
+    run_process(load_request(GOLDEN / "request.json"), root=a.parent)
+    again = {rel: file_sha256(a / rel) for rel in OUTPUTS}
+    c = build(tmp_path / "c")
+    fresh = {rel: file_sha256(c / rel) for rel in OUTPUTS}
+    for rel in OUTPUTS:
+        print(rel, first[rel][:12], again[rel][:12], fresh[rel][:12])
+    assert first == again == fresh

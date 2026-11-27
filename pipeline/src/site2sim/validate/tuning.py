@@ -18,3 +18,9 @@ BUILD_FLOAT_TOLERANCE = 1e-9
 # grids should agree to centimetres. the stop clause of lane 1c is 0.5 m
 SMOOTH_SLOPE_DEG = 15.0
 RAW_MATCH_MAX_SMOOTH_M = 0.5
+
+# the golden fixture on another machine: resampled floats may differ in the last bits
+GOLDEN_FLOAT_TOL_M = 0.001
+GOLDEN_IMAGE_TOL_STEPS = 1
+# numbers in site.json and build.json that come from those floats, as a relative tolerance
+GOLDEN_FIELD_REL_TOL = 1e-5

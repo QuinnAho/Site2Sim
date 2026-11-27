@@ -1,0 +1,71 @@
+{
+  "slot": "elevation",
+  "module": "usgs_3dep",
+  "module_version": 1,
+  "request_sha256": "168bfaa07d78e822a6b55dee0ab035785432f4826783d51c20310b9b09b97577",
+  "site_id": "hocking_hills_gorge",
+  "files": [
+    {
+      "name": "elevation.tif",
+      "sha256": "ba3032f2e6037919a34b5ab36a30739317ccc80abab1c51ab03f46156351088d",
+      "bytes": 60743,
+      "data_sha256": "557b767cc6a4519d6d8da45ab216105886bfdedbb85a4d37bf4db52b9ad6b759"
+    }
+  ],
+  "source": {
+    "name": "USGS 3DEP 1 m DEM",
+    "address": [
+      "https://tnmaccess.nationalmap.gov/api/v1/products?datasets=Digital%20Elevation%20Model%20%28DEM%29%201%20meter&bbox=-82.548637%2C39.423208%2C-82.546803%2C39.424632&max=50&outputFormat=JSON",
+      "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/OH_Statewide_Phase2_2020_B20/TIFF/USGS_1M_17_x36y437_OH_Statewide_Phase2_2020_B20.tif"
+    ],
+    "release": "2023-11-02",
+    "license": "public domain",
+    "license_url": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
+    "credit": "U.S. Geological Survey, 3D Elevation Program (3DEP) 1 m DEM",
+    "accuracy": "not stated in the tile metadata, which points to the original project metadata and reports"
+  },
+  "native": {
+    "crs": "EPSG:26917",
+    "crs_wkt": "PROJCS[\"NAD83 / UTM zone 17N\",GEOGCS[\"NAD83\",DATUM[\"North_American_Datum_1983\",SPHEROID[\"GRS 1980\",6378137,298.257222101,AUTHORITY[\"EPSG\",\"7019\"]],AUTHORITY[\"EPSG\",\"6269\"]],PRIMEM[\"Greenwich\",0,AUTHORITY[\"EPSG\",\"8901\"]],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]],AUTHORITY[\"EPSG\",\"4269\"]],PROJECTION[\"Transverse_Mercator\"],PARAMETER[\"latitude_of_origin\",0],PARAMETER[\"central_meridian\",-81],PARAMETER[\"scale_factor\",0.9996],PARAMETER[\"false_easting\",500000],PARAMETER[\"false_northing\",0],UNIT[\"metre\",1,AUTHORITY[\"EPSG\",\"9001\"]],AXIS[\"Easting\",EAST],AXIS[\"Northing\",NORTH],AUTHORITY[\"EPSG\",\"26917\"]]",
+    "bounds": [
+      366700.0000253246,
+      4364882.999972648,
+      366861.0000253246,
+      4365044.999972648
+    ],
+    "pixel_size": [
+      1.0,
+      1.0
+    ],
+    "width": 161,
+    "height": 162,
+    "transform": [
+      1.0,
+      0.0,
+      366700.0000253246,
+      0.0,
+      -1.0,
+      4365044.999972648
+    ],
+    "nodata": -999999.0,
+    "units": "metre"
+  },
+  "vertical_datum": "NAVD88",
+  "extra": {
+    "tiles": [
+      {
+        "title": "USGS 1 Meter 17 x36y437 OH_Statewide_Phase2_2020_B20",
+        "metadata": "https://www.sciencebase.gov/catalog/item/65536847d34ee4b6e05c3d22",
+        "bytes": 362512380
+      }
+    ],
+    "fetch_half_m": 79.0,
+    "stats": {
+      "min_m": 220.20068359375,
+      "max_m": 299.5373229980469,
+      "empty_cells": 0,
+      "block_bytes_read": 1423824
+    },
+    "datum_from": "national map item text of every tile"
+  }
+}

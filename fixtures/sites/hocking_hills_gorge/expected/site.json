@@ -1,0 +1,194 @@
+{
+  "schema_version": "0.1.0",
+  "site_id": "hocking_hills_gorge",
+  "request_sha256": "168bfaa07d78e822a6b55dee0ab035785432f4826783d51c20310b9b09b97577",
+  "request": {
+    "site_id": "hocking_hills_gorge",
+    "centre": {
+      "lat": 39.42392,
+      "lon": -82.54772
+    },
+    "radius_m": 63.0,
+    "pitch_m": 1.0,
+    "seed": 1,
+    "fetch_margin_m": 16.0,
+    "modules": {
+      "elevation": "usgs_3dep"
+    }
+  },
+  "frame": {
+    "crs": "+proj=tmerc +lat_0=39.423920 +lon_0=-82.547720 +k=1 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs +type=crs",
+    "origin": {
+      "lat": 39.42392,
+      "lon": -82.54772
+    },
+    "vertical_datum": "NAVD88",
+    "geoid_offset_m": null,
+    "geoid_offset_reason": "heights stay in the source's vertical datum. a geoid offset is needed only when a layer brings ellipsoid heights, and none does yet",
+    "pitch_m": 1.0,
+    "landscape": {
+      "components": 1,
+      "sections": 2,
+      "quads_per_section": 63,
+      "vertices": 127
+    },
+    "grid": {
+      "width": 127,
+      "height": 127,
+      "transform": [
+        1.0,
+        0.0,
+        -63.5,
+        0.0,
+        -1.0,
+        63.5
+      ],
+      "row0": "north",
+      "pixel_centres": "on the landscape vertices"
+    }
+  },
+  "layers": [
+    {
+      "id": "height",
+      "file": "layers/height.tif",
+      "sha256": "d674db71a5a0512af29b25c0db0c6ac24b0da33398ef9b69373acb75758b17eb",
+      "data_sha256": "2acf70a1432e6d1dc39236210467e0e37adf66eb5410761e0a6fa3e1f55563ac",
+      "module": "height",
+      "module_version": 1,
+      "dtype": "float32",
+      "units": "metre",
+      "resampling": "bilinear",
+      "empty_cells": 0,
+      "stats": {
+        "min": 221.8715057373047,
+        "max": 296.8948059082031
+      },
+      "datum_operation": {
+        "from_crs": "EPSG:26917",
+        "description": "Inverse of UTM zone 17N + NAD83 to WGS 84 (1) + axis order change (2D) + unknown",
+        "accuracy_m": 4.0,
+        "steps": [
+          {
+            "name": "Inverse of UTM zone 17N",
+            "accuracy_m": -1.0
+          },
+          {
+            "name": "NAD83 to WGS 84 (1)",
+            "accuracy_m": 4.0
+          },
+          {
+            "name": "axis order change (2D)",
+            "accuracy_m": -1.0
+          },
+          {
+            "name": "unknown",
+            "accuracy_m": -1.0
+          }
+        ],
+        "pipeline": "+proj=pipeline +step +inv +proj=utm +zone=17 +ellps=GRS80 +step +proj=tmerc +lat_0=39.42392 +lon_0=-82.54772 +k=1 +x_0=0 +y_0=0 +ellps=WGS84",
+        "better_but_unavailable": [
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (18) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (6) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (55) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (40) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (56) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (17) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (51) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (49) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (26) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (31) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (57) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (22) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (37) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (24) + axis order change (2D) + unknown"
+        ],
+        "proj_network": false,
+        "proj_version": "9.8.1"
+      },
+      "raw": {
+        "slot": "elevation",
+        "module": "usgs_3dep",
+        "module_version": 1,
+        "file": "raw/elevation/elevation.tif",
+        "record": "raw/elevation/fetch.json"
+      },
+      "source": {
+        "name": "USGS 3DEP 1 m DEM",
+        "address": [
+          "https://tnmaccess.nationalmap.gov/api/v1/products?datasets=Digital%20Elevation%20Model%20%28DEM%29%201%20meter&bbox=-82.548637%2C39.423208%2C-82.546803%2C39.424632&max=50&outputFormat=JSON",
+          "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/OH_Statewide_Phase2_2020_B20/TIFF/USGS_1M_17_x36y437_OH_Statewide_Phase2_2020_B20.tif"
+        ],
+        "release": "2023-11-02",
+        "license": "public domain",
+        "license_url": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
+        "credit": "U.S. Geological Survey, 3D Elevation Program (3DEP) 1 m DEM",
+        "accuracy": "not stated in the tile metadata, which points to the original project metadata and reports"
+      }
+    }
+  ],
+  "classes": [],
+  "provenance": {
+    "inputs": [
+      {
+        "file": "raw/elevation/elevation.tif",
+        "sha256": "ba3032f2e6037919a34b5ab36a30739317ccc80abab1c51ab03f46156351088d",
+        "href": [
+          "https://tnmaccess.nationalmap.gov/api/v1/products?datasets=Digital%20Elevation%20Model%20%28DEM%29%201%20meter&bbox=-82.548637%2C39.423208%2C-82.546803%2C39.424632&max=50&outputFormat=JSON",
+          "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/OH_Statewide_Phase2_2020_B20/TIFF/USGS_1M_17_x36y437_OH_Statewide_Phase2_2020_B20.tif"
+        ]
+      },
+      {
+        "file": "raw/elevation/fetch.json",
+        "sha256": "9f2a473d1fc9b1564b2cbd1ef3b52de38db97904d60e66620ae604850c343f5b",
+        "href": []
+      }
+    ],
+    "parameters": {
+      "resampling": {
+        "height": "bilinear"
+      },
+      "height_encoding": {
+        "z0_m": 259.3831558227539,
+        "scale_z": 20
+      }
+    },
+    "tools": {
+      "site2sim": "0.0.1",
+      "rasterio": "1.5.2",
+      "pyproj": "3.8.0",
+      "numpy": "2.5.5",
+      "pillow": "13.0.0",
+      "jsonschema": "4.26.0",
+      "python": "3.13.2",
+      "gdal": "3.12.2",
+      "proj": "9.8.1",
+      "lock_sha256": "071ac412aac94a84813c5a4cb5b26cf5d443fa05c6838716bf008cb02416a349"
+    },
+    "outputs": [
+      {
+        "file": "layers/height.tif",
+        "sha256": "d674db71a5a0512af29b25c0db0c6ac24b0da33398ef9b69373acb75758b17eb"
+      },
+      {
+        "file": "unreal/height.png",
+        "sha256": "4b8df730ad8da67fa97561963a2f7c0743d253466800c0d0bcbc07544b5c6dc2"
+      },
+      {
+        "file": "unreal/build.json",
+        "sha256": "64443c7c9f4182e7d8ae580261584e39b13b871fb4a193da947395216e43fabb"
+      }
+    ]
+  },
+  "determinism": {
+    "scope": "a rerun with the same request and raw data on the same machine",
+    "bit_identical": [
+      "layers/height.tif",
+      "unreal/height.png",
+      "unreal/build.json",
+      "site.json"
+    ],
+    "not_identical": [],
+    "across_machines": "another machine may differ in the last bits of a resampled float, so the golden test compares float layers within 1 mm and the height image within 1 step"
+  },
+  "checks": "validation/report.json"
+}

@@ -1,0 +1,49 @@
+{
+  "schema_version": "0.1.0",
+  "site_id": "hocking_hills_gorge",
+  "request_sha256": "168bfaa07d78e822a6b55dee0ab035785432f4826783d51c20310b9b09b97577",
+  "engine_axes": "X east, Y south, Z up, centimetres",
+  "landscape": {
+    "components": 1,
+    "sections": 2,
+    "quads_per_section": 63,
+    "vertices": 127
+  },
+  "scale_cm": {
+    "x": 100.0,
+    "y": 100.0,
+    "z": 20.0
+  },
+  "location_cm": {
+    "x": -6300.0,
+    "y": -6300.0,
+    "z": 25938.31558227539
+  },
+  "rotation_deg": {
+    "pitch": 0.0,
+    "yaw": 0.0,
+    "roll": 0.0
+  },
+  "heightmap": {
+    "file": "unreal/height.png",
+    "sha256": "4b8df730ad8da67fa97561963a2f7c0743d253466800c0d0bcbc07544b5c6dc2",
+    "width": 127,
+    "height": 127,
+    "bit_depth": 16,
+    "row0": "north",
+    "col0": "west",
+    "flip_x": false,
+    "flip_y": false
+  },
+  "height_encoding": {
+    "z0_m": 259.3831558227539,
+    "scale_z": 20,
+    "mid_value": 32768,
+    "steps_per_scale": 128,
+    "step_cm": 0.15625,
+    "min_m": 208.18315582275392,
+    "max_m": 310.5815933227539,
+    "formula": "height_m = z0_m + (value - mid_value) * scale_z / steps_per_scale / 100"
+  },
+  "vertical_datum": "NAVD88"
+}

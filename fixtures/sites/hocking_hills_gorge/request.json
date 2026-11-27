@@ -1,0 +1,9 @@
+{
+  "site_id": "hocking_hills_gorge",
+  "centre": {"lat": 39.42392, "lon": -82.54772},
+  "radius_m": 63,
+  "pitch_m": 1.0,
+  "seed": 1,
+  "fetch_margin_m": 16,
+  "modules": {"elevation": "usgs_3dep"}
+}
