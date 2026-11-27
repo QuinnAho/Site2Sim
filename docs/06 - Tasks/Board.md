@@ -28,6 +28,7 @@ Standing unless the owner objects: "the owner" as the public wording, and the ki
 | Lane | What | Unreal | Note |
 |---|---|---|---|
 | 2a | The real terrain in a level, with its seven paint layers, built from the package by one command and read back by a second process. It stays on its branch until the owner has seen the frames | yes | [[2a terrain level]] |
+| research | The closer layer: patches rebuilt from low drone and car imagery and joined to the base world. What exists, what works, licenses, and the smallest experiment. Then an approaches note for the owner's pick (D-022) | no | [[Research Index]] |
 
 ## Next, not started
 
@@ -94,4 +95,5 @@ Not dropped. They come back when the owner reopens the flight side.
 - The landscape Python API is marked experimental for 6.0. The engine stays at 5.9.0.
 - One Unreal process at a time on the dev PC, and the level build needs the GPU.
 - The project has ray tracing on. The first shader compile was slow, and it costs video memory on an 8 GB card.
-- All of slice 2 is unresearched, beyond the Mesh Terrain seam idea.
+- Slice 2, the closer layer, is being researched for the first time (D-022). Before that only the Mesh Terrain seam idea existed.
+- The first terrain frames colour the ground by mask in flat colours. That is a debug view. The real ground material uses library surfaces chosen by mask, and the aerial image is never put on the ground (D-022).

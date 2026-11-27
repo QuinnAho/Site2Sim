@@ -18,7 +18,7 @@ Design: [[Architecture]]. Checks: [[Validation]]. Outside software: [[Third Part
 | 3 | Living world (milestone 3) | Ground material, trees, scatter, grass, water, wind, and stand-ins for tracks and buildings | Canopy cover and tree heights against a canopy model made from lidar. The sim view beside real video | stage 2, the Fab sign-in, the tree asset pick |
 | 4 | One command (milestone 4) | A request becomes a level and a report with no hand editing | A second site builds with no code change | stage 3 |
 | F | Fly, a side track. Parked by the owner on 2026-11-27 (D-016) | A logged flight replayed, then PX4 flying in the level | Height above ground along a real track. A PX4 mission flown with its home point matching the georeference | C++ build tools, and Linux or WSL2 for PX4 |
-| 5 | Scan patch (milestone 5, slice 2) | One scanned patch registered into the base world | The measured seam | its own decision, as the spec says |
+| 5 | Scan patch (milestone 5, slice 2) | One scanned patch registered into the base world | The measured seam | its own decision, as the spec says. The owner wants this closer layer next, from low drone and car imagery (D-022). Its research has started |
 
 One change to the spec's order. Its milestone 2 demo is "fly it in SITL". Here stage 2 ends with a camera moved along a path, and the flight stack is a track of its own. The owner has since parked that track: the work is generation only for now (D-016). The first reason still holds for later: the bridge to PX4 needs compiled code, and PX4 does not run natively on Windows ([[PX4 with Unreal]]).
 
@@ -52,6 +52,7 @@ One change to the spec's order. Its milestone 2 demo is "fly it in SITL". Here s
 ### 5. Scan patch
 - **Adds:** reconstruct, register, cut and blend.
 - **Fed by:** the Mesh Terrain experiment ([[Mesh Terrain Deep Dive]]): a small patch, a stamped texture and a carved hole, to see whether the experimental terrain is good enough for overhangs and seams. The base terrain stays on Landscape either way.
+- **Why it moved up:** the owner's view after the first terrain level is that a height map alone may not be good enough, and that imagery from closer to the ground should make better recreations (D-022). The first site shows the limit plainly: its gorge walls and rock shelters are overhangs, which a height map cannot hold.
 
 ### Later, with no stage yet
 Sites outside the US, where the free ground model is 30 m and includes the treetops. Sites larger than one landscape. Urban sites. Exports to USD and 3D Tiles. The kit in its own repo. A runner with a GPU for the Unreal checks. Each starts as an experiment when something needs it.

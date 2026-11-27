@@ -215,3 +215,16 @@ Newest last. A changed decision gets a new entry, and the old one is marked supe
 - **Challenged:** nothing. The plugins are experimental, and one of them calls itself extremely experimental (D-013).
 - **Left out on purpose:** turning the plugins on in the owner's project. That is decided after the numbers.
 - **Fallback:** static library trees with no wind from this system (D-013).
+
+## D-022 Physically accurate, maps as bounds, and a closer layer next
+
+- **Status:** decided by the owner, 2026-11-27, after seeing the first terrain level.
+- **What was decided:**
+  1. **Physically accurate, and metric.** A level keeps real heights and real sizes. The first level opened with its view under the ground, because its origin is at height zero and the terrain is 218 to 326 m above it. The answer is a proper start above the ground, not a shifted level.
+  2. **Map data sets bounds. It is never projected onto the geometry.** The aerial image and the map layers decide where things go. The ground's materials come from real assets, placed inside those bounds.
+  3. **A closer layer is wanted next.** A recreation from a height map alone may not be good enough. The owner wants to go a layer further and use imagery from closer to the ground, from low drone flights and from cars, to make better recreations.
+  4. The current implementation carries on meanwhile.
+- **What it changes:** two hard rules go into the project's instructions and into [[Architecture]]. The flat colours in the first terrain frames are a debug view of the masks, and are labelled so. The ground material lane uses library surfaces chosen by mask, as planned. The scan layer, stage 5 of the [[Roadmap]] and unresearched until now, gets its research pass at once, and then an approaches note for the owner's pick.
+- **Challenged:** one point is raised, not decided. A patch reconstructed from photographs carries a texture made from those photographs. Whether that counts as projecting imagery onto geometry, or is the point of a scan, is a question for the approaches note.
+- **Left out on purpose:** starting any build of the closer layer. It is research first.
+- **Fallback:** none needed.

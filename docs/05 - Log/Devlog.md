@@ -157,3 +157,10 @@ Append-only. Read the tail, never the whole note.
 - **Also learned:** a scan installs in two calls, the second naming a file size. A Megaplants pack lands outside the Fab folder. The ground pick was a 3D patch of leaves, not a tiling surface, so the landscape still needs its surfaces. The library is small: 24 materials and a few dozen models.
 - **Evidence:** the builder's verdict lines and raw replies under `.runs/x2-fab/` on the dev PC. Checked by the orchestrator afterwards: no Unreal process left, 200 MB of oak pack on disk and ignored by git, and one tracked config file the editor had rewritten, restored. The table is in [[x2 fab assets]].
 - **Not verified:** how the assets look (no frame taken), the trees' triangle counts, and why the run's first editor exited between two calls.
+
+### 6:20 PM, Nov 27  The owner's direction after the first terrain level
+
+- **What happened:** the owner saw the first level, noticed it opens under the ground, and set three things down (D-020 to D-022). Things stay physically accurate and metric. Map data sets bounds and is never projected onto the geometry. And a closer layer, from low drone and car imagery, is wanted next, because a height map alone may not be good enough. The asset step may save what it imports, and the PVE trees and wind experiment has its go.
+- **Why it matters:** two of these are now hard rules. The third moves the scan layer up from "its own decision, later" to the next thing to understand, while the current build carries on.
+- **What changed at once:** the build step gets a start above the ground and a saved view over the site. The rules are in the project's instructions and in [[Architecture]]. A research pass on the closer layer started, with an approaches note to follow.
+- **Not verified:** nothing in this entry is a result. The terrain lane's own checks and frames are still to be rerun by the orchestrator before it merges.

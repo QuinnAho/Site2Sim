@@ -36,6 +36,8 @@ The vault is `docs/`. Read `docs/00 - Start Here.md`, then `docs/06 - Tasks/Boar
 - Every data layer records its source, date and license in the manifest. Nothing research-only or non-commercial in the default path.
 - Environments and caches stay inside the repo folder, ignored by git. Nothing goes in the user profile.
 - Research notes say what was read, not what was run. Prove a recipe on a small fixture before building on it.
+- Physically accurate, and metric. A level keeps real heights, real sizes and real positions. A convenience never moves the data: fix it some other way (D-022).
+- Map data sets bounds. The aerial image and the map layers decide where things go, and are never projected onto the geometry as its material. Materials come from real assets inside those bounds (D-022).
 
 ## Checks
 

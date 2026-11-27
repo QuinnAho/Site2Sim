@@ -10,6 +10,13 @@ What Site2Sim is built to become, which parts must stay stable, and which parts 
 
 Site2Sim is a **baker**: it builds a site once, offline, from open data, into a versioned package, and a thin engine step turns that package into a level. Commercial tools in this field are either bakers or streamers ([[Enterprise Prior Art and Standards]]), and the bakers have spent years trying to standardise what sits between the data work and the engine. Here that seam is the design. The niche no opened product covers: natural landscape first, one command, open data, every license tracked, for low-altitude drone flight, and later the join with scanned patches.
 
+## Two rules that hold everywhere
+
+From the owner (D-022).
+
+1. **Physically accurate, and metric.** Real heights, real sizes, real positions. The engine's height is the real height. A convenience, such as a view that opens above the ground, is added beside the data and never by moving it.
+2. **Map data sets bounds.** The aerial image and the map layers decide where each surface, tree and object goes. They are never projected onto the geometry as its material. The look comes from real assets placed inside those bounds. A view that colours the ground by mask is a debug view.
+
 ## Context
 
 ```mermaid
@@ -126,7 +133,7 @@ An idea is a new module in one slot, tried against the same checks as the curren
 | trees | tree points with heights | local maxima and watershed on the canopy raster | filling to match stand density |
 | flight log | a track table | `gopro_gpmf`, built | `px4_ulog`, `zurich_mav`, `telemetry-parser` |
 | terrain builder | a level with terrain | `landscape` | `mesh_terrain`, for overhangs and scan seams only |
-| ground material | a landscape material and its layer infos | 8 weight-blended layers on shared samplers | height blend, virtual texturing, displacement |
+| ground material | a landscape material and its layer infos, from library surfaces chosen per mask. Never the aerial image | 8 weight-blended layers on shared samplers | height blend, virtual texturing, displacement |
 | tree assets | a small library of meshes per species group and height band | trees grown with PVE, which can sway in wind. The owner's first choice (D-016), still to be proven by experiment x4 ([[PVE and Wind]]) | static library meshes, as the fallback |
 | scatter | instances | PCG on landscape layers, baked per cell. Trees that sway go through PCG's Skinned Mesh Spawner | a runtime grass tier |
 | wind | one wind vector for the whole level | one owner that feeds the foliage wind (D-013, D-016) | gusts. Feeding a vehicle's physics, if the flight side returns |
