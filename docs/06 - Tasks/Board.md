@@ -23,8 +23,7 @@ Standing unless the owner objects: "the owner" as the public wording, and the ki
 
 | Lane | What | Unreal | Note |
 |---|---|---|---|
-| 1b | Fetch, step 2: canopy, imagery with the two biome maps, and vectors with hydrography. Three builders. Step 1 is merged: the contract, and the terrain window for Hocking Hills | no | [[1b fetch]] |
-| 1c | Package, step 1: the height layer end to end. Process, the engine's files, the manifest and its schema, the validator on a check registry, a golden fixture, injected faults | no | [[1c package]] |
+| 1c | Package. Step 1 is merged: the height layer end to end, contract 0.1.0. A follow-up is running: a raw record is tied to the site's geometry and its own module, not to the whole request. Step 2 comes next: the other layers on the grid | no | [[1c package]] |
 | 0c | MCP: the client verb, the VerifyKit plugin with three tools, a smoke check. Its offline part runs now, its Unreal part when the slot is free | yes | [[0c mcp tools]] |
 | x2 | Assets through Fab library search: find, install and inspect a tree, a rock and a ground surface. Parked on the sign-in and the Unreal slot | yes | [[x2 fab assets]] |
 
@@ -32,9 +31,9 @@ Standing unless the owner objects: "the owner" as the public wording, and the ki
 
 | Lane | What | Unreal | Blocked by |
 |---|---|---|---|
-| 1c | Package, steps 2 to 4: the other layers on the grid, ground masks and trees, rungs V1 to V3 of [[Validation]] | no | 1b step 2, 1c step 1 |
+| 1c | Package, steps 3 and 4: ground masks and trees, then rungs V1 to V3 of [[Validation]] | no | 1c step 2 |
 | 1d | Report page where the layers line up. Milestone 1 demo | no | 1c |
-| 2 | Milestone 2: the level from the package, with its checks and frames. Runs as the commandlet with rendering allowed (x3). Needs its own go | yes | 1c, 0c |
+| 2 | Milestone 2: the level from the package, with its checks and frames. Runs as the commandlet with rendering allowed (x3). Its first step, the real terrain in a level, can start now: the package has heights and a build file. Needs its own go, and the Unreal slot | yes | the owner's go |
 
 ## Experiments queued
 
@@ -70,8 +69,12 @@ Not dropped. They come back when the owner reopens the flight side.
 - The gate covers the Python side only, and CI runs it on every push. Tests that need downloaded data skip when it is absent, and the verdict line says how many skipped. CI has no data, so it always skips those.
 - Nothing Unreal runs in CI. The kit's checks run on the dev PC only.
 - Every Python name in the material, grass, water and PVE notes is inferred from its C++ name.
-- The terms pages of four data sources were not read ([[Third Party]]). Each fetch module reads its own before its layer ships. The Fab license text that could be read says nothing on machine learning (D-008).
-- The first site's terrain is on disk: 107 m of relief in the 2 km square, a slot gorge, a valley, a lake, and a road with car parks. What is mapped inside the square comes with the vectors module.
+- Each fetch module's terms were read by its builder and are in its record ([[Third Party]]). No terms page was found for LANDFIRE: its product metadata says no constraints. The Fab license text that could be read says nothing on machine learning (D-008).
+- Not verified in the fetched data: the canopy map's no-data value and image dates, what the forest type map's value 0 means, and whether the imagery service resampled.
+- All seven source windows for the first site are on disk ([[1b fetch]]). The square holds 107 m of relief, a slot gorge, a valley and a lake. It is a busy park, not empty: 41 buildings, about 33 km of roads and trails, a campground.
+- The mapped streams and the lake outline come from the older national hydrography lines and sit tens of metres off the lidar terrain in places.
+- The Overture release is pinned at 2026-11-18.0 in the fetch tuning. Its files are public for about 60 days, and the schema breaks on 2026-12-16, so the pin needs a new look before mid January 2027.
+- The aerial imagery service refuses exports near its own stated limit, so the imagery comes in 16 chunks and takes a minute.
 - The terrain's grid is NAD83 and the site frame is WGS84. The default shift between them is good to about a metre. Lane 1c records what was applied, and rung V2 measures it.
 - Acceptance data for [[Validation]] has no protected home yet. A worktree only hides it from a builder.
 - The Zurich contact sheet and track plot were made by a one-off script outside the repo.

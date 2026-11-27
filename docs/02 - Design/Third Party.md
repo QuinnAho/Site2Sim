@@ -14,6 +14,8 @@ The rule behind the "leave out" table: nothing research-only, non-commercial or 
 |---|---|---|
 | `uv`, pytest, ruff | The environment, tests, lint | permissive |
 | rasterio on GDAL, pyproj on PROJ, numpy, shapely, pillow | Rasters, projections, geometry, images | permissive |
+| `overturemaps`, which brings pyarrow, orjson, tqdm and pyfiglet | Vector download by box from a pinned Overture release, and reading GeoParquet | MIT, Apache-2.0, MIT or Apache-2.0, MIT or MPL-2.0, MIT. About 98 MB of wheels. The data rows are mostly ODbL |
+| `jsonschema` | Checking the manifest and the reports against their schemas | MIT |
 | imageio-ffmpeg | Frames from flight video | A permissive wrapper. The license of the ffmpeg program it bundles was not checked. It runs as a separate program, for previews only |
 | Epic's agent tools, agent mode and the MCP server | The Unreal kit: headless runs with exit codes, the result file, the MCP client | part of the engine. MCP and the toolsets are experimental |
 | GitHub Actions, pinned to commits | The gate on every push | hosted service |
@@ -25,7 +27,6 @@ The rule behind the "leave out" table: nothing research-only, non-commercial or 
 | scipy, scikit-image | Slope, curvature, tree tops by local maxima, crowns by watershed | BSD | none |
 | WhiteboxTools through `whitebox` | Breaching, flow accumulation, wetness | MIT | The repo is marked legacy and the program is fetched on first use, so pin it and keep it inside the repo folder. The breach tool's name was not confirmed |
 | laspy with the lazrs backend | Reading lidar points with no PDAL | laspy is BSD-2. lazrs was not checked | About 150 lines of our own to walk the public point-cloud tiles |
-| `overturemaps` | Vector download by box, from a pinned release | MIT. The data rows from OpenStreetMap are ODbL | Attribution and share-alike on the data |
 | pyulog | PX4 flight logs | permissive | none |
 | xdem | Ready-made terrain derivatives | Apache-2.0 | Optional. numpy covers most of it |
 | Megascans through the Fab toolset | Ground surfaces, rocks, plants | the owner's library (D-008) | Stays outside git. The terms on machine learning are unread |
@@ -73,7 +74,19 @@ The rule behind the "leave out" table: nothing research-only, non-commercial or 
 
 ## Data licenses still to read
 
-A layer does not ship until its terms are in the manifest. These were fetched, and their terms pages were not read: the LANDFIRE vegetation type, the annual NLCD land cover, the forest type group map, and the USGS hydrography service. US government data is usually public domain, and "usually" is not a manifest entry.
+A layer does not ship until its terms are in its record. Read on 2026-11-27 by the builder of each fetch module, with the address in the record:
+
+| Source | What was read | Result |
+|---|---|---|
+| USGS 3DEP terrain | The tile's own metadata and the USGS copyrights and credits page | public domain, credit asked |
+| The open canopy height map | The open data registry page and the license deed | CC BY 4.0, with a stated citation |
+| NAIP imagery through the USGS service | The service description and the USGS credits page | public domain, credit asked. No USDA page was read |
+| LANDFIRE vegetation type | The product metadata and the citation page. No terms page could be found | access and use constraints: none, with a liability disclaimer |
+| Forest type group map | The service's own metadata | a US government work, with rights waived through CC0 |
+| USGS hydrography | The service description and the USGS credits page | public domain, credit asked |
+| Overture | Its attribution and license page | ODbL for most rows, CC BY 4.0 for the land cover rows. Each file's license is in the record |
+
+Still unread, and not in the path: the annual NLCD land cover. Open on Overture: what share-alike asks of a site package that is passed on. The files stay out of git either way.
 
 ## Tools for the owner's eyes
 

@@ -78,3 +78,21 @@ Append-only. Read the tail, never the whole note.
 - **Seen:** a shaded picture of the window, made by a one-off script. The square holds a slot gorge, a valley along its south edge, a lake, and a road with car parks in the north-west. Relief inside the square is 107 m. The research had guessed 89 m from 25 points.
 - **Found on the way:** the window is 2559 pixels wide, not 2516, because the source's grid is turned about 1 degree from north here. The terrain's grid is NAD83 and the site frame is WGS84, about a metre apart by default. That is recorded for lane 1c.
 - **Not verified:** the geoid model behind the heights, the stated vertical accuracy, and a real mosaic of two tiles.
+
+### 1:10 PM, Nov 27  Lane 1b step 2 merged: six more sources, and the site turns out to be a busy park
+
+- **What happened:** three builders added six fetch modules on the step 1 contract: canopy height, aerial imagery, two 30 m biome maps, hydrography, and roads, tracks and buildings from a pinned Overture release. One command now fetches all seven windows for Hocking Hills.
+- **Why it matters:** stage 1 has its inputs. Each window is the source's own grid and values with a hash, a license and a credit line, and each builder read its source's terms.
+- **What the data says:** forest up to 34 m over 90% of the window. Imagery at 0.3 m from 25 May 2023, in leaf. Mesophytic and oak forest, with oak and hickory as the main group. Inside the square: 41 buildings (a visitor centre, a lodge, 17 cabins), about 33 km of roads and trails, a campground, a 7 hectare lake and a creek.
+- **Evidence:** every module rerun by the orchestrator, with the builders' hashes each time. `PASS gate all (3.8s) - 153 tests, lint clean` on main after the three merges. Pictures of each layer were made by one-off scripts: the roads sit on the road cuts and the car parks on their terraces.
+- **Found on the way:** one hash in a builder's note was mistyped by a character, caught by the rerun and corrected. The imagery service fails near its own stated export limit. The LANDFIRE service carries no code table, so names come from the product's own table. The mapped water is the older, coarser hydrography.
+- **Not verified:** the canopy map's no-data value and image dates, the meaning of value 0 in the forest type map, and whether the imagery service resampled. The lists are in [[1b fetch canopy]], [[1b fetch imagery]] and [[1b fetch vectors]].
+
+### 1:15 PM, Nov 27  Lane 1c step 1 merged: the site package exists, for one layer
+
+- **What happened:** `process` turns the raw terrain into the height layer on the site grid, writes the engine's two files and a manifest. `validate` runs ten checks through a generic registry, writes a report and prints one PASS or FAIL line. The package contract is at version 0.1.0, with schemas for the manifest, the build file and the report.
+- **Why it matters:** this is the seam between the data work and the engine. The build file leaves the engine nothing to work out: layout, scales, location, encoding, north up, no flip.
+- **Evidence:** `PASS gate all (9.4s) - 202 tests, lint clean` on main, run by the orchestrator. A golden site, the gorge at 127 vertices, is rebuilt offline in the gate and compared with stored results. Nine injected faults each turn a named check red, and a test holds that only a check with a fault may call itself proven or gating.
+- **Numbers:** 2017 x 2017 cells, 218.70 to 326.06 m, Z scale 25, a height step of 1.95 mm. Process takes 3.6 s and validate 4.9 s. The layer is within 15 cm of the raw window on smooth ground.
+- **Found on the way:** GDAL's default warp shortcut moved heights by up to 18 mm, so the exact transform is used. The datum step PROJ applies between the source's NAD83 grid and the site frame is a zero shift stated at 4 m, and the manifest says so. A raw record was tied to the whole request, so adding a slot orphaned the earlier windows: a follow-up ties it to the site's geometry and its own module.
+- **Not verified:** the real run on the shared site folder (the follow-up does it), the golden comparison on another machine (CI decides), and the engine reading these files.
