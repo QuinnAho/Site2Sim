@@ -84,3 +84,10 @@ def test_the_player_start_must_stand_1_to_5_m_above_the_ground():
     assert J.judge(cps(), with_start(27600.0, 27000.0), 5, 2, 2, (100.0, 500.0))[0] == [
         "the ground is 6.00 m under the player start, want 1 to 5 m"]
     assert J.judge(cps(), rb(), 5, 2, 2, (100.0, 500.0))[0] == ["0 player starts, want 1"]
+
+
+def test_two_landscapes_fail():
+    # a rebuild whose clear was not saved leaves the old landscape beside the new one
+    r = rb()
+    r["landscapes"] = 2
+    assert J.judge(cps(), r, 5, 2, 2)[0] == ["2 landscapes in the level, want 1"]

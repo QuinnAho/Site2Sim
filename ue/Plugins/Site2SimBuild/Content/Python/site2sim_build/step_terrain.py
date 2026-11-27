@@ -6,6 +6,9 @@ from site2sim_build import common
 from site2sim_build import tuning as T
 
 NAME = "step_terrain"
+# the layer infos stay: the editor still holds them after the landscape goes, and deleting them then
+# fails with an ensure. a rerun loads and reuses them
+CLEAR_FOLDER = False
 
 
 def centre_cm(b):
@@ -45,7 +48,12 @@ def run(ctx):
     infos = {}
     for p in b.get("paint_layers", []):
         n = p["name"]
-        infos[n] = ctx.timed(f"create_target_layer_info:{n}", les.create_target_layer_info, n, folder)
+        # a rerun cannot delete the layer infos while the editor still holds them, so it reuses them
+        path = f"{folder}/{n}_LayerInfo"
+        if unreal.EditorAssetLibrary.does_asset_exist(path):
+            infos[n] = ctx.timed(f"load_target_layer_info:{n}", unreal.EditorAssetLibrary.load_asset, path)
+        else:
+            infos[n] = ctx.timed(f"create_target_layer_info:{n}", les.create_target_layer_info, n, folder)
         ctx.timed(f"add_target_layer:{n}", les.add_target_layer, landscape, n, None)
         ctx.timed(f"set_target_layer_info:{n}", les.set_target_layer_info, landscape, n, infos[n])
     ctx.out["target_layers"] = [str(x) for x in les.get_target_layer_names(landscape)]

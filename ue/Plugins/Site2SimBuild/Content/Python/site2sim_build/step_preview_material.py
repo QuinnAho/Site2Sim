@@ -9,6 +9,8 @@ import unreal
 from site2sim_build import tuning as T
 
 NAME = "step_preview_material"
+# the material is made fresh each run, so its folder goes on a clear
+CLEAR_FOLDER = True
 
 
 def linear(hex_colour):

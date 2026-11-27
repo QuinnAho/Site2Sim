@@ -64,6 +64,8 @@ def judge(cps, rb, vertices, height_tol_steps, weight_tol, start_drop_cm=None):
         fails += sf
         if not sf:
             facts.append(f"player start {drop / 100:.2f} m above the ground")
+    if rb.get("landscapes", 1) != 1:
+        fails.append(f"{rb['landscapes']} landscapes in the level, want 1")
     res = list(rb.get("resolution") or [])
     if res != [vertices, vertices]:
         fails.append(f"landscape resolution {res or 'unknown'}, want {vertices} x {vertices}")
