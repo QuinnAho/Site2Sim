@@ -10,7 +10,6 @@ Phase: stage 1, data in hand, on the first site: Hocking Hills, Ohio (D-016). Ge
 ## Waiting on the owner
 
 1. **The Unreal slot.** A builder is using it for lane 2a. While the owner's editor is open the slot is taken, so say before opening it. An editor window that opens by itself is a builder's.
-2. **Experiment x4, PVE trees and wind, from the oak pack: go or later.** Asked again on 2026-11-27, since one yes came back for two questions (D-020).
 3. **A tiling forest floor surface.** The library has 24 materials. Pick one, or add one to the library.
 2. **Experiment x4, PVE trees and wind: go or later.** PVE is the owner's pick for trees (D-016). The experiment turns on two experimental plugins, on its own branch.
 3. **The Android file server plugin stays off in the project file (D-012): yes or revert.**
@@ -35,7 +34,8 @@ Standing unless the owner objects: "the owner" as the public wording, and the ki
 | Lane | What | Unreal | Blocked by |
 |---|---|---|---|
 | 1c | Rung V3 of [[Validation]]: the ground masks against points labelled by eye and kept away from the builder | no | who labels the points, the owner's call |
-| x2b | Assets, second pass: install the two scans again with a save step (allowed by D-020), and pick a tiling forest floor surface from the library | yes | the Unreal slot, after 2a |
+| x4 | PVE trees and wind, from the Megaplants oak pack: place 1,000, 10,000 and all 47,870 trees as skinned instances, show the sway by frames, measure the cost on the 8 GB card, and find out what a script can control. Go given (D-021). On its own branch with two experimental plugins on | yes | the Unreal slot, after 2a |
+| x2b | Assets, second pass: install the two scans again with a save step (allowed by D-020), and pick a tiling forest floor surface from the library | yes | the Unreal slot, after 2a and x4 |
 | 2 | The rest of milestone 2: a plain material, the georeference, the level's own checks and frames | yes | 2a |
 
 ## Experiments queued
@@ -44,7 +44,6 @@ Each needs a go. "Decided by" is fixed before the run.
 
 | # | Idea | Slot | Unreal | Decided by |
 |---|---|---|---|---|
-| x4 | PVE trees and wind: start from the Megaplants oak pack that x2 installed (a PVE asset, wind settings and four skeletal trees), restart, place 1,000 then 50,000, set the wind. It turns on two experimental plugins on its own branch ([[PVE and Wind]], [[x2 fab assets]]) | tree assets, wind | yes | the saved tree survives a restart, the trees sway, the frame time on 8 GB, and whether a script can set height or seed |
 | x5 | Mesh Terrain on a 256 m patch with a stamped texture and a carved sphere ([[Mesh Terrain Deep Dive]]) | terrain builder | yes | it builds, saves, reloads and traces at the right heights |
 | x6 | Wetness at 1 m against 3 m, checked against mapped streams ([[Terrain Tools]]) | terrain derivatives | no | over 70% of stream length inside the wettest 10% of cells, no false ponds at roads, under 2 minutes |
 | x7 | Lidar points to ground and canopy with no PDAL | elevation, canopy | no | median difference to the 1 m terrain under 0.2 m, under 5 minutes |

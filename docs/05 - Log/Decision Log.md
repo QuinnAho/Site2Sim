@@ -206,3 +206,12 @@ Newest last. A changed decision gets a new entry, and the old one is marked supe
 - **Challenged:** nothing.
 - **Left out on purpose:** saving anything else in the owner's project. Maps and assets the owner made stay untouched.
 - **Fallback:** none needed.
+
+## D-021 Go on the PVE trees and wind experiment
+
+- **Status:** decided by the owner, 2026-11-27.
+- **What was decided:** a go for experiment x4.
+- **What it changes:** the experiment starts from the Megaplants oak pack that experiment x2 installed, a ready PVE asset with wind settings and four skeletal trees, instead of growing a tree by script. Its scope and what decides it are in [[x4 pve trees and wind]]. It turns on two experimental plugins on its own branch only. It runs after lane 2a, since both need the one Unreal slot.
+- **Challenged:** nothing. The plugins are experimental, and one of them calls itself extremely experimental (D-013).
+- **Left out on purpose:** turning the plugins on in the owner's project. That is decided after the numbers.
+- **Fallback:** static library trees with no wind from this system (D-013).
