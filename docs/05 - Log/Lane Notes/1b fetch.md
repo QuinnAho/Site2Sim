@@ -39,7 +39,7 @@ Fixed in step 1. The other modules follow it.
 - **A request file:** site id, centre, radius, pitch, seed, a fetch margin, and the module picked for each slot.
 - **A fetch module** is one file with one `fetch` function, plus one registry line.
 - **It writes** `sites/<site id>/raw/<slot>/`: the window in the source's own grid and values, and a `fetch.json` record.
-- **The record holds:** the slot, the module and its version, the request's hash, each file with its sha256 and size, the source (name, address, release or date, license, the address of the license text, credit line, stated accuracy), the native projection, bounds and pixel size, and the vertical datum where there is one.
+- **The record holds:** the slot, the module and its version, the request's hash, the site id, each file with its sha256 and size (and a hash of its pixel values for rasters), the source (name, address, release or date, license, the address of the license text, credit line, stated accuracy), the native projection, bounds and pixel size, the vertical datum where there is one, and an `extra` block for what only that module knows.
 - **The window** covers the site square plus the margin, in full.
 - **A rerun gives the same hashes,** or the record says why it cannot.
 - **A module fails loudly and writes nothing** when the source has no cover there, when the window has a hole, or when its terms were not read.
@@ -71,3 +71,57 @@ Reprojecting to the site grid, derived layers, the manifest and the validator (1
 ## Stop clause
 
 Stop and report if the 1 m tile cannot be read as a window and the fallback would be a download over 600 MB, if a source's terms page cannot be found, or if a hand-worked value and the code disagree and the reason is not found in 10 minutes.
+
+## Result, step 1
+
+Built on branch `fetch`, 2026-11-27. The contract above was corrected in one bullet: the record also carries the site id, a pixel-value hash per raster and an `extra` block (tiles, stats, where the datum was read). The pixel hash lets a record tell "same data" from "same bytes".
+
+**Code:** `pipeline/src/site2sim/request.py` (read, check, derive the squares, hash), `fetch/__init__.py` (registry, record, hashes, all-or-nothing folder), `fetch/download.py` (standard library GET, 3 tries, backoff, timeout), `fetch/raster.py` (pixel window, grid rules, window read, GeoTIFF write), `fetch/usgs_3dep.py` (version 1), `fetch/tuning.py`, `cli.py` and `__main__.py`. Saved service replies in `fixtures/fetch/`.
+
+**Commands** (from `pipeline/`, with `S2S_SITES_DIR` and `S2S_CACHE_DIR` pointing at the repo root's `sites/` and `cache/`):
+
+```
+uv run python -m site2sim fetch ../examples/hocking_hills.json --slot elevation   # run 1, then run 2
+uv run python -m site2sim fetch <no_cover.json> --slot elevation                  # centre 46.786, -121.735
+```
+
+Run 2 went through a small wrapper that turns on GDAL debug logging and sums the byte ranges GDAL reports downloading.
+
+| Measured | Value |
+|---|---|
+| Tile | `USGS 1 Meter 17 x36y437 OH_Statewide_Phase2_2020_B20`, published 2023-11-02, 362,512,380 bytes, COG, 512 blocks, LZW |
+| Projection | EPSG:26917, NAD83 / UTM zone 17N |
+| Vertical datum | NAVD88, metres |
+| Pixel size | 1.0 x 1.0 m, the tile's own grid, no resampling |
+| Window | 2559 x 2559 pixels, origin (366177.00003, 4366906.99997) |
+| Fetch window, lon/lat | -82.5546133 .. -82.5253867, 39.4186682 .. 39.4413309 |
+| Min, max in the window | 218.35 m, 330.29 m |
+| Inside the 2016 m site square | 218.69 m to 325.98 m, relief 107.28 m |
+| Empty cells | 0 |
+| Bytes downloaded | 29,181,209 in 16 range requests (run 2), plus the 4.5 KB tile list. The blocks under the window are 24,260,303 compressed bytes |
+| Seconds | 6.8 (run 1), 5.7 (run 2) |
+| Output | `elevation.tif`, 13,116,343 bytes, float32, DEFLATE with the float predictor, tiled 512, nodata -999999 |
+| Hashes | file `89dd35cf7f8f`, data `1117bb628dd6`, request `cff3ae1153ae` |
+
+The window is 2559 pixels, not 2516, because UTM 17's grid is turned about 1 degree from north this far west of its central meridian. The rotated square needs a wider box.
+
+The site square holds 4,062,749 cells, not 2016^2 = 4,064,256. The difference is the UTM scale factor here, about 0.99982, squared.
+
+**Where the datum and terms were verified.** The GeoTIFF carries only a horizontal CRS, with no vertical part. NAVD88 is stated in the tile's own FGDC metadata (`.../OH_Statewide_Phase2_2020_B20/metadata/USGS_1M_17_x36y437_OH_Statewide_Phase2_2020_B20.xml`, abstract) and in the National Map item text. The module checks that item text for every tile and fails if it is missing. "All 3DEP products are public domain" is in the same abstract. The USGS copyrights and credits page says the same. The use constraints ask for credit to the originating agencies. Stated accuracy: the tile metadata only points to the original project metadata, which was not read.
+
+| Acceptance check | Verdict |
+|---|---|
+| `python tools/gate.py` on the committed branch, no network in tests | PASS, 96 tests, 8 skipped (the flight clip tests, no data in this checkout) |
+| Offline tests: request, bounds worked by hand, saved tile list, window read from a GeoTIFF the test makes, record fields, each loud failure | PASS, 37 tests in `pipeline/tests/fetch/`. Breaking the window rounding and the retry rule turned 4 red, so the tests can fail |
+| Hocking Hills elevation fetch | PASS: one GeoTIFF and `fetch.json` |
+| Run twice, same hashes | PASS: file and data hashes identical |
+| No 1 m cover (Paradise, Mount Rainier, still none on 2026-11-27) | PASS: exit 1, `FAIL elevation: no 3dep 1 m tile covers this site`, no folder left |
+
+**Not verified**
+
+- The geoid model behind the NAVD88 heights. Neither page read names one.
+- Stated vertical accuracy, which sits in the project reports.
+- A real mosaic of two tiles. Only tested on small GeoTIFFs the tests make.
+- Bytes on the wire for run 1. GDAL's network stats option printed nothing, so only run 2 was counted.
+- The site frame is WGS84 and the tile is NAD83. The window used PROJ's default transform between them. The difference is about a metre here, well inside the 250 m margin, and it is a lane 1c question.
+- `S2S_CACHE_DIR` is resolved but the elevation module caches nothing.
