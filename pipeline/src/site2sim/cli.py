@@ -99,6 +99,24 @@ def cmd_validate(a) -> int:
     return exit_code(report)
 
 
+def cmd_report(a) -> int:
+    from site2sim.report import ReportError, run_report
+    from site2sim.report.pictures import PictureTooBig
+
+    t0 = time.perf_counter()
+    try:
+        res = run_report(a.site)
+    except (ReportError, PictureTooBig) as e:
+        print(f"FAIL report {a.site.name} - {e}")
+        return 1
+    for name, size in res.files:
+        print(f"ok   {name} {size} bytes")
+    for lid, kind in res.layers:
+        print(f"ok   layer {lid}: {kind}")
+    print(f"ok   report: {time.perf_counter() - t0:.1f} s -> {res.page}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="site2sim")
     sub = ap.add_subparsers(dest="verb", required=True)
@@ -109,8 +127,11 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("request", type=Path)
     v = sub.add_parser("validate", help="run the package checks, write validation/report.json")
     v.add_argument("site", type=Path, help="the site folder, sites/<id>")
+    r = sub.add_parser("report", help="write report/index.html and its pictures inside the package")
+    r.add_argument("site", type=Path, help="the site folder, sites/<id>")
     a = ap.parse_args(argv)
-    return {"fetch": cmd_fetch, "process": cmd_process, "validate": cmd_validate}[a.verb](a)
+    verbs = {"fetch": cmd_fetch, "process": cmd_process, "validate": cmd_validate, "report": cmd_report}
+    return verbs[a.verb](a)
 
 
 if __name__ == "__main__":

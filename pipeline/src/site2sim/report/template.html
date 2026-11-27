@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>@@TITLE@@</title>
+<style>
+:root{--bg:#f5f5f2;--panel:#fff;--ink:#1d2327;--mute:#5d666c;--line:#d8dbd8;--ok:#1b7a3a;--bad:#b3261e;--map:#20262b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 system-ui,Segoe UI,Arial,sans-serif}
+header{padding:10px 16px;border-bottom:1px solid var(--line);background:var(--panel);display:flex;gap:16px;align-items:baseline;flex-wrap:wrap}
+header h1{margin:0;font-size:18px}
+#made{color:var(--mute);font-size:12px;margin:0}
+main{display:grid;grid-template-columns:minmax(0,1fr) 520px;gap:12px;padding:12px 16px;align-items:start}
+#mapwrap{position:sticky;top:8px}
+#map{position:relative;height:calc(100vh - 120px);min-height:420px;background:var(--map);overflow:hidden;border:1px solid var(--line);cursor:grab;touch-action:none}
+#map.drag{cursor:grabbing}
+#world{position:absolute;left:0;top:0;transform-origin:0 0}
+#world img{position:absolute;left:0;top:0;width:@@W@@px;height:@@H@@px;image-rendering:pixelated;user-select:none;-webkit-user-drag:none}
+#vec{position:absolute;left:0;top:0;width:@@W@@px;height:@@H@@px;z-index:1000;overflow:visible}
+#vec .ln{fill:none;stroke:var(--c);stroke-width:1.5px;vector-effect:non-scaling-stroke}
+#vec .pg{fill:var(--c);fill-opacity:.22;stroke:var(--c);stroke-width:1.5px;fill-rule:evenodd;vector-effect:non-scaling-stroke}
+#vec .pt{fill:none;stroke:var(--c);stroke-width:6px;stroke-linecap:round;vector-effect:non-scaling-stroke}
+#vec .site{fill:none;stroke:#fff;stroke-width:2px;stroke-dasharray:8 5;vector-effect:non-scaling-stroke}
+#readout{position:absolute;left:8px;bottom:8px;background:rgba(0,0,0,.65);color:#fff;font:12px/1.3 ui-monospace,Consolas,monospace;padding:4px 8px;pointer-events:none}
+#north{position:absolute;right:12px;top:10px;color:#fff;font-weight:700;text-align:center;pointer-events:none;text-shadow:0 0 3px #000}
+#scale{position:absolute;left:12px;top:10px;color:#fff;font-size:12px;pointer-events:none;text-shadow:0 0 3px #000}
+#scale div{height:6px;border:2px solid #fff;border-top:0;margin-top:2px}
+#hint{position:absolute;right:8px;bottom:8px;color:#cfd4d8;font-size:11px;pointer-events:none}
+aside section{background:var(--panel);border:1px solid var(--line);padding:8px 12px;margin-bottom:12px}
+aside h2{margin:0 0 6px;font-size:15px}
+aside h3{margin:8px 0 2px;font-size:13px}
+#layers{list-style:none;margin:0;padding:0}
+#layers li{padding:6px 0;border-bottom:1px solid var(--line)}
+#layers li:last-child{border:0}
+#layers input[type=range]{width:100%;margin:2px 0}
+.nopic .why{color:var(--mute)}
+.bar{height:12px;border:1px solid var(--line)}
+.range{display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
+.classes{list-style:none;margin:2px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:2px 12px;font-size:12px}
+.classes i{display:inline-block;width:10px;height:10px;margin-right:4px;border:1px solid #0003}
+aside{min-width:0}
+table{border-collapse:collapse;width:100%;table-layout:fixed}
+td,th{overflow-wrap:anywhere}
+#checks th:nth-child(1){width:21%}#checks th:nth-child(2){width:29%}#checks th:nth-child(3){width:19%}#checks th:nth-child(4){width:12%}#checks th:nth-child(5){width:10%}#checks th:nth-child(6){width:9%}
+th,td{text-align:left;vertical-align:top;padding:3px 6px;border-bottom:1px solid var(--line);font-size:12px}
+#facts th{width:34%;color:var(--mute);font-weight:600}
+#checks td:nth-child(2){color:var(--mute)}
+tr.fail td{background:#fde8e6}
+tr.fail td:last-child{color:var(--bad);font-weight:700}
+tr.pass td:last-child{color:var(--ok)}
+.verdict{margin:0 0 8px;padding:6px 8px;font-weight:700;border-left:5px solid var(--mute);background:#eee}
+.verdict.pass{border-color:var(--ok);background:#e6f4ea}
+.verdict.fail{border-color:var(--bad);background:#fde8e6}
+dl{margin:0;display:grid;grid-template-columns:90px 1fr;gap:1px 8px;font-size:12px}
+dt{color:var(--mute)}dd{margin:0;overflow-wrap:anywhere}
+@media(max-width:1000px){main{grid-template-columns:1fr}#mapwrap{position:static}}
+@media print{#mapwrap{position:static}#map{height:480px}main{display:block}}
+</style>
+</head>
+<body>
+<header><h1>@@TITLE@@</h1><p id="made">@@MADE@@</p></header>
+<main>
+<div id="mapwrap">
+<div id="map">
+<div id="world">@@IMAGES@@
+<svg id="vec" xmlns="http://www.w3.org/2000/svg">@@VECTORS@@</svg></div>
+<div id="scale"><span id="scaletext"></span><div id="scalebar"></div></div>
+<div id="north">N<br>&#8593;</div>
+<div id="readout">move the pointer over the map</div>
+<div id="hint">wheel zooms, drag pans, double click fits</div>
+</div>
+</div>
+<aside>
+<section><h2>Layers</h2><ul id="layers">@@LAYERS@@</ul></section>
+<section><h2>Site</h2><table id="facts">@@FACTS@@</table></section>
+<section><h2>Checks</h2>@@VERDICT@@<table id="checks"><thead><tr><th>id</th><th>rule</th><th>measured</th><th>threshold</th><th>stage</th><th>result</th></tr></thead><tbody>@@CHECKS@@</tbody></table></section>
+<section><h2>Sources</h2>@@SOURCES@@</section>
+</aside>
+</main>
+<script type="application/json" id="data">@@DATA@@</script>
+<script>
+(function () {
+  "use strict";
+  var D = JSON.parse(document.getElementById("data").textContent);
+  var G = D.grid, L = D.lattice;
+  var map = document.getElementById("map"), world = document.getElementById("world");
+  var vec = document.getElementById("vec"), readout = document.getElementById("readout");
+  var s = 1, tx = 0, ty = 0;
+
+  // the svg speaks site metres, north up: y is negated, the box is the grid
+  vec.setAttribute("viewBox", [G.x0, -G.y0, G.w * G.pitch, G.h * G.pitch].join(" "));
+  var r = D.radius;
+  vec.insertAdjacentHTML("beforeend", '<rect class="site" x="' + (-r) + '" y="' + (-r) + '" width="' + 2 * r + '" height="' + 2 * r + '"/>');
+
+  function apply() {
+    world.style.transform = "translate(" + tx + "px," + ty + "px) scale(" + s + ")";
+    var mpp = G.pitch / s, raw = mpp * 120, p = Math.pow(10, Math.floor(Math.log10(raw))), len = p;
+    [5, 2, 1].some(function (m) { if (m * p <= raw) { len = m * p; return true; } return false; });
+    document.getElementById("scalebar").style.width = (len / mpp) + "px";
+    document.getElementById("scaletext").textContent = len >= 1000 ? (len / 1000) + " km" : len + " m";
+  }
+  function fit() {
+    var b = map.getBoundingClientRect();
+    s = Math.min(b.width / G.w, b.height / G.h) * 0.96;
+    tx = (b.width - G.w * s) / 2; ty = (b.height - G.h * s) / 2;
+    apply();
+  }
+  function toWorld(ev) {
+    var b = map.getBoundingClientRect();
+    return { x: (ev.clientX - b.left - tx) / s, y: (ev.clientY - b.top - ty) / s };
+  }
+  function latlon(u, v) {
+    var n = L.n - 1, fx = Math.min(Math.max(u, 0), 1) * n, fy = Math.min(Math.max(v, 0), 1) * n;
+    var i = Math.min(Math.floor(fx), n - 1), j = Math.min(Math.floor(fy), n - 1), a = fx - i, c = fy - j;
+    function at(t) {
+      return (t[j][i] * (1 - a) + t[j][i + 1] * a) * (1 - c) + (t[j + 1][i] * (1 - a) + t[j + 1][i + 1] * a) * c;
+    }
+    return [at(L.lat), at(L.lon)];
+  }
+  map.addEventListener("wheel", function (ev) {
+    ev.preventDefault();
+    var b = map.getBoundingClientRect(), px = ev.clientX - b.left, py = ev.clientY - b.top;
+    var k = Math.exp(-ev.deltaY * 0.0015), ns = Math.min(Math.max(s * k, 0.05), 64);
+    tx = px - (px - tx) * (ns / s); ty = py - (py - ty) * (ns / s); s = ns; apply();
+  }, { passive: false });
+  var drag = null;
+  map.addEventListener("pointerdown", function (ev) {
+    drag = { x: ev.clientX, y: ev.clientY, tx: tx, ty: ty };
+    map.classList.add("drag"); map.setPointerCapture(ev.pointerId);
+  });
+  map.addEventListener("pointermove", function (ev) {
+    if (drag) { tx = drag.tx + ev.clientX - drag.x; ty = drag.ty + ev.clientY - drag.y; apply(); }
+    var w = toWorld(ev), u = w.x / G.w, v = w.y / G.h;
+    if (u < 0 || u > 1 || v < 0 || v > 1) { readout.textContent = "outside the grid"; return; }
+    var e = G.x0 + w.x * G.pitch, n = G.y0 - w.y * G.pitch, ll = latlon(u, v);
+    readout.textContent = "east " + e.toFixed(1) + " m  north " + n.toFixed(1) + " m  |  " + ll[0].toFixed(6) + ", " + ll[1].toFixed(6);
+  });
+  function end() { drag = null; map.classList.remove("drag"); }
+  map.addEventListener("pointerup", end);
+  map.addEventListener("pointercancel", end);
+  map.addEventListener("dblclick", fit);
+  window.addEventListener("resize", fit);
+
+  function pic(id) { return document.getElementById("pic-" + id); }
+  document.querySelectorAll(".vis").forEach(function (el) {
+    el.addEventListener("change", function () {
+      var p = pic(el.dataset.id);
+      if (p) p.style.display = el.checked ? "" : "none";
+    });
+  });
+  document.querySelectorAll(".op").forEach(function (el) {
+    el.addEventListener("input", function () {
+      var p = pic(el.dataset.id);
+      if (p) p.style.opacity = el.value / 100;
+    });
+  });
+  fit();
+})();
+</script>
+</body>
+</html>
