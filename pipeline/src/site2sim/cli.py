@@ -92,7 +92,7 @@ def cmd_validate(a) -> int:
         return 1
     report = run_validate(a.site)
     for row in report["checks"]:
-        mark = {True: "ok  ", False: "FAIL", None: "--  "}[row["passed"]]
+        mark = {"pass": "ok  ", "fail": "FAIL", "no_result": "none", "not_run": "--  "}[row["result"]]
         unit = row["unit"] or ""
         print(f"{mark} {row['id']} [{row['stage']}]: {row['measured']} {unit} {row['evidence'][:160]}")
     print(report["summary"]["line"])

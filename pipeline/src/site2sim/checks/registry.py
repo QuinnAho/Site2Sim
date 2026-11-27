@@ -3,6 +3,9 @@
 generic on purpose (decision d-002): nothing here knows what a site or a layer is. a check is a
 function from a subject to an Outcome. one that raises is a failed check with the error as its
 evidence, never a crash of the whole run.
+
+a check that ran but could not measure (a match too weak to trust, nothing to compare) says "no
+result". that is not a pass, not a fail and not "not run": it never gates and never counts as passed.
 """
 
 from __future__ import annotations
@@ -16,6 +19,8 @@ from typing import Any
 SEVERITIES = ("error", "warning", "info")
 # a check's life: written down, prints a number, went green and red on a fault, fails the build
 STAGES = ("proposed", "measured", "proven", "gating")
+# what a run of a check came to. not_run is a proposed check, which is never run
+RESULTS = ("pass", "fail", "no_result", "not_run")
 
 
 @dataclass(frozen=True)
@@ -24,6 +29,12 @@ class Outcome:
     measured: Any = None  # a number where there is one, else a short structure
     evidence: str = ""
     where: str | None = None  # a file, a tile or a pose
+    no_result: bool = False  # ran but could not measure, so passed is ignored
+
+
+def no_result(evidence: str, measured: Any = None, where: str | None = None) -> Outcome:
+    """a check that ran and could not measure. the evidence says why."""
+    return Outcome(False, measured, evidence, where, no_result=True)
 
 
 @dataclass(frozen=True)
@@ -48,16 +59,26 @@ class Check:
 @dataclass(frozen=True)
 class Result:
     check: Check
-    passed: bool | None  # none: proposed, so not run
+    passed: bool | None  # none: proposed, so not run. false for a fail and for no result
     measured: Any
     evidence: str
     where: str | None
     seconds: float
+    result: str = ""  # one of RESULTS, filled from passed when left empty
+
+    def __post_init__(self) -> None:
+        if not self.result:
+            object.__setattr__(self, "result", "not_run" if self.passed is None else
+                               "pass" if self.passed else "fail")
+        if self.result not in RESULTS:
+            raise ValueError(f"check {self.check.id}: result {self.result!r} is not one of {RESULTS}")
+        if self.result == "no_result" and self.passed is not False:
+            raise ValueError(f"check {self.check.id}: no result never counts as passed")
 
     @property
     def gates(self) -> bool:
-        """true when this result fails the run: a gating error check that did not pass."""
-        return self.check.stage == "gating" and self.check.severity == "error" and self.passed is False
+        """true when this result fails the run: a gating error check that failed. no result never gates."""
+        return self.check.stage == "gating" and self.check.severity == "error" and self.result == "fail"
 
 
 def plain(v):
@@ -110,5 +131,6 @@ class Registry:
             except Exception as e:  # noqa: BLE001 - a broken input is a failed check, not a crash
                 o = Outcome(False, None, f"error: {type(e).__name__}: {e}")
             dt = time.perf_counter() - t0
-            out.append(Result(c, bool(o.passed), plain(o.measured), o.evidence, o.where, dt))
+            kind = "no_result" if o.no_result else ("pass" if o.passed else "fail")
+            out.append(Result(c, kind == "pass", plain(o.measured), o.evidence, o.where, dt, kind))
         return out
