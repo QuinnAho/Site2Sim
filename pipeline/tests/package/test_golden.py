@@ -184,7 +184,14 @@ def test_golden_package_validates(golden):
     weak = ["registration.canopy_ndvi", "registration.water_terrain", "registration.streams_terrain"]
     assert all(reg[c]["result"] == "no_result" and "no result" in reg[c]["evidence"] for c in weak)
     assert reg["registration.roads_imagery"]["evidence"].startswith("not run")
-    assert f"no result: {', '.join(weak)}" in rep["summary"]["line"]
+    # and the gorge is all forest, so rung v1 has no open ground to compare: no result, the count and the
+    # smallest count it needs in its measure
+    v1 = {r["id"]: r for r in rep["checks"] if r["id"].startswith("terrain.v1")}
+    for cid, r in v1.items():
+        print(cid, r["result"], r["measured"], r["evidence"][:120])
+    assert all(r["result"] == "no_result" for r in v1.values()) and len(v1) == 3
+    assert v1["terrain.v1_bias"]["measured"]["cells"] < v1["terrain.v1_bias"]["measured"]["min_cells"]
+    assert set(rep["summary"]["no_result"]) == {*weak, *v1}
 
 
 def test_rerun_is_bit_identical(tmp_path):

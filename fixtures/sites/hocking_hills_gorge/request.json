@@ -11,6 +11,7 @@
     "elevation": "usgs_3dep",
     "forest_type": "usfs_bigmap",
     "hydrography": "usgs_3dhp",
-    "imagery": "naip_usgs"
+    "imagery": "naip_usgs",
+    "ref_elevation": "copernicus_glo30"
   }
 }

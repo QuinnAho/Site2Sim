@@ -1,0 +1,81 @@
+{
+  "slot": "ref_elevation",
+  "module": "copernicus_glo30",
+  "module_version": 1,
+  "site_sha256": "8f91382a8b617f8367693776a79e6120fbd04221677e76d9de2832ace499081c",
+  "site_id": "hocking_hills_gorge",
+  "files": [
+    {
+      "name": "ref_elevation.tif",
+      "sha256": "e02a331413a761e6cbe8d502a9c139dd9b0352967083d4159df43166e423b142",
+      "bytes": 1729,
+      "data_sha256": "1719a3c9b7cf8720e45f05672c558a4c8e483d86ddcfa43f7d392cf2396bde26"
+    }
+  ],
+  "source": {
+    "name": "Copernicus DEM GLO-30",
+    "address": [
+      "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N39_00_W083_00_DEM/Copernicus_DSM_COG_10_N39_00_W083_00_DEM.tif"
+    ],
+    "release": "not stated per tile. the notice names (c) DLR 2010-2014 and (c) Airbus 2014-2018",
+    "license": "Copernicus DEM licence, GLO-30 free worldwide",
+    "license_url": "https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM",
+    "credit": "produced using Copernicus WorldDEM-30 (c) DLR e.V. 2010-2014 and (c) Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved",
+    "accuracy": "absolute vertical accuracy under 4 m (90% linear error), as the cop-dem page states"
+  },
+  "native": {
+    "crs": "EPSG:4326",
+    "crs_wkt": "GEOGCS[\"WGS 84\",DATUM[\"WGS_1984\",SPHEROID[\"WGS 84\",6378137,298.257223563,AUTHORITY[\"EPSG\",\"7030\"]],AUTHORITY[\"EPSG\",\"6326\"]],PRIMEM[\"Greenwich\",0,AUTHORITY[\"EPSG\",\"8901\"]],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]],AXIS[\"Latitude\",NORTH],AXIS[\"Longitude\",EAST],AUTHORITY[\"EPSG\",\"4326\"]]",
+    "bounds": [
+      -82.54875,
+      39.42319444444445,
+      -82.54652777777778,
+      39.42486111111111
+    ],
+    "pixel_size": [
+      0.0002777777777777778,
+      0.0002777777777777778
+    ],
+    "width": 8,
+    "height": 6,
+    "transform": [
+      0.0002777777777777778,
+      0.0,
+      -82.54875,
+      0.0,
+      -0.0002777777777777778,
+      39.42486111111111
+    ],
+    "nodata": null,
+    "units": "metre"
+  },
+  "vertical_datum": "EGM2008",
+  "schema": 1,
+  "extra": {
+    "role": "reference: only checks read it, the build never does",
+    "surface": "a surface model, treetops and roofs included",
+    "registry": "https://registry.opendata.aws/copernicus-dem/",
+    "fetch_half_m": 79.0,
+    "stats": {
+      "min_m": 251.33282470703125,
+      "max_m": 313.4898681640625,
+      "empty_cells": 0,
+      "block_bytes_read": 2766935
+    },
+    "geoid_at_centre": {
+      "EGM2008": {
+        "geoid_m": -34.71890556620821,
+        "grid": "https://cdn.proj.org/us_nga_egm08_25.tif",
+        "description": "WGS 84 (EPSG:4979) to EGM2008 height (EPSG:3855). Converted from egm08_25.gtx (last modified at 2018/10/08)",
+        "terms": "Derived from work by NGA. Public Domain"
+      },
+      "NAVD88": {
+        "geoid_m": -34.017678930263024,
+        "grid": "https://cdn.proj.org/us_noaa_g2018u0.tif",
+        "description": "NAD83(2011) (EPSG:6319) to NAVD88 height (EPSG:5703). Converted from g2018u0.gtx (last modified at 2019/12/11)",
+        "terms": "Derived from work by NOAA. Public Domain"
+      }
+    },
+    "geoid_note": "each grid's value is the geoid height above its own ellipsoid. nad83 and wgs 84 are taken as one ellipsoid here, as the build's zero shift does"
+  }
+}

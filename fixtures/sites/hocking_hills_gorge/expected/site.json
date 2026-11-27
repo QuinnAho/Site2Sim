@@ -1,7 +1,7 @@
 {
   "schema_version": "0.4.0",
   "site_id": "hocking_hills_gorge",
-  "request_sha256": "dad334586bec1797d8a8e3ea85e9880f46967b29b35d04d855578774214015c3",
+  "request_sha256": "1857f17fd87eb5f26fb100359e753bc073d48f75d7805333995e4115bef3eed0",
   "request": {
     "site_id": "hocking_hills_gorge",
     "centre": {
@@ -18,7 +18,8 @@
       "elevation": "usgs_3dep",
       "forest_type": "usfs_bigmap",
       "hydrography": "usgs_3dhp",
-      "imagery": "naip_usgs"
+      "imagery": "naip_usgs",
+      "ref_elevation": "copernicus_glo30"
     }
   },
   "frame": {
@@ -1125,6 +1126,30 @@
       "STREAM_SPECIES": 2
     }
   },
+  "references": [
+    {
+      "id": "ref_elevation",
+      "use": "validation only, the build never reads it",
+      "file": "raw/ref_elevation/ref_elevation.tif",
+      "sha256": "e02a331413a761e6cbe8d502a9c139dd9b0352967083d4159df43166e423b142",
+      "module": "copernicus_glo30",
+      "module_version": 1,
+      "record": "raw/ref_elevation/fetch.json",
+      "vertical_datum": "EGM2008",
+      "crs": "EPSG:4326",
+      "source": {
+        "name": "Copernicus DEM GLO-30",
+        "address": [
+          "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N39_00_W083_00_DEM/Copernicus_DSM_COG_10_N39_00_W083_00_DEM.tif"
+        ],
+        "release": "not stated per tile. the notice names (c) DLR 2010-2014 and (c) Airbus 2014-2018",
+        "license": "Copernicus DEM licence, GLO-30 free worldwide",
+        "license_url": "https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM",
+        "credit": "produced using Copernicus WorldDEM-30 (c) DLR e.V. 2010-2014 and (c) Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved",
+        "accuracy": "absolute vertical accuracy under 4 m (90% linear error), as the cop-dem page states"
+      }
+    }
+  ],
   "provenance": {
     "inputs": [
       {
@@ -1375,7 +1400,7 @@
       },
       {
         "file": "unreal/build.json",
-        "sha256": "5ad25c939cc8886149ff4904a123c29c03b4d396e8c1143d058ecd5942df73df"
+        "sha256": "4d90f3ab8f7d1c615db0f62a2407f5bff736524d14f2b4a059d22c7f961b93a3"
       },
       {
         "file": "ATTRIBUTION.md",
