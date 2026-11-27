@@ -157,7 +157,7 @@ def run_steps(cfg, args, project, run_dir, state):
 def main():
     sys.stdout.reconfigure(errors="replace")
     here = Path(__file__).resolve().parent
-    ap =argparse.ArgumentParser(description="project gate")
+    ap = argparse.ArgumentParser(description="project gate")
     ap.add_argument("verb", nargs="?", default="all")
     ap.add_argument("--filter", dest="flt", help="test filter, passed as the step's filter_arg")
     ap.add_argument("--timeout-sec", type=int, help="override every step timeout")
