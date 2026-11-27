@@ -71,3 +71,14 @@ EXPORT_ALIGN_TOL_PX = 1e-3
 CATALOG_MAX_ITEMS = 20
 # forest type group value that the service does not name (it states codes 100 to 999 only)
 BIGMAP_UNNAMED_CODES = (0,)
+
+# copernicus glo-30, the reference surface model the build never uses (rung v1)
+GLO30_BASE = "https://copernicus-dem-30m.s3.amazonaws.com"
+# a 1 degree cell per tile. a window this many cells wide or more is a mistake in the request
+GLO30_MAX_TILES = 4
+# geoid grids from the proj cdn, sampled at the site centre so rung v1 can state the datum gap.
+# vertical datum name -> grid of the geoid height above that datum's ellipsoid
+GEOID_GRIDS = {
+    "EGM2008": "https://cdn.proj.org/us_nga_egm08_25.tif",
+    "NAVD88": "https://cdn.proj.org/us_noaa_g2018u0.tif",
+}

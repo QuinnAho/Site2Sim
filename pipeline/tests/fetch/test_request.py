@@ -28,6 +28,7 @@ def test_example_request_reads():
         "forest_type": "usfs_bigmap",
         "hydrography": "usgs_3dhp",
         "imagery": "naip_usgs",
+        "ref_elevation": "copernicus_glo30",
         "vectors": "overture",
     }
 
