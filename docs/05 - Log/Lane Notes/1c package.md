@@ -3,7 +3,7 @@ updated: 2026-11-27
 lane: 1c
 branch: layers (step 1 was on package)
 worktree: .wt/layers
-status: step 1 merged on 2026-11-27, step 2 in progress
+status: step 1 merged on 2026-11-27, step 2 built on layers, not merged
 ---
 # Lane 1c: process, package, validate
 
@@ -193,3 +193,78 @@ Written by the orchestrator on 2026-11-27, after step 1 and the fetch lane's ste
 **Not in step 2:** ground masks, the tree table, wetness, the report page, rungs V1 and V3, anything Unreal, a finer imagery grid.
 
 **Stop clause:** stop and report if the registration shift comes out over 3 m, since every layer after this would inherit it, if averaging the imagery needs more than 8 GB of memory, or if a hand-worked value and the code disagree and the reason is not found in 10 minutes.
+
+**Corrected while building** (see the result below):
+
+- Item 3: the code tables sit beside their layers as `layers/biome.classes.json` and `layers/forest_type.classes.json`, the source's own table rewritten in the package's JSON form. The manifest's `classes` block stays empty: it is for the ground classes of step 3.
+- Item 5: the vectors are one file per raw file, so the hydrography gives `flowlines` and `waterbodies` and Overture its seven types. Overture's `bbox` column is recomputed in the site frame, since the raw one is in lon/lat.
+- Item 7: vectors go in their own optional `vectors[]` block, not in `layers[]`. A 0.1.0 reader expects every entry of `layers[]` to be a raster with a number type, so putting vectors there would break it. Slope stays in `layers[]` with `resampling: "none"` and the height layer's `raw`, `datum_operation` and `source`, plus two new optional fields, `derived_from` and `method`. Also new and optional: `attribution` at the top, and `bands` and `classes` on a layer. Layer `stats` gained `mean`, and `bands` for the imagery.
+- Item 8: one check per rule, so seven new checks. "Every raster on the site grid" was already `layer.grid`, which loops over all layers; a new fault proves it on canopy.
+- Item 11 was already in place: `lock_sha256` hashes the lock with `\r\n` turned into `\n`, and a test holds it since step 1. Nothing changed.
+
+## Result, step 2
+
+Built on branch `layers`, 2026-11-27.
+
+**Code** (under `pipeline/src/site2sim/`):
+
+- `process/site_grid.py`: the warp now takes several bands and integer layers. Each band is warped straight from the file (`rasterio.band`), so GDAL reads the source in chunks under a 256 MB working limit. Integer layers are warped in float32 with NaN for "no value", then rounded back. The writer names the bands and never marks the fourth one as alpha (the raw NAIP file does). `DerivedRule` is the rule for a layer made from layers.
+- One file per layer: `canopy.py`, `imagery.py`, `biome.py`, `forest_type.py`, `slope.py` (Horn's 3 x 3 rule, the one gdaldem uses, with the edge extended by odd reflection, so a plane reads its true slope at the edge too). `vector_grid.py` is the generic vector step. `hydrography.py` and `overture.py` are one `VectorRule` each.
+- `process/__init__.py`: a raster layer is built when the request names its slot, a derived layer when its inputs exist. Height is the one layer a package cannot be without.
+- `package/attribution.py` writes `ATTRIBUTION.md` from the layers' source blocks, one section per distinct source.
+- `validate/layer_checks.py`: the seven new checks. `validate/registration.py`: the pure shift search.
+
+**Height layer:** byte-identical, `dd5a3ea2ddd1` on the real site, and the gorge's `expected/layers/height.tif` did not change.
+
+**Commands** (from `pipeline/`, the shared `sites/` folder):
+
+```
+uv run python -m site2sim process ../examples/hocking_hills.json     # run 1, then run 2
+uv run python -m site2sim validate <sites>/hocking_hills              # after each
+```
+
+- `ok   process: hocking_hills, 28.3 s` (run 1), 30.2 s (run 2). Peak working set 606 MB, peak commit 802 MB. Most of the time is the imagery average.
+- `PASS validate hocking_hills - 17 checks, 16 passed, not gating: registration.canopy_ndvi (16.9s)`, and 13.3 s on run 2.
+- Run twice: all 21 outputs have the same hashes.
+
+| Layer | Size, type | Min | Max | Mean | File | Resampling, datum step |
+|---|---|---|---|---|---|---|
+| height | 2017 x 2017 float32 | 218.70 m | 326.06 m | 285.33 m | 10.8 MB, `dd5a3ea2ddd1` | bilinear, NAD83 to WGS 84 (1), 4 m |
+| canopy | 2017 x 2017 float32 | 0.00 m | 33.00 m | 18.13 m | 12.6 MB, `77d6813471a4` | bilinear, none (WGS 84 already) |
+| imagery | 2017 x 2017 x 4 uint8 | 46 | 254 | 118.59 (red 86.2, green 106.4, blue 105.6, nir 176.1) | 13.5 MB, `0bbd2161e135` | average, NAD83 to WGS 84 (1), 4 m |
+| biome | 2017 x 2017 int16 | 7292 | 9817 | 18 of 22 codes used | 173 KB, `7b4b0f11265c` | nearest, NAD83 to WGS 84 (1), 4 m |
+| forest_type | 2017 x 2017 uint16 | 0 | 800 | 7 of 7 codes used | 70 KB, `c7100e2556f0` | nearest, none (WGS 84 already) |
+| slope | 2017 x 2017 float32 | 0.00 deg | 86.14 deg | 13.70 deg | 16.2 MB, `4bc2503e7e3d` | none, from height |
+
+Vectors, features kept inside the square of the raw ones: flowlines 20 of 28, waterbodies 2 of 3, building 41 of 83, building_part 0 of 0, segment 188 of 226, water 35 of 44, land_use 19 of 22, land_cover 3 of 4, infrastructure 110 of 147. 418 features in all.
+
+**Registration, canopy against the imagery's vegetation index:** the canopy sits **0.54 m east and 2.02 m south** of the imagery (2.09 cells). The peak r is 0.629 against 0.625 unshifted, and the sharpness (peak-to-sidelobe ratio) is 1.75, so the best match is broad and weak. Box high-pass filters of 9, 15 and 31 cells all put the peak 2 cells south too, with 0 to 1.6 m east. The search runs 5 m each way, and the peak is not on its edge.
+
+What it means for the datum question: it is under the 3 m stop clause, but over the 1.5-cell starting threshold of rung V2, so the check reports a fail that does not gate. It cannot separate the datum step from the sources' own placement. The imagery went through PROJ's zero NAD83 to WGS 84 shift (stated at 4 m). The canopy was already WGS 84, but it is a model made from satellite imagery of about 2016, whose own placement error is not stated. So 2 m is a measured offset between two sources, not a datum error. Telling them apart needs the grid-based NAD83 shift (its files are not installed) or a third layer. Streams against the terrain's low lines is the next measure of rung V2.
+
+**New checks** (all gating except the last) and the faults that turn them red, all in the gate on the gorge package plus a synthetic Overture slot:
+
+| Check | Fault | Stands for |
+|---|---|---|
+| `canopy.values` | `canopy_in_cm` | canopy heights in centimetres |
+| `slope.values` (range, and recomputed from height within 0.001 deg) | `slope_in_percent` | percent rise taken for degrees |
+| `imagery.values` | `imagery_blank` | a black fill where the image should be |
+| `classes.codes` | `class_code_unknown` | a code the source's table does not have |
+| `vectors.geometry` | `vector_outside_square`, `vector_invalid` | a missing clip or frame mix-up, a self-crossing polygon |
+| `attribution.file` | `attribution_source_dropped` | a source left out of `ATTRIBUTION.md` |
+| `layer.grid` (step 1) | `canopy_half_cell_shift` | the grid slip on a layer that is not height |
+| `registration.canopy_ndvi` | none, it is "measured" | |
+
+Known and not caught, listed in `NOT_CAUGHT`: a layer's data moved 3 cells on a correct grid (the registration check measures it but does not gate), and vectors left in lon/lat (numbers like -82.5, 39.4 fall inside a 1 km square in metres).
+
+**Schema:** `site.json` is at 0.2.0. Only optional fields were added: `vectors[]`, `attribution`, and `bands`, `classes`, `derived_from` and `method` on a layer. A test holds that a 0.1.0 manifest still fits. Nothing was renamed.
+
+**Golden fixture:** the gorge's canopy, imagery, biome, forest type and hydrography windows were fetched for real (imagery 450 KB). The square holds no hydrography feature (Queer Creek's one flowline reaches the fetch window but not the square), so the vector faults and tests use small synthetic GeoParquet files built in the tests. The fixture is 820 KB. `expected/` was regenerated on purpose. Gate: `PASS gate all (20.2s) - 238 tests, lint clean`.
+
+**Not verified**
+
+- The golden comparison of the new layers on another machine. The imagery tolerance (1 step) and the float tolerance (1 mm, used for slope degrees too) are guesses until CI runs it.
+- Whether the 2 m canopy offset is the datum, the canopy model's own placement, or both.
+- How any reader other than pyarrow and this code reads the GeoParquet files (QGIS, GDAL's own driver, the engine). The files follow GeoParquet 1.1 with the site frame as PROJJSON, but no other reader opened them.
+- Each new fault was turned red in the gate only. None was injected by hand into the real package.
+- The `build.json` hash on the real site, `127759be2bd1`, was not compared with main's run. Its inputs (the request and `height.png`) did not change, and `height.png` is byte-identical (`59335ddc77ae`).
