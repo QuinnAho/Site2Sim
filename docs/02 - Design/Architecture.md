@@ -76,6 +76,7 @@ What the manifest holds:
 | `layers` | Per layer: file, hash, the module and its version, and its source with name, address, release or date, license and credit line | STAC's fields for source and license |
 | `provenance` | What went in (with hashes), which parameters, which tool versions and lock file, and what came out (with hashes) | the SLSA provenance shape |
 | `determinism` | Which outputs are bit-identical on a rerun, and why the others are not | reproducible builds |
+| `classes` | The class table: id, name and colour for every ground surface and scatter class, so a label image can be decoded | |
 | `checks` | The validation results | |
 
 Two rules follow from it. A rerun with the same request, seed and data versions must give the same hashes, and the gate tests that on the golden site. And the lowest-quality input caps how far the output can be trusted, so each layer records how accurate its source claims to be.
@@ -131,6 +132,9 @@ An idea is a new module in one slot, tried against the same checks as the curren
 | wind | one wind vector for the whole level | one owner that feeds the foliage wind, and later the drone's physics (D-013) | gusts, rotor wash as a local force |
 | grass | grass | Landscape Grass Type | PCG runtime grass |
 | water | water surfaces | a plane at the water level | the Water plugin's bodies |
+| sky | sun direction, fixed exposure and a weather bucket for a date, a time and the place | the sun position worked out in the pipeline, five sky actors spawned by script ([[Sun Sky and Weather]]) | clouds from airport weather reports, seasons |
+| labels | a class id on everything placed, and the class table in the manifest | a stencil value per scatter class, a surface type per ground layer ([[Sensors and Labels]]) | a label material for ground classes |
+| sensors, at runtime | camera, depth, labels and ranges | scene captures with depth as 32-bit float, line traces | a fisheye lens by cube capture and remap |
 | buildings and roads | stand-ins | extrusion, weight masks | a later slice |
 | export | another format | none | USD, 3D Tiles |
 

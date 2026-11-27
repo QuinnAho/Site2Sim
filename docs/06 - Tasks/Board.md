@@ -51,6 +51,8 @@ Each needs a go. "Decided by" is fixed before the run.
 | | A material built by recipe against the engine's `PCG_LandscapeLarge` | ground material | yes | frames from the same poses |
 | | Landscape grass types against PCG runtime grass | grass | yes | frames and frame time from the same poses |
 | | A water plane against a Water plugin lake | water | yes | the baked heights are unchanged after the lake is added |
+| | Depth and labels from one pose: a landscape, three labelled cubes and a hill, captured as 32-bit depth and as class ids ([[Sensors and Labels]]) | labels, sensors | yes | depth at a cube's centre within 1 cm, class ids exact, a cube behind the hill reads as ground |
+| | The sun from a date and place: set the light by script, read it back, and measure the shadow of a 2 m post ([[Sun Sky and Weather]]). The pure sun function and its test need no Unreal | sky | partly | the shadow's bearing within 3 degrees and its length within 15%, and two renders that match with exposure fixed |
 | | A `px4_ulog` reader on a public PX4 log. A 17 minute forest flight is picked out in [[Landscape Flights and Sites]] | flight log | no | the same track checks as the GoPro reader |
 | | A `zurich_mav` reader, with the GPS track drawn against the ground truth | flight log | no | the same track checks |
 | | `telemetry-parser` as one reader for GoPro, DJI and Betaflight | flight log | no | the GoPro sample read both ways, same numbers |

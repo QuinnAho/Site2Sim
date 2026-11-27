@@ -3,7 +3,7 @@ updated: 2026-11-27
 ---
 # Research Index
 
-Two research passes on 2026-11-27: eleven notes at kickoff, then three on the landscape and eight on the night loop. The agents read the UE 5.9.0 source on disk and the web. **Nothing was run**, so each note is evidence of what was read, and each ends with a "Not verified" list. The orchestrator's corrections sit in a review block at the top of each note.
+Two research passes on 2026-11-27: eleven notes at kickoff, then three on the landscape and eleven on the night loop. The agents read the UE 5.9.0 source on disk and the web. **Nothing was run**, so each note is evidence of what was read, and each ends with a "Not verified" list. The orchestrator's corrections sit in a review block at the top of each note.
 
 | Note | The answer in one line | Checked by the orchestrator |
 |---|---|---|
@@ -29,6 +29,8 @@ Two research passes on 2026-11-27: eleven notes at kickoff, then three on the la
 | [[Land Cover Mapping]] | Ground masks from rules on aerial imagery, canopy height and slope. A 30 m vegetation map gives the biome. No open 1 m model has weights that can ship | No. Its three live requests were run by the agent |
 | [[Landscape Material Grass and Water]] | One material with 8 weight-blended layers on shared samplers. Grass types first, a water plane first, no collision on small scatter | No |
 | [[PVE and Wind]] | Trees grown in the engine can be exported by script. Wind only moves skinned instances. A script probably cannot set height or seed | No |
+| [[Sensors and Labels]] | Scene captures for camera and depth, a stencil value per scatter class, ground classes from a raster lookup, ranges by line trace. The engine has no fisheye lens | No |
+| [[Sun Sky and Weather]] | The sun position is a pure function for the pipeline. Five sky actors, manual exposure, and keyless hourly airport weather for a past date | Yes: the worked sun position and the light rotation, by hand |
 
 ## What changes the spec
 

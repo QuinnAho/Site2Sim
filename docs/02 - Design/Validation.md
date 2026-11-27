@@ -42,6 +42,7 @@ What each rung can honestly claim:
 - **V4 is a real validation in the US.** The canopy map the build uses is a model's estimate from imagery, and lidar canopy is measured. They are independent.
 - **V5 and V6 need a real flight over the built site.** The public example flights are not over the candidate sites. The owner's own flights are the real validation data, and they stay out of this public repo.
 - **Under 30 matched keypoints is "no result", never zero error.** Renders and photos match badly on sky and grass.
+- **V5 lights the render for the frame's own time.** The sun direction comes from the frame's UTC time and the site's position, with exposure fixed, so shadows fall the same way ([[Sun Sky and Weather]]). Colour is still not comparable: a real camera has its own tone curve and white balance.
 
 ## A check's life
 
@@ -75,6 +76,7 @@ A check is trusted after one true PASS and one true FAIL. The FAIL comes from a 
 | Half the trees removed | A scatter density bug | V4 cover |
 | Tree heights doubled | A unit or scale error in the scatter | V4 heights |
 | The camera's field of view off by 10 degrees | Wrong camera settings on replay | V5 |
+| The sun set from local time taken as UTC | A time zone mistake | the sun position test, and a shadow's bearing in a frame |
 | A track replayed from local metres on a sphere | The flat-earth shortcut, up to 7 m at 2.5 km | V6 |
 
 The list grows the same way a test suite does: a real bug that got through becomes a new row.
