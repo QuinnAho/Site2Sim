@@ -406,3 +406,80 @@ Written by the orchestrator on 2026-11-27, after step 3 was merged. The package 
 **Not in step 4:** rung V3 (it needs points labelled by eye and kept away from the builder, which is the owner's call), rungs V4 to V6, any correction of a layer's position, the grid-based datum shift, wetness.
 
 **Stop clause:** stop and report if V1's bias on the true site is over 5 m or its RMSE over 10 m, since that would mean the heights or the datum are wrong, if the reference cannot be read as a window, or if a hand-worked value and the code disagree and the reason is not found in 10 minutes.
+
+**Corrections to the scope, by the builder of step 4:**
+
+- Item 3: V1's faults run on a bare synthetic site (`open_ground_sites` in the package tests), not on the golden gorge. The gorge has no cell with canopy at 2 m or less, so V1 has nothing to compare there. A fourth fault was added, the terrain moved 30 m east, so the shift check has a fault of its own.
+- Item 5: the gorge has no mapped feature and no water inside its square, so no V2 pair there has anything to move. Both V2 faults were run by hand on a copy of the example site and are listed in `NOT_CAUGHT` with what they showed.
+- Items 7 and 8 were not built in this step (time box). See the result below.
+- The reference record also keeps the geoid heights at the site centre, read from the PROJ CDN grids, so V1 states the datum gap from a figure and its source rather than a guess.
+
+## Result, step 4
+
+Built on branch `rungs`, 2026-11-27.
+
+**Code** (under `pipeline/src/site2sim/`):
+
+- `fetch/copernicus_glo30.py`, slot `ref_elevation`: tile names for the 1 degree cells, the window read with `read_window`, float32 kept. Terms read on the Copernicus data space COP-DEM page ("available worldwide with a free license", and the notice for adapted data, used as the credit) and the AWS registry page. It also samples two PROJ CDN grids at the site centre, EGM2008 (`us_nga_egm08_25.tif`) and GEOID18 (`us_noaa_g2018u0.tif`). Their own tags say "Derived from work by NGA. Public Domain" and the same for NOAA, and the record keeps those tags.
+- `process/__init__.py` lists the reference slots in `REFERENCES` and checks them like any raw slot, but builds nothing from them. `package/manifest.py` writes them to a new optional `references` block in `site.json`, apart from `layers`. The schema has the block as optional. `SCHEMA_VERSION` stays 0.3.0, since it lives in `package/__init__.py`, outside this step's files. It should become 0.4.0.
+- `validate/terrain.py` (V1's pure rules), `validate/pairs.py` (V2's fields and the site-and-quarters match on the existing `best_shift`), `validate/rung_checks.py` (the glue, one check per function). Numbers are in `validate/tuning.py`.
+- `validate/faults.py`: a `subject` field on `Fault`, four V1 faults that change the raw elevation window and rebuild the package (so it agrees with itself and its raw window), and two V2 faults in `BY_HAND`.
+
+**Commands** (from `pipeline/`, the shared `sites/` folder):
+
+```
+uv run python -m site2sim fetch ../examples/hocking_hills.json --slot ref_elevation   # twice
+uv run python -m site2sim process ../examples/hocking_hills.json                      # twice
+uv run python -m site2sim validate <sites>/hocking_hills                              # after each
+```
+
+- Fetch: `ok ref_elevation: copernicus_glo30 v1, ref_elevation.tif 27704 bytes, sha256 f80cd267b232, data 7569cbe93b80`, 4.6 s and 3.5 s, the same hashes both times. 107 x 83 cells, 241.58 to 351.73 m.
+- Process: 32.7 s and 39.2 s. The height layer is still `dd5a3ea2ddd1`, and `site.json` is `01c0d22155f2` both times.
+- Validate: `PASS validate hocking_hills - 34 checks, 30 passed, not gating: registration.canopy_ndvi, registration.water_terrain, registration.roads_imagery, registration.streams_terrain (28.3s)`, and 27.6 s on run 2. It took 16 s before this step. V1 takes 1.2 s, and the three V2 pairs take 6.5 s together.
+
+**V1 on the example site:** 46 open reference cells (5.5% of the site is open ground: canopy 2 m or less, slope 10 degrees or less, outside the water mask). The reference minus the package is **+0.90 m**. The expected datum gap is **+0.70 m**: the geoid sits at -34.02 m under NAVD88 and at -34.72 m under EGM2008 at the centre, from the PROJ grids, with NAD83 and WGS 84 taken as one ellipsoid as the build does. Treetops add 0 to 0.11 m, the canopy layer's mean on the compared cells. That leaves **+0.19 m**. **RMSE 3.11 m**, spread 3.10 m. The Copernicus page states under 4 m (90%), which is about 2.4 m RMSE. **Best shift: the package sits 2.4 m east and 9.3 m south of the reference (0.32 cells).** The spread rises 1.06 m one cell off the best shift, so the shift is placed. The stop clause (bias over 5 m, RMSE over 10 m) is not met.
+
+**V2 on the example site** (metres east, north of the partner, then the sharpness):
+
+| Pair | Site | NW | NE | SW | SE |
+|---|---|---|---|---|---|
+| roads against the imagery's bare ribbons | -1.6, -0.1, 5.52 | -1.6, -0.5, 3.80 | -1.0, +0.7, 5.44 | -1.9, +0.2, 4.26 | weak, 2.21 |
+| the terrain's flats against the imagery's water | weak: -3.8, +1.2, 1.87 | weak 2.03 | weak 2.30 | weak 2.94 | weak 1.51 |
+| streams against the terrain's low lines | weak: -10.1, +14.2, 2.82 | weak: -12.1, +10.3 | weak: -19.4, +12.5 | weak: -31.9, +27.4 | weak: -7.2, +26.3 |
+
+Roads: 1.56 cells, just over the 1.5 cell starting value, and the three trusted quarters sit 1.3 m apart. The peak r is 0.248 against 0.247 unshifted, so the lobe is broad. The sharpness measures how the lobe stands above far shifts, not how well the peak is placed inside it. Water and streams are weak, so they report no result. The streams lean 10 to 30 m north-west in every quarter, which fits the older coarse hydrography, but not sharply enough to trust. Canopy against the vegetation index is unchanged (0.54 m east, 2.02 m south, sharpness 1.75).
+
+**Faults and their catchers:**
+
+| Fault | Subject | Caught by | Value on the fault |
+|---|---|---|---|
+| `heights_up_5m` | synthetic open site | `terrain.v1_bias` | residual -5.00 m |
+| `heights_in_feet` | synthetic open site | `terrain.v1_bias`, `terrain.v1_rmse` | +208.4 m, RMSE 208.4 m |
+| `geoid_left_out` (adds -34.02 m, the GEOID18 height found here) | synthetic open site | `terrain.v1_bias` | +34.02 m |
+| `heights_moved_30m_east` | synthetic open site | `terrain.v1_shift` | 30.7 m east, 1.40 cells |
+| `imagery_moved_3_cells` | example site, by hand | not caught by a gating check | roads -1.6 to -4.6 m east, canopy +0.5 to -2.5 m east |
+| `vectors_rotated_2deg` | example site, by hand | not caught by V2 | roads turns weak (5.52 to 2.10, every quarter weak) |
+
+Each V1 fault turns only its V1 checks red, since the package agrees with itself. On the true synthetic site V1 reads +0.704 m against the 0.702 m gap, RMSE 0.02 m and a shift of 0.0 cells. The rotation also turns `vectors.geometry`, `trees.filled_clear` and `trees.seeded` red. That is only because the turn is applied after the clip, so it is not a V2 catch.
+
+**Stages:**
+
+| Check | Stage | Why |
+|---|---|---|
+| `terrain.v1_bias` | proven | Green on the example site (+0.19 m against 2 m) and red on three faults in the gate. The 2 m is the measured 0.19 m plus 1.8 m: about 1 m for the datum figure's ellipsoid assumption, and two standard errors of the mean (2 x 3.1 / sqrt 46 = 0.9 m). It does not gate, because the golden gorge has no open ground: a gating V1 would fail it with no result. |
+| `terrain.v1_rmse` | proven | Green (3.11 m against 5 m, a 1.9 m margin over the measured value) and red on feet and the geoid fault. Not gating, for the same reason. |
+| `terrain.v1_shift` | proven | Green (0.32 cells against 0.5, a 0.18 cell margin, under 2 steps of the 0.1 cell search) and red on the 30 m move. Not gating, for the same reason. |
+| `registration.roads_imagery` | measured | Red on the true site at the 1.5 cell starting value by 0.06 cells. A threshold of 2.6 m (the measured 1.56 m plus 1 m) would be green there and red on the 3-cell fault by hand, but no gate fixture carries a mapped road to prove it. |
+| `registration.water_terrain` | measured | Weak on the example site (sharpness 1.87). |
+| `registration.streams_terrain` | measured | Weak on the example site (sharpness 2.82). |
+
+**What the rungs can claim here:** V1 says the 1 m heights carry no gross error that a 30 m surface model can see: no wrong datum over about 2 m, no feet, no shift of half a cell (12 to 15 m). It cannot measure the lidar's own accuracy, and it says so in its evidence. V2 says the mapped roads and the imagery agree within 1.6 m. It says nothing yet about water or streams, and the rotation fault shows up only as a weak match, not as quarters that disagree. On the synthetic pairs, a 2 degree turn also makes every quarter weak, while every quarter's peak sits 9.8 cells from the others.
+
+**Not verified**
+
+- The report's rung sections (item 7) and the gorge's reference window (item 8) are not built. The gorge request does not name `ref_elevation`, so V1 says "not run" there, the same rule as a missing layer.
+- No check here gates, so none of the six new checks can fail a build yet.
+- The NAD83 to WGS 84 ellipsoid difference is taken as zero, as the build does. It is likely about a metre, and it sits inside the bias margin, but it was not measured.
+- The V2 faults were run by hand only, once each, and the copies were deleted afterwards.
+- `SCHEMA_VERSION` was not bumped for the new optional block.
+- Whether the roads' 1.6 m west lean is the imagery or the Overture lines.
