@@ -3,7 +3,7 @@ updated: 2026-11-27
 lane: 1c
 branch: masks (earlier steps were on package and layers)
 worktree: .wt/masks
-status: steps 1 and 2 merged on 2026-11-27, step 3 in progress
+status: steps 1 and 2 merged on 2026-11-27, step 3 built on branch masks and waiting for review
 ---
 # Lane 1c: process, package, validate
 
@@ -288,7 +288,7 @@ Written by the orchestrator on 2026-11-27, after step 2 was merged. On the site 
 1. **The rules** are pure functions from the layers to one score per surface and cell, then to weights. Each cell's weights sum to exactly 255. Edges are soft over a cell or two, not stair-stepped. Every threshold is tuning data. Research and starting values: [[Land Cover Mapping]], section 1, read and not measured.
 2. **Vectors help, the terrain decides.** A mapped road or track becomes a ribbon of its class with a width from its kind. The mapped water outlines are coarse here, so water is flat terrain confirmed by the imagery or the mapped water, not the outline itself.
 3. **Outputs:** `layers/surface_<name>.tif` for each surface, one `layers/surface_class.tif` with the strongest surface per cell for looking at, and `unreal/layer_<name>.png` for the engine, 8-bit, north up, the height image's size. `build.json` lists the paint layers in order. The manifest's `classes` block holds the table: id, name and a colour.
-4. **The tree table:** tree tops as local maxima of the smoothed canopy layer, with a height and a crown radius, and a species group drawn from the forest type and biome maps with the request's seed. `layers/trees.parquet` in site metres, and `unreal/trees.csv` in engine units with the ground height under each tree. The search window grows with tree height, and both rules are tuning data. scipy is the one new dependency, BSD, on the take list of [[Third Party]].
+4. **The tree table:** two kinds of tree, kept apart by an `origin` column. **Detected** trees are tree tops as local maxima of the smoothed canopy layer, with a height and a crown radius. **Filled** trees are added inside canopy until the stand reaches a target number of canopy trees per hectare, set per forest type group with one default (130 to start, a general forestry figure from the orchestrator, not from an opened source). They are placed by a seeded rule with a minimum spacing from every other tree, never on a ribbon, a building or water, at the canopy's height lowered by a small seeded amount and never raised. Every tree gets a species group drawn from the forest type and biome maps with the request's seed. The same seed gives the same table, and another seed leaves the detected trees where they are and changes the filled trees and the species. `layers/trees.parquet` in site metres, and `unreal/trees.csv` in engine units with the ground height under each tree and the `origin` column. The search window grows with tree height, and every rule is tuning data. scipy is the one new dependency, BSD, on the take list of [[Third Party]]. Smaller trees and the understory are not in this table: they are the engine's scatter step later.
 5. **The manifest and schemas** grow by optional fields: 0.3.0. `build.json` gains its paint layers and the tree file, so its own version goes up too. Nothing is renamed.
 6. **Checks, each gating one with a fault:** every cell's weights sum to 255. No surface is empty everywhere unless its rule says it may be. The engine's layer images equal the layers. Trees stand inside the square, on cells with canopy, with heights that match the canopy layer under them, and no two closer than the smallest spacing. The tree count is the same on a rerun with the same seed and differs with another seed only in species, not in place.
 7. **Measured, not gating:** the share of the site per surface, trees per hectare of canopy, and the height distribution of trees against the canopy layer's. These go in the report for a person to judge. There are no labelled points yet, so nothing here can call the masks right (rung V3).
@@ -298,4 +298,92 @@ Written by the orchestrator on 2026-11-27, after step 2 was merged. On the site 
 
 **Not in step 3:** a trained model, wetness, lidar points, placing anything in the engine, the materials, rung V3's labelled points, a choice of tree assets.
 
-**Stop clause:** stop and report if forest floor comes out under 50% or over 98% of a site that is plainly forest with roads and a lake, if the tree count is under 20,000 or over 400,000, or if a hand-worked value and the code disagree and the reason is not found in 10 minutes.
+**Stop clause:** stop and report if forest floor comes out under 50% or over 98% of a site that is plainly forest with roads and a lake, if the total of detected and filled trees is under 20,000 or over 400,000, or if the detected trees are under 5,000, or if a hand-worked value and the code disagree and the reason is not found in 10 minutes.
+
+**Corrected while building** (see the result below):
+
+- Item 4 and the stop clause: the first cut asked for detected tops only, at 20,000 or more. The research recipe found 15,963 on the real site (43 per hectare of canopy) and the build stopped there. The canopy map is a smooth model with whole-metre values, so 34% of canopy cells sit on flats and neighbouring crowns merge. Squeezing more tops out of it (no smoothing gave 35,479) would make tops from noise. The orchestrator chose to keep the recipe as written and add filled trees to a target density, marked as placed, not found. The clause now counts both kinds, with a floor of 5,000 on the detected ones.
+- Item 6: the checks as built are nine gating ones and two measured ones, listed in the result. "The tree count is the same on a rerun with the same seed" is one check that rebuilds the table from the package and compares it.
+
+## Result, step 3
+
+Built on branch `masks`, 2026-11-27.
+
+**Code** (under `pipeline/src/site2sim/`), one rule per file:
+
+- `process/ground_rules.py`: rule set 1, pure. A score per surface and cell, then a priority stack, so the weights of a cell always sum to 1. `process/weights.py` turns them into 8-bit weights that sum to exactly 255 (largest remainder). `process/ribbons.py` turns the vectors into ribbons, car parks, mapped-water distance and a building mask. `process/ground.py` is the glue. The numbers are in `process/ground_tuning.py`.
+- `process/tree_tops.py` (detected), `process/tree_fill.py` (filled), `process/species.py` (the seeded species draw), `process/trees.py` (the glue and the files). The numbers are in `process/tree_tuning.py`.
+- `validate/ground_checks.py` and `validate/tree_checks.py`, eleven faults added to `validate/faults.py`. The engine's files are in `package/unreal.py` (8-bit paint images and the optional build blocks), and the manifest blocks are in `package/manifest.py`.
+
+**Commands** (from `pipeline/`, the shared `sites/` folder):
+
+```
+uv run python -m site2sim process ../examples/hocking_hills.json     # run 1, then run 2
+uv run python -m site2sim validate <sites>/hocking_hills              # after each
+```
+
+- `ok   process: hocking_hills, 34.9 s` (run 1), 33.9 s (run 2). Masks 4.5 and 4.6 s, trees 1.6 and 2.3 s. Peak working set 629 MB, peak commit 1059 MB.
+- `PASS validate hocking_hills - 28 checks, 27 passed, not gating: registration.canopy_ndvi (16.5s)`, and 16.4 s on run 2. Validate peaks at 955 MB working set, since `trees.seeded` rebuilds the table twice.
+- Run twice: all 38 outputs have the same hashes. Among them `layers/trees.parquet 4455c79eeafb`, `unreal/trees.csv 4c538c5699a3`, `layers/surface_class.tif dc3007b05487`, `unreal/build.json 244404bbdce0`, `site.json 00aa23d038b3`. `height.png` is unchanged (`59335ddc77ae`).
+
+**Share of the site per surface:** forest floor 87.8%, grass 4.7%, bare soil 1.5%, rock 1.5%, gravel 1.0%, asphalt 1.8%, water bed 1.8%. Forest floor is inside the stop clause's 50 to 98%.
+
+**Trees:** 47,870 in all: 15,963 detected and 31,907 filled, on 368.2 ha of canopy. That is 43.4 detected per hectare and 130.0 in all, so detected trees are 33% of the stand. Heights p10, p50 and p90 are 19.0, 23.0 and 26.0 m for detected trees, 13.0, 18.8 and 22.6 m for filled trees, and 14.7, 21.0 and 24.8 m for the canopy cells of 3 m or more. Filled trees run lower because they are lowered by up to 15% and land in lower canopy between the tops. The tallest tree is 32.91 m and the canopy maximum is 33.00 m: the top of the highest crown is the cell nearest the middle of its smoothed flat, which is 9 cm below the single highest cell. The closest pair is 2.24 m apart (the floor is 2 m). The total is inside the new stop clause (20,000 to 400,000), and so is the detected count (5,000 or more).
+
+**The rules** (every number is in the tuning files):
+
+| Rule | What it does | Numbers |
+|---|---|---|
+| Priority stack | Asphalt takes its score of the cell first, then gravel, water bed and rock take theirs of what is left. Forest floor takes the canopy share of the rest, and grass and bare soil split the remainder by greenness. | |
+| Asphalt | Ribbons of mapped roads whose surface tag says paved (or whose class is a paved class when there is no tag), plus car park polygons. | Full width per class: secondary 7, tertiary 6.5, residential 5.5, service 4, track 3, cycleway and bridleway 2, path, footway and steps 1.5, others 3 m. Edge fade 1 m. Bridge, tunnel and off-ground spans are dropped. |
+| Gravel | Ribbons of the other mapped roads, tracks and paths. | Same widths. |
+| Water bed | Flat, open ground that the imagery (green against near infrared) or the mapped water polygons (within 15 m) confirm. | Flat 1 at 0.2 deg to 0 at 1 deg. Open 1 at 0.5 m of canopy to 0 at 1.5 m. Water index ramp 0.03 to 0.08. |
+| Rock | Very steep ground, whatever grows above it. | Slope ramp 40 to 55 deg. |
+| Forest floor | Canopy share of what is left. | Canopy ramp 2 to 4 m, Gaussian blur of 1 cell. |
+| Grass and bare soil | Green against grey for the open rest. | Vegetation index ramp 0.05 to 0.18, Gaussian blur of 1 cell. |
+| Detected trees | Local maxima of the canopy after a Gaussian blur, each the highest in a window whose radius grows with height. Each flat is collapsed to the cell nearest its middle, and pairs under 2 m are thinned. | Blur sigma 1 cell. Window radius 0.1 x height, 2 to 5 m. Trees 3 m or taller. |
+| Filled trees | Candidate canopy cells in seeded random order, each taken only if no tree stands within 4 m. Off ribbons, water and buildings, up to the target per forest group. Moved up to 0.49 m off the cell centre (clipped to the square), at the canopy's height lowered by up to 15%. | 130 per hectare for every group. Spacing 4 m. |
+| Crowns | 0.2 x height, capped at 0.6 x the distance to the nearest tree. Detected crowns see only detected trees, so the seed never changes them. | 1 to 8 m. |
+| Species | A seeded draw from the forest type group's mix, in parts per thousand. Where the forest type map names no group, the biome's group is used, then oak and hickory. | The mixes are set by hand from the group names, not from a source. |
+
+**New checks and the faults that turn them red** (all in the gate on the gorge with its synthetic Overture slot, true PASS and true FAIL both seen):
+
+| Check | Stage | Fault | Stands for |
+|---|---|---|---|
+| `ground.weights_sum` | gating | `weights_off_by_one` | a cell that sums to 256 |
+| `ground.surfaces_present` (and the class layer is the strongest surface, the shares are the layers') | gating | `forest_floor_emptied` | a rule that never fires |
+| `unreal.paint_layers` | gating | `paint_layer_flipped` | a paint image flipped north to south |
+| `trees.placement` (origin, inside the square, on canopy, 2 m spacing, count) | gating | `tree_outside_square`, `trees_duplicated`, `tree_origin_blanked` | a tree off the site, a row written twice, the origin lost |
+| `trees.heights` | gating | `tree_height_doubled` | heights not from the canopy |
+| `trees.filled_clear` | gating | `filled_trees_on_road` | filled trees on a road or the lake |
+| `trees.density` | gating | `filled_trees_dropped` | a fill that never ran |
+| `unreal.trees_csv` | gating | `trees_csv_north_as_y` | a forest mirrored north to south |
+| `trees.seeded` (rebuilds the table, then checks that seed + 1 moves only the fill and the species) | gating | `tree_species_reshuffled` | species not drawn from the seed |
+| `ground.shares` | measured | | |
+| `trees.stand` | measured | | |
+
+**Schema:** `site.json` is at 0.3.0 and `build.json` at 0.2.0, by optional fields only. `site.json` gains the `ground` block (module, method, inputs, parameters, surfaces with files, hashes and shares, class layer) and the `trees` block (modules, seed, files, counts, groups, height distributions, species, parameters). `classes` now holds the surface table. `build.json` gains `paint_layers` (in table order, 8-bit, north up, summing to 255) and `trees`. A test holds that a 0.2.0 manifest and a 0.1.0 build file without them still fit. Nothing was renamed. The manifest's tool list gains `scipy`.
+
+**Golden fixture:** `expected/` gained the seven surface layers, the class layer, the seven paint images and the tree files. It was regenerated on purpose twice: once for the new outputs, and once when filled trees were kept inside the square. The fixture is 882 KB. On the gorge the masks give forest floor 92.8% and rock 7.2%, with 81 detected and 129 filled trees on 1.6 ha. Gate: `PASS gate all (40.4s) - 287 tests, lint clean`.
+
+**Fixed while building:**
+
+- On the gorge, two filled trees stood a few centimetres outside the square, because the jitter moved edge cells past the outer vertices. The jitter is now clipped to the outer vertices. `trees.placement` caught it.
+- The first gravel score was counted twice against asphalt. A hand-worked test caught it.
+
+**After looking:** I wrote the class map beside the true-colour imagery for the whole site, cut out the lake, a car park and a stretch of the gorge at full resolution, and drew the tree points over the canopy. The lake is water bed and follows the flattened terrain. The car parks are asphalt, with their tree islands as forest. The gorge walls and the steep stream valleys are rock bands. The open lawns are grass. Nothing was wrong over a large area, so no rule or number was changed after looking. Small things seen and left alone:
+
+- Roofs read as bare soil.
+- The main road has bare-soil shoulders where the paved width is wider than the 7 m ribbon.
+- Mapped footpaths show as thin gravel lines through the forest.
+
+**Not verified**
+
+- Whether the masks are right. No labelled points exist (rung V3), so nothing here measures it. The checks prove only that the weights are well formed and follow their rules.
+- The thresholds. They are the research note's starting values set against this one site's own numbers (the lake, the car parks and the mapped lawns), not tuned on labelled data.
+- The filled trees' density. 130 per hectare is a general forestry figure from the orchestrator, not from an opened source and not a measure of this site.
+- The species mixes. They are set by hand from the group names, with no species data behind them.
+- How many real trees the detected ones miss. The canopy model resolves about 43 tops per hectare.
+- How the engine reads the paint images, `trees.csv` or the new build blocks. No Unreal code yet.
+- The golden comparison of the masks and trees on another machine. The 1-step tolerance on the weights is a guess until CI runs it.
+- Each new fault was turned red in the gate only, not injected by hand into the real package.
