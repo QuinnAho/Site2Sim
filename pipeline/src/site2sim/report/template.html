@@ -41,7 +41,7 @@ aside h3{margin:8px 0 2px;font-size:13px}
 .classes{list-style:none;margin:2px 0 0;padding:0;font-size:12px}
 .classes li{display:flex;align-items:center;gap:0}
 .classes em{margin-left:auto;font-style:normal;color:var(--mute)}
-#layers li:has(.vis:not(:checked)) .legend{display:none}
+#layers li:has(.vis:not(:checked)) .legend,#layers li:has(.vis:not(:checked)) .op{display:none}
 .classes i{flex:none;display:inline-block;width:10px;height:10px;margin-right:4px;border:1px solid #0003}
 aside{min-width:0}
 table{border-collapse:collapse;width:100%;table-layout:fixed}
@@ -53,7 +53,7 @@ th,td{text-align:left;vertical-align:top;padding:3px 6px;border-bottom:1px solid
 tr.fail td{background:#fde8e6}
 tr.over td{background:#fff3d6}
 tr.over td:last-child{color:#8a5a00;font-weight:700}
-.verdict.warn{border-color:#c28a00;background:#fff3d6}
+.verdict.pass.warn{border-color:#c28a00;background:#fff3d6}
 tr.fail td:last-child{color:var(--bad);font-weight:700}
 tr.pass td:last-child{color:var(--ok)}
 .verdict{margin:0 0 8px;padding:6px 8px;font-weight:700;border-left:5px solid var(--mute);background:#eee}

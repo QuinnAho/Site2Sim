@@ -90,3 +90,13 @@ Built on branch `report`, 2026-11-27.
 - Wheel zoom, pan and the sliders by hand: not tried in a browser.
 - Other browsers than one Chromium build, and print layout.
 - Eyes before merge: the owner has not opened the page.
+
+### Update after the rebase onto the 0.2.0 manifest
+
+- **Class maps** read their table from the entry's `classes.file`. Each code gets a stable colour (golden-angle hue by code). The legend lists each code present with its name and its share of the site, biggest first. A null name shows as "not named by the source". "class code" units count as a class layer.
+- **Vectors** come from the top-level `vectors[]`. One checkbox per file with the kept count beside the name, and "kept of raw" in the legend. Segment, building, flowlines and waterbodies start on. Land use, land cover and infrastructure polygons draw as dashed outlines. A file with zero kept features (building_part) is listed as "no picture".
+- **Checks table:** a failed check that is not gating reads "measured, over its starting value" on an amber row, and the verdict line keeps its green PASS with an amber edge. Floats show 4 significant digits, whole numbers as they are, and the test compares against the same rounding. The threshold header no longer wraps.
+- **Site facts** gained the imagery date, the canopy source and one registration line from the report.
+- **Address options:** `#layers=a,b,c` opens the page with only those layers on. Unchecked layers hide their legend and slider.
+- **Real run** on `sites/hocking_hills`, 4.2 s: height.png 4,972,639, canopy.png 2,155,366, imagery_true.jpg 1,538,645, imagery_ir.jpg 1,620,300, biome.png 57,375, forest_type.png 7,415, slope.png 2,649,735, index.html 94,424 bytes. All seven raster layers and eight vector files drawn, building_part listed without a picture. Screenshots at 1366 x 900 are in `.runs/previews/` (`report-terrain.png`, `report-imagery.png`, `report-biome.png`).
+- **Still not verified:** wheel zoom, pan, sliders and the pointer readout in a live browser, other browsers, print layout, and whether the owner likes the class colours.

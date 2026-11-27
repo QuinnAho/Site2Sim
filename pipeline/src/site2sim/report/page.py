@@ -146,7 +146,10 @@ def stack_rank(kind_key: str) -> int:
 
 def layer_rows_html(layers: list[dict]) -> str:
     rows = []
-    for lay in sorted(layers, key=lambda x: -x["z"]):
+    # pictures first, top of the stack first, then the vector files in manifest order
+    ordered = [x for x in sorted(layers, key=lambda x: -x["z"]) if x["kind"] != "vector"]
+    ordered += [x for x in layers if x["kind"] == "vector"]
+    for lay in ordered:
         lid = escape(lay["id"])
         if lay["pic"] is None and lay["svg"] is None:
             rows.append(
