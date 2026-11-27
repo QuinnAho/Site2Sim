@@ -9,7 +9,9 @@ Phase: stage 1, data in hand, on the first site: Hocking Hills, Ohio (D-016). Ge
 
 ## Waiting on the owner
 
-1. **The Unreal slot.** Two builders are using it in turn. While the owner's editor is open the slot is taken, so say before opening it.
+1. **The Unreal slot.** A builder is using it for lane 2a. While the owner's editor is open the slot is taken, so say before opening it. An editor window that opens by itself is a builder's.
+2. **Saving imported assets in the owner's project.** Megascans scans import into the editor's memory and are lost on close unless saved under `ue/Content/Fab` (x2). Allow a save step, yes or no.
+3. **A tiling forest floor surface.** The library has 24 materials. Pick one, or add one to the library.
 2. **Experiment x4, PVE trees and wind: go or later.** PVE is the owner's pick for trees (D-016). The experiment turns on two experimental plugins, on its own branch.
 3. **The Android file server plugin stays off in the project file (D-012): yes or revert.**
 4. **The public wording.** The README and the one-line pitch still name drones. Reword them to plain environment generation while the flight side is parked, or leave them.
@@ -27,7 +29,6 @@ Standing unless the owner objects: "the owner" as the public wording, and the ki
 | Lane | What | Unreal | Note |
 |---|---|---|---|
 | 2a | The real terrain in a level, with its seven paint layers, built from the package by one command and read back by a second process. It stays on its branch until the owner has seen the frames | yes | [[2a terrain level]] |
-| x2 | Assets through Fab library search: find, install and inspect a tree, a rock and a ground surface. Running: the owner signed in to Fab. It shares the Unreal slot with lane 2a, one at a time | yes | [[x2 fab assets]] |
 
 ## Next, not started
 
@@ -42,7 +43,7 @@ Each needs a go. "Decided by" is fixed before the run.
 
 | # | Idea | Slot | Unreal | Decided by |
 |---|---|---|---|---|
-| x4 | PVE trees and wind: export one tree by script, restart, place 1,000 then 50,000, set the wind. It turns on two experimental plugins on its own branch ([[PVE and Wind]]) | tree assets, wind | yes | the saved tree survives a restart, the trees sway, the frame time on 8 GB, and whether a script can set height or seed |
+| x4 | PVE trees and wind: start from the Megaplants oak pack that x2 installed (a PVE asset, wind settings and four skeletal trees), restart, place 1,000 then 50,000, set the wind. It turns on two experimental plugins on its own branch ([[PVE and Wind]], [[x2 fab assets]]) | tree assets, wind | yes | the saved tree survives a restart, the trees sway, the frame time on 8 GB, and whether a script can set height or seed |
 | x5 | Mesh Terrain on a 256 m patch with a stamped texture and a carved sphere ([[Mesh Terrain Deep Dive]]) | terrain builder | yes | it builds, saves, reloads and traces at the right heights |
 | x6 | Wetness at 1 m against 3 m, checked against mapped streams ([[Terrain Tools]]) | terrain derivatives | no | over 70% of stream length inside the wettest 10% of cells, no false ponds at roads, under 2 minutes |
 | x7 | Lidar points to ground and canopy with no PDAL | elevation, canopy | no | median difference to the 1 m terrain under 0.2 m, under 5 minutes |
@@ -64,6 +65,7 @@ Not dropped. They come back when the owner reopens the flight side.
 ## Known
 
 - Research notes say what was read, not what was run. What has been run in Unreal so far: the kit's probes, a public Fab search over MCP, the landscape recipe on a 127-vertex fixture (x3), and the three VerifyKit tools with their smoke check (0c).
+- Assets through Fab work with no click after the owner's sign-in (x2). The oak pack is on disk in the owner's project, ignored by git. The editor rewrites a tracked config file with a default preview profile whenever an asset preview opens: it was restored once, and will need the same again.
 - The project file now names the kit's folder as a plugin folder and turns on the VerifyKit plugin, editor only. The owner's project was opened through the kit after the merge and lists the toolset.
 - A fresh editor refuses tool calls for about 7 seconds after its port answers. The kit waits for it. A tool call takes about 1 s, of which the engine needs under 0.1 s: the rest is not explained yet.
 - A level build runs as the commandlet with `-AllowCommandletRendering`. The plain commandlet saves the data but leaves the terrain flat, and opening the level later does not repair it.

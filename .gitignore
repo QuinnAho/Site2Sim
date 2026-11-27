@@ -67,3 +67,7 @@ docs/.obsidian/workspace-mobile.json
 
 # Per-developer scratch content
 ue/Content/Developers/
+
+# Asset packs installed from the owner's library. Third-party content never goes in git
+ue/Content/Fab
+ue/Content/Megaplant_Library
