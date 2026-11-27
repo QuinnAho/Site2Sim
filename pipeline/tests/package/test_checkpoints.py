@@ -3,7 +3,7 @@
 import numpy as np
 
 from site2sim.process import checkpoint_tuning as C
-from site2sim.process.checkpoints import pick_checkpoints, vertex_cm
+from site2sim.process.checkpoints import pick_checkpoints, start_block, vertex_cm
 
 NAMES = ["forest_floor", "water_bed"]
 
@@ -62,3 +62,13 @@ def test_no_paint_layers_gives_heights_only():
     v, _ = site()
     d = pick_checkpoints(v, None, NAMES, build(), 1)
     assert len(d["heights"]) == C.HEIGHT_POINTS and d["weights"] == [] and d["paint_layers"] == []
+
+
+def test_start_sits_over_the_centre_vertex_facing_north():
+    # 40 x 40: the centre vertex is row 19, col 19, value 32768 + 190: z 25000 + 190 * 25 / 128 = 25037.109375
+    # x, y = -2000 + 1900 = -100. the start is 2 m above that, yaw -90 since engine y points south
+    v, _ = site()
+    s = start_block(v, build())
+    print(s)
+    assert s["vertex"] == {"col": 19, "row": 19} and s["ground_cm"] == 25037.109375
+    assert s["location_cm"] == {"x": -100.0, "y": -100.0, "z": 25237.109375} and s["yaw_deg"] == -90.0

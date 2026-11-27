@@ -66,3 +66,21 @@ def test_a_missing_weight_and_a_wrong_size_fail():
     print(fails)
     assert fails[0] == "landscape resolution [4, 4], want 5 x 5"
     assert any(f.startswith("weights: 1 of 4 not read") for f in fails)
+
+
+def with_start(z, ground):
+    r = rb()
+    r["starts"] = [{"name": "ps", "location_cm": [0.0, 0.0, z], "ground_cm": ground}]
+    return r
+
+
+def test_the_player_start_must_stand_1_to_5_m_above_the_ground():
+    # 2 m up passes. at the origin under a 270 m terrain the downward trace finds nothing: red
+    fails, facts, _ = J.judge(cps(), with_start(27200.0, 27000.0), 5, 2, 2, (100.0, 500.0))
+    print(fails, facts)
+    assert fails == [] and facts[0] == "player start 2.00 m above the ground"
+    assert J.judge(cps(), with_start(0.0, None), 5, 2, 2, (100.0, 500.0))[0] == [
+        "no ground under the player start at [0.0, 0.0, 0.0]"]
+    assert J.judge(cps(), with_start(27600.0, 27000.0), 5, 2, 2, (100.0, 500.0))[0] == [
+        "the ground is 6.00 m under the player start, want 1 to 5 m"]
+    assert J.judge(cps(), rb(), 5, 2, 2, (100.0, 500.0))[0] == ["0 player starts, want 1"]

@@ -36,7 +36,7 @@ from site2sim.package.unreal import build_json, ground_build_fields, write_png16
 from site2sim.process import checkpoint_tuning, ground_tuning
 from site2sim.process import ground as ground_step
 from site2sim.process import trees as tree_step
-from site2sim.process.checkpoints import pick_checkpoints
+from site2sim.process.checkpoints import pick_checkpoints, start_block
 from site2sim.process.site_grid import (
     DerivedRule,
     GridLayer,
@@ -293,6 +293,7 @@ def make_engine_files(stage: Path, req: Request, height: LayerOut, extra: dict |
     cp = stage / checkpoint_tuning.CHECKPOINTS_FILE
     write_json(cp, doc)
     build["checkpoints"] = checkpoints_block(doc, file_sha256(cp))
+    build["start"] = start_block(values, build)
     write_json(stage / BUILD_JSON, build)
     return EngineOut(enc, build, file_sha256(png), file_sha256(stage / BUILD_JSON), file_sha256(cp))
 

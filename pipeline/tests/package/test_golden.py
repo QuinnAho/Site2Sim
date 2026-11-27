@@ -161,7 +161,7 @@ def test_older_manifests_and_build_files_still_fit(golden):
         m.pop(k, None)
     b = load(golden / "unreal/build.json")
     b["schema_version"] = "0.1.0"
-    for k in ("paint_layers", "trees", "checkpoints"):
+    for k in ("paint_layers", "trees", "checkpoints", "start"):
         b.pop(k)
     errs = schema_errors(m, SITE_SCHEMA) + schema_errors(b, BUILD_SCHEMA)
     print(errs)
