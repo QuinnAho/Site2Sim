@@ -3,7 +3,7 @@ updated: 2026-11-27
 lane: 1c
 branch: package
 worktree: .wt/package
-status: step 1 in progress
+status: step 1 built on branch package, waiting for review
 ---
 # Lane 1c: process, package, validate
 
@@ -40,6 +40,14 @@ Steps 2 to 4 get their scope written here when they start.
 7. **A golden fixture** in `fixtures/`: a 127-vertex site cut from the real Hocking Hills terrain, with its raw window and record. The gate builds its package offline and compares it with stored results by tolerance. A rerun on the same machine must be bit-identical.
 8. **Injected faults,** each caught by a named check: the layer shifted by half a cell, a license blanked, one byte of a file changed, latitude and longitude swapped in the request, the height image flipped north to south. Heights in feet is listed as not caught here: that is rung V1.
 
+**Corrected while building** (see the result below):
+
+- Item 1: `process` also removes a stale `validation/`, since its report described the package being replaced. It writes `layers/`, `unreal/` and `site.json` all or nothing and never touches `raw/`.
+- Item 3: `build.json` got its own JSON Schema, `schemas/build.schema.json`, beside the manifest's and the report's.
+- Item 4: the manifest also carries the `classes` block from [[Architecture]], empty for now, and `request_sha256` at the top.
+- Item 6: two more checks. `frame.matches_request` recomputes the frame block from the request. `height.matches_raw` measures the layer against its raw window (the acceptance number). It is stage "measured", so it reports but does not gate.
+- Item 8: four more faults, so every gating check has one: the provenance block missing, an empty cell, the landscape placed on the raster corner, the Z scale off by 10%. "Shifted by half a cell" is the layer's grid origin moved half a cell with the hashes rewritten.
+
 ## Names are an interface
 
 The verbs `process` and `validate`, the package's folder names, and the manifest's field names. After this step they change only through a Decision Log entry, with a schema version bump.
@@ -69,3 +77,85 @@ Any other layer, masks, trees, the attribution file, the report page (1d), rungs
 ## Stop clause
 
 Stop and report if the resampled layer differs from the raw window by more than 0.5 m anywhere on smooth ground, if the cloud-optimised writer is not in the locked GDAL, or if a hand-worked value and the code disagree and the reason is not found in 10 minutes.
+
+## Result, step 1
+
+Built on branch `package`, 2026-11-27.
+
+**Code** (under `pipeline/src/site2sim/`):
+
+- `process/`: `site_grid.py` is the generic raw-raster-to-site-grid step: `RasterRule`, the site grid, the datum record, the warp and the COG writer. `height.py` is the height layer: one `RULE` and one line in `LAYERS`. The next raster layer is one more file like it. `tuning.py` holds the warp and COG numbers.
+- `package/`: the folder and file names and the all-or-nothing write (`__init__.py`), the engine's files (`unreal.py`), the manifest (`manifest.py`) and the schema loader (`schema.py`).
+- `checks/`: the generic registry with the four stages, and the report. No site names in them.
+- `validate/`: the site checks (`package_checks.py`), the faults (`faults.py`), the thresholds (`tuning.py`), and the glue that writes the report.
+- `schemas/` at the repo root: `site.schema.json`, `build.schema.json`, `report.schema.json`.
+- `fixtures/sites/hocking_hills_gorge/`: the request, the real raw window and its record, and `expected/`. 134 KB.
+- `cli.py`: the verbs `process <request.json>` and `validate <site folder>`.
+
+**How the resampling works.** It uses GDAL's warp through rasterio, bilinear, one thread, and the exact transformer (tolerance 0). GDAL's default 0.125-pixel approximation moved heights by up to 18 mm. The PROJ operation is chosen once with pyproj, passed to GDAL as `COORDINATE_OPERATION`, and written to the manifest. What the manifest says was applied is what GDAL applied.
+
+**Datum.** PROJ applies `NAD83 to WGS 84 (1)` (EPSG:1188), a zero shift with a stated accuracy of 4 m. It passes over 14 better grid-based operations because PROJ's network is off and their grids are not installed. All of this is in the layer's `datum_operation` block.
+
+**Commands** (from `pipeline/`):
+
+```
+uv run python -m site2sim process ../examples/hocking_hills.json      # run 1, then run 2
+uv run python -m site2sim validate <sites>/hocking_hills               # after each
+```
+
+**The real run was not on the shared `sites/` folder.** On the shared folder `process` refused with `FAIL process: raw/elevation was fetched for another request (39b04792b7b2, this one is cff3ae1153ae)`. The canopy builder re-fetched elevation at 12:50 with a request naming `{elevation, canopy}`. The file is byte-identical (`89dd35cf7f8f`), but `request_sha256` covers the whole module map. The seven raw records on disk now carry four different request hashes, so no single request owns them all. `raw/` was not touched. Instead, elevation was fetched again into a scratch sites folder with the example request (same tile, same file hash `89dd35cf7f8f`), and `process` and `validate` ran there. Every layer after this one will hit the same refusal, so the fetch contract needs a per-slot hash (the geometry plus that slot's module). That is a call for the fetch lane.
+
+| Measured, Hocking Hills | Value |
+|---|---|
+| Height layer | 2017 x 2017, float32, 1 m, 10,774,559 bytes COG (deflate, float predictor, 512 blocks, overviews 2 and 4) |
+| Min, max | 218.70 m, 326.06 m (relief 107.36 m) |
+| Z scale, step | 25, so one step is 0.1953125 cm (1.953 mm). z0 272.382 m. Range 208.38 to 336.38 m |
+| Location | (-100800, -100800, 27238.17) cm, on vertex 0, the north-west corner |
+| Layer against raw, at the raw cells' own centres inside the site (4,062,749 cells) | max 0.152 m on smooth ground (2,125,749 cells whose 3 x 3 neighbourhood is under 15 degrees), RMS 0.038 m, 99th percentile 0.117 m, max 5.19 m on the cliffs |
+| Height image round trip | 0.5 steps at worst, 0 clamped |
+| Seconds | process 3.6 (run 1), 3.0 (run 2). validate 4.9 and 4.5 |
+| Hashes, both runs | `height.tif dd5a3ea2ddd1`, `height.png 59335ddc77ae`, `build.json 70097a7f84a0`, `site.json aa05f10d199d` |
+
+The smooth-ground maximum is 15 cm, not the few centimetres expected. It is under the 0.5 m stop clause. The difference is two bilinear interpolations stacked on curved ground: the layer interpolates the raw grid, and the check interpolates the layer again. A plane gives 0 (a test proves it), so it is not a half-cell slip. On the gorge fixture the same number is 4.8 cm.
+
+**Golden fixture.** `hocking_hills_gorge`: centre 39.42392, -82.54772 (665 m west and 675 m south of the example's centre), radius 63, 127 vertices (1 x 2 x 63), margin 16 m. Relief 75.02 m, slopes up to 83 degrees. It was fetched for real twice with the same hashes (`ba3032f2e603`, 60,743 bytes). Its package has Z scale 20, a step of 1.5625 mm, and a location of (-6300, -6300) cm. The root `.gitignore` ignores every `sites/` folder, so the fixture was added with `git add -f` (noted in its README). An `!fixtures/sites/` line in the root `.gitignore` would fix that for good.
+
+| Acceptance check | Verdict |
+|---|---|
+| `python tools/gate.py` on the committed branch, no network in tests | `PASS gate all - 153 tests, lint clean` |
+| Real run: process then validate | `PASS validate hocking_hills - 10 checks, 10 passed (4.9s)` (scratch sites folder, see above) |
+| Run twice, same hashes | PASS: all four outputs identical. In the gate, three builds of the gorge (fresh, rerun in place, fresh again) are identical |
+| Golden fixture against stored results, offline | PASS: height diff 0.0 m (tolerance 1 mm), image 0 steps (tolerance 1), JSON fields equal |
+| Each injected fault turns validate red with the check's id in the line | PASS, 9 of 9 on the gorge in the gate. By hand on a copy of the real package: `height_image_flipped` gives `FAIL validate hocking_hills - failed: unreal.height_roundtrip`, and `lat_lon_swapped` gives `FAIL validate hocking_hills - failed: frame.matches_request, layer.grid, unreal.build_matches, raw.belongs_to_request` |
+| Only checks a fault names are proven or gating | PASS. True FAIL seen: marking `height.matches_raw` gating turned the test red with `no fault proves ['height.matches_raw']` |
+
+| Fault | Stands for | Caught by |
+|---|---|---|
+| `half_cell_shift` | pixel centre taken for pixel corner | `layer.grid` |
+| `license_blanked` | terms not carried over | `layers.attribution` |
+| `one_byte_changed` | a file changed after it was listed | `files.hashes` |
+| `lat_lon_swapped` | axis order | `raw.belongs_to_request`, `frame.matches_request` |
+| `height_image_flipped` | a north-south flip | `unreal.height_roundtrip` |
+| `manifest_block_missing` | a writer that forgot a block | `manifest.schema` |
+| `empty_cell` | a hole in the layer | `height.values` |
+| `location_at_corner` | the actor on the raster corner, not vertex 0 | `unreal.build_matches` |
+| `z_scale_off_10pct` | a wrong height encoding | `unreal.height_roundtrip`, `unreal.build_matches` |
+| heights in feet | | not caught here, rung V1 |
+
+**The contract, version 0.1.0.** The folders are `raw/` (fetch's), `layers/`, `unreal/` and `validation/`, plus `site.json`.
+
+| File | Top-level fields |
+|---|---|
+| `site.json` | `schema_version`, `site_id`, `request_sha256`, `request` (the request's canonical form), `frame` (`crs`, `origin`, `vertical_datum`, `geoid_offset_m`, `geoid_offset_reason`, `pitch_m`, `landscape`, `grid`), `layers[]`, `classes[]`, `provenance` (`inputs`, `parameters`, `tools`, `outputs`), `determinism` (`scope`, `bit_identical`, `not_identical`, `across_machines`), `checks` |
+| a layer in `layers[]` | `id`, `file`, `sha256`, `data_sha256`, `module`, `module_version`, `dtype`, `units`, `resampling`, `empty_cells`, `stats`, `datum_operation`, `raw` (`slot`, `module`, `module_version`, `file`, `record`), `source` (copied from the raw record) |
+| `unreal/build.json` | `schema_version`, `site_id`, `request_sha256`, `engine_axes`, `landscape` (`components`, `sections`, `quads_per_section`, `vertices`), `scale_cm` (`x`, `y`, `z`), `location_cm` (`x`, `y`, `z`), `rotation_deg`, `heightmap` (`file`, `sha256`, `width`, `height`, `bit_depth`, `row0`, `col0`, `flip_x`, `flip_y`), `height_encoding` (`z0_m`, `scale_z`, `mid_value`, `steps_per_scale`, `step_cm`, `min_m`, `max_m`, `formula`), `vertical_datum` |
+| `validation/report.json` | `schema_version`, `header` (`run_id`, `date`, `commit`, `subject`, `data_versions`, `tool_versions`), `checks[]` (`id`, `rule`, `severity`, `stage`, `measured`, `threshold`, `unit`, `passed`, `where`, `evidence`, `seconds`), `summary` (`verdict`, `line`, `counts`, `gating_failed`, `other_failed`, `duration_s`, `changed_since_last`, `not_verified`) |
+
+**Not verified**
+
+- The real run on the shared `sites/hocking_hills/` folder. It ran on a scratch copy fetched with the example request, for the reason above.
+- The golden comparison on another machine. Only this machine has run it, so the 1 mm and 1 step tolerances are untested across machines until CI runs the gate.
+- How the engine reads `build.json` and `height.png`. No Unreal code yet. The location on vertex 0 and the Z rule come from the x3 probe and the frame maths, not from an import of this package.
+- The datum shift's real size here. PROJ applied a zero shift stated at 4 m. Measuring it is rung V2.
+- The PROJ grid shifts that were passed over. Their files are not installed and the network is off, by design.
+- The overview levels inside the COG. They were written, but nothing reads them yet.
