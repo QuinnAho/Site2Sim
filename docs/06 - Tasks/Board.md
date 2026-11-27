@@ -3,59 +3,69 @@ updated: 2026-11-27
 ---
 # Board
 
-Open work only. A finished item moves to the [[Devlog]] in the same turn. Rules: [[How We Work]].
+Open work only. A finished item moves to the [[Devlog]] in the same turn. Rules: [[How We Work]]. The order of the stages: [[Roadmap]].
 
-Phase: setup is done on the Python side. The direction is landscape first (D-007). Milestone 1 waits on the exact first site.
+Phase: foundations. Stage 1, data in hand, waits on the exact first site.
 
 ## Waiting on the owner
 
 1. **The first site.** Three candidates with 1 m lidar terrain, all natural and public ([[Landscape Flights and Sites]]): Hocking Hills, Ohio (sandstone gorges and hardwood forest, 89 m of relief in 2 km). Jackson Demonstration State Forest, California (redwood and fir, logging roads, 180 m). Looking Glass Rock, North Carolina (a granite dome in forest, 356 m). The recommendation is Hocking Hills: gentle enough for a first build, with gorges, forest, trails and streams to test every layer.
-2. **A Fab sign-in**, when lane 0b is done: sign in on the editor's Fab tab and accept its license once. Experiment x2 needs it.
-3. **Keep the editor closed** while lane 0b runs. The dev PC runs one Unreal process at a time.
-4. **Build tools, when C++ is wanted** (D-009): Visual Studio 2022 at 17.14 with the C++ game workload and the Windows 11 SDK 26100. Nothing in the landscape slice needs it.
+2. **A Fab sign-in.** `python tools/ue-kit/uekit.py editor` opens the editor. Sign in on its Fab tab and accept the license once. Experiment x2 is ready apart from that: the library search answered "Not signed in".
+3. **A look at what was taken as a working target overnight:** [[Architecture]] and [[Roadmap]] (D-014), [[Validation]] (D-015), and one line changed in the project file (D-012).
+4. **The reading of the wind note** (D-013): the PCG framework, or the Procedural Vegetation Editor. The research covers both.
+5. **Installs, when wanted.** Visual Studio 2022 at 17.14 with the C++ game workload and the Windows 11 SDK 26100, for any C++ (D-009). Linux or WSL2 for PX4. Stages 1 to 3 need neither.
+6. **A license for the repo.** The README says the code has none yet.
+7. **A go** for lanes 1b to 1d, 0c and 2, and for the experiments below that are marked as needing one.
 
 Standing unless the owner objects: "the owner" as the public wording, and the kit living in a folder of this repo.
 
-## In progress (go given 2026-11-27, D-010)
+## In progress
 
 | Lane | What | Unreal | Note |
 |---|---|---|---|
-| 0b | The Unreal kit on Epic's agent tools: `info`, `run`, `editor`, the mutex, the run record, proven with deliberate failures | yes | [[0b unreal kit]] |
-| x2 | Assets through Fab library search: find, install and inspect a tree, a rock and a ground surface | yes | [[x2 fab assets]]. Starts after 0b |
-
-## Running overnight (loop, D-011)
-
-Seven research passes (terrain tools, land cover mapping, enterprise prior art and standards, PX4 with Unreal, Mesh Terrain, grass and water, the validation loop), then the long-term architecture and one morning report under `05 - Log/Reports`.
+| x3 | The landscape probe: create, import, save, reload and read back under three headless forms | yes | [[x3 landscape probe]] |
+| x2 | Assets through Fab library search: find, install and inspect a tree, a rock and a ground surface. Parked on the sign-in | yes | [[x2 fab assets]] |
 
 ## Next, not started (each needs a go)
 
 | Lane | What | Unreal | Blocked by |
 |---|---|---|---|
-| 1b | Fetch modules in parallel: elevation, land cover, canopy, aerial imagery, vectors | no | the first site |
-| 1c | Process, package, validator, golden fixture. Masks are computed from land cover plus terrain rules (slope, height, wetness) | no | 1a, 1b |
+| 1b | Fetch modules in parallel: elevation, aerial imagery, canopy, biome, vectors | no | the first site |
+| 1c | Process, package, validator, golden fixture. The report format and the check registry of [[Validation]] start here | no | 1b |
 | 1d | Report page where the layers line up. Milestone 1 demo | no | 1c |
-| 0c | MCP: client, three VerifyKit tools, smoke check | yes | 0b |
-| 2 | Milestone 2: the level from the package, with its checks and frames | yes | 0b, 1c |
+| 0c | MCP: client, three VerifyKit tools, smoke check | yes | nothing |
+| 2 | Milestone 2: the level from the package, with its checks and frames | yes | 1c, x3 |
 
 ## Experiments queued
 
-| Idea | Slot | Decided by |
-|---|---|---|
-| A `px4_ulog` reader on a public PX4 log. A 17 minute forest flight is picked out in [[Landscape Flights and Sites]] | flight log | the same track checks as the GoPro reader |
-| A `zurich_mav` reader, with the GPS track drawn against the ground truth | flight log | the same track checks |
-| `telemetry-parser` as one reader for GoPro, DJI and Betaflight | flight log | the GoPro sample read both ways, same numbers |
-| Which headless form keeps a landscape edit: `-ExecutePythonScript` or the commandlet with rendering allowed | the kit | the saved level's heights read back, lane 0b |
-| The engine's `PCG_LandscapeLarge` as the starter ground material, against a material built by a Python recipe | ground material | frames from the same poses |
+Each needs a go. "Decided by" is fixed before the run.
+
+| # | Idea | Slot | Unreal | Decided by |
+|---|---|---|---|---|
+| x4 | PVE trees and wind: export one tree by script, restart, place 1,000 then 50,000, set the wind. It turns on two experimental plugins on its own branch ([[PVE and Wind]]) | tree assets, wind | yes | the saved tree survives a restart, the trees sway, the frame time on 8 GB, and whether a script can set height or seed |
+| x5 | Mesh Terrain on a 256 m patch with a stamped texture and a carved sphere ([[Mesh Terrain Deep Dive]]) | terrain builder | yes | it builds, saves, reloads and traces at the right heights |
+| x6 | Wetness at 1 m against 3 m, checked against mapped streams ([[Terrain Tools]]) | terrain derivatives | no | over 70% of stream length inside the wettest 10% of cells, no false ponds at roads, under 2 minutes |
+| x7 | Lidar points to ground and canopy with no PDAL | elevation, canopy | no | median difference to the 1 m terrain under 0.2 m, under 5 minutes |
+| x8 | Rules against a small model for ground masks ([[Land Cover Mapping]]) | ground masks | no | 900 hand-labelled points. The model must win by 5 points overall |
+| x9 | PX4 on its own physics with Unreal drawing the pose ([[PX4 with Unreal]]). Needs the installs above | fly | yes | the drawn drone sits on the georeferenced ground at the home point |
+| | A material built by recipe against the engine's `PCG_LandscapeLarge` | ground material | yes | frames from the same poses |
+| | Landscape grass types against PCG runtime grass | grass | yes | frames and frame time from the same poses |
+| | A water plane against a Water plugin lake | water | yes | the baked heights are unchanged after the lake is added |
+| | A `px4_ulog` reader on a public PX4 log. A 17 minute forest flight is picked out in [[Landscape Flights and Sites]] | flight log | no | the same track checks as the GoPro reader |
+| | A `zurich_mav` reader, with the GPS track drawn against the ground truth | flight log | no | the same track checks |
+| | `telemetry-parser` as one reader for GoPro, DJI and Betaflight | flight log | no | the GoPro sample read both ways, same numbers |
 
 ## Known
 
-- Nothing in the research notes was run. Every Unreal claim comes from reading the 5.9 source.
-- The Unreal project is Blueprint-only and committed as a baseline. That the editor opens it after the C++ module was removed has not been checked: it is the first check of lane 0b.
-- The gate covers the Python side only. Tests that need downloaded data skip when it is absent, and the verdict line says how many skipped.
-- The Fab license text that could be read says nothing on machine learning or synthetic data. Flagged in D-008.
+- Research notes say what was read, not what was run. What has been run in Unreal so far: the kit's probes, a public Fab search over MCP, and experiment x3.
+- The gate covers the Python side only, and CI runs it on every push. Tests that need downloaded data skip when it is absent, and the verdict line says how many skipped. CI has no data, so it always skips those.
+- Nothing Unreal runs in CI. The kit's checks run on the dev PC only.
+- Every Python name in the material, grass, water and PVE notes is inferred from its C++ name.
+- The terms pages of four data sources were not read ([[Third Party]]). The Fab license text that could be read says nothing on machine learning (D-008).
+- Acceptance data for [[Validation]] has no protected home yet. A worktree only hides it from a builder.
 - The Zurich contact sheet and track plot were made by a one-off script outside the repo.
 - `preview.py` carries a file-level lint exemption for its long embedded lines.
 - The landscape Python API is marked experimental for 6.0. The engine stays at 5.9.0.
 - One Unreal process at a time on the dev PC, and the level build needs the GPU.
 - The project has ray tracing on. The first shader compile was slow, and it costs video memory on an 8 GB card.
-- Research still open: the grass comparison and the species data in [[Landscape Look]], and all of slice 2.
+- All of slice 2 is unresearched, beyond the Mesh Terrain seam idea.

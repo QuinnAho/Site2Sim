@@ -107,3 +107,40 @@ Newest last. A changed decision gets a new entry, and the old one is marked supe
 - **Challenged:** nothing.
 - **Left out on purpose:** lanes 1b to 1d, 0c and 2, which wait for the first site and a go. Any install, the Visual Studio update, a license for the repo, anything that costs money.
 - **Fallback:** none needed.
+
+## D-012 The Android file server plugin is off in the project
+
+- **Status:** taken on the night loop by the orchestrator, 2026-11-27. Open to the owner's review, because it edits the owner's project file.
+- **What was decided:** the `AndroidFileServer` plugin is turned off in `ue/Site2Sim.uproject`.
+- **Why:** every engine run rewrote a tracked engine config file with a security token for that plugin. The file was dirty after each run, and one careless commit would have published the token in a public repo. With the plugin off the engine stops writing it. That was proven in a worktree before it was applied.
+- **Challenged:** nothing was asked first. It was taken because it removes a standing risk and is one line to revert.
+- **Left out on purpose:** Android support. The project is a desktop simulation.
+- **Fallback:** turn the plugin back on and keep the token out of git some other way.
+
+## D-013 The owner's note on PCG and wind
+
+- **Status:** noted by the owner during the night loop, 2026-11-27. The reading is the orchestrator's and waits for the owner's word.
+- **What was decided:** the owner likes the control the PCG framework gives, and likes newer engine features that act on what it places, such as wind simulation.
+- **The reading:** the note was short. It is read as the PCG framework. The Procedural Vegetation Editor (PVE) is itself built as a PCG graph, so the research covers that reading too ([[PVE and Wind]]).
+- **What it changes:** PCG stays the one placement framework. Wind becomes a designed part of the level: one wind vector with one owner, feeding the foliage now and the drone's physics later. Wind in 5.9 only moves skinned instances, so trees that sway have to be skeletal meshes placed by PCG's Skinned Mesh Spawner. That points to trees grown with PVE. Experiment x4 is queued on the [[Board]].
+- **Challenged:** PVE and the wind plugin are both experimental, and the wind plugin describes itself as extremely experimental. Wind needs DirectX 12. A script probably cannot set a tree's height or seed, so height bands may have to be made by hand once, or through a small C++ helper.
+- **Left out on purpose:** enabling the two plugins in the project now.
+- **Fallback:** static library trees, with no wind from this system.
+
+## D-014 The long-term architecture
+
+- **Status:** proposed by the orchestrator on the night loop, 2026-11-27, as asked in D-011. It is the working target until the owner changes it.
+- **What was decided:** [[Architecture]] is the target design. Four things stay stable: the site package schema, the slot interfaces, the record formats, and the names of commands and tools. The manifest gains a provenance block, a hash for every input and output, and a source, license and credit line per layer. Rasters are cloud-optimised GeoTIFF, vectors are GeoParquet or GeoJSON. [[Roadmap]] orders the work along the spec's milestones. [[Third Party]] lists what to lean on and what to leave.
+- **What it changes from the first design:** ground masks come from rules on aerial imagery, canopy height and terrain, with a 30 m vegetation map as the prior, and the 10 m land cover map drops to a fallback. Water, grass, wind and tree assets become slots of their own. The flight stack becomes a side track.
+- **Challenged:** the side track splits the spec's milestone 2 demo ("fly it in SITL") into a camera path first and the flight stack later, because the bridge needs compiled code and PX4 needs Linux or WSL2. The spec is the owner's, so this stays a proposal.
+- **Left out on purpose:** the full OGC CDB layout, any hosted service, automatic module discovery, an AirSim fork.
+- **Fallback:** [[Architecture - Approaches]] as it stood.
+
+## D-015 The validation design
+
+- **Status:** proposed by the orchestrator on the night loop, 2026-11-27, after the owner named the validation loop as a big deal. It is the working design until the owner changes it.
+- **What was decided:** [[Validation]]. Verification, validation and acceptance are three separate things. Validation is a ladder of six rungs, and each rung compares the build with something the build did not use. A check goes through four stages and gates a build only after it has gone green on the true site and red on an injected fault. Thresholds come from measurements, and only the owner loosens one.
+- **What it changes:** the report format and the check registry are built with stage 1, before the first real site package. Acceptance data is kept where a builder cannot read it.
+- **Challenged:** one honest limit. No open data can measure the true accuracy of 1 m lidar terrain. The checks catch gross errors, and the accuracy figure is inherited from the source.
+- **Left out on purpose:** image-similarity scores as gates. They are logged as information.
+- **Fallback:** the L0 to L6 checks alone.

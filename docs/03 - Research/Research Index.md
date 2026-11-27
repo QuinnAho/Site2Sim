@@ -3,7 +3,7 @@ updated: 2026-11-27
 ---
 # Research Index
 
-Research pass 1, 2026-11-27. Eleven agents read the UE 5.9.0 source on disk and the web. **Nothing was run**, so each note is evidence of what was read, and each ends with a "Not verified" list. The orchestrator's corrections sit in a review block at the top of each note.
+Two research passes on 2026-11-27: eleven notes at kickoff, then three on the landscape and eight on the night loop. The agents read the UE 5.9.0 source on disk and the web. **Nothing was run**, so each note is evidence of what was read, and each ends with a "Not verified" list. The orchestrator's corrections sit in a review block at the top of each note.
 
 | Note | The answer in one line | Checked by the orchestrator |
 |---|---|---|
@@ -21,6 +21,14 @@ Research pass 1, 2026-11-27. Eleven agents read the UE 5.9.0 source on disk and 
 | [[Flight Example Data]] | Zurich Urban MAV sample (frames, GPS, pose, IMU, 279 MB) for a real replay. GoPro Karma sample (4 MB) for a first parser test | The GoPro sample list and license, by API |
 | [[Landscape Flights and Sites]] | Three first-site candidates with 1 m terrain (Ohio, California, North Carolina). A public PX4 forest flight log and a forest video with telemetry as replay examples. No open flight over natural terrain was found in the US | No |
 | [[Landscape Look]] | 8 paint layers with masks baked from terrain rules, Megascans through the Fab toolset, PCG by layer weight with a runtime grass tier. An early report with gaps | Yes: the Fab toolset's search and install tools, and that it was registered in this project's editor |
+| [[Enterprise Prior Art and Standards]] | The field splits into offline bakers and streamers. Site2Sim is a baker with a clean contract. Borrow a provenance record, hashes, source and license per layer, standard formats and a quality report | No |
+| [[Validation Research]] | Six checks from terrain error up to a replayed flight, and five rules for keeping agent-built work honest. No standard says how close a sim must be | No. Half of it is thin |
+| [[Mesh Terrain Deep Dive]] | Keep the base on Landscape. Mesh Terrain is for an overhang, a cave or a scan seam, and its useful routes need small C++ wrappers | No |
+| [[PX4 with Unreal]] | PX4 as its own process, an Unreal C++ plugin on its simulator interface in lockstep. First spike on PX4's own physics. No AirSim fork lists 5.9 | No |
+| [[Terrain Tools]] | numpy and WhiteboxTools for terrain derivatives, lidar read without PDAL, keyless USGS water. No invented detail on a site used for replay | No. Its live requests were run by the agent |
+| [[Land Cover Mapping]] | Ground masks from rules on aerial imagery, canopy height and slope. A 30 m vegetation map gives the biome. No open 1 m model has weights that can ship | No. Its three live requests were run by the agent |
+| [[Landscape Material Grass and Water]] | One material with 8 weight-blended layers on shared samplers. Grass types first, a water plane first, no collision on small scatter | No |
+| [[PVE and Wind]] | Trees grown in the engine can be exported by script. Wind only moves skinned instances. A script probably cannot set height or seed | No |
 
 ## What changes the spec
 
@@ -35,10 +43,13 @@ The spec is the owner's ([[Spec Site2Sim]]). These are proposals, not edits.
 - **Unreal MCP** is on by default in 5.9.0, so it is a tool to use, not a feature to switch on.
 - **Headless** needs a GPU. "Runs headless" holds, "runs without a graphics card" does not.
 
-## Still open after pass 1
+## Still open
 
-- Which headless form keeps a landscape edit: `-ExecutePythonScript`, or the commandlet with rendering allowed. The first Unreal experiment.
-- Whether a north-up image needs `bFlipY`.
+- Which headless form keeps a landscape edit, and whether a north-up image needs a flip. Experiment x3 answers both.
+- Whether a script can set a PVE tree's height and seed, and what 50,000 swaying trees cost on 8 GB.
 - The real cost of about 1 million scatter instances on 8 GB.
+- Every Python name in the material, grass, water and PVE notes is inferred from its C++ name.
+- The terms pages of four data sources were not read ([[Third Party]]).
+- No open flight with video over natural US terrain was found, so the image and replay checks wait for real flights.
 - Epic's "8 km open world from survey data" guide would not load for an agent.
-- The spec's slice 2 questions (splat renderer, labels, lighting, registration, seams) were not researched.
+- The spec's slice 2 questions (splat renderer, labels, lighting, registration, seams) were not researched, beyond the Mesh Terrain seam idea.

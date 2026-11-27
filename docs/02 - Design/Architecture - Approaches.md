@@ -1,10 +1,10 @@
 ---
 updated: 2026-11-27
-status: most calls decided on 2026-11-27. the exact first site is open
+status: most calls decided on 2026-11-27. the exact first site is open. the long-term target moved to the Architecture note
 ---
 # Architecture: approaches and picks
 
-The shape, what research settled, and the calls with their state. Evidence is in `03 - Research` ([[Research Index]]). Nothing Unreal has been run yet, so the first lanes prove each recipe on a small fixture before anything is built on it.
+The first shape, what research settled, and the calls with their state. Evidence is in `03 - Research` ([[Research Index]]). The long-term target is [[Architecture]], the order of work is [[Roadmap]], and the proof is [[Validation]]. Each Unreal recipe is proven on a small fixture before anything is built on it.
 
 ## The shape
 
@@ -57,6 +57,14 @@ flowchart LR
 | Example flight data | Zurich Urban MAV sample for a real replay, the GoPro Karma sample for a first parser test | [[Flight Example Data]] |
 | Finding assets | The engine's Fab toolset has library search and install as MCP tools. It was registered in this project's editor | [[Landscape Look]] |
 | A starter ground material | The engine ships one: `PCG_LandscapeLarge` in the PCG Biome Sample plugin | same |
+| Ground masks | Rules on aerial imagery, canopy height and slope, with a 30 m vegetation map as the biome. No open 1 m model can ship | [[Land Cover Mapping]] |
+| Layer blending | Advanced weight blending is set per layer info, not in the material. 8 layers on shared samplers stay under the 16 sampler limit | [[Landscape Material Grass and Water]] |
+| Grass and water | Landscape grass types first, a water plane first. The Water plugin is experimental and edits the terrain unless told not to | same |
+| Wind | Only skinned instances sway. One call sets direction and speed for the level | [[PVE and Wind]] |
+| Mesh Terrain for gaps | Yes for an overhang, a cave or a scan seam, through small C++ wrappers. No for the base | [[Mesh Terrain Deep Dive]] |
+| Flight stack bridge | PX4 as its own process, an Unreal C++ plugin on its simulator interface. No AirSim fork lists 5.9 | [[PX4 with Unreal]] |
+| Terrain derivatives and lidar | numpy and WhiteboxTools. Lidar points can be read without PDAL | [[Terrain Tools]] |
+| Enterprise practice | A provenance record, hashes, source and license per layer, standard formats, a quality report with gates | [[Enterprise Prior Art and Standards]] |
 
 ## Landscape first
 
@@ -140,18 +148,7 @@ Before C++ returns: Visual Studio 2022 at 17.14 with the C++ game workload and t
 
 The owner's requirement ([[Decision Log]], D-004): an idea is built as a small MVP, verified, and then kept or dropped, without tearing the codebase apart.
 
-| Slot | It must produce | First module | Ideas to try later |
-|---|---|---|---|
-| elevation | `layers/height.tif` in metres on the site grid | `usgs_3dep` | `copernicus_glo30`, GLO-30 minus canopy, lidar terrain |
-| land cover | one weight mask per surface | `esa_worldcover` | masks from aerial imagery |
-| canopy | `layers/trees.tif` in metres | `meta_chm_v2` | canopy from lidar |
-| vectors | buildings, roads, water, hazards as GeoJSON | `overture` | OpenStreetMap through QuackOSM |
-| trees | a table of tree points with heights | local maxima | crown segmentation, density only |
-| flight log | a track table: time, latitude, longitude, altitude, orientation | `gopro_gpmf` (built) | `px4_ulog` next, since PX4 is the likely stack. Then `zurich_mav`, and `telemetry-parser` for GoPro, DJI and Betaflight |
-| terrain builder | a level with terrain | `landscape` | `mesh_terrain` |
-| buildings builder | meshes per tile | Geometry Script extrusion | PCG polygons, shape grammar |
-| roads builder | road surfaces | weight masks | draped ribbons, splines through C++ |
-| scatter builder | instances | PCG on landscape layers | PCG on textures, direct instancing |
+The slot table lives in [[Architecture]], under "Slots: what is meant to change".
 
 How it stays cheap to experiment:
 
@@ -193,27 +190,7 @@ Image comparison stays outside the editor, in the client.
 
 ## Repo layout
 
-```
-Site2Sim/                      repo root
-  CLAUDE.md
-  docs/                        the vault
-  pipeline/                    Python package and its tests
-    src/site2sim/              request, fetch, process, package, validate, report, cli
-      <slot>/                  one file per module, plus a one-line-per-module registry
-    tests/                     unit and golden-site tests
-  schemas/                     the site package schema, read by both sides
-  fixtures/                    small public test data that is allowed in git
-  data/                        downloaded example data, not in git
-  tools/
-    gate.py                    the gate: one PASS or FAIL line
-    ue-kit/                    the generic Unreal kit, including the VerifyKit plugin
-  ue/                          the Unreal project
-    Plugins/Site2SimBuild/     build steps, the Site2Sim toolset, material and PCG graph
-    Content/Sites/             generated levels, not in git
-  sites/                       site packages and caches, not in git
-```
-
-The `.uproject` reaches the kit's plugin through `AdditionalPluginDirectories`, so the kit stays one folder that can become its own repo.
+In [[Architecture]], under "Repo layout, long term". The `.uproject` reaches the kit's plugin through `AdditionalPluginDirectories`, so the kit stays one folder that can become its own repo.
 
 ## First lanes
 
@@ -227,7 +204,7 @@ The `.uproject` reaches the kit's plugin through `AdditionalPluginDirectories`, 
 | 0c | MCP: the client, three VerifyKit tools, a smoke check | yes | 0b |
 | 2 | Milestone 2: the level from the package, with L3 and L4 checks | yes | 0b, 1c |
 
-Lane 0a is done: the pipeline skeleton, the `uv` environment and the gate. Lanes 1a to 1d need no Unreal, so they can run on loop.
+Done: lane 0a (the pipeline skeleton, the `uv` environment and the gate), lane 1a (the frame maths) and lane 0b (the Unreal kit). Lanes 1b to 1d need no Unreal, so they can run on loop.
 
 ## Risks
 

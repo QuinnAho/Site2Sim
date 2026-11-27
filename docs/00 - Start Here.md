@@ -10,23 +10,25 @@ This vault is the project's memory. Every session reads this note and [[Board]] 
 | | |
 |---|---|
 | What | One command turns a real site into a georeferenced Unreal 5.9 level a drone can fly in SITL. Spec: [[Spec Site2Sim]] |
-| Phase | Setup is done on the Python side. Milestone 1 (data in hand) is next |
-| Done | Research pass 1: [[Research Index]]. The `uv` environment, the gate, and the flight log slot with its first reader |
+| Phase | Foundations: the gate, CI, the Unreal kit, the frame maths and the flight log slot are built. Stage 1, data in hand, is next: [[Roadmap]] |
+| Done | Two research passes: [[Research Index]]. The `uv` environment, the gate with CI, the Unreal kit, the frame maths, and the flight log slot with its first reader |
+| Design | The target: [[Architecture]]. The proof: [[Validation]]. Outside software: [[Third Party]] |
+| Latest report | [[2026-11-27 Night Loop]]: what to look at after the night on loop |
 | Example data | Two public flights in `data/` (not in git): `data/README.md` |
 | Direction | Landscape first: natural terrain before anything urban (D-007). Assets from Megascans through the Fab library (D-008) |
-| Waiting | The exact first site, and a go for the next lanes: [[Board]] |
+| Waiting | The exact first site, a Fab sign-in, and a go for the next lanes: [[Board]] |
 | Unreal project | Blueprint-only, committed as a baseline. C++ returns as a plugin when the sim slice needs it (D-009) |
 | Repo | Public. Push is allowed. Unreal project in `ue/`, vault in `docs/`, pipeline in `pipeline/` |
 | Engine | UE 5.9.0 (CL 60738873), launcher build |
-| Gate | `python tools/gate.py` |
+| Gate | `python tools/gate.py`. Unreal runs go through `python tools/ue-kit/uekit.py` |
 
 ## Map of the vault
 
 - **01 - Spec**: [[Spec Site2Sim]] and [[Research Site2Sim]]. The owner's two documents.
-- **02 - Design**: [[Architecture - Approaches]], the recommended shape and the open calls.
+- **02 - Design**: [[Architecture]] (the target), [[Roadmap]] (the order), [[Validation]] (the proof), [[Third Party]] (outside software), and [[Architecture - Approaches]] (the first calls and their state).
 - **03 - Research**: one recipe note per topic. Start at [[Research Index]].
 - **04 - Workflow**: [[How We Work]], the desk and loop modes, lanes and the gate.
-- **05 - Log**: [[Decision Log]], [[Devlog]].
+- **05 - Log**: [[Decision Log]], [[Devlog]], lane notes, and reports for the owner under `Reports`.
 - **06 - Tasks**: [[Board]].
 
 ## Rules for whoever writes here
