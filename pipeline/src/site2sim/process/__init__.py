@@ -12,7 +12,9 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from site2sim.fetch import RECORD_NAME, file_entry, file_sha256, sites_dir
-from site2sim.package import LAYERS_DIR, RAW_DIR, read_json, staged
+from site2sim.frames.height_encoding import HeightEncoding, encoding_for_relief
+from site2sim.package import BUILD_JSON, HEIGHT_PNG, LAYERS_DIR, RAW_DIR, read_json, staged, write_json
+from site2sim.package.unreal import build_json, write_png16
 from site2sim.process.site_grid import GridLayer, ProcessError, RasterRule, warp_to_site_grid, write_cog
 from site2sim.request import Request, request_hash
 
@@ -21,7 +23,7 @@ LAYERS = {
     "height": "site2sim.process.height",
 }
 
-__all__ = ["LAYERS", "ProcessError", "LayerOut", "run_process"]
+__all__ = ["LAYERS", "ProcessError", "LayerOut", "ProcessResult", "run_process"]
 
 
 @dataclass
@@ -85,11 +87,41 @@ def site_folder(req: Request, root: Path | None = None) -> Path:
     return (sites_dir() if root is None else Path(root)) / req.site_id
 
 
-def run_process(req: Request, root: Path | None = None) -> tuple[Path, list[LayerOut]]:
+@dataclass
+class EngineOut:
+    encoding: HeightEncoding
+    build: dict
+    png_sha256: str
+    build_sha256: str
+
+
+def make_engine_files(stage: Path, req: Request, height: LayerOut) -> EngineOut:
+    d = height.layer.data
+    enc = encoding_for_relief(float(d.min()), float(d.max()))
+    png = stage / HEIGHT_PNG
+    png.parent.mkdir(parents=True, exist_ok=True)
+    write_png16(png, enc.encode(d))
+    build = build_json(
+        req.site_id, request_hash(req), req.layout, req.pitch_m, enc,
+        HEIGHT_PNG, file_sha256(png), height.record.get("vertical_datum"),
+    )
+    write_json(stage / BUILD_JSON, build)
+    return EngineOut(enc, build, file_sha256(png), file_sha256(stage / BUILD_JSON))
+
+
+@dataclass
+class ProcessResult:
+    site: Path
+    layers: list[LayerOut]
+    engine: EngineOut
+
+
+def run_process(req: Request, root: Path | None = None) -> ProcessResult:
     """build the package for req from its raw/ folder. all or nothing."""
     site = site_folder(req, root)
     if not (site / RAW_DIR).is_dir():
         raise ProcessError(f"{site} has no {RAW_DIR}/ folder, run fetch first")
     with staged(site) as stage:
         layers = [make_layer(site, stage, req, lid) for lid in LAYERS]
-    return site, layers
+        engine = make_engine_files(stage, req, layers[0])
+    return ProcessResult(site, layers, engine)

@@ -1,0 +1,105 @@
+"""the engine's files: unreal/height.png and unreal/build.json, everything the engine step reads.
+
+build.json leaves the engine nothing to work out: it gets the layout, the scales, where the
+landscape actor goes, how to read the image, and which way is north. the builders are pure,
+the png read and write are pillow glue.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+from site2sim.frames.engine_coords import site_to_engine
+from site2sim.frames.grid_transform import vertex_xy
+from site2sim.frames.height_encoding import CM_PER_M, MID, STEPS_PER_SCALE, HeightEncoding
+from site2sim.frames.landscape_layout import Layout
+
+BUILD_SCHEMA_VERSION = "0.1.0"
+PNG_BIT_DEPTH = 16
+
+
+def layout_dict(layout: Layout) -> dict:
+    return {
+        "components": layout.components,
+        "sections": layout.sections,
+        "quads_per_section": layout.quads_per_section,
+        "vertices": layout.vertices,
+    }
+
+
+def landscape_location_cm(layout: Layout, pitch_m: float, enc: HeightEncoding) -> dict:
+    """the actor sits on vertex (0, 0), the north-west corner, at the height that encodes to 32768."""
+    east, north = vertex_xy(layout.vertices, pitch_m, 0, 0)
+    x, y, z = site_to_engine(east, north, enc.z0_m)
+    return {"x": float(x), "y": float(y), "z": float(z)}
+
+
+def encoding_dict(enc: HeightEncoding) -> dict:
+    lo, hi = enc.range_m
+    return {
+        "z0_m": enc.z0_m,
+        "scale_z": enc.scale_z,
+        "mid_value": MID,
+        "steps_per_scale": STEPS_PER_SCALE,
+        "step_cm": enc.step_cm,
+        "min_m": lo,
+        "max_m": hi,
+        "formula": "height_m = z0_m + (value - mid_value) * scale_z / steps_per_scale / 100",
+    }
+
+
+def build_json(
+    site_id: str, request_sha256: str, layout: Layout, pitch_m: float, enc: HeightEncoding,
+    png_file: str, png_sha256: str, vertical_datum: str | None,
+) -> dict:
+    xy_cm = pitch_m * CM_PER_M
+    return {
+        "schema_version": BUILD_SCHEMA_VERSION,
+        "site_id": site_id,
+        "request_sha256": request_sha256,
+        "engine_axes": "X east, Y south, Z up, centimetres",
+        "landscape": layout_dict(layout),
+        "scale_cm": {"x": xy_cm, "y": xy_cm, "z": float(enc.scale_z)},
+        "location_cm": landscape_location_cm(layout, pitch_m, enc),
+        "rotation_deg": {"pitch": 0.0, "yaw": 0.0, "roll": 0.0},
+        "heightmap": {
+            "file": png_file,
+            "sha256": png_sha256,
+            "width": layout.vertices,
+            "height": layout.vertices,
+            "bit_depth": PNG_BIT_DEPTH,
+            # proven on the x3 fixture: row 0 imports as the north edge, so no flip
+            "row0": "north",
+            "col0": "west",
+            "flip_x": False,
+            "flip_y": False,
+        },
+        "height_encoding": encoding_dict(enc),
+        "vertical_datum": vertical_datum,
+    }
+
+
+def encoding_from_dict(d: dict) -> HeightEncoding:
+    return HeightEncoding(d["z0_m"], d["scale_z"])
+
+
+def write_png16(path: Path, values: np.ndarray) -> None:
+    if values.dtype != np.uint16 or values.ndim != 2:
+        raise ValueError("a height image is a 2d uint16 array")
+    # pillow writes the png's 16-bit samples big endian itself, whatever the machine is
+    Image.fromarray(values).save(path, format="PNG")
+
+
+def read_png16(path: Path) -> np.ndarray:
+    with Image.open(path) as im:
+        if im.format != "PNG" or im.mode not in ("I;16", "I;16B", "I"):
+            raise ValueError(f"{Path(path).name} is {im.format} {im.mode}, not a 16-bit grey png")
+        a = np.asarray(im)
+    if a.dtype != np.uint16:
+        if a.min() < 0 or a.max() > 65535:
+            raise ValueError("height image values are outside 16 bits")
+        a = a.astype(np.uint16)
+    return a

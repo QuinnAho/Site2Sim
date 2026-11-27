@@ -48,18 +48,23 @@ def cmd_process(a) -> int:
         return 2
     t0 = time.perf_counter()
     try:
-        site, layers = run_process(req)
+        res = run_process(req)
     except ProcessError as e:
         print(f"FAIL process: {e}")
         return 1
     seconds = time.perf_counter() - t0
-    for lay in layers:
+    for lay in res.layers:
         d = lay.layer.data
         print(
             f"ok   layer {lay.rule.layer}: {d.shape[1]} x {d.shape[0]}, {float(d.min()):.2f} .. "
             f"{float(d.max()):.2f} {lay.rule.units}, sha256 {lay.sha256[:12]}, data {lay.data_sha256[:12]}"
         )
-    print(f"ok   process: {req.site_id}, {seconds:.1f} s -> {site}")
+    enc = res.engine.encoding
+    print(
+        f"ok   unreal: z scale {enc.scale_z:g}, step {enc.step_cm * 10:.3f} mm, z0 {enc.z0_m:.3f} m, "
+        f"height.png {res.engine.png_sha256[:12]}, build.json {res.engine.build_sha256[:12]}"
+    )
+    print(f"ok   process: {req.site_id}, {seconds:.1f} s -> {res.site}")
     return 0
 
 

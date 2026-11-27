@@ -48,7 +48,8 @@ def test_warp_of_a_plane_is_the_plane(tmp_path):
 def test_process_writes_a_cog_height_layer(tmp_path):
     req = small_request()
     write_raw(tmp_path, req)
-    site, layers = run_process(req, root=tmp_path)
+    res = run_process(req, root=tmp_path)
+    site, layers = res.site, res.layers
     p = site / "layers" / "height.tif"
     with rasterio.open(p) as ds:
         print(ds.profile, ds.tags(ns="IMAGE_STRUCTURE"))
@@ -92,7 +93,7 @@ def test_raw_from_another_request_fails(tmp_path):
 def test_a_failed_rerun_keeps_the_old_package(tmp_path):
     req = small_request()
     write_raw(tmp_path, req)
-    site, layers = run_process(req, root=tmp_path)
+    site = run_process(req, root=tmp_path).site
     before = (site / "layers" / "height.tif").read_bytes()
     # break the raw file so the second run fails on its hash
     (site / "raw" / "elevation" / "elevation.tif").write_bytes(b"not a tif")
