@@ -22,9 +22,12 @@ def test_example_request_reads():
     assert req.site_half_m == 1008.0
     assert req.fetch_half_m == 1258.0
     assert req.modules == {
+        "biome": "landfire_evt",
         "canopy": "meta_chm_v2",
         "elevation": "usgs_3dep",
+        "forest_type": "usfs_bigmap",
         "hydrography": "usgs_3dhp",
+        "imagery": "naip_usgs",
         "vectors": "overture",
     }
 

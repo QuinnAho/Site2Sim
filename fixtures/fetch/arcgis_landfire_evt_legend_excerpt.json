@@ -1,0 +1,52 @@
+{
+ "layers": [
+  {
+   "layerId": 0,
+   "legendType": "Unique Values",
+   "legend": [
+    {
+     "label": "Fill-NoData",
+     "values": [
+      "Fill-NoData"
+     ]
+    },
+    {
+     "label": "Open Water",
+     "values": [
+      "Open Water"
+     ]
+    },
+    {
+     "label": "Developed-Roads",
+     "values": [
+      "Developed-Roads"
+     ]
+    },
+    {
+     "label": "Northeastern Interior Dry-Mesic Oak Forest",
+     "values": [
+      "Northeastern Interior Dry-Mesic Oak Forest"
+     ]
+    },
+    {
+     "label": "Allegheny-Cumberland Dry Oak Forest and Woodland",
+     "values": [
+      "Allegheny-Cumberland Dry Oak Forest and Woodland"
+     ]
+    },
+    {
+     "label": "South-Central Interior Mesophytic Forest",
+     "values": [
+      "South-Central Interior Mesophytic Forest"
+     ]
+    },
+    {
+     "label": "Eastern Cool Temperate Urban Deciduous Forest",
+     "values": [
+      "Eastern Cool Temperate Urban Deciduous Forest"
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -56,3 +56,18 @@ OVERTURE_MAX_BYTES = 300 * 1024 * 1024
 PARQUET_COMPRESSION = "zstd"
 # the pinned overture release. the schema breaks on 2026-12-16 and files are kept about 60 days
 OVERTURE_RELEASE = "2026-11-18.0"
+
+# image service exports (arcgis imageserver). the server resamples whatever it is asked for, so every
+# export asks for the source's own grid with nearest neighbour, and the stitch checks what came back
+EXPORT_INTERPOLATION = "RSP_NearestNeighbor"
+# never ask for more than this many pixels along one side, even if the service allows more.
+# the naip service states 4000 but answered 500 at 2843 and worked at 2700, so stay well under
+EXPORT_CHUNK_CAP_PX = 2500
+# a grid read from a service is rounded to this many decimals, so 0.29999999999999938 is 0.3
+GRID_DECIMALS = 6
+# the returned image may start this far (in pixels) from where it was asked and still count as aligned
+EXPORT_ALIGN_TOL_PX = 1e-3
+# the catalog query of an image service lists at most this many items before we call the site too big
+CATALOG_MAX_ITEMS = 20
+# forest type group value that the service does not name (it states codes 100 to 999 only)
+BIGMAP_UNNAMED_CODES = (0,)

@@ -24,9 +24,12 @@ if TYPE_CHECKING:
 
 # slot -> module name -> python module (imported on demand)
 MODULES = {
+    "biome": {"landfire_evt": "site2sim.fetch.landfire_evt"},
     "canopy": {"meta_chm_v2": "site2sim.fetch.meta_chm_v2"},
     "elevation": {"usgs_3dep": "site2sim.fetch.usgs_3dep"},
+    "forest_type": {"usfs_bigmap": "site2sim.fetch.usfs_bigmap"},
     "hydrography": {"usgs_3dhp": "site2sim.fetch.usgs_3dhp"},
+    "imagery": {"naip_usgs": "site2sim.fetch.naip_usgs"},
     "vectors": {"overture": "site2sim.fetch.overture"},
 }
 
