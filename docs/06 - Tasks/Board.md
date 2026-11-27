@@ -9,6 +9,7 @@ Phase: stage 1, data in hand, on the first site: Hocking Hills, Ohio (D-016). Ge
 
 ## Waiting on the owner
 
+1. **The closer layer: six picks** in [[Closer Layer - Approaches]]. What it should give first, a scan's own texture, the capture tool (an install), where to prove it, when, and whether the owner can fly a site. Nothing is built before the pick (D-022).
 1. **The Unreal slot.** A builder is using it for lane 2a. While the owner's editor is open the slot is taken, so say before opening it. An editor window that opens by itself is a builder's.
 3. **A tiling forest floor surface.** The library has 24 materials. Pick one, or add one to the library.
 2. **Experiment x4, PVE trees and wind: go or later.** PVE is the owner's pick for trees (D-016). The experiment turns on two experimental plugins, on its own branch.
@@ -28,7 +29,6 @@ Standing unless the owner objects: "the owner" as the public wording, and the ki
 | Lane | What | Unreal | Note |
 |---|---|---|---|
 | 2a | The real terrain in a level, with its seven paint layers, built from the package by one command and read back by a second process. It stays on its branch until the owner has seen the frames | yes | [[2a terrain level]] |
-| research | The closer layer: patches rebuilt from low drone and car imagery and joined to the base world. What exists, what works, licenses, and the smallest experiment. Then an approaches note for the owner's pick (D-022) | no | [[Research Index]] |
 
 ## Next, not started
 
