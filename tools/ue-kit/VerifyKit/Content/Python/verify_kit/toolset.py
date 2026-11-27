@@ -46,7 +46,9 @@ def _box(actor):
 def _landscape(les, ls):
     res = les.get_landscape_resolution(ls)
     comps = les.get_landscape_component_count(ls)
-    box = _box(ls)
+    # a partitioned landscape keeps its components on streaming proxies, so its own actor bounds are empty
+    b = ls.get_loaded_bounds()
+    box = ((b.min.x, b.min.y, b.min.z), (b.max.x, b.max.y, b.max.z)) if b.is_valid else None
     return {"name": ls.get_name(), "label": ls.get_actor_label(),
             "resolution": [res.x, res.y], "components": [comps.x, comps.y],
             "edit_layers": [str(n) for n in les.get_edit_layer_names(ls)],
@@ -165,7 +167,7 @@ class VerifyKit(unreal.ToolsetDefinition):
             raise RuntimeError("Capture answered with no image data")
         png = base64.b64decode(image[1])
         os.makedirs(out_dir, exist_ok=True)
-        path = os.path.join(out_dir, f"{rules.safe_name(name)}.png")
+        path = os.path.normpath(os.path.join(out_dir, f"{rules.safe_name(name)}.png"))
         with open(path, "wb") as f:
             f.write(png)
         rv = answer.get("returnValue") if isinstance(answer, dict) else None

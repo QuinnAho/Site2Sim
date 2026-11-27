@@ -73,6 +73,24 @@ def answers(mod, url, timeout):
         return False
 
 
+def wait_ready(mod, url, mcp_cfg, clock, sleep):
+    """wait until the server runs tools, not just answers. returns the seconds waited.
+
+    a fresh editor answers initialize while it still compiles shaders, and refuses every
+    tool with its slow task message until that ends.
+    """
+    t0 = clock()
+    while True:
+        try:
+            with Session(mod, url, mcp_cfg["timeout_sec"]) as s:
+                read_reply(s.call("list_toolsets", {}))
+            return clock() - t0
+        except McpFail as e:
+            if mcp_cfg["busy_marker"] not in str(e) or clock() - t0 >= mcp_cfg["ready_wait_sec"]:
+                raise
+        sleep(mcp_cfg["ready_retry_sec"])
+
+
 def read_reply(res):
     """split a tools/call result into text, parsed JSON and decoded images; fail on error or empty."""
     if not isinstance(res, dict):

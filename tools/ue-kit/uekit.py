@@ -287,7 +287,14 @@ def do_editor(args, cfg, engine):
         kill_tree(proc.pid)
         pidfile.unlink(missing_ok=True)
         raise Refuse(f"editor MCP port {port} did not answer within {wait}s, editor killed")
-    return f"editor pid {proc.pid} on MCP port {port}"
+    try:
+        busy = kitmcp.wait_ready(kitmcp.load_client_module(engine), kitmcp.url_for(port, cfg), cfg["mcp"],
+                                 time.monotonic, time.sleep)
+    except kitmcp.McpFail as e:
+        kill_tree(proc.pid)
+        pidfile.unlink(missing_ok=True)
+        raise Refuse(f"editor MCP port {port} answers but runs no tools: {e}, editor killed") from None
+    return f"editor pid {proc.pid} on MCP port {port}, tools ready after {busy:.0f}s busy"
 
 
 def add_mcp_parser(sub):

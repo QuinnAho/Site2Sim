@@ -28,6 +28,17 @@ def subsystem_names():
     return sorted(n for n in dir(unreal.LandscapeEditorSubsystem) if n not in base and not n.startswith("_"))
 
 
+def add_sun(rot):
+    """one movable directional light, so a Lit frame shows the ground without a lighting build."""
+    actors = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
+    sun = actors.spawn_actor_from_class(unreal.DirectionalLight, unreal.Vector(0, 0, 0),
+                                        unreal.Rotator(roll=rot["roll"], pitch=rot["pitch"], yaw=rot["yaw"]))
+    if sun is None:
+        raise RuntimeError("could not spawn the sun")
+    sun.root_component.set_mobility(unreal.ComponentMobility.MOVABLE)
+    return sun.get_name()
+
+
 def build(fx, level, sec, out):
     t = Timer(sec)
     les = unreal.get_editor_subsystem(unreal.LandscapeEditorSubsystem)
@@ -60,6 +71,8 @@ def build(fx, level, sec, out):
     for name, png in fx["layers"].items():
         t(f"import_weightmap_from_file:{name}", les.import_weightmap_from_file, landscape, EDIT_LAYER, name,
           os.path.join(fx["dir"], png), False, False)
+    if fx.get("sun"):
+        out["sun"] = add_sun(fx["sun"])
     out["save_current_level"] = t("save_current_level", lvl.save_current_level)
     for name, info in infos.items():
         out[f"save_layer_info:{name}"] = t(f"save_layer_info:{name}",

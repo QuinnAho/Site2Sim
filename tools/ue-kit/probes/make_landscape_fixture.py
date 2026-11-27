@@ -37,6 +37,8 @@ HEIGHT_TOL_CM = 5.0
 POSE = {"name": "south_overview", "location": {"x": 0.0, "y": 15000.0, "z": 20000.0},
         "rotation": {"pitch": -35.0, "yaw": -90.0, "roll": 0.0}, "fov": 60.0,
         "mode": "Unlit", "width": 640, "height": 360}
+# a new level has no light, so a Lit frame of it is black. low and from the south east to show the relief
+SUN = {"pitch": -35.0, "yaw": 135.0, "roll": 0.0}
 
 
 def height_at_m(east, north, n, pitch_m):
@@ -104,7 +106,7 @@ def main():
                "quads_per_section": LAYOUT.quads_per_section, "pitch_m": PITCH_M,
                "scale_z": enc.scale_z, "z0_m": enc.z0_m, "step_cm": enc.step_cm,
                "height_png": "height.png", "layers": {name: f"{name}.png" for name in LAYERS},
-               "row0": "north", "named": named}
+               "row0": "north", "named": named, "sun": SUN}
     (out / "fixture.json").write_text(json.dumps(fixture, indent=2), encoding="utf-8")
     level = sys.argv[2] if len(sys.argv) > 2 else DEFAULT_LEVEL
     scn = scenario(named, n, PITCH_M, level)

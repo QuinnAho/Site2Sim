@@ -105,6 +105,51 @@ def test_epic_client_against_the_fake_server(monkeypatch, tmp_path, server, caps
     assert code == 0 and "call TS.good ok, 1 text, 1 image parts" in line
 
 
+# readiness: a fresh editor answers but refuses tools while a slow task runs
+
+BUSY = "Not run: the Unreal Editor is running a slow task, which blocks editor tools."
+READY_CFG = {"timeout_sec": 5, "busy_marker": "running a slow task", "ready_wait_sec": 2,
+             "ready_retry_sec": 0.01}
+
+
+def busy_server(busy_calls):
+    """a fake editor that refuses the first busy_calls tool calls with the slow task message."""
+    seen = []
+
+    def answer(name, args):
+        seen.append(name)
+        if len(seen) <= busy_calls:
+            return {"content": [{"type": "text", "text": BUSY}], "isError": True}
+        return mcp_answer(name, args)
+    srv, port = fakes.serve(answer)
+    return srv, f"http://127.0.0.1:{port}/mcp", seen
+
+
+def test_wait_ready_retries_while_busy():
+    srv, url, seen = busy_server(3)
+    waited = kitmcp.wait_ready(fakes.StandInModule, url, READY_CFG, time.monotonic, time.sleep)
+    srv.shutdown()
+    print("calls", seen, "waited", waited)
+    assert seen == ["list_toolsets"] * 4 and waited < 2
+
+
+def test_wait_ready_gives_up_on_a_busy_editor():
+    srv, url, seen = busy_server(10_000)
+    with pytest.raises(kitmcp.McpFail, match="running a slow task") as e:
+        kitmcp.wait_ready(fakes.StandInModule, url, READY_CFG, time.monotonic, time.sleep)
+    srv.shutdown()
+    print("calls", len(seen), "reason", e.value)
+    assert len(seen) > 1
+
+
+def test_wait_ready_does_not_retry_other_errors(dead_port):
+    sleeps = []
+    with pytest.raises(kitmcp.McpFail, match="no MCP server"):
+        kitmcp.wait_ready(fakes.StandInModule, f"http://127.0.0.1:{dead_port}/mcp", READY_CFG,
+                          time.monotonic, sleeps.append)
+    assert sleeps == []  # failed on the first try, no retry
+
+
 # smoke
 
 SCENARIO = {"level": "/Game/Probe/flat", "height_tol_cm": 5.0, "landscape_resolution": 127,
