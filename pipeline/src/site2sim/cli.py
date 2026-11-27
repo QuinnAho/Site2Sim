@@ -55,10 +55,16 @@ def cmd_process(a) -> int:
     seconds = time.perf_counter() - t0
     for lay in res.layers:
         d = lay.layer.data
+        bands = f" x {d.shape[0]} bands" if d.ndim == 3 else ""
         print(
-            f"ok   layer {lay.rule.layer}: {d.shape[1]} x {d.shape[0]}, {float(d.min()):.2f} .. "
-            f"{float(d.max()):.2f} {lay.rule.units}, sha256 {lay.sha256[:12]}, data {lay.data_sha256[:12]}"
+            f"ok   layer {lay.rule.layer}: {d.shape[-1]} x {d.shape[-2]}{bands} {d.dtype}, "
+            f"{float(d.min()):.2f} .. "
+            f"{float(d.max()):.2f}, mean {float(d.mean(dtype='float64')):.2f} {lay.rule.units}, "
+            f"sha256 {lay.sha256[:12]}, data {lay.data_sha256[:12]}"
         )
+    for v in res.vectors:
+        kept, raw = v.vf.features_kept, v.vf.features_raw
+        print(f"ok   vectors {v.vf.id}: {kept} of {raw} features inside the square, sha256 {v.sha256[:12]}")
     enc = res.engine.encoding
     print(
         f"ok   unreal: z scale {enc.scale_z:g}, step {enc.step_cm * 10:.3f} mm, z0 {enc.z0_m:.3f} m, "

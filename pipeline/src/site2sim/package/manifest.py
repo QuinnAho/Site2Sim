@@ -10,11 +10,12 @@ import hashlib
 import platform
 from importlib import metadata
 
+import numpy as np
 import pyproj
 import rasterio
 
 from site2sim.fetch import REPO_ROOT
-from site2sim.package import BUILD_JSON, HEIGHT_PNG, REPORT, SCHEMA_VERSION
+from site2sim.package import ATTRIBUTION, BUILD_JSON, HEIGHT_PNG, REPORT, SCHEMA_VERSION
 from site2sim.package.unreal import layout_dict
 from site2sim.request import Request, request_hash
 
@@ -26,7 +27,7 @@ CROSS_MACHINE = (
     "another machine may differ in the last bits of a resampled float, so the golden test compares "
     "float layers within 1 mm and the height image within 1 step"
 )
-PACKAGES = ("site2sim", "rasterio", "pyproj", "numpy", "pillow", "jsonschema")
+PACKAGES = ("site2sim", "rasterio", "pyproj", "numpy", "pillow", "jsonschema", "shapely", "pyarrow")
 LOCK = REPO_ROOT / "pipeline" / "uv.lock"
 
 
@@ -63,59 +64,112 @@ def frame_block(req: Request, grid, vertical_datum: str | None) -> dict:
     }
 
 
-def layer_entry(lay) -> dict:
-    rec = lay.record
-    d = lay.layer.data
+def layer_stats(data: np.ndarray, bands: tuple[str, ...]) -> dict:
+    """min, max and mean, and the same per band when the layer has named bands. float64 sums, so the
+    mean does not drift with the cell count."""
+    def one(a):
+        return {"min": float(a.min()), "max": float(a.max()), "mean": float(a.mean(dtype=np.float64))}
+    out = one(data)
+    if bands:
+        out["bands"] = [{"name": n, **one(data[i])} for i, n in enumerate(bands)]
+    return out
+
+
+def raw_block(rec: dict, file: str, record: str) -> dict:
     return {
-        "id": lay.rule.layer,
+        "slot": rec["slot"],
+        "module": rec["module"],
+        "module_version": rec["module_version"],
+        "file": file,
+        "record": record,
+    }
+
+
+def layer_entry(lay) -> dict:
+    rule = lay.rule
+    e = {
+        "id": rule.layer,
         "file": lay.file,
         "sha256": lay.sha256,
         "data_sha256": lay.data_sha256,
         "module": lay.module,
         "module_version": lay.module_version,
-        "dtype": lay.rule.dtype,
-        "units": lay.rule.units,
-        "resampling": lay.rule.resampling,
+        "dtype": rule.dtype,
+        "units": rule.units,
+        "resampling": rule.resampling,
         "empty_cells": lay.layer.empty_cells,
-        "stats": {"min": float(d.min()), "max": float(d.max())},
+        "stats": layer_stats(lay.layer.data, rule.bands),
         "datum_operation": lay.layer.datum_operation,
-        "raw": {
-            "slot": rec["slot"],
-            "module": rec["module"],
-            "module_version": rec["module_version"],
-            "file": lay.raw_file,
-            "record": lay.record_file,
-        },
+        "raw": raw_block(lay.record, lay.raw_file, lay.record_file),
         # copied from the raw record as it is, so the credit line is the source's own words
-        "source": dict(rec["source"]),
+        "source": dict(lay.record["source"]),
+    }
+    if rule.bands:
+        e["bands"] = list(rule.bands)
+    if lay.classes_file:
+        e["classes"] = {"file": lay.classes_file, "sha256": lay.classes_sha256}
+    if lay.derived_from:
+        e["derived_from"] = list(lay.derived_from)
+        e["method"] = rule.method
+    return e
+
+
+def vector_entry(v) -> dict:
+    return {
+        "id": v.vf.id,
+        "file": v.file,
+        "sha256": v.sha256,
+        "module": v.module,
+        "module_version": v.module_version,
+        "format": "geoparquet",
+        "geometry_types": v.vf.geometry_types,
+        "features": {"raw": v.vf.features_raw, "kept": v.vf.features_kept},
+        "bounds": v.vf.bounds,
+        "clip": "the site square, the landscape's outer vertices",
+        "datum_operation": v.datum_operation,
+        "raw": raw_block(v.record, v.raw_file, v.record_file),
+        "source": dict(v.record["source"]),
     }
 
 
-def provenance_block(layers, engine, tools: dict) -> dict:
-    inputs = []
+def output_files(layers, vectors, engine, attribution_sha: str) -> list[dict]:
+    outs = []
     for lay in layers:
-        href = lay.record["source"]["address"]
-        inputs.append({"file": lay.raw_file, "sha256": lay.raw_sha256, "href": href})
-        inputs.append({"file": lay.record_file, "sha256": lay.record_sha256, "href": []})
-    outputs = [{"file": lay.file, "sha256": lay.sha256} for lay in layers]
-    outputs += [
+        outs.append({"file": lay.file, "sha256": lay.sha256})
+        if lay.classes_file:
+            outs.append({"file": lay.classes_file, "sha256": lay.classes_sha256})
+    outs += [{"file": v.file, "sha256": v.sha256} for v in vectors]
+    outs += [
         {"file": HEIGHT_PNG, "sha256": engine.png_sha256},
         {"file": BUILD_JSON, "sha256": engine.build_sha256},
+        {"file": ATTRIBUTION, "sha256": attribution_sha},
     ]
+    return outs
+
+
+def provenance_block(layers, vectors, engine, tools: dict, attribution_sha: str) -> dict:
+    inputs: dict[str, dict] = {}
+    for item in [*[lay for lay in layers if not lay.derived_from], *vectors]:
+        href = item.record["source"]["address"]
+        inputs.setdefault(item.raw_file, {"file": item.raw_file, "sha256": item.raw_sha256, "href": href})
+        for f, sha in getattr(item, "raw_extra", []):
+            inputs.setdefault(f, {"file": f, "sha256": sha, "href": href})
+        rec = {"file": item.record_file, "sha256": item.record_sha256, "href": []}
+        inputs.setdefault(item.record_file, rec)
     return {
-        "inputs": inputs,
+        "inputs": list(inputs.values()),
         "parameters": {
             "resampling": {lay.rule.layer: lay.rule.resampling for lay in layers},
             "height_encoding": {"z0_m": engine.encoding.z0_m, "scale_z": engine.encoding.scale_z},
         },
         "tools": tools,
-        "outputs": outputs,
+        "outputs": output_files(layers, vectors, engine, attribution_sha),
     }
 
 
-def manifest(req: Request, layers, engine, tools: dict) -> dict:
+def manifest(req: Request, layers, vectors, engine, tools: dict, attribution_sha: str) -> dict:
     height = layers[0]
-    outs = [lay.file for lay in layers] + [HEIGHT_PNG, BUILD_JSON]
+    outs = [o["file"] for o in output_files(layers, vectors, engine, attribution_sha)]
     return {
         "schema_version": SCHEMA_VERSION,
         "site_id": req.site_id,
@@ -123,8 +177,10 @@ def manifest(req: Request, layers, engine, tools: dict) -> dict:
         "request": req.to_dict(),
         "frame": frame_block(req, height.layer.grid, height.record.get("vertical_datum")),
         "layers": [layer_entry(lay) for lay in layers],
+        "vectors": [vector_entry(v) for v in vectors],
+        "attribution": {"file": ATTRIBUTION, "sha256": attribution_sha},
         "classes": [],
-        "provenance": provenance_block(layers, engine, tools),
+        "provenance": provenance_block(layers, vectors, engine, tools, attribution_sha),
         "determinism": {
             "scope": "a rerun with the same request and raw data on the same machine",
             "bit_identical": [*outs, "site.json"],

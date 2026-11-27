@@ -1,7 +1,7 @@
 {
-  "schema_version": "0.1.0",
+  "schema_version": "0.2.0",
   "site_id": "hocking_hills_gorge",
-  "request_sha256": "168bfaa07d78e822a6b55dee0ab035785432f4826783d51c20310b9b09b97577",
+  "request_sha256": "dad334586bec1797d8a8e3ea85e9880f46967b29b35d04d855578774214015c3",
   "request": {
     "site_id": "hocking_hills_gorge",
     "centre": {
@@ -13,7 +13,12 @@
     "seed": 1,
     "fetch_margin_m": 16.0,
     "modules": {
-      "elevation": "usgs_3dep"
+      "biome": "landfire_evt",
+      "canopy": "meta_chm_v2",
+      "elevation": "usgs_3dep",
+      "forest_type": "usfs_bigmap",
+      "hydrography": "usgs_3dhp",
+      "imagery": "naip_usgs"
     }
   },
   "frame": {
@@ -61,7 +66,8 @@
       "empty_cells": 0,
       "stats": {
         "min": 221.8715057373047,
-        "max": 296.8948059082031
+        "max": 296.8948059082031,
+        "mean": 267.58276301815664
       },
       "datum_operation": {
         "from_crs": "EPSG:26917",
@@ -124,8 +130,558 @@
         "credit": "U.S. Geological Survey, 3D Elevation Program (3DEP) 1 m DEM",
         "accuracy": "not stated in the tile metadata, which points to the original project metadata and reports"
       }
+    },
+    {
+      "id": "canopy",
+      "file": "layers/canopy.tif",
+      "sha256": "fc102e8b1e3dcea42e3b4dd1960bdf281e1180e8c978c5f8a3ead632e6f5eb1a",
+      "data_sha256": "fc9a3569920f33709e816da7ddb87357b1b699aa940f144aa3ffd6d89e3cdd61",
+      "module": "canopy",
+      "module_version": 1,
+      "dtype": "float32",
+      "units": "metre",
+      "resampling": "bilinear",
+      "empty_cells": 0,
+      "stats": {
+        "min": 2.0485947132110596,
+        "max": 27.76131820678711,
+        "mean": 20.056095608657376
+      },
+      "datum_operation": {
+        "from_crs": "EPSG:3857",
+        "description": "Inverse of Popular Visualisation Pseudo-Mercator + axis order change (2D) + unknown",
+        "accuracy_m": 0.0,
+        "steps": [
+          {
+            "name": "Inverse of Popular Visualisation Pseudo-Mercator",
+            "accuracy_m": -1.0
+          },
+          {
+            "name": "axis order change (2D)",
+            "accuracy_m": -1.0
+          },
+          {
+            "name": "unknown",
+            "accuracy_m": -1.0
+          }
+        ],
+        "pipeline": "+proj=pipeline +step +inv +proj=webmerc +lat_0=0 +lon_0=0 +x_0=0 +y_0=0 +ellps=WGS84 +step +proj=tmerc +lat_0=39.42392 +lon_0=-82.54772 +k=1 +x_0=0 +y_0=0 +ellps=WGS84",
+        "better_but_unavailable": [],
+        "proj_network": false,
+        "proj_version": "9.8.1"
+      },
+      "raw": {
+        "slot": "canopy",
+        "module": "meta_chm_v2",
+        "module_version": 1,
+        "file": "raw/canopy/canopy.tif",
+        "record": "raw/canopy/fetch.json"
+      },
+      "source": {
+        "name": "Meta and WRI Canopy Height Maps v2 (CHMv2)",
+        "address": [
+          "https://dataforgood-fb-data.s3.amazonaws.com/forests/v2/global/dinov3_global_chm_v2_ml3/chm/0320010303.tif"
+        ],
+        "release": "2026, per-pixel imagery dates are in the metadata geojson of each tile",
+        "license": "CC BY 4.0",
+        "license_url": "https://creativecommons.org/licenses/by/4.0/",
+        "credit": "Meta and World Resources Institute (WRI) - 2026. Version 2 High Resolution Canopy Height Maps (CHMv2). Source imagery for CHM (c) 2016 Vantor. Licensed CC BY 4.0, changes: window cut, nothing else",
+        "accuracy": "not stated on the registry page, the paper says it underestimates the upper tail of canopy height"
+      }
+    },
+    {
+      "id": "imagery",
+      "file": "layers/imagery.tif",
+      "sha256": "05e1d597b22f3eb5850bfdf7dd83b9a07e5338d61ae79e0a153bc79ee99ca19d",
+      "data_sha256": "3344c46d46025cc7948b1172203e688ce31a0845ffb98a1168b7a3fddc785c4e",
+      "module": "imagery",
+      "module_version": 1,
+      "dtype": "uint8",
+      "units": "digital number",
+      "resampling": "average",
+      "empty_cells": 0,
+      "stats": {
+        "min": 52.0,
+        "max": 222.0,
+        "mean": 122.02362204724409,
+        "bands": [
+          {
+            "name": "red",
+            "min": 52.0,
+            "max": 150.0,
+            "mean": 87.19616839233679
+          },
+          {
+            "name": "green",
+            "min": 75.0,
+            "max": 150.0,
+            "mean": 109.09399218798437
+          },
+          {
+            "name": "blue",
+            "min": 87.0,
+            "max": 144.0,
+            "mean": 105.83619567239134
+          },
+          {
+            "name": "nir",
+            "min": 126.0,
+            "max": 222.0,
+            "mean": 185.96813193626386
+          }
+        ]
+      },
+      "datum_operation": {
+        "from_crs": "EPSG:26917",
+        "description": "Inverse of UTM zone 17N + NAD83 to WGS 84 (1) + axis order change (2D) + unknown",
+        "accuracy_m": 4.0,
+        "steps": [
+          {
+            "name": "Inverse of UTM zone 17N",
+            "accuracy_m": -1.0
+          },
+          {
+            "name": "NAD83 to WGS 84 (1)",
+            "accuracy_m": 4.0
+          },
+          {
+            "name": "axis order change (2D)",
+            "accuracy_m": -1.0
+          },
+          {
+            "name": "unknown",
+            "accuracy_m": -1.0
+          }
+        ],
+        "pipeline": "+proj=pipeline +step +inv +proj=utm +zone=17 +ellps=GRS80 +step +proj=tmerc +lat_0=39.42392 +lon_0=-82.54772 +k=1 +x_0=0 +y_0=0 +ellps=WGS84",
+        "better_but_unavailable": [
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (18) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (6) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (55) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (40) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (56) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (17) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (51) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (49) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (26) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (31) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (57) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (22) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (37) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (24) + axis order change (2D) + unknown"
+        ],
+        "proj_network": false,
+        "proj_version": "9.8.1"
+      },
+      "raw": {
+        "slot": "imagery",
+        "module": "naip_usgs",
+        "module_version": 1,
+        "file": "raw/imagery/imagery.tif",
+        "record": "raw/imagery/fetch.json"
+      },
+      "source": {
+        "name": "USGS National Map NAIP imagery",
+        "address": [
+          "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer",
+          "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/query?geometry=%7B%22xmin%22%3A+-82.5486374712478%2C+%22ymin%22%3A+39.42320843580573%2C+%22xmax%22%3A+-82.5468025287522%2C+%22ymax%22%3A+39.42463156048917%2C+%22spatialReference%22%3A+%7B%22wkid%22%3A+4326%7D%7D&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&where=Category%3D1&outFields=OBJECTID%2CName%2CYear%2Cresolution_value%2Cband_count%2Cprojection_name%2Cprojection_zone%2Cdatum%2Cacquisition_date&returnGeometry=false&f=json"
+        ],
+        "release": "2023-05-25",
+        "license": "public domain (U.S. government imagery), credit to the U.S. Geological Survey is asked",
+        "license_url": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
+        "credit": "NAIP imagery of the USDA Farm Service Agency, courtesy of the U.S. Geological Survey, The National Map: Orthoimagery",
+        "accuracy": "not stated by the service, which gives the pixel size and acquisition date of each item only"
+      },
+      "bands": [
+        "red",
+        "green",
+        "blue",
+        "nir"
+      ]
+    },
+    {
+      "id": "biome",
+      "file": "layers/biome.tif",
+      "sha256": "4f9e718c5bd20b0245a807ba5864adb818622c8fcd33c5083471a9fb47feaf94",
+      "data_sha256": "d2ec2c1c89d960c9b19591a7786093cd5b32084f66c8f11c6bd974f4a1a98f43",
+      "module": "biome",
+      "module_version": 1,
+      "dtype": "int16",
+      "units": "class code",
+      "resampling": "nearest",
+      "empty_cells": 0,
+      "stats": {
+        "min": 7303.0,
+        "max": 7925.0,
+        "mean": 7321.079484158969
+      },
+      "datum_operation": {
+        "from_crs": "EPSG:5070",
+        "description": "Inverse of Conus Albers + NAD83 to WGS 84 (1) + axis order change (2D) + unknown",
+        "accuracy_m": 4.0,
+        "steps": [
+          {
+            "name": "Inverse of Conus Albers",
+            "accuracy_m": -1.0
+          },
+          {
+            "name": "NAD83 to WGS 84 (1)",
+            "accuracy_m": 4.0
+          },
+          {
+            "name": "axis order change (2D)",
+            "accuracy_m": -1.0
+          },
+          {
+            "name": "unknown",
+            "accuracy_m": -1.0
+          }
+        ],
+        "pipeline": "+proj=pipeline +step +inv +proj=aea +lat_0=23 +lon_0=-96 +lat_1=29.5 +lat_2=45.5 +x_0=0 +y_0=0 +ellps=GRS80 +step +proj=tmerc +lat_0=39.42392 +lon_0=-82.54772 +k=1 +x_0=0 +y_0=0 +ellps=WGS84",
+        "better_but_unavailable": [
+          "Inverse of Conus Albers + NAD83 to WGS 84 (38) + axis order change (2D) + unknown",
+          "Inverse of Conus Albers + NAD83 to WGS 84 (39) + axis order change (2D) + unknown",
+          "Inverse of Conus Albers + NAD83 to WGS 84 (18) + axis order change (2D) + unknown",
+          "Inverse of Conus Albers + NAD83 to WGS 84 (19) + axis order change (2D) + unknown",
+          "Inverse of Conus Albers + NAD83 to WGS 84 (41) + axis order change (2D) + unknown",
+          "Inverse of Conus Albers + NAD83 to WGS 84 (26) + axis order change (2D) + unknown",
+          "Inverse of Conus Albers + NAD83 to WGS 84 (6) + axis order change (2D) + unknown",
+          "Inverse of Conus Albers + NAD83 to WGS 84 (43) + axis order change (2D) + unknown",
+          "Inverse of Conus Albers + NAD83 to WGS 84 (48) + axis order change (2D) + unknown",
+          "Inverse of Conus Albers + NAD83 to WGS 84 (14) + axis order change (2D) + unknown",
+          "Inverse of Conus Albers + NAD83 to WGS 84 (30) + axis order change (2D) + unknown",
+          "Inverse of Conus Albers + NAD83 to WGS 84 (32) + axis order change (2D) + unknown",
+          "Inverse of Conus Albers + NAD83 to WGS 84 (31) + axis order change (2D) + unknown",
+          "Inverse of Conus Albers + NAD83 to WGS 84 (54) + axis order change (2D) + unknown",
+          "Inverse of Conus Albers + NAD83 to WGS 84 (15) + axis order change (2D) + unknown",
+          "Inverse of Conus Albers + NAD83 to WGS 84 (34) + axis order change (2D) + unknown",
+          "Inverse of Conus Albers + NAD83 to WGS 84 (42) + axis order change (2D) + unknown",
+          "Inverse of Conus Albers + NAD83 to WGS 84 (16) + axis order change (2D) + unknown",
+          "Inverse of Conus Albers + NAD83 to WGS 84 (20) + axis order change (2D) + unknown",
+          "Inverse of Conus Albers + NAD83 to WGS 84 (44) + axis order change (2D) + unknown",
+          "Inverse of Conus Albers + NAD83 to WGS 84 (55) + axis order change (2D) + unknown",
+          "Inverse of Conus Albers + NAD83 to WGS 84 (28) + axis order change (2D) + unknown",
+          "Inverse of Conus Albers + NAD83 to WGS 84 (50) + axis order change (2D) + unknown",
+          "Inverse of Conus Albers + NAD83 to WGS 84 (40) + axis order change (2D) + unknown",
+          "Inverse of Conus Albers + NAD83 to WGS 84 (52) + axis order change (2D) + unknown",
+          "Inverse of Conus Albers + NAD83 to WGS 84 (36) + axis order change (2D) + unknown",
+          "Inverse of Conus Albers + NAD83 to WGS 84 (23) + axis order change (2D) + unknown",
+          "Inverse of Conus Albers + NAD83 to WGS 84 (17) + axis order change (2D) + unknown",
+          "Inverse of Conus Albers + NAD83 to WGS 84 (47) + axis order change (2D) + unknown",
+          "Inverse of Conus Albers + NAD83 to WGS 84 (22) + axis order change (2D) + unknown",
+          "Inverse of Conus Albers + NAD83 to WGS 84 (33) + axis order change (2D) + unknown",
+          "Inverse of Conus Albers + NAD83 to WGS 84 (13) + axis order change (2D) + unknown",
+          "Inverse of Conus Albers + NAD83 to WGS 84 (27) + axis order change (2D) + unknown",
+          "Inverse of Conus Albers + NAD83 to WGS 84 (21) + axis order change (2D) + unknown",
+          "Inverse of Conus Albers + NAD83 to WGS 84 (12) + axis order change (2D) + unknown",
+          "Inverse of Conus Albers + NAD83 to WGS 84 (51) + axis order change (2D) + unknown",
+          "Inverse of Conus Albers + NAD83 to WGS 84 (25) + axis order change (2D) + unknown",
+          "Inverse of Conus Albers + NAD83 to WGS 84 (49) + axis order change (2D) + unknown",
+          "Inverse of Conus Albers + NAD83 to WGS 84 (56) + axis order change (2D) + unknown",
+          "Inverse of Conus Albers + NAD83 to WGS 84 (57) + axis order change (2D) + unknown",
+          "Inverse of Conus Albers + NAD83 to WGS 84 (29) + axis order change (2D) + unknown",
+          "Inverse of Conus Albers + NAD83 to WGS 84 (37) + axis order change (2D) + unknown",
+          "Inverse of Conus Albers + NAD83 to WGS 84 (46) + axis order change (2D) + unknown",
+          "Inverse of Conus Albers + NAD83 to WGS 84 (24) + axis order change (2D) + unknown",
+          "Inverse of Conus Albers + NAD83 to WGS 84 (53) + axis order change (2D) + unknown",
+          "Inverse of Conus Albers + NAD83 to WGS 84 (8) + axis order change (2D) + unknown",
+          "Inverse of Conus Albers + NAD83 to WGS 84 (7) + axis order change (2D) + unknown"
+        ],
+        "proj_network": false,
+        "proj_version": "9.8.1"
+      },
+      "raw": {
+        "slot": "biome",
+        "module": "landfire_evt",
+        "module_version": 1,
+        "file": "raw/biome/evt.tif",
+        "record": "raw/biome/fetch.json"
+      },
+      "source": {
+        "name": "LANDFIRE 2024 Existing Vegetation Type, CONUS",
+        "address": [
+          "https://lfps.usgs.gov/arcgis/rest/services/Landfire_LF2024/LF2024_EVT_CONUS/ImageServer",
+          "https://www.landfire.gov/sites/default/files/CSV/2024/LF2024_EVT.csv",
+          "https://lfps.usgs.gov/arcgis/rest/services/Landfire_LF2024/LF2024_EVT_CONUS/ImageServer/legend"
+        ],
+        "release": "2025-05-15",
+        "license": "no access or use constraints stated in the product metadata (U.S. government data)",
+        "license_url": "https://www.landfire.gov/sites/default/files/metadata/2024/CONUS/LF2024_EVT_CONUS.xml",
+        "credit": "LANDFIRE 2024 Existing Vegetation Type (EVT) CONUS, LF 2024, U.S. Department of the Interior, Geological Survey, and U.S. Department of Agriculture, Forest Service. https://doi.org/10.5066/P1XVKXRL",
+        "accuracy": "attributes were tested for consistency across products and not validated against in person observations (product metadata, attribute accuracy)"
+      },
+      "classes": {
+        "file": "layers/biome.classes.json",
+        "sha256": "5e40267bbea47f9a176005ae64a7bfe52fa8486040cdf02a7bc9005b613a3b34"
+      }
+    },
+    {
+      "id": "forest_type",
+      "file": "layers/forest_type.tif",
+      "sha256": "9a8b0f0a9b92fd057d4e4f2006cf1387f6ed7c623ee417d69522afacd1ae7362",
+      "data_sha256": "1ac03aa150746799892a7428c915f1aef778a77f8af6ae9a7cab745f5f927483",
+      "module": "forest_type",
+      "module_version": 1,
+      "dtype": "uint16",
+      "units": "class code",
+      "resampling": "nearest",
+      "empty_cells": 0,
+      "stats": {
+        "min": 0.0,
+        "max": 500.0,
+        "mean": 494.4199888399777
+      },
+      "datum_operation": {
+        "from_crs": "EPSG:3857",
+        "description": "Inverse of Popular Visualisation Pseudo-Mercator + axis order change (2D) + unknown",
+        "accuracy_m": 0.0,
+        "steps": [
+          {
+            "name": "Inverse of Popular Visualisation Pseudo-Mercator",
+            "accuracy_m": -1.0
+          },
+          {
+            "name": "axis order change (2D)",
+            "accuracy_m": -1.0
+          },
+          {
+            "name": "unknown",
+            "accuracy_m": -1.0
+          }
+        ],
+        "pipeline": "+proj=pipeline +step +inv +proj=webmerc +lat_0=0 +lon_0=0 +x_0=0 +y_0=0 +ellps=WGS84 +step +proj=tmerc +lat_0=39.42392 +lon_0=-82.54772 +k=1 +x_0=0 +y_0=0 +ellps=WGS84",
+        "better_but_unavailable": [],
+        "proj_network": false,
+        "proj_version": "9.8.1"
+      },
+      "raw": {
+        "slot": "forest_type",
+        "module": "usfs_bigmap",
+        "module_version": 1,
+        "file": "raw/forest_type/forest_type.tif",
+        "record": "raw/forest_type/fetch.json"
+      },
+      "source": {
+        "name": "USFS BIGMAP forest type group 2018, CONUS",
+        "address": [
+          "https://imagery.geoplatform.gov/iipp/rest/services/Vegetation/USFS_FIA_BIGMAP_CONUS_ForestTypeGroup_2018/ImageServer"
+        ],
+        "release": "map of FIA plots measured 2014-2018, service item updated 2025-01-31",
+        "license": "public domain (U.S. government work), copyright waived worldwide by the U.S. Forest Service under CC0",
+        "license_url": "https://imagery.geoplatform.gov/iipp/rest/services/Vegetation/USFS_FIA_BIGMAP_CONUS_ForestTypeGroup_2018/ImageServer/metadata",
+        "credit": "USDA Forest Service, Forest Inventory and Analysis program, BIGMAP forest type group 2018",
+        "accuracy": "not stated in the service description or metadata, which point to the cited papers"
+      },
+      "classes": {
+        "file": "layers/forest_type.classes.json",
+        "sha256": "4df40ce06c00ea8ca9c66570382c0e496504f5b8121a4449af2761c44862ef2f"
+      }
+    },
+    {
+      "id": "slope",
+      "file": "layers/slope.tif",
+      "sha256": "5e2bcb8ebe68e3840318151cfd5fa48efe9294d825a099a4f454263f1c514a86",
+      "data_sha256": "7fc2435dd25aa719b81d720095b3cc3f8672d381f151fdddf5d5991b12142199",
+      "module": "slope",
+      "module_version": 1,
+      "dtype": "float32",
+      "units": "degree",
+      "resampling": "none",
+      "empty_cells": 0,
+      "stats": {
+        "min": 0.15026989579200745,
+        "max": 83.2391128540039,
+        "mean": 23.503439681392823
+      },
+      "datum_operation": {
+        "from_crs": "EPSG:26917",
+        "description": "Inverse of UTM zone 17N + NAD83 to WGS 84 (1) + axis order change (2D) + unknown",
+        "accuracy_m": 4.0,
+        "steps": [
+          {
+            "name": "Inverse of UTM zone 17N",
+            "accuracy_m": -1.0
+          },
+          {
+            "name": "NAD83 to WGS 84 (1)",
+            "accuracy_m": 4.0
+          },
+          {
+            "name": "axis order change (2D)",
+            "accuracy_m": -1.0
+          },
+          {
+            "name": "unknown",
+            "accuracy_m": -1.0
+          }
+        ],
+        "pipeline": "+proj=pipeline +step +inv +proj=utm +zone=17 +ellps=GRS80 +step +proj=tmerc +lat_0=39.42392 +lon_0=-82.54772 +k=1 +x_0=0 +y_0=0 +ellps=WGS84",
+        "better_but_unavailable": [
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (18) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (6) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (55) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (40) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (56) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (17) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (51) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (49) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (26) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (31) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (57) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (22) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (37) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (24) + axis order change (2D) + unknown"
+        ],
+        "proj_network": false,
+        "proj_version": "9.8.1"
+      },
+      "raw": {
+        "slot": "elevation",
+        "module": "usgs_3dep",
+        "module_version": 1,
+        "file": "raw/elevation/elevation.tif",
+        "record": "raw/elevation/fetch.json"
+      },
+      "source": {
+        "name": "USGS 3DEP 1 m DEM",
+        "address": [
+          "https://tnmaccess.nationalmap.gov/api/v1/products?datasets=Digital%20Elevation%20Model%20%28DEM%29%201%20meter&bbox=-82.548637%2C39.423208%2C-82.546803%2C39.424632&max=50&outputFormat=JSON",
+          "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/OH_Statewide_Phase2_2020_B20/TIFF/USGS_1M_17_x36y437_OH_Statewide_Phase2_2020_B20.tif"
+        ],
+        "release": "2023-11-02",
+        "license": "public domain",
+        "license_url": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
+        "credit": "U.S. Geological Survey, 3D Elevation Program (3DEP) 1 m DEM",
+        "accuracy": "not stated in the tile metadata, which points to the original project metadata and reports"
+      },
+      "derived_from": [
+        "height"
+      ],
+      "method": "horn 3 x 3 gradient of the height layer, edges extended linearly"
     }
   ],
+  "vectors": [
+    {
+      "id": "flowlines",
+      "file": "layers/vectors/flowlines.parquet",
+      "sha256": "809eaa69f27148a21425201f297a9605d209d3ccd1f8100abaa9db6c051107cd",
+      "module": "hydrography",
+      "module_version": 1,
+      "format": "geoparquet",
+      "geometry_types": [],
+      "features": {
+        "raw": 1,
+        "kept": 0
+      },
+      "bounds": null,
+      "clip": "the site square, the landscape's outer vertices",
+      "datum_operation": {
+        "from_crs": "EPSG:4326",
+        "description": "axis order change (2D) + unknown (with axis order normalized for visualization)",
+        "accuracy_m": 0.0,
+        "steps": [
+          {
+            "name": "axis order change (2D)",
+            "accuracy_m": -1.0
+          },
+          {
+            "name": "axis order change (2D)",
+            "accuracy_m": -1.0
+          },
+          {
+            "name": "unknown",
+            "accuracy_m": -1.0
+          }
+        ],
+        "pipeline": "+proj=pipeline +step +proj=unitconvert +xy_in=deg +xy_out=rad +step +proj=tmerc +lat_0=39.42392 +lon_0=-82.54772 +k=1 +x_0=0 +y_0=0 +ellps=WGS84",
+        "better_but_unavailable": [],
+        "proj_network": false,
+        "proj_version": "9.8.1"
+      },
+      "raw": {
+        "slot": "hydrography",
+        "module": "usgs_3dhp",
+        "module_version": 1,
+        "file": "raw/hydrography/flowlines.geojson",
+        "record": "raw/hydrography/fetch.json"
+      },
+      "source": {
+        "name": "USGS 3DHP (3D Hydrography Program), 3DHP_all map service",
+        "address": [
+          "https://hydro.nationalmap.gov/arcgis/rest/services/3DHP_all/MapServer?f=pjson",
+          "https://hydro.nationalmap.gov/arcgis/rest/services/3DHP_all/MapServer/50/query?where=1%3D1&geometry=-82.5486375%2C39.4232084%2C-82.5468025%2C39.4246316&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=%2A&outSR=4326&orderByFields=OBJECTID&resultOffset=0&resultRecordCount=2500&f=geojson",
+          "https://hydro.nationalmap.gov/arcgis/rest/services/3DHP_all/MapServer/60/query?where=1%3D1&geometry=-82.5486375%2C39.4232084%2C-82.5468025%2C39.4246316&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=%2A&outSR=4326&orderByFields=OBJECTID&resultOffset=0&resultRecordCount=2500&f=geojson"
+        ],
+        "release": "Credits: USGS TNM / NGTOC – 3D National Hydrographic Program (3DHP.) Data refreshed September 4, 2026.",
+        "license": "public domain",
+        "license_url": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
+        "credit": "U.S. Geological Survey, The National Map, 3D Hydrography Program (3DHP)",
+        "accuracy": "not stated. the service says it is not for site-specific regulatory use. where no elevation-derived hydrography exists the lines come from the older NHD (workunitid NHD)"
+      }
+    },
+    {
+      "id": "waterbodies",
+      "file": "layers/vectors/waterbodies.parquet",
+      "sha256": "18d5788ec1a726ac039c6f964fda4a81c0812781e47b572df7970516a03f382d",
+      "module": "hydrography",
+      "module_version": 1,
+      "format": "geoparquet",
+      "geometry_types": [],
+      "features": {
+        "raw": 0,
+        "kept": 0
+      },
+      "bounds": null,
+      "clip": "the site square, the landscape's outer vertices",
+      "datum_operation": {
+        "from_crs": "EPSG:4326",
+        "description": "axis order change (2D) + unknown (with axis order normalized for visualization)",
+        "accuracy_m": 0.0,
+        "steps": [
+          {
+            "name": "axis order change (2D)",
+            "accuracy_m": -1.0
+          },
+          {
+            "name": "axis order change (2D)",
+            "accuracy_m": -1.0
+          },
+          {
+            "name": "unknown",
+            "accuracy_m": -1.0
+          }
+        ],
+        "pipeline": "+proj=pipeline +step +proj=unitconvert +xy_in=deg +xy_out=rad +step +proj=tmerc +lat_0=39.42392 +lon_0=-82.54772 +k=1 +x_0=0 +y_0=0 +ellps=WGS84",
+        "better_but_unavailable": [],
+        "proj_network": false,
+        "proj_version": "9.8.1"
+      },
+      "raw": {
+        "slot": "hydrography",
+        "module": "usgs_3dhp",
+        "module_version": 1,
+        "file": "raw/hydrography/waterbodies.geojson",
+        "record": "raw/hydrography/fetch.json"
+      },
+      "source": {
+        "name": "USGS 3DHP (3D Hydrography Program), 3DHP_all map service",
+        "address": [
+          "https://hydro.nationalmap.gov/arcgis/rest/services/3DHP_all/MapServer?f=pjson",
+          "https://hydro.nationalmap.gov/arcgis/rest/services/3DHP_all/MapServer/50/query?where=1%3D1&geometry=-82.5486375%2C39.4232084%2C-82.5468025%2C39.4246316&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=%2A&outSR=4326&orderByFields=OBJECTID&resultOffset=0&resultRecordCount=2500&f=geojson",
+          "https://hydro.nationalmap.gov/arcgis/rest/services/3DHP_all/MapServer/60/query?where=1%3D1&geometry=-82.5486375%2C39.4232084%2C-82.5468025%2C39.4246316&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=%2A&outSR=4326&orderByFields=OBJECTID&resultOffset=0&resultRecordCount=2500&f=geojson"
+        ],
+        "release": "Credits: USGS TNM / NGTOC – 3D National Hydrographic Program (3DHP.) Data refreshed September 4, 2026.",
+        "license": "public domain",
+        "license_url": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
+        "credit": "U.S. Geological Survey, The National Map, 3D Hydrography Program (3DHP)",
+        "accuracy": "not stated. the service says it is not for site-specific regulatory use. where no elevation-derived hydrography exists the lines come from the older NHD (workunitid NHD)"
+      }
+    }
+  ],
+  "attribution": {
+    "file": "ATTRIBUTION.md",
+    "sha256": "0cb8b9c048ac978aaa1a1d8fa55a71e9bb7cc0d25dfa0dcea37e0c9921b98f40"
+  },
   "classes": [],
   "provenance": {
     "inputs": [
@@ -141,11 +697,106 @@
         "file": "raw/elevation/fetch.json",
         "sha256": "869d21583f2f783f75fcca2763bf9f6f409d517ef0d71160a0ece1f4ed7c9815",
         "href": []
+      },
+      {
+        "file": "raw/canopy/canopy.tif",
+        "sha256": "f981cb0e49d477fbe5b82a3fd166e67e282c7a5fe399487d875dcccf7009f872",
+        "href": [
+          "https://dataforgood-fb-data.s3.amazonaws.com/forests/v2/global/dinov3_global_chm_v2_ml3/chm/0320010303.tif"
+        ]
+      },
+      {
+        "file": "raw/canopy/fetch.json",
+        "sha256": "97dff7a278e2f667393bf90f51a5232a1aef32bb8585b36ee6cac0730c6fc7f4",
+        "href": []
+      },
+      {
+        "file": "raw/imagery/imagery.tif",
+        "sha256": "0e14d8e1d3984e1a692a7aeb08dbe518a1a577864e3ba51021635761525e6f9e",
+        "href": [
+          "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer",
+          "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/query?geometry=%7B%22xmin%22%3A+-82.5486374712478%2C+%22ymin%22%3A+39.42320843580573%2C+%22xmax%22%3A+-82.5468025287522%2C+%22ymax%22%3A+39.42463156048917%2C+%22spatialReference%22%3A+%7B%22wkid%22%3A+4326%7D%7D&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&where=Category%3D1&outFields=OBJECTID%2CName%2CYear%2Cresolution_value%2Cband_count%2Cprojection_name%2Cprojection_zone%2Cdatum%2Cacquisition_date&returnGeometry=false&f=json"
+        ]
+      },
+      {
+        "file": "raw/imagery/fetch.json",
+        "sha256": "93269d5767ae30d599383e6689bdecfef076d20e0473aba45c9cffacf7b5332c",
+        "href": []
+      },
+      {
+        "file": "raw/biome/evt.tif",
+        "sha256": "8a3c41e1460f6aeee3559e643787a580296505b06bba51908f2b1510b39b8b73",
+        "href": [
+          "https://lfps.usgs.gov/arcgis/rest/services/Landfire_LF2024/LF2024_EVT_CONUS/ImageServer",
+          "https://www.landfire.gov/sites/default/files/CSV/2024/LF2024_EVT.csv",
+          "https://lfps.usgs.gov/arcgis/rest/services/Landfire_LF2024/LF2024_EVT_CONUS/ImageServer/legend"
+        ]
+      },
+      {
+        "file": "raw/biome/classes.json",
+        "sha256": "337894a4519ea2a52172d9222e0af7f0a39f1b3542b6d1386b660541d88caf32",
+        "href": [
+          "https://lfps.usgs.gov/arcgis/rest/services/Landfire_LF2024/LF2024_EVT_CONUS/ImageServer",
+          "https://www.landfire.gov/sites/default/files/CSV/2024/LF2024_EVT.csv",
+          "https://lfps.usgs.gov/arcgis/rest/services/Landfire_LF2024/LF2024_EVT_CONUS/ImageServer/legend"
+        ]
+      },
+      {
+        "file": "raw/biome/fetch.json",
+        "sha256": "4fad1b9c94788bb1195dc2d9973f549c76eda0ced7a52e61dda596a44f8f8d44",
+        "href": []
+      },
+      {
+        "file": "raw/forest_type/forest_type.tif",
+        "sha256": "bb0e7cd10dfab95773164eb0d4d274a10b50876fab62f47107bc1169dd6e55db",
+        "href": [
+          "https://imagery.geoplatform.gov/iipp/rest/services/Vegetation/USFS_FIA_BIGMAP_CONUS_ForestTypeGroup_2018/ImageServer"
+        ]
+      },
+      {
+        "file": "raw/forest_type/classes.json",
+        "sha256": "f8a1bc6f642011387bccb4999dac122a8fe68fc2dd3c32347783406fef8261f0",
+        "href": [
+          "https://imagery.geoplatform.gov/iipp/rest/services/Vegetation/USFS_FIA_BIGMAP_CONUS_ForestTypeGroup_2018/ImageServer"
+        ]
+      },
+      {
+        "file": "raw/forest_type/fetch.json",
+        "sha256": "a1e66bda29ed46ba4abad254b2bcce5ccc5f0a48051ed0e6b3334087a6c9e5b2",
+        "href": []
+      },
+      {
+        "file": "raw/hydrography/flowlines.geojson",
+        "sha256": "ff23d6eed207fd9bafb6ead1df405e1a5ca382752cb6718e29c508c9723dbf15",
+        "href": [
+          "https://hydro.nationalmap.gov/arcgis/rest/services/3DHP_all/MapServer?f=pjson",
+          "https://hydro.nationalmap.gov/arcgis/rest/services/3DHP_all/MapServer/50/query?where=1%3D1&geometry=-82.5486375%2C39.4232084%2C-82.5468025%2C39.4246316&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=%2A&outSR=4326&orderByFields=OBJECTID&resultOffset=0&resultRecordCount=2500&f=geojson",
+          "https://hydro.nationalmap.gov/arcgis/rest/services/3DHP_all/MapServer/60/query?where=1%3D1&geometry=-82.5486375%2C39.4232084%2C-82.5468025%2C39.4246316&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=%2A&outSR=4326&orderByFields=OBJECTID&resultOffset=0&resultRecordCount=2500&f=geojson"
+        ]
+      },
+      {
+        "file": "raw/hydrography/fetch.json",
+        "sha256": "7d33f9d9479351bb403597603c3a0cd3274d24d965cfc06b6265e087b38158a5",
+        "href": []
+      },
+      {
+        "file": "raw/hydrography/waterbodies.geojson",
+        "sha256": "bb26c70db8fbcd3b0e8013fbe404da09306c7494db078678ffd6710321140a11",
+        "href": [
+          "https://hydro.nationalmap.gov/arcgis/rest/services/3DHP_all/MapServer?f=pjson",
+          "https://hydro.nationalmap.gov/arcgis/rest/services/3DHP_all/MapServer/50/query?where=1%3D1&geometry=-82.5486375%2C39.4232084%2C-82.5468025%2C39.4246316&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=%2A&outSR=4326&orderByFields=OBJECTID&resultOffset=0&resultRecordCount=2500&f=geojson",
+          "https://hydro.nationalmap.gov/arcgis/rest/services/3DHP_all/MapServer/60/query?where=1%3D1&geometry=-82.5486375%2C39.4232084%2C-82.5468025%2C39.4246316&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=%2A&outSR=4326&orderByFields=OBJECTID&resultOffset=0&resultRecordCount=2500&f=geojson"
+        ]
       }
     ],
     "parameters": {
       "resampling": {
-        "height": "bilinear"
+        "height": "bilinear",
+        "canopy": "bilinear",
+        "imagery": "average",
+        "biome": "nearest",
+        "forest_type": "nearest",
+        "slope": "none"
       },
       "height_encoding": {
         "z0_m": 259.3831558227539,
@@ -159,6 +810,8 @@
       "numpy": "2.5.5",
       "pillow": "13.0.0",
       "jsonschema": "4.26.0",
+      "shapely": "2.2.0",
+      "pyarrow": "26.0.1",
       "python": "3.13.2",
       "gdal": "3.12.2",
       "proj": "9.8.1",
@@ -170,12 +823,52 @@
         "sha256": "d674db71a5a0512af29b25c0db0c6ac24b0da33398ef9b69373acb75758b17eb"
       },
       {
+        "file": "layers/canopy.tif",
+        "sha256": "fc102e8b1e3dcea42e3b4dd1960bdf281e1180e8c978c5f8a3ead632e6f5eb1a"
+      },
+      {
+        "file": "layers/imagery.tif",
+        "sha256": "05e1d597b22f3eb5850bfdf7dd83b9a07e5338d61ae79e0a153bc79ee99ca19d"
+      },
+      {
+        "file": "layers/biome.tif",
+        "sha256": "4f9e718c5bd20b0245a807ba5864adb818622c8fcd33c5083471a9fb47feaf94"
+      },
+      {
+        "file": "layers/biome.classes.json",
+        "sha256": "5e40267bbea47f9a176005ae64a7bfe52fa8486040cdf02a7bc9005b613a3b34"
+      },
+      {
+        "file": "layers/forest_type.tif",
+        "sha256": "9a8b0f0a9b92fd057d4e4f2006cf1387f6ed7c623ee417d69522afacd1ae7362"
+      },
+      {
+        "file": "layers/forest_type.classes.json",
+        "sha256": "4df40ce06c00ea8ca9c66570382c0e496504f5b8121a4449af2761c44862ef2f"
+      },
+      {
+        "file": "layers/slope.tif",
+        "sha256": "5e2bcb8ebe68e3840318151cfd5fa48efe9294d825a099a4f454263f1c514a86"
+      },
+      {
+        "file": "layers/vectors/flowlines.parquet",
+        "sha256": "809eaa69f27148a21425201f297a9605d209d3ccd1f8100abaa9db6c051107cd"
+      },
+      {
+        "file": "layers/vectors/waterbodies.parquet",
+        "sha256": "18d5788ec1a726ac039c6f964fda4a81c0812781e47b572df7970516a03f382d"
+      },
+      {
         "file": "unreal/height.png",
         "sha256": "4b8df730ad8da67fa97561963a2f7c0743d253466800c0d0bcbc07544b5c6dc2"
       },
       {
         "file": "unreal/build.json",
-        "sha256": "64443c7c9f4182e7d8ae580261584e39b13b871fb4a193da947395216e43fabb"
+        "sha256": "870e1473c966fd4a2de428993844b4b285c48d432ba8bfa61957a2a73d693834"
+      },
+      {
+        "file": "ATTRIBUTION.md",
+        "sha256": "0cb8b9c048ac978aaa1a1d8fa55a71e9bb7cc0d25dfa0dcea37e0c9921b98f40"
       }
     ]
   },
@@ -183,8 +876,18 @@
     "scope": "a rerun with the same request and raw data on the same machine",
     "bit_identical": [
       "layers/height.tif",
+      "layers/canopy.tif",
+      "layers/imagery.tif",
+      "layers/biome.tif",
+      "layers/biome.classes.json",
+      "layers/forest_type.tif",
+      "layers/forest_type.classes.json",
+      "layers/slope.tif",
+      "layers/vectors/flowlines.parquet",
+      "layers/vectors/waterbodies.parquet",
       "unreal/height.png",
       "unreal/build.json",
+      "ATTRIBUTION.md",
       "site.json"
     ],
     "not_identical": [],

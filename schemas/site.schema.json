@@ -1,13 +1,13 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "site package manifest (site.json)",
-  "description": "version 0.1.0. adding a field is a minor bump, renaming or removing one is a major bump.",
+  "description": "version 0.2.0. adding a field is a minor bump, renaming or removing one is a major bump. 0.2.0 added the optional vectors and attribution blocks, and the optional layer fields bands, classes, derived_from and method.",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema_version", "site_id", "request_sha256", "request", "frame", "layers", "classes",
                "provenance", "determinism", "checks"],
   "properties": {
-    "schema_version": {"type": "string", "pattern": "^0\\.1\\.[0-9]+$"},
+    "schema_version": {"type": "string", "pattern": "^0\\.[12]\\.[0-9]+$"},
     "site_id": {"type": "string", "pattern": "^[a-z0-9_]{1,64}$"},
     "request_sha256": {"$ref": "#/$defs/sha256"},
     "request": {
@@ -65,6 +65,8 @@
       }
     },
     "layers": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/layer"}},
+    "vectors": {"type": "array", "items": {"$ref": "#/$defs/vector"}},
+    "attribution": {"$ref": "#/$defs/output"},
     "classes": {
       "type": "array",
       "items": {
@@ -132,7 +134,10 @@
       "type": "object",
       "additionalProperties": false,
       "required": ["file", "sha256"],
-      "properties": {"file": {"$ref": "#/$defs/relpath"}, "sha256": {"$ref": "#/$defs/sha256"}}
+      "properties": {
+        "file": {"anyOf": [{"$ref": "#/$defs/relpath"}, {"const": "ATTRIBUTION.md"}]},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      }
     },
     "layout": {
       "type": "object",
@@ -201,6 +206,36 @@
             "record": {"$ref": "#/$defs/relpath"}
           }
         },
+        "source": {"$ref": "#/$defs/source"},
+        "bands": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+        "classes": {"$ref": "#/$defs/output"},
+        "derived_from": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+        "method": {"type": "string", "minLength": 1}
+      }
+    },
+    "vector": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "file", "sha256", "module", "module_version", "format", "geometry_types", "features",
+                   "bounds", "clip", "datum_operation", "raw", "source"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z0-9_]+$"},
+        "file": {"$ref": "#/$defs/relpath"},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "module": {"type": "string", "minLength": 1},
+        "module_version": {"type": "integer", "minimum": 1},
+        "format": {"const": "geoparquet"},
+        "geometry_types": {"type": "array", "items": {"type": "string"}},
+        "features": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["raw", "kept"],
+          "properties": {"raw": {"type": "integer", "minimum": 0}, "kept": {"type": "integer", "minimum": 0}}
+        },
+        "bounds": {"type": ["array", "null"], "items": {"type": "number"}, "minItems": 4, "maxItems": 4},
+        "clip": {"type": "string"},
+        "datum_operation": {"$ref": "#/$defs/layer/properties/datum_operation"},
+        "raw": {"$ref": "#/$defs/layer/properties/raw"},
         "source": {"$ref": "#/$defs/source"}
       }
     }

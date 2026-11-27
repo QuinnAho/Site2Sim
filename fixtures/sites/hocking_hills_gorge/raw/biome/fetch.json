@@ -1,0 +1,99 @@
+{
+  "slot": "biome",
+  "module": "landfire_evt",
+  "module_version": 1,
+  "site_sha256": "8f91382a8b617f8367693776a79e6120fbd04221677e76d9de2832ace499081c",
+  "site_id": "hocking_hills_gorge",
+  "files": [
+    {
+      "name": "evt.tif",
+      "sha256": "8a3c41e1460f6aeee3559e643787a580296505b06bba51908f2b1510b39b8b73",
+      "bytes": 1009,
+      "data_sha256": "709fff3686241b752eeeeca140b4a3ea9326397850e7995b9fe4644d9d829788"
+    },
+    {
+      "name": "classes.json",
+      "sha256": "337894a4519ea2a52172d9222e0af7f0a39f1b3542b6d1386b660541d88caf32",
+      "bytes": 365,
+      "data_sha256": null
+    }
+  ],
+  "source": {
+    "name": "LANDFIRE 2024 Existing Vegetation Type, CONUS",
+    "address": [
+      "https://lfps.usgs.gov/arcgis/rest/services/Landfire_LF2024/LF2024_EVT_CONUS/ImageServer",
+      "https://www.landfire.gov/sites/default/files/CSV/2024/LF2024_EVT.csv",
+      "https://lfps.usgs.gov/arcgis/rest/services/Landfire_LF2024/LF2024_EVT_CONUS/ImageServer/legend"
+    ],
+    "release": "2025-05-15",
+    "license": "no access or use constraints stated in the product metadata (U.S. government data)",
+    "license_url": "https://www.landfire.gov/sites/default/files/metadata/2024/CONUS/LF2024_EVT_CONUS.xml",
+    "credit": "LANDFIRE 2024 Existing Vegetation Type (EVT) CONUS, LF 2024, U.S. Department of the Interior, Geological Survey, and U.S. Department of Agriculture, Forest Service. https://doi.org/10.5066/P1XVKXRL",
+    "accuracy": "attributes were tested for consistency across products and not validated against in person observations (product metadata, attribute accuracy)"
+  },
+  "native": {
+    "crs": "EPSG:5070",
+    "crs_wkt": "PROJCS[\"NAD83 / Conus Albers\",GEOGCS[\"NAD83\",DATUM[\"North_American_Datum_1983\",SPHEROID[\"GRS 1980\",6378137,298.257222101,AUTHORITY[\"EPSG\",\"7019\"]],AUTHORITY[\"EPSG\",\"6269\"]],PRIMEM[\"Greenwich\",0,AUTHORITY[\"EPSG\",\"8901\"]],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]],AUTHORITY[\"EPSG\",\"4269\"]],PROJECTION[\"Albers_Conic_Equal_Area\"],PARAMETER[\"latitude_of_center\",23],PARAMETER[\"longitude_of_center\",-96],PARAMETER[\"standard_parallel_1\",29.5],PARAMETER[\"standard_parallel_2\",45.5],PARAMETER[\"false_easting\",0],PARAMETER[\"false_northing\",0],UNIT[\"metre\",1,AUTHORITY[\"EPSG\",\"9001\"]],AXIS[\"Easting\",EAST],AXIS[\"Northing\",NORTH],AUTHORITY[\"EPSG\",\"5070\"]]",
+    "bounds": [
+      1143585.0,
+      1903395.0,
+      1143795.0,
+      1903605.0
+    ],
+    "pixel_size": [
+      30.0,
+      30.0
+    ],
+    "width": 7,
+    "height": 7,
+    "transform": [
+      30.0,
+      0.0,
+      1143585.0,
+      0.0,
+      -30.0,
+      1903605.0
+    ],
+    "nodata": -9999.0,
+    "units": "metre",
+    "dtype": "int16",
+    "bands": 1
+  },
+  "vertical_datum": null,
+  "schema": 1,
+  "extra": {
+    "asked": {
+      "projection": "EPSG:5070",
+      "pixel_size": [
+        30.0,
+        30.0
+      ],
+      "interpolation": "RSP_NearestNeighbor",
+      "pixel_type": "S16",
+      "service_resampled": true,
+      "service_native_pixel_size": [
+        30.0,
+        30.0
+      ],
+      "chunks": 1,
+      "chunk_size_px": [
+        7,
+        7
+      ],
+      "service_limit_px": [
+        100000,
+        100000
+      ],
+      "extra_params": {}
+    },
+    "fetch_half_m": 79.0,
+    "class_counts": {
+      "7303": 11,
+      "7321": 34,
+      "7925": 2,
+      "9312": 2
+    },
+    "names_from": "the product attribute table, each name checked against the service legend",
+    "table_sha256": "c4d79eff91595488f8197eedf7560bb8b6b3745fc6785ae8f1d350949f934777"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "source": "https://imagery.geoplatform.gov/iipp/rest/services/Vegetation/USFS_FIA_BIGMAP_CONUS_ForestTypeGroup_2018/ImageServer?f=json (serviceDescription)",
+  "classes": {
+    "0": null,
+    "500": "Oak / hickory group"
+  }
+}

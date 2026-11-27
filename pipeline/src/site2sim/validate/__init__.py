@@ -18,6 +18,7 @@ from site2sim.fetch import REPO_ROOT
 from site2sim.package import REPORT, VALIDATION_DIR, read_json, write_json
 from site2sim.package.manifest import tool_versions
 from site2sim.package.schema import REPORT_SCHEMA, schema_errors
+from site2sim.validate import layer_checks  # noqa: F401 - registers the step 2 checks after step 1's
 from site2sim.validate.package_checks import REGISTRY
 from site2sim.validate.subject import SitePackage
 
@@ -26,7 +27,9 @@ VERB = "validate"
 # what passing this validator does not prove. the report carries it so nobody reads more into a pass
 NOT_VERIFIED = [
     "heights against an independent reference: rung V1. heights in feet pass every check here",
-    "the horizontal offset against other layers or imagery: rung V2",
+    "registration between layers: canopy against the imagery is measured but does not gate yet, and streams "
+    "against the terrain and the top-down render are not run (rung V2)",
+    "vector coordinates left in lon/lat would pass the geometry check, since they fall inside the square",
     "how the engine imports the files: rung L3, nothing on the unreal side runs here",
 ]
 

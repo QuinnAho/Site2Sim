@@ -2,15 +2,25 @@
 
 from __future__ import annotations
 
+import json
 import shutil
 from pathlib import Path
 
 import numpy as np
+import pyarrow as pa
+import pyarrow.parquet as pq
 import rasterio
+import shapely
 from rasterio.transform import Affine
 
 from site2sim.fetch import Record, Source, file_entry, write_record
+from site2sim.frames.site_frame import site_to_geo
 from site2sim.request import Request, parse_request, site_hash
+
+TEST_SOURCE = dict(
+    address=["https://example.invalid/data"], release="2020-01-01", license="public domain",
+    license_url="https://example.invalid/terms", accuracy="none stated",
+)
 
 ROOT = Path(__file__).resolve().parents[3]
 GOLDEN = ROOT / "fixtures" / "sites" / "hocking_hills_gorge"
@@ -78,3 +88,107 @@ def golden_sites(tmp: Path) -> Path:
     dst = sites / "hocking_hills_gorge"
     shutil.copytree(GOLDEN / "raw", dst / "raw")
     return sites
+
+
+def write_slot(sites: Path, req: Request, slot: str, module: str, files: dict,
+               native: dict | None = None) -> Path:
+    """a raw slot with a record. files maps a name to a function that writes that file at a path, and may
+    return the array whose hash the record keeps."""
+    out = sites / req.site_id / "raw" / slot
+    out.mkdir(parents=True, exist_ok=True)
+    entries = []
+    for name, write in files.items():
+        data = write(out / name)
+        entries.append(file_entry(out / name, data))
+    rec = Record(
+        slot=slot, module=module, module_version=1, site_sha256=site_hash(req), site_id=req.site_id,
+        files=entries, source=Source(name=f"test {slot}", credit=f"test credit for {slot}", **TEST_SOURCE),
+        native=native or {}, vertical_datum=None,
+    )
+    write_record(rec, out)
+    return out
+
+
+def tif_writer(data: np.ndarray, transform: Affine, crs: str, nodata=None):
+    def write(path: Path):
+        d = data if data.ndim == 3 else data[None]
+        with rasterio.open(path, "w", driver="GTiff", width=d.shape[2], height=d.shape[1], count=d.shape[0],
+                           dtype=d.dtype.name, crs=crs, transform=transform, nodata=nodata) as ds:
+            ds.write(d)
+        return data
+    return write
+
+
+def json_writer(d: dict):
+    def write(path: Path):
+        path.write_text(json.dumps(d), encoding="utf-8")
+    return write
+
+
+def lonlat(req: Request, geom):
+    """a geometry in site metres moved to lon/lat, the way the raw vector files hold it."""
+    def move(xy):
+        lat, lon = site_to_geo(req.frame, xy[:, 0], xy[:, 1])
+        return np.column_stack([lon, lat])
+    return shapely.transform(geom, move)
+
+
+def parquet_writer(req: Request, rows: list[dict]):
+    """an overture-like geoparquet file: an id, a name, a nested sources list and a lon/lat bbox per row.
+    rows carry their geometry in site metres under "geom"."""
+    def write(path: Path):
+        geoms = [lonlat(req, r["geom"]) for r in rows]
+        b = shapely.bounds(np.array(geoms, dtype=object)) if geoms else np.zeros((0, 4))
+        t = pa.table({
+            "id": pa.array([r["id"] for r in rows], pa.string()),
+            "names": pa.array([{"primary": r.get("name")} for r in rows],
+                              pa.struct([("primary", pa.string())])),
+            "sources": pa.array([[{"dataset": "test", "license": "CC0"}] for _ in rows],
+                                pa.list_(pa.struct([("dataset", pa.string()), ("license", pa.string())]))),
+            "geometry": pa.array([shapely.to_wkb(g) for g in geoms], pa.binary()),
+            "bbox": pa.StructArray.from_arrays(
+                [pa.array(b[:, i], pa.float64()) for i in (0, 2, 1, 3)],
+                names=["xmin", "xmax", "ymin", "ymax"]),
+        })
+        geo = {"version": "1.1.0", "primary_column": "geometry",
+               "columns": {"geometry": {"encoding": "WKB", "geometry_types": []}}}
+        pq.write_table(t.replace_schema_metadata({"geo": json.dumps(geo)}), path)
+    return write
+
+
+# the overture files the vectors slot holds. two kept features, one cut at the edge, one outside, one
+# polygon that only touches the square's edge from outside, and an empty file
+OVERTURE_FILES = ("building", "building_part", "segment", "water", "land_use", "land_cover", "infrastructure")
+
+
+def synthetic_overture_rows(half: float) -> dict[str, list[dict]]:
+    h = half
+    return {
+        "building": [
+            # listed out of id order on purpose, so the writer has to sort
+            {"id": "b2", "name": "cut", "geom": shapely.box(h - 2, -1, h + 2, 1)},
+            {"id": "b1", "name": "inside", "geom": shapely.box(-3, -3, -1, -1)},
+            {"id": "b3", "name": "outside", "geom": shapely.box(h + 5, 0, h + 8, 3)},
+            {"id": "b4", "name": "touches", "geom": shapely.box(h, 4, h + 3, 6)},
+        ],
+        "segment": [
+            {"id": "s1", "name": "road", "geom": shapely.LineString([(-2 * h, 0), (2 * h, 0)])},
+        ],
+    }
+
+
+def write_overture(sites: Path, req: Request) -> Path:
+    rows = synthetic_overture_rows(req.site_half_m)
+    files = {f"{n}.parquet": parquet_writer(req, rows.get(n, [])) for n in OVERTURE_FILES}
+    return write_slot(sites, req, "vectors", "overture", files, {"crs": "EPSG:4326"})
+
+
+def golden_with_vectors(tmp: Path) -> tuple[Path, Request]:
+    """the golden sites folder plus a synthetic overture slot, and the request that names it."""
+    from site2sim.request import load_request
+
+    base = load_request(GOLDEN / "request.json")
+    req = parse_request({**base.to_dict(), "modules": {**base.modules, "vectors": "overture"}})
+    sites = golden_sites(tmp)
+    write_overture(sites, req)
+    return sites, req

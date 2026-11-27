@@ -5,5 +5,12 @@
   "pitch_m": 1.0,
   "seed": 1,
   "fetch_margin_m": 16,
-  "modules": {"elevation": "usgs_3dep"}
+  "modules": {
+    "biome": "landfire_evt",
+    "canopy": "meta_chm_v2",
+    "elevation": "usgs_3dep",
+    "forest_type": "usfs_bigmap",
+    "hydrography": "usgs_3dhp",
+    "imagery": "naip_usgs"
+  }
 }

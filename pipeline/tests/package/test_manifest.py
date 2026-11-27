@@ -26,9 +26,10 @@ def test_site_json_fits_its_schema(package):
     m = load(package / "site.json")
     errs = schema_errors(m, SITE_SCHEMA)
     print(list(m), errs)
-    assert m["schema_version"] == "0.1.0"
-    assert list(m) == ["schema_version", "site_id", "request_sha256", "request", "frame", "layers", "classes",
-                       "provenance", "determinism", "checks"]
+    assert m["schema_version"] == "0.2.0"
+    # 0.2.0 adds vectors and attribution after layers. every 0.1.0 field keeps its name and place
+    assert list(m) == ["schema_version", "site_id", "request_sha256", "request", "frame", "layers", "vectors",
+                       "attribution", "classes", "provenance", "determinism", "checks"]
     assert errs == []
 
 
@@ -59,7 +60,8 @@ def test_layer_entry_carries_file_hash_module_and_source(package):
     assert lay["raw"]["module"] == "usgs_3dep"
     assert lay["source"] == rec["source"]
     # the plane runs 192.125 .. 207.875 over the grid
-    assert lay["stats"] == pytest.approx({"min": 192.125, "max": 207.875}, abs=1e-4)
+    # mean of a plane over a centred grid is its centre value, 200
+    assert lay["stats"] == pytest.approx({"min": 192.125, "max": 207.875, "mean": 200.0}, abs=1e-4)
 
 
 def test_frame_and_provenance(package):
@@ -70,7 +72,8 @@ def test_frame_and_provenance(package):
     assert f["geoid_offset_m"] is None and f["geoid_offset_reason"]
     assert f["grid"]["transform"] == [1.0, 0.0, -11.0, 0.0, -1.0, 11.0]
     outs = {o["file"]: o["sha256"] for o in m["provenance"]["outputs"]}
-    assert sorted(outs) == ["layers/height.tif", "unreal/build.json", "unreal/height.png"]
+    assert sorted(outs) == ["ATTRIBUTION.md", "layers/height.tif", "layers/slope.tif", "unreal/build.json",
+                            "unreal/height.png"]
     for rel, h in outs.items():
         assert file_sha256(package / rel) == h
     assert m["checks"] == "validation/report.json"
@@ -78,3 +81,18 @@ def test_frame_and_provenance(package):
 
 def test_lock_hash_ignores_line_endings():
     assert lock_sha256("a\r\nb\r\n") == lock_sha256("a\nb\n")
+
+
+def test_a_0_1_0_manifest_still_fits_the_schema(package):
+    # 0.2.0 only adds optional fields, so a step 1 manifest without them is still valid
+    m = load(package / "site.json")
+    m["schema_version"] = "0.1.0"
+    for k in ("vectors", "attribution"):
+        m.pop(k)
+    m["provenance"]["outputs"] = [o for o in m["provenance"]["outputs"] if o["file"] != "ATTRIBUTION.md"]
+    for lay in m["layers"]:
+        for k in ("derived_from", "method", "bands", "classes"):
+            lay.pop(k, None)
+    errs = schema_errors(m, SITE_SCHEMA)
+    print(errs)
+    assert errs == []

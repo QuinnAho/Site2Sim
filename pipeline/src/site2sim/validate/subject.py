@@ -47,6 +47,18 @@ class SitePackage:
                 out[lay["id"]] = (ds.read(1), ds.transform, ds.crs.to_wkt() if ds.crs else None, ds.nodata)
         return out
 
+    def has_layer(self, layer_id: str) -> bool:
+        return any(lay["id"] == layer_id for lay in self.manifest["layers"])
+
+    def bands(self, layer_id: str) -> np.ndarray:
+        """every band of a layer, (bands, rows, cols)."""
+        with rasterio.open(self.path(self.layer(layer_id)["file"])) as ds:
+            return ds.read()
+
+    @property
+    def vectors(self) -> list[dict]:
+        return self.manifest.get("vectors", [])
+
     def height(self) -> np.ndarray:
         return self.rasters["height"][0]
 

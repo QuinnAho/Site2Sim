@@ -1,0 +1,71 @@
+{
+  "slot": "hydrography",
+  "module": "usgs_3dhp",
+  "module_version": 1,
+  "site_sha256": "8f91382a8b617f8367693776a79e6120fbd04221677e76d9de2832ace499081c",
+  "site_id": "hocking_hills_gorge",
+  "files": [
+    {
+      "name": "flowlines.geojson",
+      "sha256": "ff23d6eed207fd9bafb6ead1df405e1a5ca382752cb6718e29c508c9723dbf15",
+      "bytes": 3591,
+      "data_sha256": null
+    },
+    {
+      "name": "waterbodies.geojson",
+      "sha256": "bb26c70db8fbcd3b0e8013fbe404da09306c7494db078678ffd6710321140a11",
+      "bytes": 45,
+      "data_sha256": null
+    }
+  ],
+  "source": {
+    "name": "USGS 3DHP (3D Hydrography Program), 3DHP_all map service",
+    "address": [
+      "https://hydro.nationalmap.gov/arcgis/rest/services/3DHP_all/MapServer?f=pjson",
+      "https://hydro.nationalmap.gov/arcgis/rest/services/3DHP_all/MapServer/50/query?where=1%3D1&geometry=-82.5486375%2C39.4232084%2C-82.5468025%2C39.4246316&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=%2A&outSR=4326&orderByFields=OBJECTID&resultOffset=0&resultRecordCount=2500&f=geojson",
+      "https://hydro.nationalmap.gov/arcgis/rest/services/3DHP_all/MapServer/60/query?where=1%3D1&geometry=-82.5486375%2C39.4232084%2C-82.5468025%2C39.4246316&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=%2A&outSR=4326&orderByFields=OBJECTID&resultOffset=0&resultRecordCount=2500&f=geojson"
+    ],
+    "release": "Credits: USGS TNM / NGTOC \u2013 3D National Hydrographic Program (3DHP.) Data refreshed September 4, 2026.",
+    "license": "public domain",
+    "license_url": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
+    "credit": "U.S. Geological Survey, The National Map, 3D Hydrography Program (3DHP)",
+    "accuracy": "not stated. the service says it is not for site-specific regulatory use. where no elevation-derived hydrography exists the lines come from the older NHD (workunitid NHD)"
+  },
+  "native": {
+    "crs": "EPSG:4326",
+    "bounds": [
+      -82.5486374712478,
+      39.42320843580573,
+      -82.5468025287522,
+      39.42463156048917
+    ],
+    "pixel_size": null,
+    "format": "geojson, lon/lat, as the service sends it, not clipped"
+  },
+  "vertical_datum": null,
+  "schema": 1,
+  "extra": {
+    "layers": {
+      "flowlines": 50,
+      "waterbodies": 60
+    },
+    "feature_counts": {
+      "flowlines": 1,
+      "waterbodies": 0
+    },
+    "feature_types": {
+      "flowlines": {
+        "Channel Line": 1
+      },
+      "waterbodies": {}
+    },
+    "workunits": {
+      "flowlines": [
+        "NHD"
+      ],
+      "waterbodies": []
+    },
+    "fetch_half_m": 79.0,
+    "page_size": 2500
+  }
+}

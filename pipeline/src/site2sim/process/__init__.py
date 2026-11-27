@@ -1,80 +1,141 @@
 """process: turn a site's raw/ windows into the site package beside them.
 
 a raster layer is one module file with `NAME`, `VERSION` and a `RULE`, plus one line in LAYERS.
-the generic step in site_grid.py does the rest. the glue here checks the raw data belongs to the
-request, runs each layer and swaps the outputs in only when everything worked.
+a derived layer is the same with a DerivedRule and a `derive` function. a vector source is one
+module with a VectorRule and one line in VECTORS. the generic steps in site_grid.py and
+vector_grid.py do the rest. the glue here checks the raw data belongs to the request, runs each
+layer and swaps the outputs in only when everything worked.
 """
 
 from __future__ import annotations
 
 import importlib
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
+
+import numpy as np
 
 from site2sim.fetch import RECORD_NAME, file_entry, file_sha256, sites_dir
 from site2sim.frames.height_encoding import HeightEncoding, encoding_for_relief
 from site2sim.package import (
+    ATTRIBUTION,
     BUILD_JSON,
     HEIGHT_PNG,
     LAYERS_DIR,
     MANIFEST,
     RAW_DIR,
+    VECTORS_DIR,
     read_json,
     staged,
     write_json,
 )
+from site2sim.package.attribution import attribution_md
 from site2sim.package.manifest import manifest, tool_versions
 from site2sim.package.unreal import build_json, write_png16
-from site2sim.process.site_grid import GridLayer, ProcessError, RasterRule, warp_to_site_grid, write_cog
+from site2sim.process.site_grid import (
+    DerivedRule,
+    GridLayer,
+    ProcessError,
+    RasterRule,
+    datum_operation,
+    site_grid,
+    warp_to_site_grid,
+    write_cog,
+)
+from site2sim.process.vector_grid import READERS, VectorFile, VectorRule, site_vector, write_geoparquet
 from site2sim.request import Request, request_hash, site_hash
 
-# layer id -> python module. height comes first, the engine files hang off it
+# layer id -> python module, in build order. height comes first, the engine files hang off it.
+# a raster layer is built when the request names its slot, a derived one when its inputs were built
 LAYERS = {
     "height": "site2sim.process.height",
+    "canopy": "site2sim.process.canopy",
+    "imagery": "site2sim.process.imagery",
+    "biome": "site2sim.process.biome",
+    "forest_type": "site2sim.process.forest_type",
+    "slope": "site2sim.process.slope",
+}
+# layers a package cannot be without
+REQUIRED = ("height",)
+# vector source id -> python module, built when the request names its slot
+VECTORS = {
+    "hydrography": "site2sim.process.hydrography",
+    "overture": "site2sim.process.overture",
 }
 
-__all__ = ["LAYERS", "ProcessError", "LayerOut", "ProcessResult", "run_process"]
+__all__ = ["LAYERS", "VECTORS", "ProcessError", "LayerOut", "VectorOut", "ProcessResult", "run_process"]
 
 
 @dataclass
 class LayerOut:
     module: str
     module_version: int
-    rule: RasterRule
+    rule: RasterRule | DerivedRule
     layer: GridLayer
     file: str  # posix path inside the package
     sha256: str
     data_sha256: str
-    record: dict  # the raw record it was made from
+    record: dict  # the raw record it was made from (a derived layer: its first input's)
     raw_file: str
     raw_sha256: str
     record_file: str
     record_sha256: str
+    classes_file: str | None = None  # the code table beside a class layer
+    classes_sha256: str | None = None
+    raw_extra: list[tuple[str, str]] = field(default_factory=list)  # more raw files it read: (file, sha256)
+    derived_from: tuple[str, ...] = ()
+
+
+@dataclass
+class VectorOut:
+    module: str
+    module_version: int
+    rule: VectorRule
+    vf: VectorFile
+    file: str
+    sha256: str
+    record: dict
+    raw_file: str
+    raw_sha256: str
+    record_file: str
+    record_sha256: str
+    datum_operation: dict
+
+
+def load_record(site: Path, slot: str, req: Request) -> dict:
+    """the raw record of a slot, after checking it belongs to this request."""
+    rec_path = site / RAW_DIR / slot / RECORD_NAME
+    if not rec_path.exists():
+        raise ProcessError(f"no {RAW_DIR}/{slot}/{RECORD_NAME}, run fetch for slot {slot} first")
+    rec = read_json(rec_path)
+    if rec.get("site_sha256") != site_hash(req):
+        raise ProcessError(
+            f"{RAW_DIR}/{slot} was fetched for another site geometry "
+            f"({str(rec.get('site_sha256'))[:12]}, this one is {site_hash(req)[:12]}), fetch again"
+        )
+    if rec.get("module") != req.modules.get(slot):
+        raise ProcessError(
+            f"{RAW_DIR}/{slot} came from module {rec.get('module')}, "
+            f"the request names {req.modules.get(slot)}, fetch again"
+        )
+    return rec
+
+
+def checked_file(site: Path, slot: str, rec: dict, name: str) -> Path:
+    """raw/<slot>/<name>, refused when the record does not list it or its bytes changed."""
+    entries = [f for f in rec.get("files", []) if f.get("name") == name]
+    if not entries:
+        raise ProcessError(f"the {slot} record lists no {name}")
+    raw = site / RAW_DIR / slot / name
+    if not raw.exists() or file_sha256(raw) != entries[0]["sha256"]:
+        raise ProcessError(f"{RAW_DIR}/{slot}/{name} is missing or does not match its record")
+    return raw
 
 
 def load_raw(site: Path, rule: RasterRule, req: Request) -> tuple[dict, Path]:
     """the raw record and file for a rule, after checking they belong to this request and are intact."""
-    rec_path = site / RAW_DIR / rule.slot / RECORD_NAME
-    if not rec_path.exists():
-        raise ProcessError(f"no {RAW_DIR}/{rule.slot}/{RECORD_NAME}, run fetch for slot {rule.slot} first")
-    rec = read_json(rec_path)
-    if rec.get("site_sha256") != site_hash(req):
-        raise ProcessError(
-            f"{RAW_DIR}/{rule.slot} was fetched for another site geometry "
-            f"({str(rec.get('site_sha256'))[:12]}, this one is {site_hash(req)[:12]}), fetch again"
-        )
-    if rec.get("module") != req.modules.get(rule.slot):
-        raise ProcessError(
-            f"{RAW_DIR}/{rule.slot} came from module {rec.get('module')}, "
-            f"the request names {req.modules.get(rule.slot)}, fetch again"
-        )
-    entries = [f for f in rec.get("files", []) if f.get("name") == rule.raw_file]
-    if not entries:
-        raise ProcessError(f"the {rule.slot} record lists no {rule.raw_file}")
-    raw = rec_path.parent / rule.raw_file
-    if not raw.exists() or file_sha256(raw) != entries[0]["sha256"]:
-        raise ProcessError(f"{RAW_DIR}/{rule.slot}/{rule.raw_file} is missing or does not match its record")
-    return rec, raw
+    rec = load_record(site, rule.slot, req)
+    return rec, checked_file(site, rule.slot, rec, rule.raw_file)
 
 
 def make_layer(site: Path, stage: Path, req: Request, layer_id: str) -> LayerOut:
@@ -87,15 +148,81 @@ def make_layer(site: Path, stage: Path, req: Request, layer_id: str) -> LayerOut
     rel = f"{LAYERS_DIR}/{rule.layer}.tif"
     out = stage / rel
     out.parent.mkdir(parents=True, exist_ok=True)
-    write_cog(out, layer)
+    write_cog(out, layer, rule.bands, rule.overview_resampling)
     entry = file_entry(out, layer.data)
     rec_path = raw.parent / RECORD_NAME
-    return LayerOut(
+    lay = LayerOut(
         module=mod.NAME, module_version=mod.VERSION, rule=rule, layer=layer, file=rel,
         sha256=entry.sha256, data_sha256=entry.data_sha256, record=rec,
         raw_file=f"{RAW_DIR}/{rule.slot}/{rule.raw_file}", raw_sha256=file_sha256(raw),
         record_file=f"{RAW_DIR}/{rule.slot}/{RECORD_NAME}", record_sha256=file_sha256(rec_path),
     )
+    if rule.classes_file:
+        src = checked_file(site, rule.slot, rec, rule.classes_file)
+        table_rel = f"{LAYERS_DIR}/{rule.layer}.classes.json"
+        # the source's own table, rewritten in the package's json form so its bytes are fixed
+        write_json(stage / table_rel, read_json(src))
+        lay.classes_file, lay.classes_sha256 = table_rel, file_sha256(stage / table_rel)
+        lay.raw_extra.append((f"{RAW_DIR}/{rule.slot}/{rule.classes_file}", file_sha256(src)))
+    return lay
+
+
+def make_derived(stage: Path, req: Request, layer_id: str, built: dict[str, LayerOut]) -> LayerOut:
+    mod = importlib.import_module(LAYERS[layer_id])
+    rule: DerivedRule = mod.RULE
+    first = built[rule.inputs[0]]
+    data = mod.derive({i: built[i].layer.data for i in rule.inputs}, req.pitch_m)
+    n_empty = int(np.count_nonzero(~np.isfinite(data)))
+    if n_empty:
+        raise ProcessError(f"layer {layer_id}: {n_empty} cells came out empty, so nothing is written")
+    layer = GridLayer(data, site_grid(req), 0, first.layer.datum_operation)
+    rel = f"{LAYERS_DIR}/{rule.layer}.tif"
+    out = stage / rel
+    write_cog(out, layer, rule.bands, rule.overview_resampling)
+    entry = file_entry(out, layer.data)
+    return LayerOut(
+        module=mod.NAME, module_version=mod.VERSION, rule=rule, layer=layer, file=rel,
+        sha256=entry.sha256, data_sha256=entry.data_sha256, record=first.record,
+        raw_file=first.raw_file, raw_sha256=first.raw_sha256,
+        record_file=first.record_file, record_sha256=first.record_sha256, derived_from=rule.inputs,
+    )
+
+
+def make_vectors(site: Path, stage: Path, req: Request, source_id: str) -> list[VectorOut]:
+    mod = importlib.import_module(VECTORS[source_id])
+    rule: VectorRule = mod.RULE
+    rec = load_record(site, rule.slot, req)
+    grid = site_grid(req)
+    op = datum_operation(rule.crs, grid.crs)
+    rec_path = site / RAW_DIR / rule.slot / RECORD_NAME
+    outs = []
+    for name in rule.files:
+        raw = checked_file(site, rule.slot, rec, name)
+        attrs, geoms = READERS[rule.reader](raw)
+        vf = site_vector(Path(name).stem, attrs, geoms, op["pipeline"], req.site_half_m, rule.order_by)
+        rel = f"{VECTORS_DIR}/{vf.id}.parquet"
+        (stage / rel).parent.mkdir(parents=True, exist_ok=True)
+        write_geoparquet(stage / rel, vf, grid.crs)
+        outs.append(VectorOut(
+            module=mod.NAME, module_version=mod.VERSION, rule=rule, vf=vf, file=rel,
+            sha256=file_sha256(stage / rel), record=rec,
+            raw_file=f"{RAW_DIR}/{rule.slot}/{name}", raw_sha256=file_sha256(raw),
+            record_file=f"{RAW_DIR}/{rule.slot}/{RECORD_NAME}", record_sha256=file_sha256(rec_path),
+            datum_operation=op,
+        ))
+    return outs
+
+
+def build_layers(site: Path, stage: Path, req: Request) -> list[LayerOut]:
+    built: dict[str, LayerOut] = {}
+    for lid, modname in LAYERS.items():
+        rule = importlib.import_module(modname).RULE
+        if isinstance(rule, DerivedRule):
+            if all(i in built for i in rule.inputs):
+                built[lid] = make_derived(stage, req, lid, built)
+        elif rule.slot in req.modules or lid in REQUIRED:
+            built[lid] = make_layer(site, stage, req, lid)
+    return list(built.values())
 
 
 def site_folder(req: Request, root: Path | None = None) -> Path:
@@ -128,6 +255,7 @@ def make_engine_files(stage: Path, req: Request, height: LayerOut) -> EngineOut:
 class ProcessResult:
     site: Path
     layers: list[LayerOut]
+    vectors: list[VectorOut]
     engine: EngineOut
 
 
@@ -137,7 +265,16 @@ def run_process(req: Request, root: Path | None = None) -> ProcessResult:
     if not (site / RAW_DIR).is_dir():
         raise ProcessError(f"{site} has no {RAW_DIR}/ folder, run fetch first")
     with staged(site) as stage:
-        layers = [make_layer(site, stage, req, lid) for lid in LAYERS]
+        layers = build_layers(site, stage, req)
+        vectors = [
+            v for sid, modname in VECTORS.items()
+            if importlib.import_module(modname).RULE.slot in req.modules
+            for v in make_vectors(site, stage, req, sid)
+        ]
         engine = make_engine_files(stage, req, layers[0])
-        write_json(stage / MANIFEST, manifest(req, layers, engine, tool_versions()))
-    return ProcessResult(site, layers, engine)
+        credits = [(lay.rule.layer, lay.record["source"]) for lay in layers]
+        credits += [(v.vf.id, v.record["source"]) for v in vectors]
+        (stage / ATTRIBUTION).write_bytes(attribution_md(credits).encode("utf-8"))
+        attribution_sha = file_sha256(stage / ATTRIBUTION)
+        write_json(stage / MANIFEST, manifest(req, layers, vectors, engine, tool_versions(), attribution_sha))
+    return ProcessResult(site, layers, vectors, engine)

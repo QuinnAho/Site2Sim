@@ -1,0 +1,9 @@
+{
+  "source": "https://www.landfire.gov/sites/default/files/CSV/2024/LF2024_EVT.csv",
+  "classes": {
+    "7303": "Northeastern Interior Dry-Mesic Oak Forest",
+    "7321": "South-Central Interior Mesophytic Forest",
+    "7925": "Eastern Cool Temperate Developed Deciduous Forest",
+    "9312": "Northeastern North American Temperate Forest Plantation"
+  }
+}

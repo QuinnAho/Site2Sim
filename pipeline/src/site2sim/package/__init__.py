@@ -11,19 +11,21 @@ import json
 import shutil
 from pathlib import Path
 
-SCHEMA_VERSION = "0.1.0"
+SCHEMA_VERSION = "0.2.0"
 
 MANIFEST = "site.json"
 RAW_DIR = "raw"
 LAYERS_DIR = "layers"
+VECTORS_DIR = "layers/vectors"
 UNREAL_DIR = "unreal"
 VALIDATION_DIR = "validation"
 BUILD_JSON = "unreal/build.json"
 HEIGHT_PNG = "unreal/height.png"
 REPORT = "validation/report.json"
+ATTRIBUTION = "ATTRIBUTION.md"
 
 # what process owns inside a site folder. raw/ belongs to fetch and is never touched here
-OWNED = (LAYERS_DIR, UNREAL_DIR, VALIDATION_DIR, MANIFEST)
+OWNED = (LAYERS_DIR, UNREAL_DIR, VALIDATION_DIR, MANIFEST, ATTRIBUTION)
 
 STAGE = ".package.partial"
 OLD = ".package.old"

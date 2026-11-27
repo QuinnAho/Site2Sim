@@ -48,8 +48,10 @@ def manifest_schema(pkg: SitePackage) -> Outcome:
 
 def listed_files(m: dict) -> list[tuple[str, str]]:
     seen, out = set(), []
-    entries = [*m.get("layers", []), *m.get("provenance", {}).get("inputs", []),
+    entries = [*m.get("layers", []), *m.get("vectors", []), *m.get("provenance", {}).get("inputs", []),
                *m.get("provenance", {}).get("outputs", [])]
+    entries += [lay["classes"] for lay in m.get("layers", []) if "classes" in lay]
+    entries += [m["attribution"]] if "attribution" in m else []
     for e in entries:
         key = (e["file"], e["sha256"])
         if key not in seen:
@@ -178,12 +180,13 @@ def build_matches(pkg: SitePackage) -> Outcome:
 
 @REGISTRY.check(
     "layers.attribution",
-    "every layer has a source with a name, a license, a license address and a credit line",
+    "every layer, raster and vector, has a source with a name, a license, a license address and a "
+    "credit line",
     stage="gating", threshold=0, unit="fields",
 )
 def layers_attribution(pkg: SitePackage) -> Outcome:
     missing = []
-    for lay in pkg.manifest["layers"]:
+    for lay in [*pkg.manifest["layers"], *pkg.vectors]:
         src = lay.get("source") or {}
         for k in ("name", "license", "license_url", "credit"):
             if not str(src.get(k) or "").strip():
@@ -205,7 +208,7 @@ def raw_belongs(pkg: SitePackage) -> Outcome:
     problems = []
     if m["request_sha256"] != rh:
         problems.append(f"request hashes to {rh[:12]}, site.json says {m['request_sha256'][:12]}")
-    for lay in m["layers"]:
+    for lay in [*m["layers"], *pkg.vectors]:
         rec = read_json(pkg.path(lay["raw"]["record"]))
         if rec.get("site_sha256") != sh:
             problems.append(f"{lay['raw']['record']} was fetched for site {str(rec.get('site_sha256'))[:12]}")

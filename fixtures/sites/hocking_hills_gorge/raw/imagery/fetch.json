@@ -1,0 +1,121 @@
+{
+  "slot": "imagery",
+  "module": "naip_usgs",
+  "module_version": 1,
+  "site_sha256": "8f91382a8b617f8367693776a79e6120fbd04221677e76d9de2832ace499081c",
+  "site_id": "hocking_hills_gorge",
+  "files": [
+    {
+      "name": "imagery.tif",
+      "sha256": "0e14d8e1d3984e1a692a7aeb08dbe518a1a577864e3ba51021635761525e6f9e",
+      "bytes": 449781,
+      "data_sha256": "975bfa54a717815b24839b16eafe5e1cecd5c2c408ce39d4c55b8194af940e86"
+    }
+  ],
+  "source": {
+    "name": "USGS National Map NAIP imagery",
+    "address": [
+      "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer",
+      "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/query?geometry=%7B%22xmin%22%3A+-82.5486374712478%2C+%22ymin%22%3A+39.42320843580573%2C+%22xmax%22%3A+-82.5468025287522%2C+%22ymax%22%3A+39.42463156048917%2C+%22spatialReference%22%3A+%7B%22wkid%22%3A+4326%7D%7D&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&where=Category%3D1&outFields=OBJECTID%2CName%2CYear%2Cresolution_value%2Cband_count%2Cprojection_name%2Cprojection_zone%2Cdatum%2Cacquisition_date&returnGeometry=false&f=json"
+    ],
+    "release": "2023-05-25",
+    "license": "public domain (U.S. government imagery), credit to the U.S. Geological Survey is asked",
+    "license_url": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
+    "credit": "NAIP imagery of the USDA Farm Service Agency, courtesy of the U.S. Geological Survey, The National Map: Orthoimagery",
+    "accuracy": "not stated by the service, which gives the pixel size and acquisition date of each item only"
+  },
+  "native": {
+    "crs": "EPSG:26917",
+    "crs_wkt": "PROJCS[\"NAD83 / UTM zone 17N\",GEOGCS[\"NAD83\",DATUM[\"North_American_Datum_1983\",SPHEROID[\"GRS 1980\",6378137,298.257222101,AUTHORITY[\"EPSG\",\"7019\"]],AUTHORITY[\"EPSG\",\"6269\"]],PRIMEM[\"Greenwich\",0,AUTHORITY[\"EPSG\",\"8901\"]],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]],AUTHORITY[\"EPSG\",\"4269\"]],PROJECTION[\"Transverse_Mercator\"],PARAMETER[\"latitude_of_origin\",0],PARAMETER[\"central_meridian\",-81],PARAMETER[\"scale_factor\",0.9996],PARAMETER[\"false_easting\",500000],PARAMETER[\"false_northing\",0],UNIT[\"metre\",1,AUTHORITY[\"EPSG\",\"9001\"]],AXIS[\"Easting\",EAST],AXIS[\"Northing\",NORTH],AUTHORITY[\"EPSG\",\"26917\"]]",
+    "bounds": [
+      366699.89999999997,
+      4364883.6,
+      366861.0,
+      4365044.399999999
+    ],
+    "pixel_size": [
+      0.3,
+      0.3
+    ],
+    "width": 537,
+    "height": 536,
+    "transform": [
+      0.3,
+      0.0,
+      366699.89999999997,
+      0.0,
+      -0.3,
+      4365044.399999999
+    ],
+    "nodata": null,
+    "units": "metre",
+    "dtype": "uint8",
+    "bands": 4
+  },
+  "vertical_datum": null,
+  "schema": 1,
+  "extra": {
+    "asked": {
+      "projection": "EPSG:26917",
+      "pixel_size": [
+        0.3,
+        0.3
+      ],
+      "interpolation": "RSP_NearestNeighbor",
+      "pixel_type": "U8",
+      "service_resampled": true,
+      "service_native_pixel_size": [
+        0.3,
+        0.3
+      ],
+      "chunks": 1,
+      "chunk_size_px": [
+        537,
+        536
+      ],
+      "service_limit_px": [
+        4000,
+        4000
+      ],
+      "extra_params": {
+        "bandIds": "0,1,2,3",
+        "mosaicRule": "{\"mosaicMethod\": \"esriMosaicLockRaster\", \"lockRasterIds\": [146336], \"mosaicOperation\": \"MT_FIRST\"}"
+      }
+    },
+    "year": 2023,
+    "native_pixel_size_m": 0.3,
+    "service_mosaic": {
+      "epsg": 3857,
+      "pixel_size": [
+        0.3,
+        0.3
+      ]
+    },
+    "items": [
+      {
+        "oid": 146336,
+        "name": "m_3908236_se_17_030_20230525",
+        "year": 2023,
+        "acquired": "2023-05-25",
+        "resolution_m": 0.3,
+        "bands": 4,
+        "projection": "UTM 17N",
+        "datum": "NAD83"
+      }
+    ],
+    "bands": [
+      "red",
+      "green",
+      "blue",
+      "nir"
+    ],
+    "blank_rule": "a cell with all four bands 0 is the service's blank, none are present",
+    "fetch_half_m": 79.0,
+    "band_means": [
+      87.15577142221852,
+      108.96475374524027,
+      105.87876956002113,
+      185.0972824425359
+    ]
+  }
+}

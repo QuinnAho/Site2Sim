@@ -4,18 +4,19 @@ and the rule from the check's life: a check may call itself proven or gating onl
 """
 
 import pytest
-from pkg_helpers import GOLDEN, golden_sites
+from pkg_helpers import golden_with_vectors
 
 from site2sim.process import run_process
-from site2sim.request import load_request
 from site2sim.validate import REGISTRY, exit_code, run_validate
 from site2sim.validate.faults import FAULTS, NOT_CAUGHT, inject
 
 
 @pytest.fixture(scope="module")
 def golden(tmp_path_factory):
-    tmp = tmp_path_factory.mktemp("golden")
-    return run_process(load_request(GOLDEN / "request.json"), root=golden_sites(tmp)).site
+    # the real gorge has no vector feature inside its square, so a synthetic overture slot gives the
+    # vector faults something to break
+    sites, req = golden_with_vectors(tmp_path_factory.mktemp("golden"))
+    return run_process(req, root=sites).site
 
 
 def test_the_true_package_is_green(golden):

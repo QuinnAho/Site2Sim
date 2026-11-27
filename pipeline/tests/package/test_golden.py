@@ -16,7 +16,14 @@ from site2sim.validate import exit_code, run_validate
 from site2sim.validate import tuning as T
 from site2sim.validate.sampling import diff_fields
 
-OUTPUTS = ["layers/height.tif", "unreal/height.png", "unreal/build.json", "site.json"]
+FLOAT_LAYERS = ["height", "canopy", "slope"]
+CODE_LAYERS = ["imagery", "biome", "forest_type"]
+OUTPUTS = [
+    *[f"layers/{lid}.tif" for lid in FLOAT_LAYERS + CODE_LAYERS],
+    "layers/biome.classes.json", "layers/forest_type.classes.json",
+    "layers/vectors/flowlines.parquet", "layers/vectors/waterbodies.parquet",
+    "unreal/height.png", "unreal/build.json", "ATTRIBUTION.md", "site.json",
+]
 EXPECTED = GOLDEN / "expected"
 
 
@@ -45,7 +52,7 @@ def golden(tmp_path_factory):
 def test_fixture_stays_small():
     total = sum(p.stat().st_size for p in GOLDEN.rglob("*") if p.is_file())
     print("fixture bytes", total)
-    assert total < 400_000
+    assert total < 1_200_000
 
 
 def test_height_layer_matches_the_stored_one_within_1_mm(golden):
@@ -57,6 +64,33 @@ def test_height_layer_matches_the_stored_one_within_1_mm(golden):
     print("shape", got.shape, "range", got.min(), got.max(), "max diff m", diff)
     assert got.shape == (127, 127)
     assert diff <= T.GOLDEN_FLOAT_TOL_M
+
+
+@pytest.mark.parametrize("lid", FLOAT_LAYERS[1:])
+def test_float_layers_match_within_the_tolerance(golden, lid):
+    with rasterio.open(golden / f"layers/{lid}.tif") as a, rasterio.open(EXPECTED / f"layers/{lid}.tif") as b:
+        got, want = a.read(), b.read()
+        assert a.transform == b.transform and a.crs == b.crs
+    diff = float(np.max(np.abs(got.astype(np.float64) - want)))
+    print(lid, got.shape, got.min(), got.max(), "max diff", diff)
+    assert got.shape == (1, 127, 127)
+    # canopy and slope share the height tolerance: metres for canopy, and a slope from 1 mm heights
+    assert diff <= T.GOLDEN_FLOAT_TOL_M
+
+
+@pytest.mark.parametrize("lid", CODE_LAYERS)
+def test_code_layers_match_exactly(golden, lid):
+    # whole numbers: averaged imagery rounds, classes are picked, so a last-bit float difference before the
+    # rounding could move an imagery value by 1 at most
+    with rasterio.open(golden / f"layers/{lid}.tif") as a, rasterio.open(EXPECTED / f"layers/{lid}.tif") as b:
+        got, want = a.read().astype(np.int32), b.read().astype(np.int32)
+    diff = int(np.max(np.abs(got - want)))
+    print(lid, got.shape, np.unique(got)[:8], "max diff", diff)
+    assert diff <= (T.GOLDEN_IMAGE_TOL_STEPS if lid == "imagery" else 0)
+
+
+def test_attribution_matches(golden):
+    assert (golden / "ATTRIBUTION.md").read_bytes() == (EXPECTED / "ATTRIBUTION.md").read_bytes()
 
 
 def test_height_image_matches_within_1_step(golden):

@@ -1,0 +1,97 @@
+{
+  "slot": "forest_type",
+  "module": "usfs_bigmap",
+  "module_version": 1,
+  "site_sha256": "8f91382a8b617f8367693776a79e6120fbd04221677e76d9de2832ace499081c",
+  "site_id": "hocking_hills_gorge",
+  "files": [
+    {
+      "name": "forest_type.tif",
+      "sha256": "bb0e7cd10dfab95773164eb0d4d274a10b50876fab62f47107bc1169dd6e55db",
+      "bytes": 950,
+      "data_sha256": "e8009df0751c65df700d22ab147dd75007c2de601b9e18811ad3038674bb76c8"
+    },
+    {
+      "name": "classes.json",
+      "sha256": "f8a1bc6f642011387bccb4999dac122a8fe68fc2dd3c32347783406fef8261f0",
+      "bytes": 238,
+      "data_sha256": null
+    }
+  ],
+  "source": {
+    "name": "USFS BIGMAP forest type group 2018, CONUS",
+    "address": [
+      "https://imagery.geoplatform.gov/iipp/rest/services/Vegetation/USFS_FIA_BIGMAP_CONUS_ForestTypeGroup_2018/ImageServer"
+    ],
+    "release": "map of FIA plots measured 2014-2018, service item updated 2025-01-31",
+    "license": "public domain (U.S. government work), copyright waived worldwide by the U.S. Forest Service under CC0",
+    "license_url": "https://imagery.geoplatform.gov/iipp/rest/services/Vegetation/USFS_FIA_BIGMAP_CONUS_ForestTypeGroup_2018/ImageServer/metadata",
+    "credit": "USDA Forest Service, Forest Inventory and Analysis program, BIGMAP forest type group 2018",
+    "accuracy": "not stated in the service description or metadata, which point to the cited papers"
+  },
+  "native": {
+    "crs": "EPSG:3857",
+    "crs_wkt": "PROJCS[\"WGS 84 / Pseudo-Mercator\",GEOGCS[\"WGS 84\",DATUM[\"WGS_1984\",SPHEROID[\"WGS 84\",6378137,298.257223563,AUTHORITY[\"EPSG\",\"7030\"]],AUTHORITY[\"EPSG\",\"6326\"]],PRIMEM[\"Greenwich\",0,AUTHORITY[\"EPSG\",\"8901\"]],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]],AUTHORITY[\"EPSG\",\"4326\"]],PROJECTION[\"Mercator_1SP\"],PARAMETER[\"central_meridian\",0],PARAMETER[\"scale_factor\",1],PARAMETER[\"false_easting\",0],PARAMETER[\"false_northing\",0],UNIT[\"metre\",1,AUTHORITY[\"EPSG\",\"9001\"]],AXIS[\"Easting\",EAST],AXIS[\"Northing\",NORTH],EXTENSION[\"PROJ4\",\"+proj=merc +a=6378137 +b=6378137 +lat_ts=0 +lon_0=0 +x_0=0 +y_0=0 +k=1 +units=m +nadgrids=@null +wktext +no_defs\"],AUTHORITY[\"EPSG\",\"3857\"]]",
+    "bounds": [
+      -9189301.213417,
+      4782453.686445,
+      -9189061.213417,
+      4782693.686445
+    ],
+    "pixel_size": [
+      30.0,
+      30.0
+    ],
+    "width": 8,
+    "height": 8,
+    "transform": [
+      30.0,
+      0.0,
+      -9189301.213417,
+      0.0,
+      -30.0,
+      4782693.686445
+    ],
+    "nodata": null,
+    "units": "web mercator unit",
+    "dtype": "uint16",
+    "bands": 1
+  },
+  "vertical_datum": null,
+  "schema": 1,
+  "extra": {
+    "asked": {
+      "projection": "EPSG:3857",
+      "pixel_size": [
+        30.0,
+        30.0
+      ],
+      "interpolation": "RSP_NearestNeighbor",
+      "pixel_type": "U16",
+      "service_resampled": true,
+      "service_native_pixel_size": [
+        30.0,
+        30.0
+      ],
+      "chunks": 1,
+      "chunk_size_px": [
+        8,
+        8
+      ],
+      "service_limit_px": [
+        100000,
+        100000
+      ],
+      "extra_params": {}
+    },
+    "fetch_half_m": 79.0,
+    "class_counts": {
+      "0": 6,
+      "500": 58
+    },
+    "unnamed_codes": [
+      0
+    ],
+    "names_from": "the code list in the service description"
+  }
+}

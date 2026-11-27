@@ -1,0 +1,73 @@
+{
+  "slot": "canopy",
+  "module": "meta_chm_v2",
+  "module_version": 1,
+  "site_sha256": "8f91382a8b617f8367693776a79e6120fbd04221677e76d9de2832ace499081c",
+  "site_id": "hocking_hills_gorge",
+  "files": [
+    {
+      "name": "canopy.tif",
+      "sha256": "f981cb0e49d477fbe5b82a3fd166e67e282c7a5fe399487d875dcccf7009f872",
+      "bytes": 8708,
+      "data_sha256": "37c2b42267788f3125d54e5bd3729fb7e47fd1b617bff9d884cd0b324833440f"
+    }
+  ],
+  "source": {
+    "name": "Meta and WRI Canopy Height Maps v2 (CHMv2)",
+    "address": [
+      "https://dataforgood-fb-data.s3.amazonaws.com/forests/v2/global/dinov3_global_chm_v2_ml3/chm/0320010303.tif"
+    ],
+    "release": "2026, per-pixel imagery dates are in the metadata geojson of each tile",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "credit": "Meta and World Resources Institute (WRI) - 2026. Version 2 High Resolution Canopy Height Maps (CHMv2). Source imagery for CHM (c) 2016 Vantor. Licensed CC BY 4.0, changes: window cut, nothing else",
+    "accuracy": "not stated on the registry page, the paper says it underestimates the upper tail of canopy height"
+  },
+  "native": {
+    "crs": "EPSG:3857",
+    "crs_wkt": "PROJCS[\"WGS 84 / Pseudo-Mercator\",GEOGCS[\"WGS 84\",DATUM[\"WGS_1984\",SPHEROID[\"WGS 84\",6378137,298.257223563,AUTHORITY[\"EPSG\",\"7030\"]],AUTHORITY[\"EPSG\",\"6326\"]],PRIMEM[\"Greenwich\",0,AUTHORITY[\"EPSG\",\"8901\"]],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]],AUTHORITY[\"EPSG\",\"4326\"]],PROJECTION[\"Mercator_1SP\"],PARAMETER[\"central_meridian\",0],PARAMETER[\"scale_factor\",1],PARAMETER[\"false_easting\",0],PARAMETER[\"false_northing\",0],UNIT[\"metre\",1,AUTHORITY[\"EPSG\",\"9001\"]],AXIS[\"Easting\",EAST],AXIS[\"Northing\",NORTH],EXTENSION[\"PROJ4\",\"+proj=merc +a=6378137 +b=6378137 +lat_ts=0 +lon_0=0 +x_0=0 +y_0=0 +k=1 +units=m +nadgrids=@null +wktext +no_defs\"],AUTHORITY[\"EPSG\",\"3857\"]]",
+    "bounds": [
+      -9189272.678058125,
+      4782474.961561333,
+      -9189067.253544608,
+      4782680.386074849
+    ],
+    "pixel_size": [
+      1.1943285669559032,
+      1.1943285669558747
+    ],
+    "width": 172,
+    "height": 172,
+    "transform": [
+      1.1943285669559032,
+      0.0,
+      -9189272.678058125,
+      0.0,
+      -1.1943285669558747,
+      4782680.386074849
+    ],
+    "nodata": null,
+    "units": "metre, whole numbers"
+  },
+  "vertical_datum": null,
+  "schema": 1,
+  "extra": {
+    "registry": "https://registry.opendata.aws/dataforgood-fb-forestsv2/",
+    "metadata": [
+      "https://dataforgood-fb-data.s3.amazonaws.com/forests/v2/global/dinov3_global_chm_v2_ml3/metadata/0320010303.geojson"
+    ],
+    "fetch_half_m": 79.0,
+    "stats": {
+      "min_m": 0,
+      "max_m": 28,
+      "mean_m": 19.76480530016225,
+      "share_above_tall": 0.9920227149810709,
+      "tall_m": 3,
+      "cells_at_255": 0,
+      "block_bytes_read": 114673
+    },
+    "units_from": "paper arXiv 2603.06382, data record: integer meters. not stored in the tile",
+    "nodata_note": "no tag in the tile. the paper says clouds carry a no data value, no number given",
+    "imagery_dates": "not read, the per-tile geojson is megabytes of polygons"
+  }
+}
