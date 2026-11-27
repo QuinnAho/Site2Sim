@@ -206,13 +206,14 @@ def hills(east, north):
     return 300.0 + 5 * np.sin(2 * np.pi * e / 300) + 4 * np.cos(2 * np.pi * n / 350) + 0.01 * e
 
 
-def open_ground_sites(tmp: Path) -> tuple[Path, Request]:
+def open_ground_sites(tmp: Path, canopy_m: int = 0, site_id: str = "open_ground") -> tuple[Path, Request]:
     """a bare 400 m site with gentle hills, no canopy, and a 1 arc second reference of the same hills
-    averaged over its cells and raised by the datum gap. rung v1 has about 200 cells to compare here."""
+    averaged over its cells and raised by the datum gap. rung v1 has about 200 cells to compare here.
+    canopy_m above the open-ground limit covers it all in forest, so v1 has nothing to compare."""
     from site2sim.frames.site_frame import geo_to_site
     from site2sim.request import geo_bounds
 
-    req = small_request(site_id="open_ground", radius_m=200, fetch_margin_m=100,
+    req = small_request(site_id=site_id, radius_m=200, fetch_margin_m=100,
                         modules={"elevation": "usgs_3dep", "canopy": "meta_chm_v2",
                                  "ref_elevation": "copernicus_glo30"})
     sites = tmp / "sites"
@@ -232,7 +233,7 @@ def open_ground_sites(tmp: Path) -> tuple[Path, Request]:
         native={"crs": req.frame.crs}, vertical_datum="NAVD88",
     ), out)
     write_slot(sites, req, "canopy", "meta_chm_v2",
-               {"canopy.tif": tif_writer(np.zeros((n, n), np.uint8), tr, req.frame.crs)})
+               {"canopy.tif": tif_writer(np.full((n, n), canopy_m, np.uint8), tr, req.frame.crs)})
     # the reference: 1 arc second cells over the fetch square, each the mean of 5 x 5 points inside it
     px = 1 / 3600
     lon0, lat0, lon1, lat1 = geo_bounds(req.frame, half)

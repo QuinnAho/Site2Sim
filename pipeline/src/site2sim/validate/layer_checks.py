@@ -11,7 +11,7 @@ import numpy as np
 import pyproj
 import shapely
 
-from site2sim.checks.registry import Outcome
+from site2sim.checks.registry import Outcome, no_result
 from site2sim.package import ATTRIBUTION, read_json
 from site2sim.package.attribution import attribution_md
 from site2sim.process.site_grid import site_grid
@@ -19,7 +19,7 @@ from site2sim.process.slope import slope_deg as horn_slope_deg
 from site2sim.process.vector_grid import read_site_vector
 from site2sim.validate import tuning as T
 from site2sim.validate.package_checks import REGISTRY, _first
-from site2sim.validate.registration import best_shift, highpass, ndvi
+from site2sim.validate.registration import best_shift, highpass, ndvi, weak_reason
 from site2sim.validate.subject import SitePackage
 
 
@@ -175,7 +175,8 @@ def attribution_file(pkg: SitePackage) -> Outcome:
 
 @REGISTRY.check(
     "registration.canopy_ndvi", "the shift that lines the canopy layer up best with the imagery's vegetation "
-    "index, in metres east and north, is under 1.5 cells (rung v2)",
+    "index, in metres east and north, is under 1.5 cells, and a match too weak to trust is no result "
+    "(rung v2)",
     stage="measured", threshold=T.REG_THRESHOLD_CELLS, unit="cells",
 )
 def registration_canopy_ndvi(pkg: SitePackage) -> Outcome:
@@ -195,5 +196,8 @@ def registration_canopy_ndvi(pkg: SitePackage) -> Outcome:
     psr = r["sharpness_psr"]
     note = (f"canopy sits {east:.2f} m east and {north:.2f} m north of the imagery, peak r {r['peak_r']:.3f} "
             f"against {r['zero_r']:.3f} unshifted, sharpness {psr if psr is None else round(psr, 2)}")
-    ok = cells <= T.REG_THRESHOLD_CELLS and not r["peak_on_search_edge"]
-    return Outcome(ok, measured, note, "layers/canopy.tif, layers/imagery.tif")
+    where = "layers/canopy.tif, layers/imagery.tif"
+    why = weak_reason(r, T.REG_MIN_PSR)
+    if why:
+        return no_result(f"weak match, no result: {why}. {note}. not a pass", {**measured, "why": why}, where)
+    return Outcome(cells <= T.REG_THRESHOLD_CELLS, measured, note, where)

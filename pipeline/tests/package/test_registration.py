@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from site2sim.validate.registration import best_shift, box_mean, highpass, ndvi, parabola_offset
+from site2sim.validate.registration import best_shift, box_mean, highpass, ndvi, parabola_offset, weak_reason
 
 
 def blobs(n: int = 120, seed: int = 3) -> np.ndarray:
@@ -51,3 +51,18 @@ def test_parabola_and_ndvi_by_hand():
     assert v.tolist() == [0.5, 0.0]
     # a 3 x 3 mean of a constant is the constant, edges included
     assert np.allclose(box_mean(np.full((4, 5), 7.0), 3), 7.0)
+
+
+def test_one_weak_rule_for_every_pair_by_hand():
+    # the canopy pair and the v2 pairs share it: an edge peak may lie beyond the search, and under 3.0
+    # sharpness the peak does not stand out. 1.75 is the canopy pair's value on the example site
+    cases = [
+        ({"peak_on_search_edge": True, "sharpness_psr": 9.0}, "peak on the search edge"),
+        ({"peak_on_search_edge": False, "sharpness_psr": None}, "sharpness None under 3.0"),
+        ({"peak_on_search_edge": False, "sharpness_psr": 1.75}, "sharpness 1.75 under 3.0"),
+        ({"peak_on_search_edge": False, "sharpness_psr": 3.0}, ""),
+        ({"peak_on_search_edge": False, "sharpness_psr": 5.52}, ""),
+    ]
+    for r, want in cases:
+        print(r, repr(weak_reason(r, 3.0)))
+        assert weak_reason(r, 3.0) == want

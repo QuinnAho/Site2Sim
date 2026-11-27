@@ -73,7 +73,8 @@ V1_OPEN_SLOPE_DEG = 10.0
 # the site) and this share of them is open ground
 V1_COVER_MIN = 0.95
 V1_OPEN_SHARE_MIN = 0.9
-# fewer compared cells than this is no result, never a pass
+# fewer compared cells than this is no result, never a pass: two standard errors of a 3 m spread over
+# 30 cells are 1.1 m, about half the 2 m bias limit
 V1_MIN_CELLS = 30
 # starting values from the validation ladder: bias within 2 m once the datum gap is off, rmse under
 # 5 m, the best shift under half a reference cell
@@ -97,9 +98,11 @@ V2_WATER_FLAT_DEG = 1.0
 V2_RIBBON_HALF_M = 3.0
 # the terrain's low lines: how far a cell sits under the mean of this box around it
 V2_LOW_BOX_M = 31.0
-# a match is weak, no result, under this sharpness (peak-to-sidelobe), or with fewer lit blocks than this.
-# on the synthetic pairs a true shift reads about 4 and unrelated fields under 3
-V2_MIN_PSR = 3.0
+# a registration match is weak, no result, under this sharpness (peak-to-sidelobe). one rule for every
+# pair, the canopy against the vegetation index too. on the synthetic pairs a true shift reads about 4
+# and unrelated fields under 3
+REG_MIN_PSR = 3.0
+# a v2 pair is weak with fewer lit blocks than this
 V2_MIN_LIT_BLOCKS = 50
 # the quarters' trusted shifts may sit this far apart. a 2 degree turn moves a quarter centre 700 m out
 # by 24 m, so quarters 1.4 km apart then disagree by about 35 m

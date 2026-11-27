@@ -175,6 +175,16 @@ def test_golden_package_validates(golden):
     raw = next(r for r in rep["checks"] if r["id"] == "height.matches_raw")
     print(raw["measured"])
     assert raw["passed"]
+    # the gorge has no water, no stream inside the square and a canopy too even to place against the
+    # imagery, so those pairs are weak: no result with its reason, never a pass. it maps no road, so the
+    # roads pair has nothing to run on
+    reg = {r["id"]: r for r in rep["checks"] if r["id"].startswith("registration.")}
+    for cid, r in reg.items():
+        print(cid, r["result"], r["evidence"][:120])
+    weak = ["registration.canopy_ndvi", "registration.water_terrain", "registration.streams_terrain"]
+    assert all(reg[c]["result"] == "no_result" and "no result" in reg[c]["evidence"] for c in weak)
+    assert reg["registration.roads_imagery"]["evidence"].startswith("not run")
+    assert f"no result: {', '.join(weak)}" in rep["summary"]["line"]
 
 
 def test_rerun_is_bit_identical(tmp_path):

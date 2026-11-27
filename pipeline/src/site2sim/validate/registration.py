@@ -61,6 +61,20 @@ def parabola_offset(m1: float, c0: float, p1: float) -> float:
     return 0.0 if den == 0 or not np.isfinite(den) else float(0.5 * (m1 - p1) / den)
 
 
+def weak_reason(r: dict, min_psr: float) -> str:
+    """why a best_shift result is too weak to trust, or "" when it is not. one rule for every pair.
+
+    a peak on the search edge may lie beyond it, and a peak that does not stand out of the surface
+    (sharpness under min_psr) is not placed. either is no result, never a confident shift.
+    """
+    if r["peak_on_search_edge"]:
+        return "peak on the search edge"
+    psr = r["sharpness_psr"]
+    if psr is None or psr < min_psr:
+        return f"sharpness {psr if psr is None else round(psr, 2)} under {min_psr}"
+    return ""
+
+
 def best_shift(ref: np.ndarray, mov: np.ndarray, max_shift: int, peak_exclude: int = 1) -> dict:
     """the shift of mov against ref with the highest r, and how much it stands out.
 

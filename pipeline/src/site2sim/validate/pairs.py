@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from site2sim.validate.registration import best_shift, box_mean
+from site2sim.validate.registration import best_shift, box_mean, weak_reason
 
 
 def block_mean(a: np.ndarray, k: int) -> np.ndarray:
@@ -59,11 +59,9 @@ def match(ref: np.ndarray, mov: np.ndarray, max_shift: int, cell_m: float, min_p
                 else "the area is too small for the search", "lit_cells": lit}
     r = best_shift(ref, mov, max_shift)
     psr = r["sharpness_psr"]
-    weak = psr is None or psr < min_psr or r["peak_on_search_edge"]
-    why = ("peak on the search edge" if r["peak_on_search_edge"] else
-           f"sharpness {psr if psr is None else round(psr, 2)} under {min_psr}" if weak else "")
+    why = weak_reason(r, min_psr)
     # a peak dy rows down means mov's content sits south of ref's
-    return {"weak": bool(weak), "why": why, "lit_cells": lit, "east_m": r["dx_sub_cells"] * cell_m,
+    return {"weak": bool(why), "why": why, "lit_cells": lit, "east_m": r["dx_sub_cells"] * cell_m,
             "north_m": -r["dy_sub_cells"] * cell_m, "peak_r": r["peak_r"], "zero_r": r["zero_r"],
             "sharpness_psr": psr}
 

@@ -8,6 +8,7 @@ from pkg_helpers import golden_with_vectors, open_ground_sites
 
 from site2sim.process import run_process
 from site2sim.validate import REGISTRY, exit_code, run_validate
+from site2sim.validate import tuning as T
 from site2sim.validate.faults import FAULTS, NOT_CAUGHT, inject
 
 
@@ -100,6 +101,23 @@ def test_rung_v1_is_green_on_the_true_open_ground_site(open_ground):
     assert rows["terrain.v1_shift"]["measured"]["shift_cells"] < 0.15
 
 
+def test_rung_v1_says_no_result_where_there_is_no_open_ground(tmp_path):
+    # the same hills under 20 m of canopy everywhere: open ground needs canopy at 2 m or less, so no
+    # reference cell is compared, 0 against the 30 it needs. no result is not a pass and never gates
+    sites, req = open_ground_sites(tmp_path, canopy_m=20, site_id="forest_only")
+    rep = run_validate(run_process(req, root=sites).site)
+    rows = {r["id"]: r for r in rep["checks"]}
+    print(rep["summary"]["line"])
+    for cid in V1:
+        print(cid, rows[cid]["result"], rows[cid]["passed"], rows[cid]["measured"], rows[cid]["evidence"])
+    assert exit_code(rep) == 0
+    assert all(rows[c]["result"] == "no_result" and rows[c]["passed"] is False for c in V1)
+    assert rows["terrain.v1_bias"]["measured"] == {"cells": 0, "min_cells": T.V1_MIN_CELLS,
+                                                   "open_share_of_site": 0.0}
+    assert "0 open reference cells, fewer than 30" in rows["terrain.v1_bias"]["evidence"]
+    assert set(rep["summary"]["no_result"]) >= set(V1) and not set(rep["summary"]["other_failed"]) & set(V1)
+
+
 @pytest.mark.parametrize("fault", OPEN_FAULTS, ids=[f.id for f in OPEN_FAULTS])
 def test_v1_fault_turns_its_checks_red(open_ground, tmp_path, fault):
     # a raw fault rebuilds the package, so the copy keeps the site's name
@@ -107,7 +125,7 @@ def test_v1_fault_turns_its_checks_red(open_ground, tmp_path, fault):
     rep = run_validate(bad)
     line = rep["summary"]["line"]
     print(fault.id, "->", line)
-    red = {row["id"]: row for row in rep["checks"] if row["passed"] is False}
+    red = {row["id"]: row for row in rep["checks"] if row["result"] == "fail"}
     for cid, row in red.items():
         print("  red", cid, row["measured"], row["evidence"][:300])
     # the rung is proven, not gating, so the build still passes and the line names it as not gating

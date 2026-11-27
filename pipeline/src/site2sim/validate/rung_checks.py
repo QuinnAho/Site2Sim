@@ -6,12 +6,12 @@ registration.py, pairs.py). the glue here gathers the package's arrays, calls th
 result. one check per function, so each is easy to delete.
 
 stages: v1's three are proven (green on the example site, red on their faults in the gate) but do not
-gate, since the golden gorge is all forest and a gating v1 would fail it with no result. v2's new pairs
+gate. the golden gorge is all forest, so v1 reads no result there, which never gates. v2's new pairs
 stay measured: on the example site water and streams are weak matches, and roads sit 1.56 cells off
 against the 1.5 cell starting value. see the lane note, result of step 4.
 
-a comparison that has too little to go on says "no result" and does not pass: a green here has to
-mean the two sources agreed, never that there was nothing to compare.
+a comparison that has too little to go on says "no result" (registry.no_result): not a pass and not
+a fail. a green here has to mean the two sources agreed, never that there was nothing to compare.
 """
 
 from __future__ import annotations
@@ -22,7 +22,7 @@ import numpy as np
 import pyproj
 import rasterio
 
-from site2sim.checks.registry import Outcome
+from site2sim.checks.registry import Outcome, no_result
 from site2sim.fetch import file_sha256
 from site2sim.package import read_json
 from site2sim.request import site_hash
@@ -114,7 +114,8 @@ def v1_compute(pkg: SitePackage) -> dict:
     if ref is None:
         return {"result": None, "reason": why}
     if not (pkg.has_layer("canopy") and pkg.has_layer("slope")):
-        return {"result": None, "reason": "needs the canopy and slope layers to find open ground"}
+        return {"result": None, "reason": "needs the canopy and slope layers to find open ground",
+                "nothing_to_compare": True}
     water, water_note = water_mask(pkg)
     h = pkg.height()
     canopy = pkg.rasters["canopy"][0]
@@ -130,10 +131,12 @@ def v1_compute(pkg: SitePackage) -> dict:
     stats = difference_stats(ref["data"][sel], means["h"][sel], 0.0 if gap is None else gap)
     rows, cols = np.nonzero(sel)
     canopy_on = float(np.mean(means["canopy"][sel])) if stats["cells"] else None
+    enough = stats["cells"] >= T.V1_MIN_CELLS
     out = {
-        "result": stats if stats["cells"] >= T.V1_MIN_CELLS else None,
-        "reason": "" if stats["cells"] >= T.V1_MIN_CELLS else
-        f"{stats['cells']} open reference cells, fewer than {T.V1_MIN_CELLS}",
+        "result": stats if enough else None,
+        "reason": "" if enough else f"{stats['cells']} open reference cells, fewer than {T.V1_MIN_CELLS}",
+        "nothing_to_compare": not enough,
+        "min_cells": T.V1_MIN_CELLS,
         **stats,
         "open_share_of_site": float(is_open.mean()),
         "datum_gap_m": gap,
@@ -163,9 +166,13 @@ def expected_note(v: dict) -> str:
 
 
 def v1_no_result(v: dict) -> Outcome:
+    """v1 could not compare. too little open ground is no result, a broken reference is a fail."""
     if v.get("not_asked"):
         return Outcome(True, None, f"not run: {v['reason']}")
-    return Outcome(False, None, f"no result: {v['reason']}. this is not a pass")
+    if v.get("nothing_to_compare"):
+        measured = {k: v[k] for k in ("cells", "min_cells", "open_share_of_site") if k in v}
+        return no_result(f"no result: {v['reason']}. this is not a pass", measured or None)
+    return Outcome(False, None, f"the reference cannot be used: {v['reason']}")
 
 
 @REGISTRY.check(
@@ -211,13 +218,14 @@ def terrain_v1_shift(pkg: SitePackage) -> Outcome:
         return v1_no_result(v)
     s = v["shift"]
     if s["dx_cells"] is None:
-        return Outcome(False, s, "no result: the shift search runs off the reference window, not a pass")
+        return no_result("no result: the shift search runs off the reference window, not a pass", s)
     weak = s["rise_m"] is None or s["rise_m"] < T.V1_SHIFT_MIN_RISE_M or s["on_search_edge"]
     note = (f"the package sits {s['east_m']:.1f} m east and {s['north_m']:.1f} m north of the reference "
             f"({s['shift_cells']:.2f} cells), spread {s['std_best_m']:.2f} m there against "
-            f"{s['std_zero_m']:.2f} m unshifted, rising {s['rise_m']:.2f} m one cell away")
+            f"{s['std_zero_m']:.2f} m unshifted, rising "
+            + ("an unknown amount" if s["rise_m"] is None else f"{s['rise_m']:.2f} m") + " one cell away")
     if weak:
-        return Outcome(False, s, f"weak match, no result: {note}. the ground is too even to place a shift")
+        return no_result(f"weak match, no result: {note}. the ground is too even to place a shift", s)
     return Outcome(s["shift_cells"] <= T.V1_SHIFT_MAX_CELLS, s, note, v["reference"])
 
 
@@ -281,7 +289,7 @@ def v2_compute(pkg: SitePackage, pair: str) -> dict:
     k = T.V2_BLOCK_CELLS[pair]
     cell = k * pkg.request.pitch_m
     s = max(1, int(round(T.V2_SEARCH_M[pair] / cell)))
-    out = site_and_quarters(block_mean(ref, k), block_mean(mov, k), s, cell, T.V2_MIN_PSR,
+    out = site_and_quarters(block_mean(ref, k), block_mean(mov, k), s, cell, T.REG_MIN_PSR,
                             T.V2_MIN_LIT_BLOCKS)
     return {**out, "what": what, "block_m": cell, "search_m": s * cell}
 
@@ -295,7 +303,7 @@ def v2_outcome(pkg: SitePackage, pair: str, moving: str, against: str) -> Outcom
         f"{q} weak" if v[q]["weak"] else f"{q} {v[q]['east_m']:+.1f} e {v[q]['north_m']:+.1f} n"
         for q in ("nw", "ne", "sw", "se"))
     if site["weak"]:
-        return Outcome(False, v, f"weak match, no result: {site['why']}. quarters: {quarters}. not a pass")
+        return no_result(f"weak match, no result: {site['why']}. quarters: {quarters}. not a pass", v)
     limit = T.REG_THRESHOLD_CELLS * pkg.request.pitch_m
     cells = float(np.hypot(site["east_m"], site["north_m"])) / pkg.request.pitch_m
     spread = v["quarter_spread_m"]
