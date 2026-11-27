@@ -192,3 +192,68 @@ def golden_with_vectors(tmp: Path) -> tuple[Path, Request]:
     sites = golden_sites(tmp)
     write_overture(sites, req)
     return sites, req
+
+
+# the geoid heights found at the example site's centre (fetch record of the reference, step 4 of lane 1c),
+# reused so the synthetic reference has a datum gap of the real size: -34.02 - -34.72 = +0.70 m
+GEOID_NAVD88_M = -34.0219
+GEOID_EGM2008_M = -34.7242
+
+
+def hills(east, north):
+    # gentle hills, at most about 7 degrees: 5 m and 4 m waves of 300 m and 350 m, on a 1% tilt east
+    e, n = np.asarray(east, float), np.asarray(north, float)
+    return 300.0 + 5 * np.sin(2 * np.pi * e / 300) + 4 * np.cos(2 * np.pi * n / 350) + 0.01 * e
+
+
+def open_ground_sites(tmp: Path) -> tuple[Path, Request]:
+    """a bare 400 m site with gentle hills, no canopy, and a 1 arc second reference of the same hills
+    averaged over its cells and raised by the datum gap. rung v1 has about 200 cells to compare here."""
+    from site2sim.frames.site_frame import geo_to_site
+    from site2sim.request import geo_bounds
+
+    req = small_request(site_id="open_ground", radius_m=200, fetch_margin_m=100,
+                        modules={"elevation": "usgs_3dep", "canopy": "meta_chm_v2",
+                                 "ref_elevation": "copernicus_glo30"})
+    sites = tmp / "sites"
+    half = req.fetch_half_m
+    n = int(round(2 * half))
+    e = -half + 0.5 + np.arange(n)
+    data = hills(e[None, :], (half - 0.5 - np.arange(n))[:, None]).astype(np.float32)
+    tr = Affine(1.0, 0, -half, 0, -1.0, half)
+    out = sites / req.site_id / "raw" / "elevation"
+    out.mkdir(parents=True)
+    tif_writer(data, tr, req.frame.crs, -999999.0)(out / "elevation.tif")
+    write_record(Record(
+        slot="elevation", module="usgs_3dep", module_version=1, site_sha256=site_hash(req),
+        site_id=req.site_id,
+        files=[file_entry(out / "elevation.tif", data)],
+        source=Source(name="test dem", credit="test credit", **TEST_SOURCE),
+        native={"crs": req.frame.crs}, vertical_datum="NAVD88",
+    ), out)
+    write_slot(sites, req, "canopy", "meta_chm_v2",
+               {"canopy.tif": tif_writer(np.zeros((n, n), np.uint8), tr, req.frame.crs)})
+    # the reference: 1 arc second cells over the fetch square, each the mean of 5 x 5 points inside it
+    px = 1 / 3600
+    lon0, lat0, lon1, lat1 = geo_bounds(req.frame, half)
+    c0, r0 = np.floor(lon0 / px) * px, np.ceil(lat1 / px) * px
+    cols, rows = int(np.ceil((lon1 - c0) / px)), int(np.ceil((r0 - lat0) / px))
+    sub = (np.arange(5) + 0.5) / 5
+    lon = c0 + (np.arange(cols)[:, None] + sub[None, :]).ravel() * px
+    lat = r0 - (np.arange(rows)[:, None] + sub[None, :]).ravel() * px
+    lo, la = np.meshgrid(lon, lat)
+    ee, nn = geo_to_site(req.frame, la, lo)
+    ref = hills(ee, nn).reshape(rows, 5, cols, 5).mean(axis=(1, 3)) + (GEOID_NAVD88_M - GEOID_EGM2008_M)
+    ref = ref.astype(np.float32)
+    rout = sites / req.site_id / "raw" / "ref_elevation"
+    rout.mkdir(parents=True)
+    tif_writer(ref, Affine(px, 0, c0, 0, -px, r0), "EPSG:4326")(rout / "ref_elevation.tif")
+    write_record(Record(
+        slot="ref_elevation", module="copernicus_glo30", module_version=1, site_sha256=site_hash(req),
+        site_id=req.site_id, files=[file_entry(rout / "ref_elevation.tif", ref)],
+        source=Source(name="test reference", credit="test credit for the reference", **TEST_SOURCE),
+        native={"crs": "EPSG:4326"}, vertical_datum="EGM2008",
+        extra={"geoid_at_centre": {"EGM2008": {"geoid_m": GEOID_EGM2008_M},
+                                   "NAVD88": {"geoid_m": GEOID_NAVD88_M}}},
+    ), rout)
+    return sites, req

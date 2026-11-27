@@ -20,7 +20,7 @@ import shapely
 from rasterio.transform import Affine
 from shapely import affinity
 
-from site2sim.fetch import array_sha256, file_sha256
+from site2sim.fetch import RECORD_NAME, array_sha256, file_sha256
 from site2sim.package import ATTRIBUTION, BUILD_JSON, HEIGHT_PNG, MANIFEST, read_json, write_json
 from site2sim.package.unreal import read_png8, read_png16, write_png8, write_png16
 from site2sim.process.ground import CLASS_FILE, paint_file, surface_file
@@ -30,6 +30,7 @@ from site2sim.process.tree_tuning import MIN_TREE_M
 from site2sim.process.trees import CSV_COLUMNS, TREES_CSV, TREES_FILE
 from site2sim.process.tuning import COG_OVERVIEW_FOR, COG_OVERVIEW_RESAMPLING, VECTOR_COMPRESSION
 from site2sim.process.weights import strongest
+from site2sim.request import parse_request
 
 
 @dataclass(frozen=True)
@@ -38,6 +39,9 @@ class Fault:
     stands_for: str
     caught_by: tuple[str, ...]
     apply: Callable[[Path], None]
+    # the package it is proved on: the golden fixture, or a synthetic one with open ground, since the
+    # golden gorge has none and rung v1 compares open ground only
+    subject: str = "golden"
 
 
 def rehash(folder: Path) -> None:
@@ -396,6 +400,58 @@ def tree_species_reshuffled(folder: Path) -> None:
     _change_trees(folder, lambda d: d.__setitem__("species", d["species"][1:] + d["species"][:1]))
 
 
+def _change_raw_elevation(folder: Path, change, move=None) -> None:
+    """change the raw elevation window, fix its record and build the package again from it.
+
+    the mistake sits in the source, so the package agrees with itself and its raw window, and only a
+    comparison with something the build did not use can see it. the folder must be named for the site.
+    """
+    from site2sim.process import run_process
+
+    folder = Path(folder)
+    req = parse_request(dict(read_json(folder / MANIFEST)["request"]))
+    if folder.name != req.site_id:
+        raise ValueError(f"a raw fault rebuilds the package, so the folder must be named {req.site_id}")
+    rec_path = folder / "raw" / "elevation" / RECORD_NAME
+    rec = read_json(rec_path)
+    entry = rec["files"][0]
+    p = rec_path.parent / entry["name"]
+    with rasterio.open(p) as ds:
+        profile, data = ds.profile, ds.read(1)
+    good = data != profile["nodata"] if profile.get("nodata") is not None else np.isfinite(data)
+    data = np.where(good, change(data), data).astype(data.dtype)
+    if move is not None:
+        profile["transform"] = move(profile["transform"])
+    with rasterio.open(p, "w", **profile) as ds:
+        ds.write(data, 1)
+    entry.update(sha256=file_sha256(p), bytes=p.stat().st_size, data_sha256=array_sha256(data))
+    write_json(rec_path, rec)
+    run_process(req, root=folder.parent)
+
+
+def heights_up_5m(folder: Path) -> None:
+    _change_raw_elevation(folder, lambda d: d + 5.0)
+
+
+def heights_in_feet(folder: Path) -> None:
+    # feet read as metres the other way round: a metre source divided down, every height times 0.3048
+    _change_raw_elevation(folder, lambda d: d * 0.3048)
+
+
+def heights_moved_30m_east(folder: Path) -> None:
+    # the source's grid origin 30 m off, about one reference cell: the whole terrain slides east
+    _change_raw_elevation(folder, lambda d: d, lambda tr: Affine.translation(30.0, 0.0) * tr)
+
+
+def geoid_left_out(folder: Path) -> None:
+    # ellipsoid heights taken as heights above the datum: each is off by the geoid height there, the size
+    # the reference record found at the site centre (about -34 m at the example site)
+    m = read_json(Path(folder) / MANIFEST)
+    ref = next(r for r in m["references"] if r["id"] == "ref_elevation")
+    n = read_json(Path(folder) / ref["record"])["extra"]["geoid_at_centre"][m["frame"]["vertical_datum"]]
+    _change_raw_elevation(folder, lambda d: d + n["geoid_m"])
+
+
 FAULTS = [
     Fault("half_cell_shift", "pixel centre taken for pixel corner, a wrong grid origin", ("layer.grid",),
           half_cell_shift),
@@ -446,11 +502,17 @@ FAULTS = [
           trees_csv_north_as_y),
     Fault("tree_species_reshuffled", "species not drawn from the seed", ("trees.seeded",),
           tree_species_reshuffled),
+    Fault("heights_up_5m", "a wrong vertical reference", ("terrain.v1_bias",), heights_up_5m, "open_ground"),
+    Fault("heights_in_feet", "feet read as metres", ("terrain.v1_bias", "terrain.v1_rmse"), heights_in_feet,
+          "open_ground"),
+    Fault("geoid_left_out", "ellipsoid heights taken as heights above sea level", ("terrain.v1_bias",),
+          geoid_left_out, "open_ground"),
+    Fault("heights_moved_30m_east", "a wrong grid origin in the source, about one reference cell",
+          ("terrain.v1_shift",), heights_moved_30m_east, "open_ground"),
 ]
 
 # faults this step knows it does not catch, and where they will be
 NOT_CAUGHT = {
-    "heights_in_feet": "heights times 0.3048 give a package that agrees with itself, rung V1 catches it",
     "canopy_shifted_3_cells": "a layer's data moved on a correct grid: registration.canopy_ndvi measures it "
                               "but does not gate yet (rung V2)",
     "vectors_left_in_lon_lat": "lon/lat numbers like (-82.5, 39.4) sit inside a 1 km square in metres, so "
