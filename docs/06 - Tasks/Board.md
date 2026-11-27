@@ -10,7 +10,7 @@ Phase: stage 1, data in hand, on the first site: Hocking Hills, Ohio (D-016). Ge
 ## Waiting on the owner
 
 1. **The Unreal slot.** A builder is using it for lane 2a. While the owner's editor is open the slot is taken, so say before opening it. An editor window that opens by itself is a builder's.
-2. **Saving imported assets in the owner's project.** Megascans scans import into the editor's memory and are lost on close unless saved under `ue/Content/Fab` (x2). Allow a save step, yes or no.
+2. **Experiment x4, PVE trees and wind, from the oak pack: go or later.** Asked again on 2026-11-27, since one yes came back for two questions (D-020).
 3. **A tiling forest floor surface.** The library has 24 materials. Pick one, or add one to the library.
 2. **Experiment x4, PVE trees and wind: go or later.** PVE is the owner's pick for trees (D-016). The experiment turns on two experimental plugins, on its own branch.
 3. **The Android file server plugin stays off in the project file (D-012): yes or revert.**
@@ -35,6 +35,7 @@ Standing unless the owner objects: "the owner" as the public wording, and the ki
 | Lane | What | Unreal | Blocked by |
 |---|---|---|---|
 | 1c | Rung V3 of [[Validation]]: the ground masks against points labelled by eye and kept away from the builder | no | who labels the points, the owner's call |
+| x2b | Assets, second pass: install the two scans again with a save step (allowed by D-020), and pick a tiling forest floor surface from the library | yes | the Unreal slot, after 2a |
 | 2 | The rest of milestone 2: a plain material, the georeference, the level's own checks and frames | yes | 2a |
 
 ## Experiments queued

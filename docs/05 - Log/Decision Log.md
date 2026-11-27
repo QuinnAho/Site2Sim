@@ -196,3 +196,13 @@ Newest last. A changed decision gets a new entry, and the old one is marked supe
 - **Challenged:** nothing.
 - **Left out on purpose:** a material, trees and sky in the level. They are later steps.
 - **Fallback:** none needed.
+
+## D-020 The asset step may save what it imports
+
+- **Status:** decided by the owner, 2026-11-27, after experiment x2.
+- **What was decided:** an asset step may save the assets it imports from the owner's library into the owner's project, under `ue/Content/Fab`.
+- **The reading:** the owner answered yes to two questions asked together: this one, and whether to start the PVE trees and wind experiment. The yes is read as the answer to this one, the plain yes or no question. The experiment's go is asked again.
+- **What it changes:** Megascans scans, which import into the editor's memory only, can be kept ([[x2 fab assets]]). The folder is ignored by git, so nothing third-party is published. A second pass of the experiment installs the two scans again with a save, and picks a tiling forest floor surface. It waits for the Unreal slot.
+- **Challenged:** nothing.
+- **Left out on purpose:** saving anything else in the owner's project. Maps and assets the owner made stay untouched.
+- **Fallback:** none needed.
