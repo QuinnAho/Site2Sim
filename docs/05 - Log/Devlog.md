@@ -32,3 +32,11 @@ Append-only. Read the tail, never the whole note.
 - **Evidence:** `FabToolset.h:282` (`SearchFabMyLibrary`) and `:399` (`InstallFabListing`), and the editor log line that registers the Fab toolset in this project. The gate after the change: `PASS gate all - 17 tests, lint clean`.
 - **Not verified:** that the editor opens the project after the module was removed, any Megascans asset on disk, and the Fab license terms on machine learning.
 - **Also:** the Unreal project folder was renamed on disk from `Site2Sim/` to `ue/` during this session. The ignore rules, the docs and git were moved to the new name in the same hour. For about 20 minutes the editor's `Saved` folder was not ignored. Nothing from it was staged, committed or pushed, and the pre-push scan would have blocked it.
+
+### 7:20 AM, Nov 27  Lane 1a merged: the frame maths
+
+- **What happened:** the site frame, the landscape layout, the grid transform, the height encoding and the engine coordinates landed as five pure modules in `pipeline/src/site2sim/frames/`, tests first.
+- **Why it matters:** every layer, the landscape and every replayed flight go through these formulas. The lane also caught a wrong number in the research: the worked example's northing is 1000.24 m, not 1000.19 m, because a point off the central meridian gains a small transverse Mercator term. The research note and the lane note now say so.
+- **Evidence:** `PASS gate all - 67 tests, lint clean` on main, run by the orchestrator on the committed head. 50 of the tests are new, each with its expected value worked by hand in a comment.
+- **Not verified:** the Y flip and the yaw sign on a real landscape. That is the Unreal lanes' job.
+

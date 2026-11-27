@@ -7,6 +7,7 @@ source: a research agent (sonnet, medium effort) on 2026-11-27, from the UE 5.9.
 
 > [!note] Orchestrator review, 2026-11-27
 > - No corrections. One consequence to check in the first Unreal lane: origin Up = 0 puts the level at its true altitude, so a site at 2,000 m sits at Z = 200,000 cm. Sky, fog and cloud defaults assume ground near Z = 0.
+> - One correction, found by lane 1a's hand-worked test: in the worked example of step 6 the northing is 1000.24 m, not 1000.19 m, so engine Y is -100,024 cm. A point off the central meridian gains a small transverse Mercator term, about 0.05 m here. 1000.19 m is the value for a point due north.
 
 
 Tags: [src] = read in plugin source. [calc] = computed here (formula shown). [url] = from a page I opened.

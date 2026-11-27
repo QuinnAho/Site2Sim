@@ -98,3 +98,12 @@ Newest last. A changed decision gets a new entry, and the old one is marked supe
 - **Challenged:** nothing.
 - **Left out on purpose:** a perf gate.
 - **Fallback:** none needed.
+
+## D-011 A night on loop
+
+- **Status:** decided by the owner, 2026-11-27, before going offline.
+- **What was decided:** keep going unattended. Set the architecture up for the long term with good enterprise practice, think about how the project evolves, research what exists and what works for each stage (Mesh Terrain as a way to fill gaps, third-party software, the validation loop), use agents at fitting effort, and leave a note on what to look at.
+- **What it changes:** loop mode for the night ([[How We Work]]). Inside the go: lanes 1a and 0b, the landscape probe that belongs to 0b, experiment x2 if the Fab toolset is already signed in, research, the long-term architecture, and repo setup that is documentation or checking (a README, continuous integration for the gate).
+- **Challenged:** nothing.
+- **Left out on purpose:** lanes 1b to 1d, 0c and 2, which wait for the first site and a go. Any install, the Visual Studio update, a license for the repo, anything that costs money.
+- **Fallback:** none needed.

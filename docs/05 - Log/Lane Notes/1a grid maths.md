@@ -3,7 +3,7 @@ updated: 2026-11-27
 lane: 1a
 branch: grid
 worktree: .wt/grid
-status: building
+status: done, merged 2026-11-27
 ---
 # Lane 1a: grid and frame maths
 
@@ -39,7 +39,7 @@ All in `pipeline/src/site2sim/frames/`, pure functions, no file or network acces
 - A height equal to the landscape's centre height encodes to 32768, and values outside the range clamp.
 - Encoding then decoding any height inside the range is off by at most half a step.
 - The centre of pixel (i, j) under the grid transform is the vertex position, for the 4 corners and the centre of a 2017 grid.
-- A point 0.0090 degrees north and 0.0100 degrees east of a centre at 45 N, 6 E lands at about 788.34 m east and 1000.19 m north, which is engine X = 78,834 cm and Y = -100,019 cm.
+- A point 0.0090 degrees north and 0.0100 degrees east of a centre at 45 N, 6 E lands at about 788.34 m east and 1000.24 m north, which is engine X = 78,834 cm and Y = -100,024 cm. (The first version of this note said 1000.19 m, which is the value for a point due north. The builder's hand-worked test caught it.)
 - Headings 0, 90, 180 and 270 give yaws of -90, 0, 90 and 180.
 
 ## Reuse check
@@ -53,3 +53,7 @@ Fetching data, reading or writing rasters, the manifest, anything Unreal.
 ## Stop clause
 
 Stop and report if a hand-worked value and the code disagree and the reason is not found in 10 minutes.
+
+## Result
+
+Merged on 2026-11-27. Five modules in `pipeline/src/site2sim/frames/` and 50 tests. The gate on main: `PASS gate all - 67 tests, lint clean`. When two layouts give the same vertex count, the one with fewer components wins. Not verified: the Y flip and the yaw sign on a real landscape, which is the Unreal lanes' job.

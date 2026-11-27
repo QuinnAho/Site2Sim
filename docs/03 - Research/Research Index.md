@@ -19,6 +19,7 @@ Research pass 1, 2026-11-27. Eleven agents read the UE 5.9.0 source on disk and 
 | [[MCP Toolset Catalogue]] | Seven core toolsets cover most checks. Eight gaps need our own tools | Yes: the server and 83 toolsets are already on in this project |
 | [[Agent Iteration and Custom Tools]] | MCP tools in pure Python. Epic ships agent tools and an agent mode. Warm editor for speed, cold run for proof | No |
 | [[Flight Example Data]] | Zurich Urban MAV sample (frames, GPS, pose, IMU, 279 MB) for a real replay. GoPro Karma sample (4 MB) for a first parser test | The GoPro sample list and license, by API |
+| [[Landscape Flights and Sites]] | Three first-site candidates with 1 m terrain (Ohio, California, North Carolina). A public PX4 forest flight log and a forest video with telemetry as replay examples. No open flight over natural terrain was found in the US | No |
 | [[Landscape Look]] | 8 paint layers with masks baked from terrain rules, Megascans through the Fab toolset, PCG by layer weight with a runtime grass tier. An early report with gaps | Yes: the Fab toolset's search and install tools, and that it was registered in this project's editor |
 
 ## What changes the spec
