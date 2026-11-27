@@ -49,9 +49,19 @@ CLASS_HUE_STEP = 137.508  # golden angle in degrees, so near codes get far apart
 VECTOR_COLOURS = ("#d62728", "#1f77b4", "#ff7f0e", "#9467bd", "#17becf", "#bcbd22", "#e377c2", "#8c564b")
 
 # stack order from the bottom: imagery first, vectors last
-STACK_ORDER = ("imagery_true", "imagery_ir", "class", "ramp", "height", "vector")
+STACK_ORDER = ("imagery_true", "imagery_ir", "class", "ramp", "height", "ground_weight", "ground_class",
+               "trees_filled", "trees_detected", "vector")
 
 # page
 SCALE_BAR_TARGET_PX = 120
 LATLON_LATTICE = 5  # points per side for the pointer's latitude and longitude
 COORD_DECIMALS_M = 1  # vector coordinates in site metres
+
+# ground and trees (manifest 0.3.0)
+GROUND_ID = "ground_surfaces"
+GROUND_LABEL = "ground surfaces"
+WEIGHTS_GROUP_LABEL = "ground surface weights"
+TREE_COLOURS = {"detected": "#ffd400", "filled": "#00e5ff"}  # far apart in hue, both read on forest green
+TREE_LABELS = {"detected": "trees, detected", "filled": "trees, filled"}
+TREE_DOT_SCALE = 0.5  # dot radius as a share of the crown radius
+TREE_DOT_MIN_PX = 1.3

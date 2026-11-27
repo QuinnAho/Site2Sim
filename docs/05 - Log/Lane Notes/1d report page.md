@@ -100,3 +100,13 @@ Built on branch `report`, 2026-11-27.
 - **Address options:** `#layers=a,b,c` opens the page with only those layers on. Unchecked layers hide their legend and slider.
 - **Real run** on `sites/hocking_hills`, 4.2 s: height.png 4,972,639, canopy.png 2,155,366, imagery_true.jpg 1,538,645, imagery_ir.jpg 1,620,300, biome.png 57,375, forest_type.png 7,415, slope.png 2,649,735, index.html 94,424 bytes. All seven raster layers and eight vector files drawn, building_part listed without a picture. Screenshots at 1366 x 900 are in `.runs/previews/` (`report-terrain.png`, `report-imagery.png`, `report-biome.png`).
 - **Still not verified:** wheel zoom, pan, sliders and the pointer readout in a live browser, other browsers, print layout, and whether the owner likes the class colours.
+
+### Update for the 0.3.0 manifest (ground surfaces and trees)
+
+- **The crash:** two new measured checks have a null threshold and nested measured values. Null now shows as a dash, a nested dict as `{c: [1.5, 22.97], d: 3}`, and the rule that every number equals the report file's still holds in the tests.
+- **Ground:** `ground.class_layer` is one layer, "ground surfaces", in the class table's own colours, with a legend of name and share from `ground.surfaces[].share` and the method sentence beside it. Each surface's weight is its own layer (class colour, opacity is the weight), off by default in a collapsed group of seven.
+- **Trees:** `layers/trees.parquet` is drawn into two transparent grid-sized pictures, "trees, detected, 15963" (yellow) and "trees, filled, 31907" (cyan), a dot per tree sized by the crown radius (tuning: 0.5 of the radius, 1.3 px least). The legend shows the method sentence, the seed and the count drawn. If the drawn count differs from the manifest's, the legend says so.
+- **Site facts** gained the share of each ground surface, and the tree counts with density per hectare of canopy (read from the `trees.stand` check).
+- **Unknown things:** an unknown top-level block is ignored, a layer with a kind the page does not know or no file is listed as "no picture". Both are in the synthetic test.
+- **Real run** on `sites/hocking_hills`, 8.2 s: ground_surfaces.png 95,824, the seven weights 32 to 532 KB, trees_detected.png 120,797, trees_filled.png 185,568 bytes. All under 8 MB. Screenshots in `.runs/previews/`: `page_ground.png`, `page_trees.png`, `page_trees_detected.png`.
+- **Not verified:** the whole-site view shows the dots as texture, the crown sizes read only when zoomed in. The weight layers were not looked at one by one. Wheel zoom and sliders by hand. The owner has not opened the page.

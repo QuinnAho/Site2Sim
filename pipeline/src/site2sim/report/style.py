@@ -169,6 +169,8 @@ def latlon_lattice(frame, box: dict, n: int, to_geo) -> dict:
 def display_number(v):
     """a measured number for the page: floats to a few significant digits, whole numbers as they are.
     display only, the report file keeps every digit."""
+    if v is None:
+        return None
     if isinstance(v, bool) or isinstance(v, int):
         return v
     return float(f"{v:.{T.DISPLAY_DIGITS}g}")
@@ -177,3 +179,27 @@ def display_number(v):
 def share_text(count: int, total: int) -> str:
     p = 100.0 * count / total
     return "under 0.1%" if p < 0.05 else f"{p:.1f}%"
+
+
+def share_percent(share: float) -> str:
+    """a 0 to 1 share as a percentage, the same wording as share_text."""
+    p = 100.0 * share
+    return "under 0.1%" if p < 0.05 else f"{p:.1f}%"
+
+
+def weight_rgba(weights: np.ndarray, colour: str) -> np.ndarray:
+    """one surface's 0 to 255 weight as its own colour, with the weight as opacity."""
+    w = np.asarray(weights)
+    out = np.zeros(w.shape + (4,), dtype=np.uint8)
+    out[..., :3] = hex_to_rgb(colour)
+    out[..., 3] = w.astype(np.uint8)
+    return out
+
+
+def tree_pixels(east, north, radius_m, box: dict, scale: float, min_px: float):
+    """dot centres and radii in picture pixels, from site metres. a missing radius gets the minimum."""
+    px = (np.asarray(east, dtype=np.float64) - box["x0"]) / box["pitch"]
+    py = (box["y0"] - np.asarray(north, dtype=np.float64)) / box["pitch"]
+    r = np.asarray(radius_m, dtype=np.float64) * scale / box["pitch"]
+    r = np.where(np.isfinite(r), np.maximum(r, min_px), min_px)
+    return px, py, r

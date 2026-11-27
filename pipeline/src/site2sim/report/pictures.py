@@ -7,7 +7,7 @@ from pathlib import Path
 
 import numpy as np
 import rasterio
-from PIL import Image
+from PIL import Image, ImageDraw
 
 from site2sim.report import style
 from site2sim.report import tuning as T
@@ -87,3 +87,31 @@ def check_size(name: str, blob: bytes) -> bytes:
     if len(blob) > T.MAX_PICTURE_BYTES:
         raise PictureTooBig(f"picture {name} is {len(blob)} bytes, over the {T.MAX_PICTURE_BYTES} limit")
     return blob
+
+
+def weight_picture(path: Path, colour: str) -> bytes:
+    with rasterio.open(path) as ds:
+        w = ds.read(1)
+    return png_bytes(Image.fromarray(style.weight_rgba(w, colour), mode="RGBA"))
+
+
+def tree_pictures(path: Path, box: dict) -> dict[str, tuple[bytes, int]]:
+    """one transparent picture per origin, a dot per tree sized by its crown. origin -> (png, count)."""
+    import pyarrow.parquet as pq
+
+    t = pq.read_table(path, columns=["origin", "east_m", "north_m", "crown_radius_m"])
+    origin = np.asarray(t.column("origin").to_pylist(), dtype=object)
+    cols = ("east_m", "north_m", "crown_radius_m")
+    east, north, crown = (t.column(c).to_numpy(zero_copy_only=False) for c in cols)
+    out = {}
+    for name, col in T.TREE_COLOURS.items():
+        sel = origin == name
+        px, py, r = style.tree_pixels(east[sel], north[sel], crown[sel], box,
+                                      T.TREE_DOT_SCALE, T.TREE_DOT_MIN_PX)
+        img = Image.new("P", (box["w"], box["h"]), 0)
+        d = ImageDraw.Draw(img)
+        for x, y, rr in zip(px.tolist(), py.tolist(), r.tolist(), strict=True):
+            d.ellipse((x - rr, y - rr, x + rr, y + rr), fill=1)
+        palette = [0, 0, 0, *style.hex_to_rgb(col)]
+        out[name] = (indexed_png(np.array(img, dtype=np.uint8), palette), int(sel.sum()))
+    return out

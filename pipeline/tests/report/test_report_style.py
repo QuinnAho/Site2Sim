@@ -118,3 +118,10 @@ def test_grid_box_and_lattice():
     print(lat["lat"][1][1], lat["lon"][1][1], lat["lat"][0][1], lat["lat"][2][1])
     assert abs(lat["lat"][1][1] - 45.0) < 1e-6 and abs(lat["lon"][1][1] - 6.0) < 1e-6
     assert lat["lat"][0][1] > lat["lat"][2][1] and lat["lon"][1][0] < lat["lon"][1][2]
+
+
+def test_null_and_nested_values_show_without_a_crash():
+    from site2sim.report.page import value_text
+    assert value_text(None) == "—"
+    assert value_text({"a": None, "b": {"c": [1.23456, 2]}}) == "a: —, b: {c: [1.235, 2]}"
+    assert style.display_number(None) is None

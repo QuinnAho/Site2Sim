@@ -18,12 +18,16 @@ def num(v) -> str:
     return json.dumps(v)
 
 
-def value_text(v) -> str:
-    """a measured value for display: floats rounded to a few digits, the file keeps all of them."""
+def value_text(v, nested: bool = False) -> str:
+    """a measured value for display: floats rounded to a few digits, the file keeps all of them.
+    null is a dash, a dict is key: value pairs (braced when inside another value), a list is bracketed."""
+    if v is None:
+        return "\u2014"
     if isinstance(v, dict):
-        return ", ".join(f"{k}: {value_text(x)}" for k, x in v.items())
+        body = ", ".join(f"{k}: {value_text(x, True)}" for k, x in v.items())
+        return "{" + body + "}" if nested else body
     if isinstance(v, (list, tuple)):
-        return "[" + ", ".join(value_text(x) for x in v) + "]"
+        return "[" + ", ".join(value_text(x, True) for x in v) + "]"
     if isinstance(v, str):
         return v
     return json.dumps(style.display_number(v))
@@ -78,10 +82,33 @@ def facts_html(m: dict, height: dict | None, report: dict | None = None) -> str:
         rows.append(("imagery date", str(by_id["imagery"]["source"]["release"])))
     if "canopy" in by_id and by_id["canopy"].get("source", {}).get("name"):
         rows.append(("canopy source", str(by_id["canopy"]["source"]["name"])))
+    rows += ground_tree_rows(m, report)
     reg = registration_line(report)
     if reg:
         rows.append(("registration", reg))
     return "".join(f"<tr><th>{escape(k)}</th><td>{escape(v)}</td></tr>" for k, v in rows)
+
+
+def ground_tree_rows(m: dict, report: dict | None) -> list[tuple[str, str]]:
+    """tree counts and density, and the share of each ground surface, as the manifest and report hold them."""
+    rows: list[tuple[str, str]] = []
+    g, t = m.get("ground"), m.get("trees")
+    if isinstance(g, dict):
+        for sf in g.get("surfaces") or []:
+            if isinstance(sf, dict) and isinstance(sf.get("share"), (int, float)):
+                rows.append((f"ground, {sf.get('name', sf.get('id'))}", style.share_percent(sf["share"])))
+    if isinstance(t, dict) and "count" in t:
+        c = t.get("counts") or {}
+        bits = f"{num(t['count'])} trees"
+        if "detected" in c and "filled" in c:
+            bits += f", {num(c['detected'])} detected and {num(c['filled'])} filled"
+        stand = next((c2 for c2 in (report or {}).get("checks", []) if c2.get("id") == "trees.stand"), None)
+        sm = stand.get("measured") if stand and isinstance(stand.get("measured"), dict) else {}
+        if "total_per_ha" in sm and "canopy_ha" in sm:
+            dens, ha = value_text(sm["total_per_ha"]), value_text(sm["canopy_ha"])
+            bits += f", {dens} per hectare of canopy ({ha} ha)"
+        rows.append(("trees", bits))
+    return rows
 
 
 def registration_line(report: dict | None) -> str | None:
@@ -144,34 +171,52 @@ def stack_rank(kind_key: str) -> int:
     return T.STACK_ORDER.index(kind_key) if kind_key in T.STACK_ORDER else 0
 
 
+def layer_row_html(lay: dict) -> str:
+    lid = escape(lay["id"])
+    if lay["pic"] is None and lay["svg"] is None:
+        return (f'<li class="nopic" data-layer="{lid}"><b>{escape(lay["label"])}</b>'
+                f' <span class="why">no picture: {escape(lay["why"])}</span></li>')
+    chk = " checked" if lay["on"] else ""
+    return (
+        f'<li data-layer="{lid}"><label><input type="checkbox" class="vis" data-id="{lid}"{chk}> '
+        f'<b>{escape(lay["label"])}</b></label>'
+        f'<input type="range" class="op" data-id="{lid}" min="0" max="100" value="{lay["opacity"]}" '
+        f'aria-label="opacity of {escape(lay["label"])}">'
+        f'<div class="legend">{lay["legend"]}</div></li>'
+    )
+
+
 def layer_rows_html(layers: list[dict]) -> str:
-    rows = []
     # pictures first, top of the stack first, then the vector files in manifest order
     ordered = [x for x in sorted(layers, key=lambda x: -x["z"]) if x["kind"] != "vector"]
     ordered += [x for x in layers if x["kind"] == "vector"]
+    rows, groups = [], {}
     for lay in ordered:
-        lid = escape(lay["id"])
-        if lay["pic"] is None and lay["svg"] is None:
-            rows.append(
-                f'<li class="nopic" data-layer="{lid}"><b>{escape(lay["label"])}</b>'
-                f' <span class="why">no picture: {escape(lay["why"])}</span></li>'
-            )
-            continue
-        chk = " checked" if lay["on"] else ""
-        rows.append(
-            f'<li data-layer="{lid}"><label><input type="checkbox" class="vis" data-id="{lid}"{chk}> '
-            f'<b>{escape(lay["label"])}</b></label>'
-            f'<input type="range" class="op" data-id="{lid}" min="0" max="100" value="{lay["opacity"]}" '
-            f'aria-label="opacity of {escape(lay["label"])}">'
-            f'<div class="legend">{lay["legend"]}</div></li>'
-        )
-    return "".join(rows)
+        g = lay.get("group")
+        if g:
+            if g not in groups:
+                groups[g] = []
+                rows.append(groups[g])  # the group sits where its first member would
+                groups[g].append(g)
+            groups[g].append(layer_row_html(lay))
+        else:
+            rows.append(layer_row_html(lay))
+    out = []
+    for r in rows:
+        if isinstance(r, list):
+            label, members = r[0], r[1:]
+            out.append(f'<li class="group"><details><summary>{escape(label)} ({len(members)}, off by default)'
+                       f'</summary><ul>{"".join(members)}</ul></details></li>')
+        else:
+            out.append(r)
+    return "".join(out)
 
 
 def build_page(*, title: str, made: str, layers: list[dict], box: dict, radius: float, lattice: dict,
                facts: str, verdict: str, checks: str, sources: str, vector_svg: str) -> str:
     imgs = "".join(
-        f'<img id="pic-{escape(x["id"])}" src="{escape(x["pic"])}" alt="{escape(x["label"])}" '
+        f'<img id="pic-{escape(x["id"])}"{" class=soft" if x.get("soft") else ""} src="{escape(x["pic"])}" '
+        f'alt="{escape(x["label"])}" '
         f'style="z-index:{x["z"]};{"" if x["on"] else "display:none;"}opacity:{x["opacity"] / 100:g}">'
         for x in layers if x["pic"]
     )

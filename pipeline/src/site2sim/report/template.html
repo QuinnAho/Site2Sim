@@ -17,6 +17,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 520px;gap:12px;padding:12p
 #map.drag{cursor:grabbing}
 #world{position:absolute;left:0;top:0;transform-origin:0 0}
 #world img{position:absolute;left:0;top:0;width:@@W@@px;height:@@H@@px;image-rendering:pixelated;user-select:none;-webkit-user-drag:none}
+#world img.soft{image-rendering:auto}
 #vec{position:absolute;left:0;top:0;width:@@W@@px;height:@@H@@px;z-index:1000;overflow:visible}
 #vec .ln{fill:none;stroke:var(--c);stroke-width:1.5px;vector-effect:non-scaling-stroke}
 #vec .pg{fill:var(--c);fill-opacity:.22;stroke:var(--c);stroke-width:1.5px;fill-rule:evenodd;vector-effect:non-scaling-stroke}
@@ -35,13 +36,15 @@ aside h3{margin:8px 0 2px;font-size:13px}
 #layers li{padding:6px 0;border-bottom:1px solid var(--line)}
 #layers li:last-child{border:0}
 #layers input[type=range]{width:100%;margin:2px 0}
+#layers li.group{padding:4px 0}#layers summary{cursor:pointer;font-weight:600}#layers details>ul{list-style:none;margin:4px 0 0;padding:0 0 0 10px}
 .nopic .why{color:var(--mute)}
+.meth{margin:2px 0 4px;font-size:12px;color:var(--mute)}
 .bar{height:12px;border:1px solid var(--line)}
 .range{display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
 .classes{list-style:none;margin:2px 0 0;padding:0;font-size:12px}
 .classes li{display:flex;align-items:center;gap:0}
 .classes em{margin-left:auto;font-style:normal;color:var(--mute)}
-#layers li:has(.vis:not(:checked)) .legend,#layers li:has(.vis:not(:checked)) .op{display:none}
+#layers li[data-layer]:has(>label .vis:not(:checked))>.legend,#layers li[data-layer]:has(>label .vis:not(:checked))>.op{display:none}
 .classes i{flex:none;display:inline-block;width:10px;height:10px;margin-right:4px;border:1px solid #0003}
 aside{min-width:0}
 table{border-collapse:collapse;width:100%;table-layout:fixed}

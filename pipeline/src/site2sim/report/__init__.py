@@ -26,6 +26,8 @@ from site2sim.report.pictures import (
     height_picture,
     imagery_pictures,
     ramp_picture,
+    tree_pictures,
+    weight_picture,
 )
 from site2sim.report.vectors import read_vector
 
@@ -88,8 +90,8 @@ def make_layers(site: Path, m: dict, box: dict) -> tuple[list[dict], list[tuple[
     blobs: list[tuple[str, bytes]] = []
     vec_index = 0
 
-    def add(entry, lid, label, kind_key, pic, legend, vec=None, why=""):
-        layers.append({
+    def add(entry, lid, label, kind_key, pic, legend, vec=None, why="", group=None, soft=False):
+        layers.append({"group": group, "soft": soft,
             "id": lid, "label": label, "pic": pic, "svg": True if vec else None, "vec": vec, "legend": legend,
             "kind": kind_key, "z": 0, "on": False, "opacity": 100, "why": why, "src": entry["id"],
         })
@@ -98,6 +100,13 @@ def make_layers(site: Path, m: dict, box: dict) -> tuple[list[dict], list[tuple[
     entries = list(m["layers"]) + list(m.get("vectors", []))
     for entry in entries:
         lid = safe_name(entry["id"])
+        if not entry.get("file"):
+            add(entry, lid, entry["id"], "none", None, "", why="the manifest gives it no file")
+            continue
+        if entry.get("kind") not in (None, "raster", "vector"):
+            why = f"kind {entry['kind']!r} is not one this page knows"
+            add(entry, lid, entry["id"], "none", None, "", why=why)
+            continue
         path = inside(site, entry["file"])
         if not path.is_file():
             raise ReportError(f"layer {entry['id']!r} lists {entry['file']} but the file is missing")
@@ -163,6 +172,8 @@ def make_layers(site: Path, m: dict, box: dict) -> tuple[list[dict], list[tuple[
             raise
         except (OSError, ValueError, rasterio.errors.RasterioError) as e:
             raise ReportError(f"layer {entry['id']!r}: cannot read {entry['file']}: {e}") from e
+    ground_layers(site, m, box, add, blobs)
+    tree_layers(site, m, box, add, blobs)
     # stack order and the first layer in the height slot starts visible
     for lay in layers:
         lay["z"] = page.stack_rank(lay["kind"]) + 1
@@ -171,6 +182,96 @@ def make_layers(site: Path, m: dict, box: dict) -> tuple[list[dict], list[tuple[
         first["on"] = True
 
     return layers, blobs
+
+
+def sentence(v) -> str:
+    return page.escape(v) if isinstance(v, str) else ""
+
+
+def ground_layers(site: Path, m: dict, box: dict, add, blobs) -> None:
+    """the strongest surface per cell as one layer, and each surface's weight as its own, off by default."""
+    g = m.get("ground")
+    if not isinstance(g, dict):
+        return
+    table = style.parse_class_table(m.get("classes"))
+    surfaces = [s for s in g.get("surfaces") or [] if isinstance(s, dict) and s.get("file")]
+    meth = f'<p class="meth">{sentence(g.get("method"))}</p>' if g.get("method") else ""
+
+    def colour_of(sf):
+        t = table.get(sf.get("id"), {})
+        return style.class_colour(sf.get("id") or 0, t.get("colour"))
+
+    cl = g.get("class_layer")
+    if isinstance(cl, dict) and cl.get("file"):
+        path = inside(site, cl["file"])
+        if not path.is_file():
+            raise ReportError(f"ground class layer lists {cl['file']} but the file is missing")
+        with rasterio.open(path) as ds:
+            cells = ds.read(1)
+        if cells.shape != (box["h"], box["w"]):
+            add(cl | {"id": T.GROUND_ID}, T.GROUND_ID, T.GROUND_LABEL, "none", None, "",
+                why=f"its size {cells.shape[1]} x {cells.shape[0]} is not the grid {box['w']} x {box['h']}")
+        else:
+            colours = {}
+            for c in np.unique(cells).tolist():
+                if c:
+                    colours[c] = style.class_colour(c, table.get(c, {}).get("colour"))
+            blobs.append((f"{T.GROUND_ID}.png", class_picture(cells, colours)))
+            rows = [(s["id"], s.get("name", str(s["id"])), colour_of(s), style.share_percent(s["share"]))
+                    for s in sorted((s for s in surfaces if isinstance(s.get("share"), (int, float))),
+                                    key=lambda s: -s["share"])]
+            add({"id": T.GROUND_ID}, T.GROUND_ID, T.GROUND_LABEL, "ground_class", f"{T.GROUND_ID}.png",
+                meth + page.class_legend(rows))
+    for s in surfaces:
+        path = inside(site, s["file"])
+        if not path.is_file():
+            raise ReportError(f"ground surface {s.get('name')!r} lists {s['file']} but the file is missing")
+        lid = safe_name(f"surface_{s.get('name', s.get('id'))}")
+        with rasterio.open(path) as ds:
+            ok = (ds.width, ds.height) == (box["w"], box["h"]) and ds.count == 1
+        label = f"{s.get('name', s.get('id'))} weight"
+        if not ok:
+            add({"id": lid}, lid, label, "none", None, "", why="its size is not the grid")
+            continue
+        blobs.append((f"{lid}.png", weight_picture(path, colour_of(s))))
+        share = style.share_percent(s["share"]) if isinstance(s.get("share"), (int, float)) else ""
+        add({"id": lid}, lid, label, "ground_weight", f"{lid}.png",
+            f'<ul class="classes"><li><i style="background:{colour_of(s)}"></i>'
+            f'<span>opacity is the weight, 0 to 255</span><em>{share}</em></li></ul>',
+            group=T.WEIGHTS_GROUP_LABEL)
+
+
+def tree_layers(site: Path, m: dict, box: dict, add, blobs) -> None:
+    """detected and filled trees as two transparent pictures with a dot each, sized by the crown."""
+    t = m.get("trees")
+    if not isinstance(t, dict) or not t.get("file"):
+        return
+    path = inside(site, t["file"])
+    if not path.is_file():
+        raise ReportError(f"trees lists {t['file']} but the file is missing")
+    try:
+        pics = tree_pictures(path, box)
+    except (OSError, ValueError, KeyError) as e:
+        raise ReportError(f"trees: cannot read {t['file']}: {e}") from e
+    # one sentence covers both origins, so it is shown once
+    meth = f'<p class="meth">{sentence(t.get("method"))}</p>' if t.get("method") else ""
+    seed = f", seed {page.num(t['seed'])}" if "seed" in t else ""
+    said = t.get("counts") if isinstance(t.get("counts"), dict) else {}
+    for origin, (png, n) in pics.items():
+        lid = f"trees_{origin}"
+        differs = origin in said and said[origin] != n
+        note = f" (the manifest says {page.num(said[origin])})" if differs else ""
+        swatch = f'<i style="background:{T.TREE_COLOURS[origin]}"></i>'
+        legend = (f'{meth if origin == "detected" else ""}<ul class="classes"><li>{swatch}'
+                  f"<span>{origin}, dot sized by crown{escape_text(seed)}</span>"
+                  f"<em>{n}{escape_text(note)}</em></li></ul>")
+        blobs.append((f"{lid}.png", png))
+        label = f"{T.TREE_LABELS[origin]}, {n}"
+        add({"id": lid}, lid, label, f"trees_{origin}", f"{lid}.png", legend, soft=True)
+
+
+def escape_text(s: str) -> str:
+    return page.escape(s)
 
 
 def run_report(site: Path, now: datetime | None = None) -> Result:

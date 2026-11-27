@@ -76,6 +76,8 @@ def synthetic(tmp):
         entry("biome", "layers/biome.tif", "uint8", "class code", 11, 31,
               classes={"file": "layers/biome.classes.json", "sha256": "0" * 64}),
         entry("odd", "layers/odd.tif", "float32", "metre", 0, 23),
+        {"id": "cloud", "file": "layers/cloud.laz", "kind": "pointcloud", "source": SOURCE},
+        {"id": "nofile", "source": SOURCE},
     ]
     vectors = [
         {"id": "segment", "file": "layers/vectors/segment.parquet", "format": "geoparquet",
@@ -85,15 +87,41 @@ def synthetic(tmp):
         {"id": "empty", "file": "layers/vectors/empty.parquet", "features": {"raw": 0, "kept": 0},
          "source": SOURCE},
     ]
+    # ground: three surfaces whose weights sum to 255, and the class layer
+    wts = np.zeros((3, N, N), dtype="uint8")
+    wts[0], wts[1] = np.where(e < 12, 255, 55), np.where(e < 12, 0, 150)
+    wts[2] = 255 - wts[0] - wts[1]
+    cls = (np.argmax(wts, axis=0) + 1).astype("uint8")
+    names = ("forest_floor", "grass", "rock")
+    for i, nm in enumerate(names):
+        write_tif(site / f"layers/surface_{nm}.tif", wts[i], "uint8")
+    write_tif(site / "layers/surface_class.tif", cls, "uint8")
+    colours = ("#3b5a2a", "#8fbf4a", "#8c8c8c")
+    ground = {
+        "module": "ground_rules", "method": "rules only: a test sentence", "inputs": {}, "parameters": {},
+        "surfaces": [{"id": i + 1, "name": nm, "file": f"layers/surface_{nm}.tif",
+                      "share": float((cls == i + 1).mean())} for i, nm in enumerate(names)],
+        "class_layer": {"file": "layers/surface_class.tif"},
+    }
+    tr = [("detected", -5.0, 5.0, 3.0), ("detected", 4.0, 4.0, 2.0), ("filled", 0.0, -6.0, 2.5)]
+    pq.write_table(pa.table({
+        "id": [1, 2, 3], "origin": [t[0] for t in tr], "east_m": [t[1] for t in tr],
+        "north_m": [t[2] for t in tr],
+        "crown_radius_m": [t[3] for t in tr]}), site / "layers/trees.parquet")
+    trees = {"method": "a tree test sentence", "seed": 7, "file": "layers/trees.parquet", "count": 3,
+             "counts": {"detected": 2, "filled": 1}}
     manifest = {
-        "schema_version": "0.1.0", "site_id": "syn",
+        "schema_version": "0.3.0", "site_id": "syn",
+        "classes": [{"id": i + 1, "name": nm, "colour": colours[i]} for i, nm in enumerate(names)],
+        "ground": ground, "trees": trees,
+        "future_block": {"anything": [1, 2]},
         "request": {"site_id": "syn", "centre": {"lat": 45.0, "lon": 6.0}, "radius_m": 10.0, "pitch_m": 1.0},
         "frame": {"vertical_datum": "NAVD88", "pitch_m": 1.0, "origin": {"lat": 45.0, "lon": 6.0},
                   "grid": {"width": N, "height": N, "transform": [1.0, 0.0, -12.0, 0.0, -1.0, 12.0]}},
         "layers": layers, "vectors": vectors,
     }
     report = {
-        "summary": {"verdict": "FAIL", "line": "FAIL validate syn - 3 checks, 1 failed"},
+        "summary": {"verdict": "FAIL", "line": "FAIL validate syn - 5 checks, 1 failed"},
         "checks": [
             {"id": "a.scalar", "rule": "a number", "stage": "gating", "measured": 0.152001529547715,
              "threshold": 1e-09, "unit": "m", "passed": True},
@@ -102,6 +130,11 @@ def synthetic(tmp):
              "threshold": [-500.0, 9000.0], "unit": None, "passed": False},
             {"id": "c.text", "rule": "a text", "stage": "gating", "measured": "fits",
              "threshold": 0, "unit": None, "passed": None},
+            {"id": "d.nested", "rule": "nested, no threshold", "stage": "measured", "unit": "share",
+             "measured": {"a": 0.8781, "b": {"c": [1.5, 22.97], "d": 3}, "e": None},
+             "threshold": None, "passed": True},
+            {"id": "trees.stand", "rule": "stand", "stage": "measured", "unit": "trees", "threshold": None,
+             "passed": True, "measured": {"canopy_ha": 1.5, "total_per_ha": 130.0}},
         ],
     }
     (site / "validation").mkdir()
@@ -170,11 +203,17 @@ def test_synthetic_package_every_kind_of_layer(tmp_path):
     html = check_page(site)
     kinds = dict(res.layers)
     assert kinds == {"height": "height", "canopy": "ramp", "imagery_true": "imagery_true",
-                     "imagery_ir": "imagery_ir", "biome": "class", "odd": "no picture", "segment": "vector",
+                     "imagery_ir": "imagery_ir", "biome": "class", "odd": "no picture", "cloud": "no picture",
+                     "nofile": "no picture", "ground_surfaces": "ground_class",
+                     "surface_forest_floor": "ground_weight", "surface_grass": "ground_weight",
+                     "surface_rock": "ground_weight", "trees_detected": "trees_detected",
+                     "trees_filled": "trees_filled", "segment": "vector",
                      "land_use": "vector", "empty": "no picture"}
     out = site / "report"
     assert sorted(p.name for p in out.iterdir()) == sorted(
-        ["index.html", "height.png", "canopy.png", "imagery_true.jpg", "imagery_ir.jpg", "biome.png"])
+        ["index.html", "height.png", "canopy.png", "imagery_true.jpg", "imagery_ir.jpg", "biome.png",
+         "ground_surfaces.png", "surface_forest_floor.png", "surface_grass.png", "surface_rock.png",
+         "trees_detected.png", "trees_filled.png"])
     # no picture says so on the page, and the vector is in the svg in site metres
     assert re.search(r'class="nopic" data-layer="odd".*?no picture', html, re.S)
     assert re.search(r'class="nopic" data-layer="empty".*?no picture', html, re.S)
@@ -196,6 +235,33 @@ def test_synthetic_package_every_kind_of_layer(tmp_path):
     from PIL import Image
     for f in ("height.png", "canopy.png", "biome.png", "imagery_true.jpg", "imagery_ir.jpg"):
         assert Image.open(out / f).size == (N, N)
+    # ground: one layer in the class table's own colours, the weights in a collapsed group, the method beside
+    assert "ground surfaces" in html and "rules only: a test sentence" in html and "<details>" in html
+    assert "#8fbf4a" in html and "ground surface weights (3, off by default)" in html
+    for nm in ("forest_floor", "grass", "rock"):
+        assert f'data-id="surface_{nm}"' in html and f'id="pic-surface_{nm}"' in html
+        assert re.search(rf'id="pic-surface_{nm}"[^>]*display:none', html)
+    pal = Image.open(out / "ground_surfaces.png")
+    assert pal.size == (N, N)
+    assert pal.convert("RGB").getpixel((2, 2)) in {(0x3b, 0x5a, 0x2a), (0x8f, 0xbf, 0x4a)}
+    wt = Image.open(out / "surface_forest_floor.png")
+    assert wt.mode == "RGBA" and wt.getpixel((0, 0)) == (0x3b, 0x5a, 0x2a, 255)
+    # trees: two layers with their counts, a dot where each tree stands (site metres, north up)
+    assert "trees, detected, 2" in html and "trees, filled, 1" in html and "seed 7" in html
+    assert "a tree test sentence" in html and "130.0 per hectare" in html
+    det = Image.open(out / "trees_detected.png").convert("RGBA")
+    assert det.getpixel((int(-5 + N / 2), int(N / 2 - 5)))[3] == 255 and det.getpixel((0, N - 1))[3] == 0
+    fil = Image.open(out / "trees_filled.png").convert("RGBA")
+    assert fil.getpixel((int(N / 2), int(N / 2 + 6)))[3] == 255
+    d_px, f_px = det.getpixel((int(-5 + N / 2), int(N / 2 - 5))), fil.getpixel((int(N / 2), int(N / 2 + 6)))
+    assert d_px[:3] != f_px[:3]
+    # null is a dash and a nested value is readable, with the numbers still the file's
+    assert "{c: [1.5, 22.97], d: 3}" in html and "e: —" in html
+    # ground shares are on the page, read from the manifest
+    assert "ground, grass" in html and "trees</th><td>3 trees, 2 detected and 1 filled" in html
+    # an unknown top-level block and an unknown layer kind did not stop the page
+    assert "kind &#x27;pointcloud&#x27; is not one this page knows" in html
+    assert "the manifest gives it no file" in html
     blob = data_blob(html)
     assert blob["grid"]["w"] == N and blob["radius"] == 10.0
     assert len(blob["lattice"]["lat"]) == T.LATLON_LATTICE
@@ -271,3 +337,8 @@ def test_golden_package_page(golden_site):
     assert kinds["biome"] == "class" and kinds["forest_type"] == "class"
     assert kinds["imagery_true"] == "imagery_true" and kinds["imagery_ir"] == "imagery_ir"
     assert 'id="pic-height"' in html
+    # 0.3.0: the class layer, seven weights, two tree layers, null thresholds as dashes
+    assert kinds["ground_surfaces"] == "ground_class" and kinds["trees_detected"] == "trees_detected"
+    assert kinds["trees_filled"] == "trees_filled"
+    assert sum(k.startswith("surface_") for k in kinds) == 7
+    assert 'id="pic-ground_surfaces"' in html and 'class="threshold">—</td>' in html
