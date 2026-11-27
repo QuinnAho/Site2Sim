@@ -65,12 +65,13 @@ class Record:
     slot: str
     module: str
     module_version: int
-    request_sha256: str
+    site_sha256: str  # the site's geometry only, not the whole request, so a new slot keeps old records
     site_id: str
     files: list[FileEntry]
     source: Source
     native: dict  # crs, bounds, pixel size, shape, transform of the window as written
     vertical_datum: str | None
+    schema: int = 1  # the record's own format number
     extra: dict = field(default_factory=dict)
 
 

@@ -139,7 +139,7 @@
       },
       {
         "file": "raw/elevation/fetch.json",
-        "sha256": "9f2a473d1fc9b1564b2cbd1ef3b52de38db97904d60e66620ae604850c343f5b",
+        "sha256": "869d21583f2f783f75fcca2763bf9f6f409d517ef0d71160a0ece1f4ed7c9815",
         "href": []
       }
     ],
@@ -162,7 +162,7 @@
       "python": "3.13.2",
       "gdal": "3.12.2",
       "proj": "9.8.1",
-      "lock_sha256": "071ac412aac94a84813c5a4cb5b26cf5d443fa05c6838716bf008cb02416a349"
+      "lock_sha256": "c2daeccd7a2778379152aea8a1ca1f95031cada867e95b83d543effba8085955"
     },
     "outputs": [
       {

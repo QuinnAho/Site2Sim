@@ -24,7 +24,7 @@ from site2sim.fetch.tuning import (
     MERC_MAX_LAT,
     USER_AGENT,
 )
-from site2sim.request import Request, geo_bounds, request_hash
+from site2sim.request import Request, geo_bounds, site_hash
 
 NAME = "meta_chm_v2"
 VERSION = 1
@@ -136,7 +136,7 @@ def build(req: Request, urls: list[str], out_dir: Path) -> Record:
         slot=SLOT,
         module=NAME,
         module_version=VERSION,
-        request_sha256=request_hash(req),
+        site_sha256=site_hash(req),
         site_id=req.site_id,
         files=[file_entry(path, w.data)],
         source=Source(

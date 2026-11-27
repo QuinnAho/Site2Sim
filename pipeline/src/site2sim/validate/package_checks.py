@@ -18,7 +18,7 @@ from site2sim.package.manifest import frame_block
 from site2sim.package.schema import BUILD_SCHEMA, SITE_SCHEMA, schema_errors
 from site2sim.package.unreal import build_json, encoding_from_dict
 from site2sim.process.site_grid import site_grid
-from site2sim.request import request_hash
+from site2sim.request import request_hash, site_hash
 from site2sim.validate import tuning as T
 from site2sim.validate.sampling import bilinear_at, diff_fields, max_3x3, slope_deg
 from site2sim.validate.subject import SitePackage
@@ -192,20 +192,27 @@ def layers_attribution(pkg: SitePackage) -> Outcome:
 
 
 @REGISTRY.check(
-    "raw.belongs_to_request", "site.json's request hashes to its request_sha256, and every raw record was "
-    "fetched for that request and site",
+    "raw.belongs_to_request",
+    "site.json's request hashes to its request_sha256, and every raw record holds the request's "
+    "site hash (geometry only) and came from the module the request names for its slot",
+
     stage="gating", threshold=0, unit="records",
 )
 def raw_belongs(pkg: SitePackage) -> Outcome:
     m = pkg.manifest
     rh = request_hash(pkg.request)
+    sh = site_hash(pkg.request)
     problems = []
     if m["request_sha256"] != rh:
         problems.append(f"request hashes to {rh[:12]}, site.json says {m['request_sha256'][:12]}")
     for lay in m["layers"]:
         rec = read_json(pkg.path(lay["raw"]["record"]))
-        if rec.get("request_sha256") != rh:
-            problems.append(f"{lay['raw']['record']} was fetched for {str(rec.get('request_sha256'))[:12]}")
+        if rec.get("site_sha256") != sh:
+            problems.append(f"{lay['raw']['record']} was fetched for site {str(rec.get('site_sha256'))[:12]}")
+        slot = lay["raw"]["slot"]
+        if rec.get("module") != pkg.request.modules.get(slot):
+            want = pkg.request.modules.get(slot)
+            problems.append(f"{lay['raw']['record']} came from {rec.get('module')}, the request names {want}")
         if rec.get("site_id") != m["site_id"] or rec.get("slot") != lay["raw"]["slot"]:
             problems.append(f"{lay['raw']['record']} is for {rec.get('site_id')}/{rec.get('slot')}")
     return Outcome(not problems, len(problems), _first(problems, "every record belongs"))

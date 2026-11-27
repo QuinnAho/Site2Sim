@@ -5,9 +5,10 @@ import pytest
 import rasterio
 from pkg_helpers import plane, small_request, write_raw
 
-from site2sim.process import ProcessError, run_process
+from site2sim.process import ProcessError, load_raw, run_process
 from site2sim.process.height import RULE
 from site2sim.process.site_grid import datum_operation, site_grid, warp_to_site_grid
+from site2sim.request import site_hash
 
 
 def test_site_grid_puts_pixel_centres_on_vertices():
@@ -81,13 +82,31 @@ def test_a_hole_fails(tmp_path):
     print(e.value)
 
 
-def test_raw_from_another_request_fails(tmp_path):
+def test_raw_from_another_site_geometry_fails(tmp_path):
     req = small_request()
     write_raw(tmp_path, req)
-    other = small_request(seed=8)
-    with pytest.raises(ProcessError, match="fetched for another request") as e:
+    other = small_request(fetch_margin_m=4)
+    with pytest.raises(ProcessError, match="another site geometry") as e:
         run_process(other, root=tmp_path)
     print(e.value)
+
+
+def test_record_survives_a_request_with_more_slots(tmp_path):
+    # the case that started this: fetched under one slot, read under seven
+    req = small_request()
+    write_raw(tmp_path, req)
+    site = tmp_path / req.site_id
+    more = small_request(modules={
+        "elevation": "usgs_3dep", "canopy": "meta_chm_v2", "imagery": "naip_usgs", "vectors": "overture",
+        "biome": "landfire_evt", "forest_type": "usfs_bigmap", "hydrography": "usgs_3dhp",
+    }, seed=99)
+    rec, raw = load_raw(site, RULE, more)
+    print(rec["site_sha256"][:12], raw)
+    assert rec["site_sha256"] == site_hash(more)
+    with pytest.raises(ProcessError, match="another site geometry"):
+        load_raw(site, RULE, small_request(fetch_margin_m=4, modules=more.modules))
+    with pytest.raises(ProcessError, match="came from module usgs_3dep"):
+        load_raw(site, RULE, small_request(modules={"elevation": "other_dem"}))
 
 
 def test_a_failed_rerun_keeps_the_old_package(tmp_path):

@@ -174,7 +174,7 @@ def test_command_line(tmp_path, sites, monkeypatch, capsys):
     raw = sites / "test_site" / "raw" / "elevation"
     assert sorted(p.name for p in raw.iterdir()) == ["elevation.tif", "fetch.json"]
     rec = json.loads((raw / "fetch.json").read_text(encoding="utf-8"))
-    assert rec["request_sha256"] == m.request_hash(parse_request(small_request()))
+    assert rec["site_sha256"] == m.site_hash(parse_request(small_request()))
     assert rec["source"]["address"][0].startswith(m.API)
 
     nocover = saved("tnm_1m_no_cover.json")

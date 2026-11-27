@@ -10,7 +10,7 @@ import rasterio
 from rasterio.transform import Affine
 
 from site2sim.fetch import Record, Source, file_entry, write_record
-from site2sim.request import Request, parse_request, request_hash
+from site2sim.request import Request, parse_request, site_hash
 
 ROOT = Path(__file__).resolve().parents[3]
 GOLDEN = ROOT / "fixtures" / "sites" / "hocking_hills_gorge"
@@ -59,7 +59,7 @@ def write_raw(sites: Path, req: Request, half_m: float = 13.5, crs: str | None =
     ) as ds:
         ds.write(data, 1)
     rec = Record(
-        slot="elevation", module="usgs_3dep", module_version=1, request_sha256=request_hash(req),
+        slot="elevation", module="usgs_3dep", module_version=1, site_sha256=site_hash(req),
         site_id=req.site_id, files=[file_entry(path, data)],
         source=Source(
             name="test dem", address=["https://example.invalid/dem.tif"], release="2020-01-01",

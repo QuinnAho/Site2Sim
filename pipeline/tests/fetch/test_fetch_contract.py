@@ -67,15 +67,15 @@ def test_array_hash_is_values_not_bytes():
 
 def test_record_has_every_contract_field(tmp_path):
     rec = Record(
-        slot="elevation", module="usgs_3dep", module_version=1, request_sha256="r" * 64, site_id="s",
+        slot="elevation", module="usgs_3dep", module_version=1, site_sha256="r" * 64, site_id="s",
         files=[FileEntry("elevation.tif", "f" * 64, 10, "d" * 64)], source=a_source(),
         native={"crs": "EPSG:26917"}, vertical_datum="NAVD88",
     )
     d = json.loads(write_record(rec, tmp_path).read_text(encoding="utf-8"))
     print(sorted(d), sorted(d["source"]), sorted(d["files"][0]))
     assert set(d) == {
-        "slot", "module", "module_version", "request_sha256", "site_id", "files", "source", "native",
-        "vertical_datum", "extra",
+        "slot", "module", "module_version", "site_sha256", "site_id", "files", "source", "native",
+        "vertical_datum", "schema", "extra",
     }
     assert set(d["source"]) == {"name", "address", "release", "license", "license_url", "credit", "accuracy"}
     assert set(d["files"][0]) == {"name", "sha256", "bytes", "data_sha256"}

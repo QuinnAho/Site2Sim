@@ -2,7 +2,7 @@
   "slot": "elevation",
   "module": "usgs_3dep",
   "module_version": 1,
-  "request_sha256": "168bfaa07d78e822a6b55dee0ab035785432f4826783d51c20310b9b09b97577",
+  "site_sha256": "8f91382a8b617f8367693776a79e6120fbd04221677e76d9de2832ace499081c",
   "site_id": "hocking_hills_gorge",
   "files": [
     {
@@ -51,6 +51,7 @@
     "units": "metre"
   },
   "vertical_datum": "NAVD88",
+  "schema": 1,
   "extra": {
     "tiles": [
       {

@@ -12,7 +12,7 @@ from pathlib import Path
 from site2sim.fetch import FetchError, Record, Source, file_entry
 from site2sim.fetch import imageserver as isv
 from site2sim.fetch.tuning import BIGMAP_UNNAMED_CODES
-from site2sim.request import Request, request_hash
+from site2sim.request import Request, site_hash
 
 NAME = "usfs_bigmap"
 VERSION = 1
@@ -80,7 +80,7 @@ def fetch(req: Request, out_dir: Path) -> Record:
         slot=SLOT,
         module=NAME,
         module_version=VERSION,
-        request_sha256=request_hash(req),
+        site_sha256=site_hash(req),
         site_id=req.site_id,
         files=[file_entry(tif, data), file_entry(classes)],
         source=Source(

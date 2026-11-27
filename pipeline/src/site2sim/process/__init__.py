@@ -26,7 +26,7 @@ from site2sim.package import (
 from site2sim.package.manifest import manifest, tool_versions
 from site2sim.package.unreal import build_json, write_png16
 from site2sim.process.site_grid import GridLayer, ProcessError, RasterRule, warp_to_site_grid, write_cog
-from site2sim.request import Request, request_hash
+from site2sim.request import Request, request_hash, site_hash
 
 # layer id -> python module. height comes first, the engine files hang off it
 LAYERS = {
@@ -58,10 +58,15 @@ def load_raw(site: Path, rule: RasterRule, req: Request) -> tuple[dict, Path]:
     if not rec_path.exists():
         raise ProcessError(f"no {RAW_DIR}/{rule.slot}/{RECORD_NAME}, run fetch for slot {rule.slot} first")
     rec = read_json(rec_path)
-    if rec.get("request_sha256") != request_hash(req):
+    if rec.get("site_sha256") != site_hash(req):
         raise ProcessError(
-            f"{RAW_DIR}/{rule.slot} was fetched for another request "
-            f"({str(rec.get('request_sha256'))[:12]}, this one is {request_hash(req)[:12]}), fetch again"
+            f"{RAW_DIR}/{rule.slot} was fetched for another site geometry "
+            f"({str(rec.get('site_sha256'))[:12]}, this one is {site_hash(req)[:12]}), fetch again"
+        )
+    if rec.get("module") != req.modules.get(rule.slot):
+        raise ProcessError(
+            f"{RAW_DIR}/{rule.slot} came from module {rec.get('module')}, "
+            f"the request names {req.modules.get(rule.slot)}, fetch again"
         )
     entries = [f for f in rec.get("files", []) if f.get("name") == rule.raw_file]
     if not entries:

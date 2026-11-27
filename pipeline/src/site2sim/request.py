@@ -140,6 +140,17 @@ def request_hash(req: Request) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
+def site_hash(req: Request) -> str:
+    """sha256 of the geometry alone (site, centre, radius, pitch, margin), what a raw window depends on.
+
+    no seed and no modules, so adding a slot to a request leaves earlier records valid.
+    """
+    d = req.to_dict()
+    geo = {k: d[k] for k in ("site_id", "centre", "radius_m", "pitch_m", "fetch_margin_m")}
+    text = json.dumps(geo, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
 def square_ring(half_m: float, n: int = EDGE_POINTS) -> tuple[np.ndarray, np.ndarray]:
     """east, north of points round a square of half side half_m, n per edge, corners included."""
     t = np.linspace(-half_m, half_m, n)

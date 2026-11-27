@@ -18,7 +18,7 @@ import numpy as np
 from site2sim.fetch import FetchError, Record, Source, file_entry
 from site2sim.fetch import imageserver as isv
 from site2sim.fetch.tuning import CATALOG_MAX_ITEMS
-from site2sim.request import Request, geo_bounds, request_hash
+from site2sim.request import Request, geo_bounds, site_hash
 
 NAME = "naip_usgs"
 VERSION = 1
@@ -151,7 +151,7 @@ def build(
         slot=SLOT,
         module=NAME,
         module_version=VERSION,
-        request_sha256=request_hash(req),
+        site_sha256=site_hash(req),
         site_id=req.site_id,
         files=[file_entry(path, data)],
         source=Source(

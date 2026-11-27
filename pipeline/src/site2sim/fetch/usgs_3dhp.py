@@ -13,7 +13,7 @@ from pathlib import Path
 from site2sim.fetch import FetchError, Record, Source, file_entry
 from site2sim.fetch.download import get_json
 from site2sim.fetch.tuning import ARCGIS_MAX_PAGES, ARCGIS_PAGE_SIZE
-from site2sim.request import Request, geo_bounds, request_hash
+from site2sim.request import Request, geo_bounds, site_hash
 
 NAME = "usgs_3dhp"
 VERSION = 1
@@ -121,7 +121,7 @@ def fetch(req: Request, out_dir: Path) -> Record:
         slot=SLOT,
         module=NAME,
         module_version=VERSION,
-        request_sha256=request_hash(req),
+        site_sha256=site_hash(req),
         site_id=req.site_id,
         files=files,
         source=Source(

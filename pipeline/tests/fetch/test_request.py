@@ -5,7 +5,7 @@ import json
 import pytest
 from fetch_helpers import ROOT, small_request
 
-from site2sim.request import RequestError, geo_bounds, load_request, parse_request, request_hash
+from site2sim.request import RequestError, geo_bounds, load_request, parse_request, request_hash, site_hash
 
 EXAMPLE = ROOT / "examples" / "hocking_hills.json"
 
@@ -69,6 +69,21 @@ def test_hash_ignores_key_order_and_int_vs_float():
     assert request_hash(a) == request_hash(b)
     assert request_hash(a) != request_hash(c)
     assert len(request_hash(a)) == 64
+
+
+def test_site_hash_is_geometry_only():
+    a = parse_request(small_request(radius_m=10))
+    b = parse_request(dict(reversed(list(small_request(radius_m=10.0).items()))))
+    print(site_hash(a))
+    assert site_hash(a) == site_hash(b)
+    assert len(site_hash(a)) == 64
+    assert site_hash(a) != request_hash(a)
+    # geometry moves it
+    assert site_hash(a) != site_hash(parse_request(small_request(fetch_margin_m=99)))
+    assert site_hash(a) != site_hash(parse_request(small_request(centre={"lat": 39.5, "lon": -82.5})))
+    # seed and modules do not
+    assert site_hash(a) == site_hash(parse_request(small_request(seed=8)))
+    assert site_hash(a) == site_hash(parse_request(small_request(modules={"elevation": "x", "canopy": "y"})))
 
 
 def test_margin_defaults_when_absent():

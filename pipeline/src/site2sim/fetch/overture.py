@@ -22,7 +22,7 @@ from site2sim.fetch.tuning import (
     OVERTURE_TYPES,
     PARQUET_COMPRESSION,
 )
-from site2sim.request import Request, geo_bounds, request_hash
+from site2sim.request import Request, geo_bounds, site_hash
 
 NAME = "overture"
 VERSION = 1
@@ -123,7 +123,7 @@ def fetch(req: Request, out_dir: Path) -> Record:
         slot=SLOT,
         module=NAME,
         module_version=VERSION,
-        request_sha256=request_hash(req),
+        site_sha256=site_hash(req),
         site_id=req.site_id,
         files=files,
         source=Source(

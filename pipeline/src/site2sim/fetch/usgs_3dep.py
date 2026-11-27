@@ -16,7 +16,7 @@ from site2sim.fetch import FetchError, Record, Source, file_entry
 from site2sim.fetch.download import get_json
 from site2sim.fetch.raster import WindowRead, read_window, write_geotiff
 from site2sim.fetch.tuning import HTTP_BACKOFF_S, HTTP_TIMEOUT_S, HTTP_TRIES, USER_AGENT
-from site2sim.request import Request, geo_bounds, request_hash
+from site2sim.request import Request, geo_bounds, site_hash
 
 NAME = "usgs_3dep"
 VERSION = 1
@@ -137,7 +137,7 @@ def build(req: Request, tiles: list[Tile], out_dir: Path) -> Record:
         slot=SLOT,
         module=NAME,
         module_version=VERSION,
-        request_sha256=request_hash(req),
+        site_sha256=site_hash(req),
         site_id=req.site_id,
         files=[file_entry(path, w.data)],
         source=Source(
