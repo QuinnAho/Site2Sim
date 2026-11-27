@@ -1,10 +1,10 @@
 ---
 updated: 2026-11-27
-status: waiting for the owner's picks
+status: most calls decided on 2026-11-27. the exact first site is open
 ---
 # Architecture: approaches and picks
 
-The recommended shape, what research already settled, and the calls that are the owner's. Evidence is in `03 - Research` ([[Research Index]]). Nothing Unreal has been run yet, so the first lanes prove each recipe on a small fixture before anything is built on it.
+The shape, what research settled, and the calls with their state. Evidence is in `03 - Research` ([[Research Index]]). Nothing Unreal has been run yet, so the first lanes prove each recipe on a small fixture before anything is built on it.
 
 ## The shape
 
@@ -55,6 +55,28 @@ flowchart LR
 | Custom MCP tools | Pure Python: one decorated function per tool, hot reload | [[Agent Iteration and Custom Tools]] |
 | MCP server | Already running in this project's editor: port 8000, 83 toolsets, nothing to enable | [[MCP Toolset Catalogue]] |
 | Example flight data | Zurich Urban MAV sample for a real replay, the GoPro Karma sample for a first parser test | [[Flight Example Data]] |
+| Finding assets | The engine's Fab toolset has library search and install as MCP tools. It was registered in this project's editor | [[Landscape Look]] |
+| A starter ground material | The engine ships one: `PCG_LandscapeLarge` in the PCG Biome Sample plugin | same |
+
+## Landscape first
+
+Decided by the owner on 2026-11-27 (D-007): start with mostly natural landscape. The research points the same way.
+
+| Layer | Why landscape is the strong case | The weak spot |
+|---|---|---|
+| Terrain | USGS 3DEP gives 1 m bare-earth ground over much of the US, public domain and keyless. A 2 km site fits one landscape at 1 m | Outside the US the free global model is 30 m and includes the treetops |
+| Trees | A global canopy height map at about 1 m gives where trees stand and how tall | 3 m mean error, no species |
+| Ground cover | Paint layers and one PCG graph are scriptable in 5.9 | The 10 m land cover map is too coarse from 2 to 120 m. Finer masks come from aerial imagery and terrain rules |
+| The look | Megascans assets through the Fab library, and a starter material in the engine | It is craft: tiling, edges, species mix, the fade of ground cover with distance |
+
+What it moves:
+
+- **The first site** is a natural US landscape with 1 m lidar terrain, mixed forest and open ground, and few buildings.
+- **Buildings and roads** become simple stand-ins in a later slice. A dirt track is one more weight mask.
+- **Masks get smarter.** Slope, height and wetness are computed from the terrain in Python and baked into the masks, so the material stays simple. Epic's own survey-data guide does the same: 8 layers, every pixel summing to exactly 255, edges warped with noise ([[Landscape Look]]).
+- **Assets** are found with Fab library search over MCP and installed under `Content/Fab`, outside git (D-008).
+
+Urban is harder for reasons the research measured: buildings are boxes without facades, landscape splines cannot be scripted, and GPS in the Zurich sample sits 3.6 m from the ground truth on average.
 
 ## The calls
 
@@ -62,16 +84,16 @@ The first option of each row is the recommendation.
 
 | # | Call | Recommended | Other options | State |
 |---|---|---|---|---|
-| 1 | Language split | Python builds the world and the tools. C++ only for runtime code. No Blueprint logic | More C++, or Blueprint tools | open |
-| 2 | Where Unreal-side code lives | Two plugins: `Site2SimBuild` (this project) and `VerifyKit` (generic) | Plain project content | open |
+| 1 | Language split | Python builds the world and the tools. C++ only for runtime code. No Blueprint logic | More C++, or Blueprint tools | taken as recommended, D-009 |
+| 2 | Where Unreal-side code lives | Two plugins: `Site2SimBuild` (this project) and `VerifyKit` (generic) | Plain project content | taken as recommended |
 | 3 | Python environment | `uv`, with its cache inside the repo folder | Plain venv and pip | decided, D-006 |
-| 4 | Home of the verification kit | A folder in this repo with no Site2Sim names in it. Its own repo once a second project adopts it | Own repo now | open |
-| 5 | Base of the kit | Python on Epic's own agent tools and agent mode, tried first as an MVP. Fall back to lifting `ue.ps1` from DEEP, the owner's earlier Unreal project | Lift `ue.ps1` straight away | open |
-| 6 | MCP tools | The engine's toolsets, plus two Python toolsets of ours: generic probes and Site2Sim probes | Engine toolsets only | open |
-| 7 | The C++ module in the project | Park it: remove the module until the sim slice needs runtime code, so Unreal Python lanes can start now | Keep it, fix it and update Visual Studio first | open |
-| 8 | First site | The place the example flight was filmed. It is public, so it can live in git | A site the owner names, kept out of git | open |
-| 9 | SITL stack | Decide at milestone 2. Milestone 1 does not need it | Pick now | open |
-| 10 | Buy the import tool | No. Skip the trial | 1-day trial of Landscaping System, $49.99 | open |
+| 4 | Home of the verification kit | A folder in this repo with no Site2Sim names in it. Its own repo once a second project adopts it | Own repo now | taken as recommended |
+| 5 | Base of the kit | Python on Epic's own agent tools and agent mode. Fall back to lifting `ue.ps1` from DEEP, the owner's earlier Unreal project | Lift `ue.ps1` straight away | decided, D-007 |
+| 6 | MCP tools | The engine's toolsets, plus two Python toolsets of ours: generic probes and Site2Sim probes | Engine toolsets only | taken as recommended |
+| 7 | The C++ module in the project | Park it: remove the module until the sim slice needs runtime code | Keep it, fix it and update Visual Studio first | decided and done, D-007 |
+| 8 | First site | A natural US landscape with 1 m lidar terrain | The place an example flight was filmed | landscape decided, D-007. The exact place is open |
+| 9 | SITL stack | Decide at milestone 2. PX4 is the likely one | Pick now | decided, D-007 |
+| 10 | Buy the import tool | No. Skip the trial | 1-day trial of Landscaping System, $49.99 | taken as recommended |
 
 ### Call 1 in detail: who does what
 
@@ -90,14 +112,27 @@ Judged by how fast an agent can change, run and prove something.
 
 Loop speeds, all estimates until the kit measures them: a warm editor driven over MCP answers in 1 to 10 s. A cold headless run costs 20 to 120 s of editor boot. A C++ change costs 1 to 5 minutes. Warm runs are for speed, cold runs are the evidence.
 
-### Call 7 in detail: the project cannot build yet
+### Where C++ comes back (D-009)
 
-Found in the editor log on 2026-11-27. Nothing was changed.
+| Worth a C++ split | Why |
+|---|---|
+| Runtime sim code: the drone, its sensors, the flight stack bridge | Python is editor-only and cannot run in a packaged build, and the bridge is timing-critical |
+| One engine gap at a time, exposed to Python | Proven gaps so far: landscape splines, the explicit Nanite landscape build, the native splat plugin |
+| A build-time hot loop, after measuring | Pushing a million instances or thousands of meshes one call at a time from Python may be slow. One batched call fixes it |
 
-- A new class was given the module's own name, so its files replaced the module's. `Source/Site2Sim/Site2Sim.cpp` has no `IMPLEMENT_PRIMARY_GAME_MODULE`, and the game module cannot load without it. The fix is 3 lines.
+Not worth it: the pipeline, the level build steps, the MCP verification tools, materials and tuning data. C++ there only adds compile time, editor restarts and packaging gates.
+
+When it comes back it is a plugin with a runtime module and a small editor module, so the project stays Blueprint-only and the plugin can drop into another Unreal project.
+
+### Call 7 in detail: why the module was removed
+
+The module was removed on 2026-11-27 (D-007) and the project is Blueprint-only again. What was found first:
+
+- A new class had been given the module's own name, so its files replaced the module's and the `IMPLEMENT_PRIMARY_GAME_MODULE` line was gone. The game module could not have loaded.
 - Project file generation failed with `Unexpected ProjectFileFormat 'Default'`. UE 5.9 needs Visual Studio 2022 17.14 (`Engine/Config/Windows/Windows_SDK.json:87`) and the dev PC has 17.11. The preferred compiler is MSVC 14.44, and 14.40 to 14.43 are banned.
-- No UE 5.9 C++ build has been proven on the dev PC, so the first one is a risk in itself.
-- While the module exists, the editor cannot open the project without compiling it. That blocks every Unreal lane, including the Python ones.
+- While a module exists, the editor cannot open the project without compiling it. That blocked every Unreal lane, including the Python ones.
+
+Before C++ returns: Visual Studio 2022 at 17.14 with the C++ game workload and the Windows 11 SDK 26100. No UE 5.9 C++ build has been proven on the dev PC, so the first one is a check in itself.
 
 ## Modules: slots and providers
 
@@ -110,7 +145,7 @@ The owner's requirement ([[Decision Log]], D-004): an idea is built as a small M
 | canopy | `layers/trees.tif` in metres | `meta_chm_v2` | canopy from lidar |
 | vectors | buildings, roads, water, hazards as GeoJSON | `overture` | OpenStreetMap through QuackOSM |
 | trees | a table of tree points with heights | local maxima | crown segmentation, density only |
-| flight log | a track table: time, latitude, longitude, altitude, orientation | `gopro_gpmf` (built) | `zurich_mav`, `telemetry-parser` for GoPro, DJI and Betaflight, PX4 ULog, ArduPilot |
+| flight log | a track table: time, latitude, longitude, altitude, orientation | `gopro_gpmf` (built) | `px4_ulog` next, since PX4 is the likely stack. Then `zurich_mav`, and `telemetry-parser` for GoPro, DJI and Betaflight |
 | terrain builder | a level with terrain | `landscape` | `mesh_terrain` |
 | buildings builder | meshes per tile | Geometry Script extrusion | PCG polygons, shape grammar |
 | roads builder | road surfaces | weight masks | draped ribbons, splines through C++ |
@@ -182,16 +217,15 @@ The `.uproject` reaches the kit's plugin through `AdditionalPluginDirectories`, 
 
 | Lane | What | Unreal | Blocked by |
 |---|---|---|---|
-| 0a | Pipeline skeleton and the Python gate, proven with deliberate failures | no | nothing |
-| 1a | Grid and frame maths as pure, tested functions: the site frame, the landscape grid, height encoding | no | 0a |
-| 1b | Four fetch modules in parallel, one agent each: elevation, land cover, canopy, vectors | no | 0a, call 8 |
+| 1a | Grid and frame maths as pure, tested functions: the site frame, the landscape grid, height encoding | no | nothing |
+| 1b | Four fetch modules in parallel, one agent each: elevation, land cover, canopy, vectors | no | the first site |
 | 1c | Process, package, validator and the golden fixture | no | 1a, 1b |
 | 1d | A report page where the layers line up over imagery. Milestone 1 demo | no | 1c |
-| 0b | The kit MVP: one headless run under agent mode with the mutex and the run record, then 5 deliberate failures | yes | calls 4, 5, 7 |
+| 0b | The kit MVP on Epic's agent tools: one headless run under agent mode with the mutex and the run record, then 5 deliberate failures | yes | nothing |
 | 0c | MCP: the client, three VerifyKit tools, a smoke check | yes | 0b |
 | 2 | Milestone 2: the level from the package, with L3 and L4 checks | yes | 0b, 1c |
 
-Lanes 0a to 1d need no Unreal, so they can run on loop.
+Lane 0a is done: the pipeline skeleton, the `uv` environment and the gate. Lanes 1a to 1d need no Unreal, so they can run on loop.
 
 ## Risks
 

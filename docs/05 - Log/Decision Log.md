@@ -56,3 +56,36 @@ Newest last. A changed decision gets a new entry, and the old one is marked supe
 - **Challenged:** nothing.
 - **Left out on purpose:** updating Visual Studio. It is a large install on a nearly full system drive and was not named.
 - **Fallback:** a plain venv with pip.
+
+## D-007 Landscape first, and the second round of answers
+
+- **Status:** decided by the owner, 2026-11-27.
+- **What was decided:**
+  1. Start with mostly natural landscape. Houses and urban scenes are harder and come later.
+  2. The C++ module is removed from the project for now.
+  3. The verification kit is built on Epic's own agent tools.
+  4. No flight stack yet. PX4 is the likely one.
+  5. The desk and loop modes are confirmed as a standing rule.
+  6. The full Zurich dataset is not downloaded. It is one flight through the same city streets, so it adds no new environment.
+- **What it changes:** the first site is a natural US landscape with 1 m lidar terrain. Buildings and roads drop to simple stand-ins for a later slice. The Unreal project is Blueprint-only again and was committed as a baseline. Lane 0b is unblocked. The next flight log reader is PX4's log format.
+- **Challenged:** nothing. The research points the same way ([[Architecture - Approaches]], "Landscape first").
+- **Left out on purpose:** an urban first site, and the Zurich replay demo.
+- **Fallback:** the Zurich sample stays in `data/` as an urban example for later.
+
+## D-008 Assets come from Megascans, found through the Fab library
+
+- **Status:** decided by the owner, 2026-11-27.
+- **What was decided:** Megascans is the starting asset source, since the library is free to the owner, and Fab library search is the workflow for finding and adding assets.
+- **What it changes:** assets are searched and installed through the engine's Fab toolset, which exposes library search and install as MCP tools on a running editor ([[Landscape Look]]). They land under `Site2Sim/Content/Fab`, which stays outside git like every third-party pack. Ground textures that must live in this public repo come from CC0 sources.
+- **Challenged:** one point is flagged, not blocked. The Fab license text the research could read has no clause on machine learning or synthetic data. The claim that Megascans may be used to train AI models rests on a press quote of a vendor announcement. It matters only if rendered images are later used as training data.
+- **Left out on purpose:** buying assets.
+- **Fallback:** the engine's own sample trees from the Procedural Vegetation Editor, and CC0 assets.
+
+## D-009 Where C++ comes back, and build tools
+
+- **Status:** recommendation given on the owner's request, 2026-11-27. The owner is fine with setting up build tools.
+- **What was decided:** C++ is worth it in three places only: runtime sim code (the drone, its sensors, the flight stack bridge), single engine gaps that Python cannot reach, and build-time hot loops that measuring shows are too slow. Everything else stays in Python ([[Architecture - Approaches]], call 1).
+- **What it changes:** when the first of those arrives, C++ comes back as a plugin with a runtime module and a small editor module, not as a project game module. Visual Studio 2022 needs to be at 17.14 with the C++ game workload and the Windows 11 SDK 26100 before that.
+- **Challenged:** nothing.
+- **Left out on purpose:** doing the Visual Studio update now. Nothing in the landscape slice needs it.
+- **Fallback:** none needed.

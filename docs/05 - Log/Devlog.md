@@ -24,3 +24,10 @@ Append-only. Read the tail, never the whole note.
   - See it: `data/flights/gopro_karma/out/preview.html` and `data/flights/zurich_mav/look/contact_sheet.jpg` (both local, not in git).
 - **Reuse check:** the GPMF parser was written by hand, 149 lines. Checked afterwards on PyPI: `telemetry-parser` (MIT or Apache-2.0, Windows wheels) reads GoPro, DJI, Sony, Insta360 and Betaflight logs and is queued as an experiment. `rosbags` and `pyulog` are pure Python with permissive licenses. `orangebox` is GPL-3.0.
 - **Not verified:** the video playing in a normal browser, the sync between the Karma telemetry and the video beyond one-second payloads, and anything Unreal.
+
+### 6:49 AM, Nov 27  Landscape first, the C++ module parked, assets through Fab
+
+- **What happened:** the owner set the direction to mostly natural landscape and answered the open calls (D-007, D-008, D-009). The C++ module was removed and the Unreal project was committed as a Blueprint-only baseline, without the Android token the editor had written into the engine config. Research on the landscape look came back early.
+- **Why it matters:** the first slice now plays to the strongest data (1 m terrain, 1 m canopy heights) and skips the hardest parts (facades, scripted road geometry). Every Unreal lane is unblocked, because nothing has to compile. And the asset workflow the owner asked for exists in the engine: the Fab toolset searches the owner's library and installs listings as MCP tools.
+- **Evidence:** `FabToolset.h:282` (`SearchFabMyLibrary`) and `:399` (`InstallFabListing`), and the editor log line that registers the Fab toolset in this project. The gate after the change: `PASS gate all - 17 tests, lint clean`.
+- **Not verified:** that the editor opens the project after the module was removed, any Megascans asset on disk, and the Fab license terms on machine learning.
