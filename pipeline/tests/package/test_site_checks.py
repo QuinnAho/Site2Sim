@@ -41,6 +41,8 @@ def test_the_ids_of_steps_1_to_4(results):
         "trees.seeded", "trees.stand",
         # step 4, rung v1
         "terrain.v1_bias", "terrain.v1_rmse", "terrain.v1_shift",
+        # step 4, rung v2
+        "registration.water_terrain", "registration.roads_imagery", "registration.streams_terrain",
     ]
 
 

@@ -214,3 +214,116 @@ def terrain_v1_shift(pkg: SitePackage) -> Outcome:
     if weak:
         return Outcome(False, s, f"weak match, no result: {note}. the ground is too even to place a shift")
     return Outcome(s["shift_cells"] <= T.V1_SHIFT_MAX_CELLS, s, note, v["reference"])
+
+
+# rung v2 ------------------------------------------------------------------------------------------
+
+
+def ribbons(pkg: SitePackage, vector_id: str) -> np.ndarray | None:
+    """a mapped vector file drawn on the site grid as ribbons, or None when the package has none."""
+    from rasterio.features import rasterize
+
+    from site2sim.process.vector_grid import read_site_vector
+
+    v = next((x for x in pkg.vectors if x["id"] == vector_id), None)
+    if v is None:
+        return None
+    _, geoms, _ = read_site_vector(pkg.path(v["file"]))
+    shapes = [(g.buffer(T.V2_RIBBON_HALF_M), 1) for g in geoms if g is not None and not g.is_empty]
+    h = pkg.height()
+    if not shapes:
+        return np.zeros(h.shape, np.float32)
+    return rasterize(shapes, out_shape=h.shape, transform=pkg.rasters["height"][1], fill=0,
+                     dtype="uint8").astype(np.float32)
+
+
+def imagery_band(pkg: SitePackage, name: str) -> np.ndarray:
+    names = pkg.layer("imagery")["bands"]
+    return memo(pkg, "imagery", lambda p: p.bands("imagery"))[names.index(name)]
+
+
+def v2_fields(pkg: SitePackage, pair: str) -> tuple[np.ndarray, np.ndarray, str] | str:
+    """(reference field, moving field, what is compared) for a pair, or why it cannot run."""
+    from site2sim.validate.pairs import flat, lowness, water_index
+    from site2sim.validate.registration import ndvi
+
+    if pair == "water":
+        if not (pkg.has_layer("imagery") and pkg.has_layer("slope")):
+            return "needs the imagery and slope layers"
+        wet = water_index(imagery_band(pkg, "green"), imagery_band(pkg, "nir"))
+        flats = flat(pkg.rasters["slope"][0], T.V2_WATER_FLAT_DEG)
+        return wet, flats, "flat terrain against the imagery's water"
+    if pair == "roads":
+        lines = ribbons(pkg, "segment")
+        if lines is None or not pkg.has_layer("imagery"):
+            return "needs the mapped segments and the imagery layer"
+        bare = -ndvi(imagery_band(pkg, "red"), imagery_band(pkg, "nir"))
+        return bare, lines, "mapped roads and paths against the imagery's bare ribbons"
+    lines = ribbons(pkg, "flowlines")
+    if lines is None:
+        return "needs the mapped flowlines"
+    k = int(round(T.V2_LOW_BOX_M / pkg.request.pitch_m)) | 1
+    return lowness(pkg.height(), k), lines, "mapped streams against the terrain's low lines"
+
+
+def v2_compute(pkg: SitePackage, pair: str) -> dict:
+    from site2sim.validate.pairs import block_mean, site_and_quarters
+
+    got = v2_fields(pkg, pair)
+    if isinstance(got, str):
+        return {"not_run": got}
+    ref, mov, what = got
+    k = T.V2_BLOCK_CELLS[pair]
+    cell = k * pkg.request.pitch_m
+    s = max(1, int(round(T.V2_SEARCH_M[pair] / cell)))
+    out = site_and_quarters(block_mean(ref, k), block_mean(mov, k), s, cell, T.V2_MIN_PSR,
+                            T.V2_MIN_LIT_BLOCKS)
+    return {**out, "what": what, "block_m": cell, "search_m": s * cell}
+
+
+def v2_outcome(pkg: SitePackage, pair: str, moving: str, against: str) -> Outcome:
+    v = memo(pkg, f"v2_{pair}", lambda p: v2_compute(p, pair))
+    if "not_run" in v:
+        return Outcome(True, None, f"not run: {v['not_run']}")
+    site = v["site"]
+    quarters = ", ".join(
+        f"{q} weak" if v[q]["weak"] else f"{q} {v[q]['east_m']:+.1f} e {v[q]['north_m']:+.1f} n"
+        for q in ("nw", "ne", "sw", "se"))
+    if site["weak"]:
+        return Outcome(False, v, f"weak match, no result: {site['why']}. quarters: {quarters}. not a pass")
+    limit = T.REG_THRESHOLD_CELLS * pkg.request.pitch_m
+    cells = float(np.hypot(site["east_m"], site["north_m"])) / pkg.request.pitch_m
+    spread = v["quarter_spread_m"]
+    note = (f"{moving} sit {site['east_m']:.1f} m east and {site['north_m']:.1f} m north of {against}, "
+            f"peak r {site['peak_r']:.3f} against {site['zero_r']:.3f} unshifted, sharpness "
+            f"{site['sharpness_psr']:.2f}. quarters: {quarters}, {v['quarters_trusted']} trusted"
+            + ("" if spread is None else f", {spread:.1f} m apart"))
+    ok = cells <= T.REG_THRESHOLD_CELLS and (spread is None or spread <= T.V2_QUARTER_SPREAD_MAX_M)
+    return Outcome(bool(ok), {**v, "shift_cells": cells, "limit_m": limit}, note)
+
+
+@REGISTRY.check(
+    "registration.water_terrain", "water as the terrain sees it (flat) and as the imagery sees it (dark in "
+    "near infrared) line up within 1.5 cells, on the site and its quarters alike (rung v2)",
+    stage="measured", threshold=T.REG_THRESHOLD_CELLS, unit="cells",
+)
+def registration_water_terrain(pkg: SitePackage) -> Outcome:
+    return v2_outcome(pkg, "water", "the terrain's flats", "the imagery's water")
+
+
+@REGISTRY.check(
+    "registration.roads_imagery", "mapped roads and paths and the bare ribbons in the imagery line up "
+    "within 1.5 cells, on the site and its quarters alike (rung v2)",
+    stage="measured", threshold=T.REG_THRESHOLD_CELLS, unit="cells",
+)
+def registration_roads_imagery(pkg: SitePackage) -> Outcome:
+    return v2_outcome(pkg, "roads", "the mapped roads", "the imagery's bare ribbons")
+
+
+@REGISTRY.check(
+    "registration.streams_terrain", "mapped streams and the terrain's low lines line up within 1.5 cells, on "
+    "the site and its quarters alike (rung v2)",
+    stage="measured", threshold=T.REG_THRESHOLD_CELLS, unit="cells",
+)
+def registration_streams_terrain(pkg: SitePackage) -> Outcome:
+    return v2_outcome(pkg, "streams", "the mapped streams", "the terrain's low lines")

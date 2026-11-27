@@ -86,3 +86,21 @@ V1_SEARCH_STEP_CELLS = 0.1
 # a shift is trusted only when sliding the grids one cell off the best raises the spread this much.
 # on flat ground the spread barely changes and the best shift is noise
 V1_SHIFT_MIN_RISE_M = 0.5
+
+# rung v2, more pairs of layers from different sources. each runs on k x k block means of the site grid,
+# so a wide search stays quick, and searches this far each way
+V2_BLOCK_CELLS = {"water": 3, "roads": 3, "streams": 4}
+V2_SEARCH_M = {"water": 15.0, "roads": 30.0, "streams": 40.0}
+# a lidar model flattens water, so water is the terrain under this slope
+V2_WATER_FLAT_DEG = 1.0
+# mapped lines are drawn as ribbons this far each side of the line
+V2_RIBBON_HALF_M = 3.0
+# the terrain's low lines: how far a cell sits under the mean of this box around it
+V2_LOW_BOX_M = 31.0
+# a match is weak, no result, under this sharpness (peak-to-sidelobe), or with fewer lit blocks than this.
+# on the synthetic pairs a true shift reads about 4 and unrelated fields under 3
+V2_MIN_PSR = 3.0
+V2_MIN_LIT_BLOCKS = 50
+# the quarters' trusted shifts may sit this far apart. a 2 degree turn moves a quarter centre 700 m out
+# by 24 m, so quarters 1.4 km apart then disagree by about 35 m
+V2_QUARTER_SPREAD_MAX_M = 10.0
