@@ -175,3 +175,13 @@ Append-only. Read the tail, never the whole note.
 - **Measured:** 70 s to build warm, 316 s on a cold shader cache, 41 s to check, 37 MB on disk.
 - **Not merged:** it waits for the owner's look at the frames. Not verified: a play session, the level in the owner's own project, and the helper on an editor the owner opened.
 - **A handoff is on the [[Board]]:** this session ran too long, and the next block starts fresh.
+
+### 5:50 PM, Nov 27  Lane 2a merged, and the level built in the owner's project
+
+- **What happened:** the terrain lane went onto main in order, seven commits, head `e6ecbee`, after the owner's OK (D-023). The level was then built, read back and photographed in the owner's own project. Experiment x4, PVE trees and wind, was started on its own branch (D-021).
+- **Why it matters:** the first real level is no longer a branch's copy. One command on main builds it where the owner works, and the package on disk passes main's checks again.
+- **Evidence:** run by the orchestrator. `PASS gate all (79.9s) - 384 tests, lint clean` on the merged head. `PASS validate hocking_hills - 36 checks, 32 passed`. `PASS s2sue build (76.1s)`, then `PASS s2sue check (45.1s) - player start 2.00 m above the ground, merged 100/100 heights within 2 steps (worst 0.000 cm, 0.00 steps), trace 100/100 heights within 2 steps (worst 0.082 cm, 0.42 steps), 140 weights within 2 of 255 (worst 0.00)`, then `PASS s2sue frames (104.6s) - 6 frames`. The lines are in [[2a terrain level]].
+- **Housekeeping:** the Board's list of known things moved to its own note, [[Known]], because the Board had grown past what every session should read.
+- **Not verified:** a play session, and the view helper on an editor a person opened.
+- **A note on times:** this entry's time is the dev PC's clock. The entry above carries a later time than the clock showed when this one was written.
+

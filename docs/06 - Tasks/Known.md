@@ -1,0 +1,39 @@
+---
+updated: 2026-11-27
+---
+# Known
+
+What is known, and what is not verified yet. It was a section of the [[Board]] until 2026-11-27 and moved here to keep the Board small. Open it when a task touches one of these. Delete a line when it stops being true.
+
+- Research notes say what was read, not what was run. What has been run in Unreal so far: the kit's probes, a public Fab search over MCP, the landscape recipe on a 127-vertex fixture (x3), and the three VerifyKit tools with their smoke check (0c).
+- Assets through Fab work with no click after the owner's sign-in (x2). The oak pack is on disk in the owner's project, ignored by git. The editor rewrites a tracked config file with a default preview profile whenever an asset preview opens: it was restored once, and will need the same again.
+- The project file now names the kit's folder as a plugin folder and turns on the VerifyKit plugin, editor only. The owner's project was opened through the kit after the merge and lists the toolset.
+- A fresh editor refuses tool calls for about 7 seconds after its port answers. The kit waits for it. A tool call takes about 1 s, of which the engine needs under 0.1 s: the rest is not explained yet.
+- A level build runs as the commandlet with `-AllowCommandletRendering`. The plain commandlet saves the data but leaves the terrain flat, and opening the level later does not repair it.
+- The first landscape build on a cold shader cache can sit silent for 5 minutes. Give that run `--no-progress-sec 900`.
+- The real-size terrain (2017 vertices) is built and read back in the owner's project ([[2a terrain level]]). Not proven yet on the landscape: a material from library surfaces, Nanite.
+- The gate covers the Python side only, and CI runs it on every push. Tests that need downloaded data skip when it is absent, and the verdict line says how many skipped. CI has no data, so it always skips those.
+- Nothing Unreal runs in CI. The kit's checks run on the dev PC only.
+- Every Python name in the material, grass, water and PVE notes is inferred from its C++ name.
+- Each fetch module's terms were read by its builder and are in its record ([[Third Party]]). No terms page was found for LANDFIRE: its product metadata says no constraints. The Fab license text that could be read says nothing on machine learning (D-008).
+- Not verified in the fetched data: the canopy map's no-data value and image dates, what the forest type map's value 0 means, and whether the imagery service resampled.
+- Lane 1c is merged through step 4: the package, 35 checks, and rungs V1 and V2 of the ladder. On the real site 31 checks pass, one is over its starting value without gating (roads sit 1.6 m west of the imagery), and three say "no result" because their match is too weak to trust.
+- Rung V1 is proven by four faults and does not gate. It had 46 open cells to compare here, and a site with no open ground gives it no result.
+- No registration check gates yet. Two faults, a layer moved by 3 cells and vectors rotated by 2 degrees, are listed as not caught at gating strength. Tests show the measures move under them.
+- Two checks, the ground shares and the tree stand, only print numbers. They compare nothing and still count as passed.
+- The masks and the tree table are unmeasured: there are no labelled points and no lidar canopy yet, so the checks prove they are well formed, not that they are right.
+- A third of the tree table is trees the canopy map really shows. Two thirds are filled in, marked as such.
+- The canopy against the imagery gives no result: its best match, 2 m south, is too weak to trust (0.629 against 0.625 with no shift). So how well the canopy map registers is still unknown.
+- All seven source windows for the first site are on disk ([[1b fetch]]). The square holds 107 m of relief, a slot gorge, a valley and a lake. It is a busy park, not empty: 41 buildings, about 33 km of roads and trails, a campground.
+- The mapped streams and the lake outline come from the older national hydrography lines and sit tens of metres off the lidar terrain in places.
+- The Overture release is pinned at 2026-11-18.0 in the fetch tuning. Its files are public for about 60 days, and the schema breaks on 2026-12-16, so the pin needs a new look before mid January 2027.
+- The aerial imagery service refuses exports near its own stated limit, so the imagery comes in 16 chunks and takes a minute.
+- The terrain's grid is NAD83 and the site frame is WGS84. The default shift between them is good to about a metre. Lane 1c records what was applied, and rung V2 measures it.
+- Acceptance data for [[Validation]] has no protected home yet. A worktree only hides it from a builder.
+- The Zurich contact sheet and track plot were made by a one-off script outside the repo.
+- `preview.py` carries a file-level lint exemption for its long embedded lines.
+- The landscape Python API is marked experimental for 6.0. The engine stays at 5.9.0.
+- One Unreal process at a time on the dev PC, and the level build needs the GPU.
+- The project has ray tracing on. The first shader compile was slow, and it costs video memory on an 8 GB card.
+- Slice 2, the closer layer, is being researched for the first time (D-022). Before that only the Mesh Terrain seam idea existed.
+- The first terrain frames colour the ground by mask in flat colours. That is a debug view. The real ground material uses library surfaces chosen by mask, and the aerial image is never put on the ground (D-022).

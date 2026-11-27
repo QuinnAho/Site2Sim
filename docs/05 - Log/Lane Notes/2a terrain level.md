@@ -1,9 +1,9 @@
 ---
 updated: 2026-11-27
 lane: 2a
-branch: terrain
-worktree: .wt/terrain
-status: built on its branch, waiting for the owner's eyes
+branch: terrain, merged
+worktree: none
+status: merged on 2026-11-27 at e6ecbee, and built in the owner's project
 ---
 # Lane 2a: the real terrain in a level
 
@@ -121,7 +121,21 @@ Run 2026-11-27 on UE 5.9.0 in the `.wt/terrain` worktree, real GPU (8018 MB adap
 - A play session from the Player Start: only its trace was checked.
 - The `view` helper on a level opened by a person, and whether the editor then saves that view as the level's own.
 - Peak video memory.
-- The build in the owner's own project. Only this worktree's copy was used.
 - Rebuilding one step alone after the save-before-build change. The sun step alone was proven before that change, and a full rebuild after it.
 - Ambient light: a sky light without an atmosphere gives none, so shadows are black.
 - The report page in the real package was not regenerated, and still describes the old manifest.
+
+## After the merge
+
+Run by the orchestrator on 2026-11-27, after the owner's OK (D-023).
+
+- **Merged in order:** the branch's seven commits went onto main with no conflict, head `e6ecbee`. The gate on that head, with the downloaded data present: `PASS gate all (79.9s) - 384 tests, lint clean`.
+- **The package:** `validate` from main on the real package: `PASS validate hocking_hills - 36 checks, 32 passed`.
+- **Built in the owner's own project,** from the main checkout with no editor open:
+  - `PASS s2sue build (76.1s) - built /Game/Sites/hocking_hills/hocking_hills (step_terrain, step_sun, step_start, step_preview_material)`
+  - `PASS s2sue check (45.1s) - player start 2.00 m above the ground, merged 100/100 heights within 2 steps (worst 0.000 cm, 0.00 steps), trace 100/100 heights within 2 steps (worst 0.082 cm, 0.42 steps), 140 weights within 2 of 255 (worst 0.00)`
+  - `PASS s2sue frames (104.6s) - 6 frames`, with the same pixel spreads as on the branch. The orchestrator looked at `terrain_site` and `start_view`: the gorge, the lake, the roads and the car parks all read, and the sky is black.
+- **On disk:** 70 actor files, 37 MB, ignored by git. `git status` was clean after all three runs.
+- **To open it:** `python tools/ue-kit/uekit.py editor`, open `/Game/Sites/hocking_hills/hocking_hills`, then `python tools/site2sim-ue/s2sue.py view start_view --poses tools/site2sim-ue/poses/hocking_hills.json`. The frames are in `.runs/previews/` on the dev PC.
+- **Still not verified:** a play session, the `view` helper on an editor a person opened, and peak video memory.
+
