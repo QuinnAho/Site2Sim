@@ -500,10 +500,13 @@ Real runs from `pipeline/`, `process ../examples/hocking_hills.json` then `valid
 
 On the golden gorge all three V1 checks and the canopy, water and streams pairs say no result, and the roads pair is not run (no mapped road). Gate: `PASS gate all - 320 tests, lint clean`.
 
+- **Nothing to compare is no result, not a pass.** There were 11 places in `validate/` that returned a pass for a check that compared nothing: the four ground checks, the canopy, slope and imagery value checks, the canopy pair, the tree table's shared `NONE` (seven checks), V1's "no reference asked for", and V2's missing inputs. All of them now say no result with their reason.
+- **A new gating check, `layers.complete`.** Every slot the request names must have produced its files: raster layers, vector files, ground masks, paint images, tree table and csv, the engine files, and a reference's raw record. The list comes from the build's own rule tables. It is proven by the `layer_dropped` fault (canopy removed: `1 of 35 expected files missing: layers/canopy.tif`). A height-only request expects height, slope and the two engine files. Real site: `PASS validate hocking_hills - 35 checks, 31 passed, over their starting value (not gating): registration.roads_imagery, no result: registration.canopy_ndvi, registration.water_terrain, registration.streams_terrain (23.4s)`.
+
 **Not verified**
 
 - The V2 fault tests run on the pair's measure with synthetic fields, not through a whole package with imagery and mapped roads. No gate fixture carries a mapped road yet.
-- The checks that say "not run: needs ..." when a layer is missing still report `result` pass, as they did before. Only proposed checks read `not_run`. Moving those to `not_run` would change `passed` for them, so it was left for the owner.
+- `ground.shares` and `trees.stand` always pass once their block exists. They print numbers, they compare nothing.
 - The report page builder (on another branch) does not read `result` or `rungs` yet.
 - No check here gates, so none of the six new checks can fail a build yet.
 - The NAD83 to WGS 84 ellipsoid difference is taken as zero, as the build does. It is likely about a metre, and it sits inside the bias margin, but it was not measured.
