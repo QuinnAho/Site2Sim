@@ -24,6 +24,7 @@ Standing unless the owner objects: "the owner" as the public wording, and the ki
 | Lane | What | Unreal | Note |
 |---|---|---|---|
 | 1c | Package, step 2: canopy, imagery, the two biome maps, slope and the vectors on the site grid, the attribution file, and a first measure of how well the layers register. Step 1 is merged: the height layer end to end, contract 0.1.0, and the real site passes `validate` | no | [[1c package]] |
+| 1d | The report page: one page that stacks every layer of a package, with the checks and the sources beside the map. It stays on its branch until the owner has opened it | no | [[1d report page]] |
 | 0c | MCP: the client verb, the VerifyKit plugin with three tools, a smoke check. The offline half is built and green on branch `mcp`, not merged. Its editor checks have not run: they wait for the Unreal slot | yes | [[0c mcp tools]] |
 | x2 | Assets through Fab library search: find, install and inspect a tree, a rock and a ground surface. Parked on the sign-in and the Unreal slot | yes | [[x2 fab assets]] |
 
@@ -32,7 +33,6 @@ Standing unless the owner objects: "the owner" as the public wording, and the ki
 | Lane | What | Unreal | Blocked by |
 |---|---|---|---|
 | 1c | Package, steps 3 and 4: ground masks and trees, then rungs V1 to V3 of [[Validation]] | no | 1c step 2 |
-| 1d | Report page where the layers line up. Milestone 1 demo | no | 1c |
 | 2 | Milestone 2: the level from the package, with its checks and frames. Runs as the commandlet with rendering allowed (x3). Its first step, the real terrain in a level, can start now: the package has heights and a build file. Needs its own go, and the Unreal slot | yes | the owner's go |
 
 ## Experiments queued
