@@ -411,7 +411,7 @@ Written by the orchestrator on 2026-11-27, after step 3 was merged. The package 
 
 - Item 3: V1's faults run on a bare synthetic site (`open_ground_sites` in the package tests), not on the golden gorge. The gorge has no cell with canopy at 2 m or less, so V1 has nothing to compare there. A fourth fault was added, the terrain moved 30 m east, so the shift check has a fault of its own.
 - Item 5: the gorge has no mapped feature and no water inside its square, so no V2 pair there has anything to move. Both V2 faults were run by hand on a copy of the example site and are listed in `NOT_CAUGHT` with what they showed.
-- Items 7 and 8 were not built in this step (time box). See the result below.
+- Items 7 and 8 were not built by the first builder (time box). The finishing pass in the result below built both.
 - The reference record also keeps the geoid heights at the site centre, read from the PROJ CDN grids, so V1 states the datum gap from a figure and its source rather than a guess.
 
 ## Result, step 4
@@ -421,7 +421,7 @@ Built on branch `rungs`, 2026-11-27.
 **Code** (under `pipeline/src/site2sim/`):
 
 - `fetch/copernicus_glo30.py`, slot `ref_elevation`: tile names for the 1 degree cells, the window read with `read_window`, float32 kept. Terms read on the Copernicus data space COP-DEM page ("available worldwide with a free license", and the notice for adapted data, used as the credit) and the AWS registry page. It also samples two PROJ CDN grids at the site centre, EGM2008 (`us_nga_egm08_25.tif`) and GEOID18 (`us_noaa_g2018u0.tif`). Their own tags say "Derived from work by NGA. Public Domain" and the same for NOAA, and the record keeps those tags.
-- `process/__init__.py` lists the reference slots in `REFERENCES` and checks them like any raw slot, but builds nothing from them. `package/manifest.py` writes them to a new optional `references` block in `site.json`, apart from `layers`. The schema has the block as optional. `SCHEMA_VERSION` stays 0.3.0, since it lives in `package/__init__.py`, outside this step's files. It should become 0.4.0.
+- `process/__init__.py` lists the reference slots in `REFERENCES` and checks them like any raw slot, but builds nothing from them. `package/manifest.py` writes them to a new optional `references` block in `site.json`, apart from `layers`. The schema has the block as optional. `SCHEMA_VERSION` went to 0.4.0 in the finishing pass below.
 - `validate/terrain.py` (V1's pure rules), `validate/pairs.py` (V2's fields and the site-and-quarters match on the existing `best_shift`), `validate/rung_checks.py` (the glue, one check per function). Numbers are in `validate/tuning.py`.
 - `validate/faults.py`: a `subject` field on `Fault`, four V1 faults that change the raw elevation window and rebuild the package (so it agrees with itself and its raw window), and two V2 faults in `BY_HAND`.
 
@@ -475,11 +475,37 @@ Each V1 fault turns only its V1 checks red, since the package agrees with itself
 
 **What the rungs can claim here:** V1 says the 1 m heights carry no gross error that a 30 m surface model can see: no wrong datum over about 2 m, no feet, no shift of half a cell (12 to 15 m). It cannot measure the lidar's own accuracy, and it says so in its evidence. V2 says the mapped roads and the imagery agree within 1.6 m. It says nothing yet about water or streams, and the rotation fault shows up only as a weak match, not as quarters that disagree. On the synthetic pairs, a 2 degree turn also makes every quarter weak, while every quarter's peak sits 9.8 cells from the others.
 
+**Finishing pass** (same branch, 2026-11-27, a second builder):
+
+- **A third outcome, "no result".** `checks/registry.py` gains `no_result(...)`: a check that ran but could not measure. It is not a pass, not a fail and not "not run". It never gates and never counts as passed. Each report row gains `result` (`pass`, `fail`, `no_result`, `not_run`) beside `passed`, which keeps its meaning (a no result row has `passed` false, a proposed one null). The counts gain `no_result`, the summary a `no_result` list, and the verdict line names the two non-gating groups apart. Report schema 0.2.0, optional fields only.
+- **Used by the rungs.** Every weak V2 pair says no result with its reason. `registration.canopy_ndvi` now uses the same weak rule (`registration.weak_reason`, one tuning number `REG_MIN_PSR` 3.0, renamed from `V2_MIN_PSR`). V1 says no result with fewer than `V1_MIN_CELLS` (30) open cells, with the count and the minimum in its measure, and when it lacks the canopy or slope layer. A broken reference (missing, wrong hash, another site) is still a fail. V1's shift says no result when its search runs off the window or the spread does not rise.
+- **Site schema 0.4.0** for the references block, in `package/__init__.py`, the schema and the tests.
+- **The gorge's reference window**, fetched for real twice (`ref_elevation.tif` 1729 bytes, sha256 `e02a331413a7` both times, 8 x 6 cells). The gorge request names the slot, so `expected/` was regenerated. The fixture is 888,502 bytes. V1 there: 0 open cells against 30, no result.
+- **V2's faults in the gate**, as pure tests on a synthetic 720 m road site with the roads pair's own tuning: the image rolled 3 cells east moves the shift from +0.00 to -3.00 m east. The vectors turned 2 degrees put the four quarters 17.87 m apart (17.8 m by hand), all four trusted, over the 10 m limit. Both stay in `NOT_CAUGHT`, since no pair gates and the gorge maps no road.
+- **The report's rung sections** (`validate/rung_report.py`): a `rungs` list in `validation/report.json`, one block for V1 and one for V2, with what was compared against what, each check's stage, result and key numbers, and what it can and cannot claim. V1 says it catches gross errors only.
+
+Real runs from `pipeline/`, `process ../examples/hocking_hills.json` then `validate`, twice: process 40.3 s and 39.3 s, validate 27.6 s and 27.9 s, the same line both times:
+
+`PASS validate hocking_hills - 34 checks, 30 passed, over their starting value (not gating): registration.roads_imagery, no result: registration.canopy_ndvi, registration.water_terrain, registration.streams_terrain (27.9s)`
+
+| Check | Stage | Outcome on the example site |
+|---|---|---|
+| `terrain.v1_bias` | proven | pass, +0.19 m against 2 m, 46 cells |
+| `terrain.v1_rmse` | proven | pass, 3.11 m against 5 m |
+| `terrain.v1_shift` | proven | pass, 0.32 cells against 0.5 |
+| `registration.canopy_ndvi` | measured | no result, sharpness 1.75 under 3.0 |
+| `registration.water_terrain` | measured | no result, sharpness 1.87 under 3.0 |
+| `registration.roads_imagery` | measured | fail, 1.56 cells against 1.5 (sharpness 5.52) |
+| `registration.streams_terrain` | measured | no result, sharpness 2.82 under 3.0 |
+
+On the golden gorge all three V1 checks and the canopy, water and streams pairs say no result, and the roads pair is not run (no mapped road). Gate: `PASS gate all - 320 tests, lint clean`.
+
 **Not verified**
 
-- The report's rung sections (item 7) and the gorge's reference window (item 8) are not built. The gorge request does not name `ref_elevation`, so V1 says "not run" there, the same rule as a missing layer.
+- The V2 fault tests run on the pair's measure with synthetic fields, not through a whole package with imagery and mapped roads. No gate fixture carries a mapped road yet.
+- The checks that say "not run: needs ..." when a layer is missing still report `result` pass, as they did before. Only proposed checks read `not_run`. Moving those to `not_run` would change `passed` for them, so it was left for the owner.
+- The report page builder (on another branch) does not read `result` or `rungs` yet.
 - No check here gates, so none of the six new checks can fail a build yet.
 - The NAD83 to WGS 84 ellipsoid difference is taken as zero, as the build does. It is likely about a metre, and it sits inside the bias margin, but it was not measured.
 - The V2 faults were run by hand only, once each, and the copies were deleted afterwards.
-- `SCHEMA_VERSION` was not bumped for the new optional block.
 - Whether the roads' 1.6 m west lean is the imagery or the Overture lines.
