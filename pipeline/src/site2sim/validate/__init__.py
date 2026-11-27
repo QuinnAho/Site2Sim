@@ -25,6 +25,7 @@ from site2sim.validate import layer_checks  # noqa: F401
 from site2sim.validate import ground_checks  # noqa: F401
 from site2sim.validate import tree_checks  # noqa: F401
 from site2sim.validate import rung_checks  # noqa: F401
+from site2sim.validate import complete_check  # noqa: F401
 # isort: on
 from site2sim.validate.package_checks import REGISTRY
 from site2sim.validate.rung_report import rung_sections

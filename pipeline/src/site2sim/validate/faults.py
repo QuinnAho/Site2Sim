@@ -452,6 +452,20 @@ def geoid_left_out(folder: Path) -> None:
     _change_raw_elevation(folder, lambda d: d + n["geoid_m"])
 
 
+def layer_dropped(folder: Path) -> None:
+    # a writer that forgot a whole layer: the file and every manifest line that names it are gone, so the
+    # package agrees with itself and only the request says what is missing
+    folder = Path(folder)
+    m = read_json(folder / MANIFEST)
+    m["layers"] = [lay for lay in m["layers"] if lay["id"] != "canopy"]
+    prov = m.get("provenance", {})
+    for k in ("inputs", "outputs"):
+        prov[k] = [e for e in prov.get(k, []) if e["file"] != "layers/canopy.tif"]
+    write_json(folder / MANIFEST, m)
+    (folder / "layers" / "canopy.tif").unlink()
+    rehash(folder)
+
+
 FAULTS = [
     Fault("half_cell_shift", "pixel centre taken for pixel corner, a wrong grid origin", ("layer.grid",),
           half_cell_shift),
@@ -502,6 +516,8 @@ FAULTS = [
           trees_csv_north_as_y),
     Fault("tree_species_reshuffled", "species not drawn from the seed", ("trees.seeded",),
           tree_species_reshuffled),
+    Fault("layer_dropped", "a whole layer the request names left out of the package", ("layers.complete",),
+          layer_dropped),
     Fault("heights_up_5m", "a wrong vertical reference", ("terrain.v1_bias",), heights_up_5m, "open_ground"),
     Fault("heights_in_feet", "feet read as metres", ("terrain.v1_bias", "terrain.v1_rmse"), heights_in_feet,
           "open_ground"),

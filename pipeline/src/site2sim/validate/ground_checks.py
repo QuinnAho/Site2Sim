@@ -8,7 +8,7 @@ from __future__ import annotations
 import numpy as np
 import pyproj
 
-from site2sim.checks.registry import Outcome
+from site2sim.checks.registry import Outcome, no_result
 from site2sim.package.unreal import read_png8
 from site2sim.process.ground import CLASS_FILE, paint_file
 from site2sim.process.ground_tuning import SURFACES
@@ -33,7 +33,7 @@ def stack(pkg: SitePackage) -> np.ndarray:
 )
 def weights_sum(pkg: SitePackage) -> Outcome:
     if "ground" not in pkg.manifest:
-        return Outcome(True, None, "no ground masks in this package")
+        return no_result("no result: no ground masks in this package, nothing to check")
     problems = []
     listed = [s["name"] for s in pkg.manifest["ground"]["surfaces"]]
     if listed != NAMES:
@@ -64,7 +64,7 @@ def weights_sum(pkg: SitePackage) -> Outcome:
 )
 def surfaces_present(pkg: SitePackage) -> Outcome:
     if "ground" not in pkg.manifest:
-        return Outcome(True, None, "no ground masks in this package")
+        return no_result("no result: no ground masks in this package, nothing to check")
     w8 = stack(pkg)
     problems, shares = [], {}
     for s, row, listed in zip(SURFACES, w8, pkg.manifest["ground"]["surfaces"], strict=True):
@@ -93,7 +93,7 @@ def surfaces_present(pkg: SitePackage) -> Outcome:
 )
 def paint_layers(pkg: SitePackage) -> Outcome:
     if "ground" not in pkg.manifest:
-        return Outcome(True, None, "no ground masks in this package")
+        return no_result("no result: no ground masks in this package, nothing to check")
     listed = [(p["name"], p["file"]) for p in pkg.build.get("paint_layers", [])]
     want = [(n, paint_file(n)) for n in NAMES]
     if listed != want:
@@ -124,7 +124,7 @@ def paint_layers(pkg: SitePackage) -> Outcome:
 )
 def ground_shares(pkg: SitePackage) -> Outcome:
     if "ground" not in pkg.manifest:
-        return Outcome(True, None, "no ground masks in this package")
+        return no_result("no result: no ground masks in this package, nothing to check")
     shares = {s["name"]: round(s["share"], 4) for s in pkg.manifest["ground"]["surfaces"]}
     text = ", ".join(f"{k} {v * 100:.1f}%" for k, v in shares.items())
     return Outcome(True, shares, text)

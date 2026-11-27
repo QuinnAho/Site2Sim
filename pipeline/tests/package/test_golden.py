@@ -177,13 +177,14 @@ def test_golden_package_validates(golden):
     assert raw["passed"]
     # the gorge has no water, no stream inside the square and a canopy too even to place against the
     # imagery, so those pairs are weak: no result with its reason, never a pass. it maps no road, so the
-    # roads pair has nothing to run on
+    # roads pair has nothing to compare: no result too, never a pass
     reg = {r["id"]: r for r in rep["checks"] if r["id"].startswith("registration.")}
     for cid, r in reg.items():
         print(cid, r["result"], r["evidence"][:120])
     weak = ["registration.canopy_ndvi", "registration.water_terrain", "registration.streams_terrain"]
     assert all(reg[c]["result"] == "no_result" and "no result" in reg[c]["evidence"] for c in weak)
-    assert reg["registration.roads_imagery"]["evidence"].startswith("not run")
+    assert reg["registration.roads_imagery"]["result"] == "no_result"
+    assert reg["registration.roads_imagery"]["evidence"].startswith("no result: nothing to compare")
     # and the gorge is all forest, so rung v1 has no open ground to compare: no result, the count and the
     # smallest count it needs in its measure
     v1 = {r["id"]: r for r in rep["checks"] if r["id"].startswith("terrain.v1")}
@@ -191,7 +192,10 @@ def test_golden_package_validates(golden):
         print(cid, r["result"], r["measured"], r["evidence"][:120])
     assert all(r["result"] == "no_result" for r in v1.values()) and len(v1) == 3
     assert v1["terrain.v1_bias"]["measured"]["cells"] < v1["terrain.v1_bias"]["measured"]["min_cells"]
-    assert set(rep["summary"]["no_result"]) == {*weak, *v1}
+    assert set(rep["summary"]["no_result"]) == {*weak, "registration.roads_imagery", *v1}
+    done = next(r for r in rep["checks"] if r["id"] == "layers.complete")
+    print(done["result"], done["evidence"])
+    assert done["result"] == "pass" and done["measured"] == 0
     # the report's rung sections: v1 says it catches gross errors only, and both carry their results
     rungs = {b["id"]: b for b in rep["rungs"]}
     print({k: [(c["id"], c["result"]) for c in b["checks"]] for k, b in rungs.items()})

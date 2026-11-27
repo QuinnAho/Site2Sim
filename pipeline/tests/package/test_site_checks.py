@@ -20,9 +20,18 @@ def results(tmp_path):
 
 
 def test_every_check_is_green_on_a_true_package(results):
+    # the request names only the elevation slot, so a height-only package is complete. a check whose
+    # layer the request never asked for has nothing to check: no result, never a pass and never a fail
     for r in results.values():
-        print(r.check.id, r.passed, r.measured, r.evidence)
-    assert all(r.passed for r in results.values())
+        print(r.check.id, r.result, r.measured, r.evidence[:100])
+    assert not [r.check.id for r in results.values() if r.result == "fail"]
+    assert results["layers.complete"].result == "pass"
+    assert results["height.matches_raw"].result == "pass" and results["slope.values"].result == "pass"
+    for r in results.values():
+        if r.result == "no_result":
+            assert r.evidence.startswith("no result") and r.passed is False
+    # canopy, imagery, ground, trees and every rung check have nothing here
+    assert results["canopy.values"].result == "no_result" and results["trees.placement"].result == "no_result"
 
 
 def test_the_ids_of_steps_1_to_4(results):
@@ -43,7 +52,32 @@ def test_the_ids_of_steps_1_to_4(results):
         "terrain.v1_bias", "terrain.v1_rmse", "terrain.v1_shift",
         # step 4, rung v2
         "registration.water_terrain", "registration.roads_imagery", "registration.streams_terrain",
+        # step 4, a package holds what its request named
+        "layers.complete",
     ]
+
+
+def test_expected_outputs_follow_the_request_by_hand():
+    from site2sim.validate.complete_check import expected_outputs, missing, rules
+
+    layers, vectors = rules()
+    height_only = expected_outputs({"elevation"}, layers, vectors)
+    print(height_only)
+    # height is always built and slope is derived from it, then the two engine files. nothing else
+    assert height_only == ["layers/height.tif", "layers/slope.tif", "unreal/height.png", "unreal/build.json"]
+    slots = {"elevation", "canopy", "imagery", "hydrography", "ref_elevation"}
+    full = expected_outputs(slots, layers, vectors)
+    print(full)
+    # canopy, imagery and slope bring the ground masks: 7 surfaces, the class layer, 7 paint images, then
+    # the tree table and its csv. hydrography brings two vector files, the reference its raw record
+    assert full[:4] == ["layers/height.tif", "layers/canopy.tif", "layers/imagery.tif", "layers/slope.tif"]
+    assert full[4:6] == ["layers/vectors/flowlines.parquet", "layers/vectors/waterbodies.parquet"]
+    assert len(full) == 4 + 2 + 2 + 7 + 1 + 7 + 2 + 1 and full[-1] == "raw/ref_elevation/fetch.json"
+    assert "layers/biome.tif" not in full
+    # a file the manifest lists but the disk lacks is missing, and so is one on disk the manifest forgot
+    got = missing(["a", "b", "c"], {"a", "b"}, lambda f: f != "b")
+    print(got)
+    assert got == ["b", "c"]
 
 
 def test_a_plane_matches_its_raw_window_exactly(results):

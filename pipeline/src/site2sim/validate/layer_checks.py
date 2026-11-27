@@ -49,7 +49,7 @@ def range_problems(name: str, a: np.ndarray, lo: float, hi: float, stats: dict, 
 )
 def canopy_values(pkg: SitePackage) -> Outcome:
     if not pkg.has_layer("canopy"):
-        return Outcome(True, None, "no canopy layer in this package")
+        return no_result("no result: no canopy layer in this package, nothing to check")
     a = pkg.rasters["canopy"][0]
     problems = range_problems("canopy", a, T.CANOPY_MIN_M, T.CANOPY_MAX_M, pkg.layer("canopy")["stats"], "m")
     measured = {"min_m": float(np.nanmin(a)), "max_m": float(np.nanmax(a))}
@@ -64,7 +64,7 @@ def canopy_values(pkg: SitePackage) -> Outcome:
 )
 def slope_values(pkg: SitePackage) -> Outcome:
     if not pkg.has_layer("slope"):
-        return Outcome(True, None, "no slope layer in this package")
+        return no_result("no result: no slope layer in this package, nothing to check")
     a = pkg.rasters["slope"][0]
     stats = pkg.layer("slope")["stats"]
     problems = range_problems("slope", a, T.SLOPE_MIN_DEG, T.SLOPE_MAX_DEG, stats, "deg")
@@ -82,7 +82,7 @@ def slope_values(pkg: SitePackage) -> Outcome:
 )
 def imagery_values(pkg: SitePackage) -> Outcome:
     if not pkg.has_layer("imagery"):
-        return Outcome(True, None, "no imagery layer in this package")
+        return no_result("no result: no imagery layer in this package, nothing to check")
     names = list(pkg.layer("imagery").get("bands", []))
     a = pkg.bands("imagery")
     problems = []
@@ -181,7 +181,7 @@ def attribution_file(pkg: SitePackage) -> Outcome:
 )
 def registration_canopy_ndvi(pkg: SitePackage) -> Outcome:
     if not (pkg.has_layer("canopy") and pkg.has_layer("imagery")):
-        return Outcome(True, None, "not run: needs the canopy and imagery layers")
+        return no_result("no result: nothing to compare, needs the canopy and imagery layers")
     names = pkg.layer("imagery")["bands"]
     img = pkg.bands("imagery")
     v = ndvi(img[names.index("red")], img[names.index("nir")])

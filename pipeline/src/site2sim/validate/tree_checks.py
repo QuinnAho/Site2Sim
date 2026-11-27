@@ -12,7 +12,7 @@ import io
 import numpy as np
 from scipy import spatial
 
-from site2sim.checks.registry import Outcome
+from site2sim.checks.registry import Outcome, no_result
 from site2sim.frames.engine_coords import site_to_engine
 from site2sim.process import tree_fill
 from site2sim.process import tree_tuning as TT
@@ -25,7 +25,8 @@ from site2sim.validate import tuning as T
 from site2sim.validate.package_checks import REGISTRY, _first
 from site2sim.validate.subject import SitePackage
 
-NONE = Outcome(True, None, "no tree table in this package")
+# no tree table: nothing was checked, so not a pass
+NONE = no_result("no result: no tree table in this package, nothing to check")
 TREES = "layers/trees.parquet"
 
 

@@ -166,9 +166,10 @@ def expected_note(v: dict) -> str:
 
 
 def v1_no_result(v: dict) -> Outcome:
-    """v1 could not compare. too little open ground is no result, a broken reference is a fail."""
+    """v1 could not compare. no reference asked for or too little open ground is no result, a broken
+    reference is a fail. layers.complete is what fails a package whose reference record is missing."""
     if v.get("not_asked"):
-        return Outcome(True, None, f"not run: {v['reason']}")
+        return no_result(f"no result: nothing to compare, {v['reason']}")
     if v.get("nothing_to_compare"):
         measured = {k: v[k] for k in ("cells", "min_cells", "open_share_of_site") if k in v}
         return no_result(f"no result: {v['reason']}. this is not a pass", measured or None)
@@ -297,7 +298,7 @@ def v2_compute(pkg: SitePackage, pair: str) -> dict:
 def v2_outcome(pkg: SitePackage, pair: str, moving: str, against: str) -> Outcome:
     v = memo(pkg, f"v2_{pair}", lambda p: v2_compute(p, pair))
     if "not_run" in v:
-        return Outcome(True, None, f"not run: {v['not_run']}")
+        return no_result(f"no result: nothing to compare, {v['not_run']}")
     site = v["site"]
     quarters = ", ".join(
         f"{q} weak" if v[q]["weak"] else f"{q} {v[q]['east_m']:+.1f} e {v[q]['north_m']:+.1f} n"
