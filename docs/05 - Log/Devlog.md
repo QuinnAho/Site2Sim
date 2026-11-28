@@ -198,7 +198,7 @@ Append-only. Read the tail, never the whole note.
 - **Research:** [[PCG in Dense Sample Projects]]. The old City Sample is not PCG. The newer City Sample PCG level is, with a forest step and Megaplants trees, and its graphs are unread because the sample is not on the dev PC.
 - **Not verified:** everything in Unreal was run by the builder only. The owner's editor was open when it reported, so the orchestrator reran nothing there. The second asset pass has not started for the same reason.
 
-### 7:58 PM, Nov 27  Room on the system drive
+### 7:51 PM, Nov 27  Room on the system drive
 
 - **What happened:** on the owner's pick (D-026), the orchestrator cleared things that rebuild themselves from the system drive: old temporary files, two package download caches, crash dumps and a code index cache.
 - **Why it matters:** the engine's shader cache and the page file live on that drive. With it full, every editor start compiled shaders again and one editor died (D-025).
