@@ -271,3 +271,14 @@ Append-only. Read the tail, never the whole note.
 - **Seen by the owner:** good and solid for now. The edge between grass and leaves is harsh, tiled surfaces repeat, and the gorge's geometry does not look great. Three follow-ups are queued on the [[Board]].
 - **In the owner's project, the same night:** rock b went into the table and merged (`PASS gate all (77.7s) - 408 tests, lint clean`). The 4K surfaces were copied in, `process` rewrote the real package's build file only, and the level was rebuilt: `PASS s2sue build (90.3s)` and `PASS s2sue check (47.4s)` with 7 of 7 surfaces and the same heights and weights. 15 frames in `.runs/2b-owner/frames/`.
 - **Not verified:** peak video memory, the look under real light, and a play session.
+
+### 3:10 AM, Nov 28  Lane 2c, first round: the capture can show light, the shade is still black
+
+- **What happened:** the two lanes with a go (D-035) got their lane notes, [[2c lighting]] and [[2d scatter]], and lane 2c's builder ran first. The kit now captures frames through named routes, one file each. The new route keeps a view state, so it shows Lumen's bounce and holds a manual exposure. A new build step, `step_light`, lights the level from one named preset: a 110 000 lux sun, a real-time sky light, height fog and a fixed exposure. The plain sun stays as the fallback module.
+- **Why it matters:** every later judgement of the look goes through this capture. Before it, a frame went white at any real exposure.
+- **Evidence:** run by the orchestrator on the branch's committed head `e21a6f8`: `PASS gate all (139.6s) - 423 tests, 8 skipped, lint clean`, exit 0 (the worktree has no flight data, so 8 skip). By the builder: three fixture proofs, each with a true FAIL (exposure held, 3.14x between EV100 13 and 15. Bounce shown. Settled at 64 renders), and `PASS s2sue check (65.6s)` with the light line and lane 2b's heights and weights. Peak video memory 5.1 GB of 8.
+- **Not yet:** shade is near black in the frames. The orchestrator looked at six of them: `rock_wall` and `eye_asphalt` read well in sun, `terrain_gorge` is close to the frame from before, and two thirds of `eye_grass` is pure black. The sky light's real-time capture is skipped for scene captures, and the kit's editor draws no main view, so nothing refreshes it. A fix round is running.
+- **Also said by the owner:** everything built stays modular and open to change (both lane notes now name what is swappable), and the speed of the Unreal runs counts (D-036).
+- **Speed:** the new capture adds about 1.4 s per pose: a 16-pose frames run took 170 s against 147.5 s.
+- **Not verified:** the light in a real view or a play session, clouds in a capture, and anything in the owner's project. Nothing is merged.
+

@@ -55,8 +55,8 @@ Standing unless the owner objects: "the owner" as the public wording, and the ki
 
 | Lane | What | Unreal | State |
 |---|---|---|---|
-| 2c | The lighting step and a frame capture that can show it ([[2c lighting]], D-035) | yes, holds the slot | a builder is working in `.wt/2c` on branch `light`, since 2026-11-28. Room on the data drive was proven first with a real 1 GB write |
-| 2d | The scatter step, approach B, on a 256 m patch ([[2d scatter]], D-035) | yes | the lane note is written. Next in the slot, after 2c's builder is back. Its branch is cut from `light` if 2c passes its gate |
+| 2c | The lighting step and a frame capture that can show it ([[2c lighting]], D-035) | yes, holds the slot | the first round is back on branch `light` at `e21a6f8`: the capture holds an exposure and shows Lumen, the light step and its check pass, and the gate passes on that head. Not yet: shade is near black in the frames, because the kit's editor never refreshes the sky light's capture. A fix round for the sky's fill is running in `.wt/2c`. Nothing merges before the owner has seen frames |
+| 2d | The scatter step, approach B, on a 256 m patch ([[2d scatter]], D-035) | yes | the lane note is written. Next in the slot, after 2c's fix round and its verifier. Its branch is cut from `light` |
 
 ## Next, not started
 
