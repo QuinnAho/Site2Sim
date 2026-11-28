@@ -1,13 +1,13 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "engine build file (unreal/build.json)",
-  "description": "version 0.3.0. everything the engine step reads, with nothing left for it to work out. 0.2.0 added the optional paint_layers and trees blocks. 0.3.0 added the optional colour per paint layer, the optional checkpoints block and the optional start block: where a player starts, over the centre vertex and above the ground.",
+  "description": "version 0.4.0. everything the engine step reads, with nothing left for it to work out. 0.2.0 added the optional paint_layers and trees blocks. 0.3.0 added the optional colour per paint layer, the optional checkpoints block and the optional start block: where a player starts, over the centre vertex and above the ground. 0.4.0 added the optional surface per paint layer: the installed scan it shows, its real size and where it came from, or null for a layer with no pick.",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema_version", "site_id", "request_sha256", "engine_axes", "landscape", "scale_cm",
                "location_cm", "rotation_deg", "heightmap", "height_encoding", "vertical_datum"],
   "properties": {
-    "schema_version": {"type": "string", "pattern": "^0\\.[123]\\.[0-9]+$"},
+    "schema_version": {"type": "string", "pattern": "^0\\.[1234]\\.[0-9]+$"},
     "site_id": {"type": "string", "pattern": "^[a-z0-9_]{1,64}$"},
     "request_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
     "engine_axes": {"const": "X east, Y south, Z up, centimetres"},
@@ -111,6 +111,28 @@
           "colour": {
             "type": "string",
             "pattern": "^#[0-9a-f]{6}$"
+          },
+          "surface": {
+            "oneOf": [
+              {"type": "null"},
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["scan_id", "title", "scan_size_m", "projection", "listing", "published", "source",
+                             "license", "date"],
+                "properties": {
+                  "scan_id": {"type": "string", "pattern": "^[A-Za-z0-9]+$"},
+                  "title": {"type": "string", "minLength": 1},
+                  "scan_size_m": {"type": "number", "exclusiveMinimum": 0, "maximum": 100},
+                  "projection": {"enum": ["top", "world_axes"]},
+                  "listing": {"type": "string", "pattern": "^https://www[.]fab[.]com/listings/[0-9a-f-]{36}$"},
+                  "published": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+                  "source": {"type": "string", "minLength": 1},
+                  "license": {"type": "string", "minLength": 1},
+                  "date": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"}
+                }
+              }
+            ]
           }
         }
       }

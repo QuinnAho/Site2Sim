@@ -1,5 +1,5 @@
 {
-  "schema_version": "0.4.0",
+  "schema_version": "0.5.0",
   "site_id": "hocking_hills_gorge",
   "request_sha256": "1857f17fd87eb5f26fb100359e753bc073d48f75d7805333995e4115bef3eed0",
   "request": {
@@ -976,6 +976,72 @@
       "data_sha256": "a05b5ad4147b33387cc1ee5875285c065916be99e7cb69c607b2ce5fcbe573b7"
     }
   },
+  "ground_materials": [
+    {
+      "layer": "forest_floor",
+      "scan_id": "ulzoadon",
+      "title": "Fallen Oak Leaves",
+      "source": "Fab, Quixel Megascans",
+      "listing": "https://www.fab.com/listings/ef487f44-ccdf-4fa0-a2a2-b0a02e0ac9bc",
+      "license": "Fab Professional license, free listing",
+      "date": "2026-11-27",
+      "published": "2026-11-07"
+    },
+    {
+      "layer": "grass",
+      "scan_id": "oilpq0",
+      "title": "Uncut Grass",
+      "source": "Fab, Quixel Megascans",
+      "listing": "https://www.fab.com/listings/22dd0fcd-ee19-4da3-a546-8aca1b227484",
+      "license": "Fab Professional license, free listing",
+      "date": "2026-11-27",
+      "published": "2026-11-06"
+    },
+    {
+      "layer": "bare_soil",
+      "scan_id": "sgekddoa",
+      "title": "Soil Mud",
+      "source": "Fab, Quixel Megascans",
+      "listing": "https://www.fab.com/listings/01a37c9a-d12d-4ec4-8add-2a2c244efabd",
+      "license": "Fab Professional license, free listing",
+      "date": "2026-11-27",
+      "published": "2026-11-05"
+    },
+    {
+      "layer": "rock",
+      "surface": null
+    },
+    {
+      "layer": "gravel",
+      "scan_id": "tkbhfjyaw",
+      "title": "Gravel Floor",
+      "source": "Fab, Quixel Megascans",
+      "listing": "https://www.fab.com/listings/537dfa49-6fd1-4f55-8026-b485676b075f",
+      "license": "Fab Professional license, free listing",
+      "date": "2026-11-27",
+      "published": "2026-11-06"
+    },
+    {
+      "layer": "asphalt",
+      "scan_id": "tkjlddjcw",
+      "title": "Fine Asphalt",
+      "source": "Fab, Quixel Megascans",
+      "listing": "https://www.fab.com/listings/ac4e926c-aea5-4595-9e4c-1f9c609cd999",
+      "license": "Fab Professional license, free listing",
+      "date": "2026-11-27",
+      "published": "2026-11-06"
+    },
+    {
+      "layer": "water_bed",
+      "scan_id": "peDhI20",
+      "title": "Soil Mud",
+      "source": "Fab, Quixel Megascans",
+      "listing": "https://www.fab.com/listings/594f71d6-43c3-4b09-ba18-325a92f323ff",
+      "license": "Fab Professional license, free listing",
+      "date": "2026-11-27",
+      "published": "2026-11-06"
+    }
+  ],
   "trees": {
     "module": "canopy_maxima",
     "module_version": 1,
