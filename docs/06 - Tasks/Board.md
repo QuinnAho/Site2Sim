@@ -54,13 +54,14 @@ Standing unless the owner objects: "the owner" as the public wording, and the ki
 
 ## In progress
 
-Nothing is running.
+| Lane | What | Unreal | Note |
+|---|---|---|---|
+| x2b | Assets, second pass: the whole library, the two scans saved, and a surface table for the seven paint layers. A builder started at about 9:15 PM on 2026-11-27 with a 60 minute box, in the owner's project | yes | [[x2b assets second pass]] |
 
 ## Next, not started
 
 | Lane | What | Unreal | Blocked by |
 |---|---|---|---|
-| x2b | Assets, second pass: read the whole library, install the two scans again with a save step (D-020), and bring a surface table for the seven paint layers ([[x2b assets second pass]]) | yes | nothing. Ready to start |
 | x4 | A second pass of PVE trees and wind, for the frame cost and the wind proof ([[x4 pve trees and wind]]) | yes | the owner's pick |
 | 2 | The rest of milestone 2: the ground material from library surfaces chosen by mask (D-022), the georeference, the level's own checks and frames | yes | the owner's pick of surfaces, and x2b |
 | 1c | Rung V3 of [[Validation]]: the ground masks against points labelled by eye and kept away from the builder | no | who labels the points, the owner's call |
