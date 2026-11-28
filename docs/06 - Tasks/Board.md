@@ -7,6 +7,16 @@ Open work only. A finished item moves to the [[Devlog]] in the same turn. Rules:
 
 Phase: stage 2, the level, on the first site: Hocking Hills, Ohio (D-016). Stage 1, data in hand, is built. Generation only for now. The flight side is parked.
 
+## State, 2026-11-28 early morning
+
+Newer than the handoff below it. Read this first.
+
+- **Step 1 of the handoff is done:** x10 read the Electric Dreams graphs and is merged ([[x10 electric dreams graphs]], [[Electric Dreams PCG Graphs]]). On main: `PASS gate all (81.7s) - 388 tests, lint clean`.
+- **Step 2 is built and not merged:** lane 2b, the ground material, is on branch `ground` in `.wt/2b` ([[2b ground material]]). Checked by the orchestrator on its committed head: `PASS gate all (105.4s) - 395 tests, 8 skipped, lint clean` (the worktree has no flight data, so 8 skip) and `PASS s2sue check (53.0s)` with lane 2a's heights and weights. Its frames are in `.wt/2b/.runs/2b/frames/`. It waits for the owner's look.
+- **After the owner's OK on 2b:** merge, run the gate on main, copy the ten `High/` surface folders (1.10 GB, listed in the lane note) from `.wt/2b/ue/Content/Fab` into the owner's project with the editor closed, run `process` on the real package, then build and check the level there.
+- **Step 3 waits for a pick:** [[Scatter Step - Approaches]].
+- **The owner asked for no frames page:** say which folder and which files to open.
+
 ## Handoff, 2026-11-27 late night
 
 Written at the end of a long session, so the next one starts fresh. Read this, then the tables below.
@@ -35,6 +45,7 @@ Written at the end of a long session, so the next one starts fresh. Read this, t
 
 ## Waiting on the owner
 
+0. **Lane 2b, three calls** after a look at the frames in `.wt/2b/.runs/2b/frames/`: merge it or fix first, a rock pick (a, b, or keep looking), and displaced geometry (keep it off, on by default, or drop it).
 0. **The scatter step: four picks** in [[Scatter Step - Approaches]] (D-032). The graph, grass, the named parameters, and whether trees come first. A few words answer it.
 1. **Experiment x4, a second pass: go or later.** For the frame cost on the 8 GB card and a clean wind proof.
 2. **Tree variety from PVE: go or later** (D-029).
@@ -51,7 +62,7 @@ Standing unless the owner objects: "the owner" as the public wording, and the ki
 
 | Lane | What | Unreal | Where |
 |---|---|---|---|
-| 2b | The ground material on the real landscape ([[2b ground material]]). Started 2026-11-27. It holds the Unreal slot | yes | branch `ground`, worktree `.wt/2b` |
+| 2b | The ground material on the real landscape ([[2b ground material]]). Built and checked on 2026-11-28. It waits for the owner's look at the frames before it merges. The Unreal slot is free | done | branch `ground`, worktree `.wt/2b` |
 
 ## Next, not started
 
