@@ -27,13 +27,19 @@ def test_every_surface_has_a_real_size_a_projection_and_a_source():
     assert (full["source"], full["license"], full["date"]) == (S.SOURCE, S.LICENSE, S.DATE)
 
 
-def test_a_layer_with_no_pick_says_so():
-    # rock has no pick yet (lane 2b step 5), so it keeps its flat colour
+def test_a_layer_with_no_pick_says_so(monkeypatch):
+    # a layer with no table row keeps its flat colour, so patch one row out
+    monkeypatch.setitem(S.SURFACE_ASSETS, "rock", None)
     assert S.surface_for("rock") is None
     block = ground_materials_block(layers())
     print(block[3])
     assert block[3] == {"layer": "rock", "surface": None}
     assert block[1]["scan_id"] == "oilpq0" and block[1]["license"] == S.LICENSE
+
+
+def test_rock_is_the_cliff_scan_on_world_axes():
+    r = S.surface_for("rock")
+    assert (r["scan_id"], r["projection"], r["scan_size_m"]) == ("wgoradh", "world_axes", 2.0)
 
 
 def test_the_true_layers_have_no_problems():
