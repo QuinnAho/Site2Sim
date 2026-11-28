@@ -25,6 +25,38 @@ SKY_LIGHT_INTENSITY = 1.0
 SKY_LIGHT_REAL_TIME_CAPTURE = False
 SKY_LIGHT_LOWER_HEMISPHERE = (0.25, 0.25, 0.25)
 
+# the light step: one named look, a preset of plain numbers. step_light applies the preset LIGHT_PRESET
+# names and works nothing out. a second look (overcast, a real date's sun) is a new preset, not a new step.
+# every part has its own switch, so one can be turned off or swapped alone.
+LIGHT_PRESET = "clear_day"
+LIGHT_PRESETS = {
+    "clear_day": {
+        # a clear midday sun is 100 000 to 120 000 lux on the ground. the disc is the sun's real 0.53 degrees.
+        # the direction is the plain sun's, not a real date's (that is its own experiment)
+        "sun": {"on": True, "lux": 110_000.0, "disc_deg": 0.53, "rotation_deg": SUN_ROTATION_DEG,
+                "atmosphere_sun": True},
+        "atmosphere": {"on": True},
+        # real-time capture keeps the sky light matched to the atmosphere as the sun moves. the lower
+        # hemisphere is the ground's job: lumen bounces the real ground
+        "sky_light": {"on": True, "intensity": 1.0, "real_time_capture": True},
+        # height fog for the haze of a clear day: 30 km visibility, thinning with a 1 km scale height. the
+        # engine divides both stored numbers by 1000 (SceneCore.cpp), step_light's rules do the units
+        "fog": {"on": True, "visibility_km": 30.0, "scale_height_m": 1000.0, "max_opacity": 1.0,
+                "volumetric": False},
+        # volumetric clouds, off until their cost is measured and the owner has seen them
+        "clouds": {"on": False},
+        # one unbound volume. manual exposure through the physical camera: ev100 15 is the sunny-16 rule.
+        # auto and local exposure off so two runs match. bloom and vignette off: a sensor, not a lens look
+        "exposure": {"on": True, "ev100": 15.0, "fstop": 8.0, "iso": 100.0, "bloom": 0.0, "vignette": 0.0,
+                     "lumen_gi": True, "lumen_reflections": True},
+    },
+}
+# the console variables the light step reads back and records: which lumen tracing runs, the shadows, and
+# that megalights is off
+LIGHT_READBACK_CVARS = ("r.Lumen.HardwareRayTracing", "r.RayTracing", "r.Shadow.Virtual.Enable",
+                        "r.MegaLights.EnableForProject", "r.DynamicGlobalIlluminationMethod",
+                        "r.ReflectionMethod")
+
 # the preview material: one weight-blended flat colour per paint layer, nothing else
 PREVIEW_MATERIAL_NAME = "M_s2s_preview"
 

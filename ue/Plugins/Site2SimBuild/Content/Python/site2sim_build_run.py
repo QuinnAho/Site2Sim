@@ -36,6 +36,9 @@ def main():
         for s in reversed(steps):
             mod = mods[steps.index(s)]
             out[f"cleared:{s}"] = common.clear(ctx, s, getattr(mod, "CLEAR_FOLDER", False))
+            # a module that takes another's place in its slot clears what that one made too
+            for other in getattr(mod, "REPLACES", ()):
+                out[f"cleared:{other}"] = common.clear(ctx, other, False)
         if any(c["actors"] or c["folder_deleted"] for k, c in out.items() if k.startswith("cleared:")):
             common.save(ctx)
             out["saved_after_clear"] = dict(ctx.out)

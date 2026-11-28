@@ -209,6 +209,29 @@
       "mode": "Lit",
       "width": 1280,
       "height": 720
+    },
+    {
+      "name": "gorge_floor",
+      "why": "1.7 m above the gorge floor where both sides rise 16 m within 45 m and the floor runs level for 30 m each way, looking along it (lane 2c). only the sky and bounce light reach it",
+      "target_cm": {
+        "x": -28952.2,
+        "y": 79265.4,
+        "z": 22290.0
+      },
+      "location": {
+        "x": -30800.0,
+        "y": 78500.0,
+        "z": 22433.2
+      },
+      "rotation": {
+        "pitch": 0.0,
+        "yaw": 22.5,
+        "roll": 0.0
+      },
+      "fov": 60,
+      "mode": "Lit",
+      "width": 1280,
+      "height": 720
     }
   ]
 }
