@@ -21,15 +21,20 @@ EXTRA_PLUGINS = TUNING["scratch_plugins"]
 
 
 def count(folder):
-    """(files, bytes) under folder. a link inside it is counted as one entry and never followed."""
+    """(files, bytes, folders) under folder. a link inside it is counted as one entry and never followed.
+
+    folders is the list of directory paths relative to folder, so a new empty one shows up in a diff.
+    """
     files = size = 0
+    folders = []
     for root, dirs, names in os.walk(folder, followlinks=False):
         dirs[:] = [d for d in dirs if not os.path.islink(os.path.join(root, d))
                    and not os.path.isjunction(os.path.join(root, d))]
+        folders.extend(os.path.relpath(os.path.join(root, d), folder).replace(os.sep, "/") for d in dirs)
         for n in names:
             files += 1
             size += os.lstat(os.path.join(root, n)).st_size
-    return files, size
+    return files, size, sorted(folders)
 
 
 def sample_root(uproject):
@@ -95,8 +100,10 @@ def main():
     ap.add_argument("--proj", required=True, help="the scratch project folder")
     a = ap.parse_args()
     if a.verb == "count":
-        files, size = count(sample_root(a.sample))
-        print(f"PASS x10_scratch count - {files} files, {size} bytes")
+        files, size, folders = count(sample_root(a.sample))
+        for d in folders:
+            print(f"dir {d}")
+        print(f"PASS x10_scratch count - {files} files, {size} bytes, {len(folders)} folders")
     elif a.verb == "make":
         make(a.sample, a.proj)
     else:

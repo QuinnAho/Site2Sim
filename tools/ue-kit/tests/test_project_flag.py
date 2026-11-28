@@ -1,4 +1,4 @@
-﻿"""the --project flag: it wins for one call, a bad path is refused, and no flag changes nothing."""
+"""the --project flag: it wins for one call, a bad path is refused, and no flag changes nothing."""
 import uekit
 
 
