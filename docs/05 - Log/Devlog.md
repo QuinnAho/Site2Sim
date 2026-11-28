@@ -197,3 +197,11 @@ Append-only. Read the tail, never the whole note.
 - **Found on the way:** the trees need the Nanite foliage project setting. A saved export rewrote two foliage meshes inside the pack copy. The pre-push hook blocked every push from a worktree and now finds its term list from one. A private term in the x4 note, the video card's model, was taken out before the branch's first push.
 - **Research:** [[PCG in Dense Sample Projects]]. The old City Sample is not PCG. The newer City Sample PCG level is, with a forest step and Megaplants trees, and its graphs are unread because the sample is not on the dev PC.
 - **Not verified:** everything in Unreal was run by the builder only. The owner's editor was open when it reported, so the orchestrator reran nothing there. The second asset pass has not started for the same reason.
+
+### 7:58 PM, Nov 27  Room on the system drive
+
+- **What happened:** on the owner's pick (D-026), the orchestrator cleared things that rebuild themselves from the system drive: old temporary files, two package download caches, crash dumps and a code index cache.
+- **Why it matters:** the engine's shader cache and the page file live on that drive. With it full, every editor start compiled shaders again and one editor died (D-025).
+- **Evidence:** free room read before and after: about 8 GB, then about 26 GB.
+- **Found on the way:** the Electric Dreams sample is on the dev PC, 54 GB in the launcher's download cache. The research note that said otherwise is corrected.
+- **Not verified:** that launches now keep their shaders. Nothing in Unreal was run: the owner's editor was open.

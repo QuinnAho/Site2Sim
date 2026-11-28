@@ -55,5 +55,5 @@ The spec is the owner's ([[Spec Site2Sim]]). These are proposals, not edits.
 - The terms pages of four data sources were not read ([[Third Party]]).
 - No open flight with video over natural US terrain was found, so the image and replay checks wait for real flights.
 - Epic's "8 km open world from survey data" guide would not load for an agent.
-- The graphs of Epic's sample projects are unread: neither sample is on the dev PC. The City Sample PCG level's outer forest graph is the one worth opening ([[PCG in Dense Sample Projects]]).
+- The graphs of Epic's sample projects are unread. The Electric Dreams sample is on the dev PC in the launcher's download cache (D-026), and the City Sample PCG project is not. The City Sample PCG level's outer forest graph is the one most worth opening ([[PCG in Dense Sample Projects]]).
 - The spec's slice 2 questions now have a first research note ([[Closer Layer from Drone and Car Imagery]]). Nothing in it is run: the capture tool on this PC, the registration error on real photos, and the join to the landscape are all open.

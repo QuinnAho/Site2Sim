@@ -261,3 +261,14 @@ Newest last. A changed decision gets a new entry, and the old one is marked supe
 - **Challenged:** nothing.
 - **Left out on purpose:** changing any setting on the PC or in the owner's project before the pick.
 - **Fallback:** the kit sets the cache folder for its own runs only, as x4 did.
+
+## D-026 Room on the system drive, and a sample that was on the PC all along
+
+- **Status:** decided by the owner, 2026-11-27, as the pick on D-025.
+- **What was decided:** option 1 of D-025. The orchestrator frees room on the system drive by clearing the obvious things. The owner would rather keep that drive clear.
+- **What was done:** only things that rebuild themselves were deleted: temporary files older than a day, two package download caches, old crash dumps and a year-old code index cache. Free room went from about 8 GB to about 26 GB. Nothing of the owner's own was touched, and no program was stopped.
+- **Found on the way:** the Electric Dreams sample is on the dev PC after all, 54 GB in the launcher's download cache, in its version for engine 5.5. The research note of D-024 said neither sample was on the PC. That is corrected in [[PCG in Dense Sample Projects]].
+- **What it changes:** the shader cache has room to write again. Whether launches now keep their shaders is not checked yet: it needs two launches by the owner, or a look at the next editor log. The larger things on that drive are the owner's to pick, and the list stays in private notes, not in this repo.
+- **Challenged:** nothing.
+- **Left out on purpose:** deleting or moving anything a person downloaded or installed, turning off hibernation, and moving the page file. Each is a pick for the owner.
+- **Fallback:** options 2 and 3 of D-025 still stand if the drive fills again.

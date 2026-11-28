@@ -9,6 +9,7 @@ source: a research agent on 2026-11-27, from the UE 5.9.0 source on disk and Epi
 > - Asked for by the owner (D-024). Not checked by the orchestrator: no page and no source line here was reopened.
 > - The finding that matters most: the newer City Sample PCG level is the closest shipped example to this project. It is built with the PCG framework, ends in an outer forest graph, and can swap its trees to Megaplants. Its graphs were not read, because the sample is not on the dev PC and a download is the owner's call.
 > - Electric Dreams gave method (assemblies, tags, splines) and no numbers. Several of its pages would not load for the agent.
+> - **Corrected on 2026-11-27 (D-026):** the note says neither sample is on the dev PC. The Electric Dreams sample is there, 54 GB in the launcher's download cache, in its version for engine 5.5. Its graphs are still unread. Reading them needs a project made from that copy and the Unreal slot.
 
 ## Answer in three lines
 1. Epic's own pages give few hard numbers. Electric Dreams states no grid size, instance count or frame figure. City Sample PCG states one: a 128 m partition grid, about 2,600 actors, one ISM component per asset per actor.

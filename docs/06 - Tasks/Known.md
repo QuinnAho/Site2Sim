@@ -16,7 +16,7 @@ What is known, and what is not verified yet. It was a section of the [[Board]] u
 - Nothing Unreal runs in CI. The kit's checks run on the dev PC only.
 - Every Python name in the material, grass and water notes is inferred from its C++ name. The PVE and wind names were run in experiment x4, and its note says which exist ([[x4 pve trees and wind]]).
 - From x4: the pack's trees need Nanite foliage, a project setting that is off. The kit's editor is started detached and its level viewport does not draw, so a frame cost cannot be read in it. Python in 5.9 has no getter for a world subsystem. A saved PVE export rewrites foliage meshes inside the pack it came from.
-- The engine's local shader cache lives on the system drive, which is nearly full, and it refused writes during x4 (D-025).
+- The engine's local shader cache lives on the system drive. It refused writes during x4, when that drive was nearly full (D-025). The drive has room again since 2026-11-27 (D-026), and whether launches now keep their shaders is not checked.
 - The local pre-push hook finds its term list from a worktree since 2026-11-27. Before that it blocked every push from one.
 - Each fetch module's terms were read by its builder and are in its record ([[Third Party]]). No terms page was found for LANDFIRE: its product metadata says no constraints. The Fab license text that could be read says nothing on machine learning (D-008).
 - Not verified in the fetched data: the canopy map's no-data value and image dates, what the forest type map's value 0 means, and whether the imagery service resampled.

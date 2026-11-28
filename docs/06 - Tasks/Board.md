@@ -18,12 +18,14 @@ Phase: stage 2, the level, on the first site: Hocking Hills, Ohio (D-016). Stage
 **See it, on the dev PC:** the terrain frames in `.runs/previews/`. The trees in `.wt/x4/.runs/x4/clip/clip.gif`, and `on_a.png` and `off_a.png` in `.wt/x4/.runs/x4/wind/`. The level opens as [[2a terrain level]] says under "After the merge".
 
 **The next steps:**
-1. The owner's pick on x4. A second pass has four needs, listed at the end of the x4 note.
-2. The second asset pass (x2b), once the owner's editor is closed. Its scope is written: [[x2b assets second pass]]. Brief a fresh builder from that note.
+1. The second asset pass (x2b), once the owner's editor is closed. Its scope is written: [[x2b assets second pass]]. Brief a fresh builder from that note.
+2. The owner's pick on x4. A second pass has four needs, listed at the end of the x4 note.
 3. The ground material, with library surfaces chosen by mask (D-022), after the owner has picked surfaces.
+4. The shader cache: the system drive has room again (D-026). Check the next editor log for refused cache writes, and time a second launch. If shaders still compile every time, try option 3 of D-025.
+5. Read the Electric Dreams PCG graphs from the copy on the dev PC, on the owner's go (D-024, D-026). It needs a project made from that copy on the data drive, and the Unreal slot.
 
 **Traps:**
-- The system drive is nearly full. The engine's shader cache lives there and refused writes during x4, so every start compiled shaders again, and one editor died when the page file could not grow (D-025).
+- The system drive was nearly full during x4. The engine's shader cache lives there and refused writes, so every start compiled shaders again, and one editor died when the page file could not grow (D-025). It has about 26 GB free since the evening of 2026-11-27 (D-026). Check it before a long Unreal run.
 - The copy of the oak pack in `.wt/x4` has two foliage meshes rewritten by an export. Copy the pack again before that worktree is used for anything else.
 - The remote branch `terrain` still exists. It is fully on main, and a permission check stopped its delete.
 
@@ -32,10 +34,10 @@ Phase: stage 2, the level, on the first site: Hocking Hills, Ohio (D-016). Stage
 ## Waiting on the owner
 
 1. **Experiment x4: look, then pick.** A short second pass for the two missing answers, or take trees placed by script as enough for now, or drop PVE trees. Recommended: the second pass, because the frame cost on the 8 GB card is the number that decides between swaying trees and static ones. Until the pick, the two plugins and the Nanite foliage setting stay off in the owner's project (D-021).
-2. **The shader cache (D-025).** Free room on the system drive, or move the engine's cache to the data drive. Three options and a recommendation are in the entry.
+2. **More room on the system drive (D-026).** The obvious caches are cleared. The larger things are the owner's to pick: the list was given in the session and is kept in private notes.
 3. **The Unreal slot.** The owner's editor is open. The second asset pass starts when it is closed. While the owner's editor is open the slot is taken, and an editor window that opens by itself is a builder's.
 4. **Ground surfaces from the library.** By title, the 24 materials read so far hold no forest floor, grass, gravel or asphalt ([[x2b assets second pass]]). The second asset pass reads the whole library and brings a short list, with free public surfaces for the gaps. Adding them to the library is the owner's step.
-5. **Download the City Sample PCG project, to read its forest graphs: yes or later.** It is the closest shipped example to what this project builds, and it is not on the dev PC ([[PCG in Dense Sample Projects]], D-024). A large download and an install.
+5. **Read Epic's samples in the engine: go or later.** The Electric Dreams sample is already on the dev PC (D-026), so its PCG graphs can be opened from a copy on the data drive, which needs about 54 GB there. The City Sample PCG project, the closest shipped example to what this project builds, is not on the PC: a large download and an install ([[PCG in Dense Sample Projects]], D-024).
 6. **The closer layer: six picks** in [[Closer Layer - Approaches]]. What it should give first, a scan's own texture, the capture tool (an install), where to prove it, when, and whether the owner can fly a site. Nothing is built before the pick (D-022).
 7. **The remote branch `terrain`: delete it, yes or leave.** Merged, and no longer needed.
 8. **The Android file server plugin stays off in the project file (D-012): yes or revert.**
