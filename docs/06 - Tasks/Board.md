@@ -22,7 +22,7 @@ Phase: stage 2, the level, on the first site: Hocking Hills, Ohio (D-016). Stage
 2. The owner's pick on x4. A second pass has four needs, listed at the end of the x4 note.
 3. The ground material, with library surfaces chosen by mask (D-022), after the owner has picked surfaces.
 4. The shader cache: the system drive has room again (D-026). Check the next editor log for refused cache writes, and time a second launch. If shaders still compile every time, try option 3 of D-025.
-5. Read the Electric Dreams PCG graphs from the copy on the dev PC, on the owner's go (D-024, D-026). It needs a project made from that copy on the data drive, and the Unreal slot.
+5. Read the Electric Dreams PCG graphs and write down their structure and parameters, as the base for the scatter step (D-032). On the owner's go, once the sample is whole in one place. It needs the Unreal slot and a way to point the kit at a second project.
 
 **Traps:**
 - The system drive was nearly full during x4. The engine's shader cache lives there and refused writes, so every start compiled shaders again, and one editor died when the page file could not grow (D-025). It has about 26 GB free since the evening of 2026-11-27 (D-026). Check it before a long Unreal run.
@@ -38,7 +38,7 @@ Phase: stage 2, the level, on the first site: Hocking Hills, Ohio (D-016). Stage
 2. **More room on the system drive (D-026).** The obvious caches are cleared. The larger things are the owner's to pick: the list was given in the session and is kept in private notes.
 3. **The Unreal slot.** Free. While the owner's editor is open the slot is taken, and an editor window that opens by itself is a builder's.
 4. **Ground surfaces: yes or change, per paint layer.** The pass x2c framed 20 free Megascans surfaces and has a pick for six of the seven layers ([[x2c megascans ground surfaces]]). The contact sheets are in `.runs/x2c/sheets/` on the dev PC. Rock has no pick yet: it needs a test on a slope.
-5. **Read Epic's samples in the engine: go or later.** The Electric Dreams sample is already on the dev PC (D-026), so its PCG graphs can be opened from a copy on the data drive, which needs about 54 GB there. The City Sample PCG project, the closest shipped example to what this project builds, is not on the PC: a large download and an install ([[PCG in Dense Sample Projects]], D-024).
+5. **Read the Electric Dreams PCG graphs: go, and finish the sample's move.** The owner wants the scatter built on what that sample does (D-032). The sample is split by a cancelled move: about 26 GB in the launcher's cache and about 29 GB on the data drive. It has to be whole in one place first, and the move is the owner's to finish or to hand over. The City Sample PCG project is not on the PC: a large download and an install ([[PCG in Dense Sample Projects]], D-024).
 6. **The closer layer: six picks** in [[Closer Layer - Approaches]]. What it should give first, a scan's own texture, the capture tool (an install), where to prove it, when, and whether the owner can fly a site. Nothing is built before the pick (D-022).
 7. **The remote branch `terrain`: delete it, yes or leave.** Merged, and no longer needed.
 8. **The Android file server plugin stays off in the project file (D-012): yes or revert.**

@@ -328,3 +328,13 @@ Newest last. A changed decision gets a new entry, and the old one is marked supe
 - **Challenged:** one rule holds for the depth step. A level stays physically accurate (D-022): displaced geometry may add detail finer than the 1 m data, but the measured surface and the collision that a check reads must not move.
 - **Left out on purpose:** building the ground material or the scatter graph now. Both wait for the owner's pick of surfaces.
 - **Fallback:** a flat-shaded material with normals only, and no scatter.
+
+## D-032 Build the scatter on what Electric Dreams already does
+
+- **Status:** said by the owner, 2026-11-27, while the ground scatter pass was running. The current work carries on.
+- **What was said:** this is where an advanced PCG project like Electric Dreams is useful: to make a realistic, dynamic environment, change it so it represents the real place, and expose the right parameters to tweak.
+- **The reading:** a direction for the scatter step, on top of D-024. Do not design the ground scatter from nothing. Read how the Electric Dreams graphs place a dense forest floor, take that structure, feed it from the site package (the paint layers and the tree table) in place of its hand-made inputs, and keep a small set of named parameters a person can turn.
+- **What it changes:** reading the Electric Dreams PCG graphs moves from "go or later" to the next lane after the asset passes. The sample is on the dev PC, split by a cancelled move: about 26 GB still in the launcher's cache and about 29 GB on the data drive, with its project file on the data drive. It has to be whole in one place before an editor can open it. The reading itself is a new experiment: the kit only knows this repo's project, and the sample is made for engine 5.5.
+- **Challenged:** one rule holds. Map data sets bounds (D-022): the sample's graphs decide how things are placed inside an area, and the site package decides where the areas are. The first research pass also found that the samples bake in the editor, so "dynamic" here means driven by parameters and rebuilt, until a runtime route is shown to work.
+- **Left out on purpose:** moving the owner's half-moved sample, and starting the reading, before the owner says go.
+- **Fallback:** a plain graph of our own that reads the paint layers ([[UE 5.9 PCG Scatter]]).
