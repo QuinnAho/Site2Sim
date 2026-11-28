@@ -56,7 +56,7 @@ Standing unless the owner objects: "the owner" as the public wording, and the ki
 | Lane | What | Unreal | State |
 |---|---|---|---|
 | 2c | The lighting step and a frame capture that can show it ([[2c lighting]], D-035) | yes, holds the slot | a builder is working in `.wt/2c` on branch `light`, since 2026-11-28. Room on the data drive was proven first with a real 1 GB write |
-| 2d | The scatter step, approach B (D-035) | yes | next in the slot, after 2c's builder is back. Its lane note comes first |
+| 2d | The scatter step, approach B, on a 256 m patch ([[2d scatter]], D-035) | yes | the lane note is written. Next in the slot, after 2c's builder is back. Its branch is cut from `light` if 2c passes its gate |
 
 ## Next, not started
 
