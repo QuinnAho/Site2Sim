@@ -239,3 +239,11 @@ Append-only. Read the tail, never the whole note.
 - **Seen:** the orchestrator looked at three of the seven sheets. The oak leaf litter and the grey gravel fit. None of four rock surfaces reads as rock on a flat plane.
 - **What went wrong first:** the orchestrator's own brief for x2b limited the search to the library and told the owner to add surfaces by hand. The Fab tool's description says free listings install directly.
 - **Not verified:** any surface on the real landscape, and the rock layer at all.
+
+### 10:13 PM, Nov 27  Ground scatter from Megascans, and a handoff
+
+- **What happened:** the pass x2d installed 21 Megascans scatter assets in seven groups and framed them on the picked surfaces. The owner asked for the scatter to be built on what the Electric Dreams sample does, fed from the real site, with a few parameters to turn (D-032). The session ends with a handoff on the [[Board]].
+- **Why it matters:** the first site now has its trees, its ground surfaces and its scatter assets on disk, all free and all placed or installed by script. What is left is the part that puts them on the real landscape.
+- **Evidence:** the builder's result file and frames in `.runs/x2d/`, with `git status` clean and no Unreal process left, both checked by the orchestrator. Every install was free under both license tiers.
+- **Seen:** the orchestrator looked at the two dressed patches. The forest floor patch reads as a woodland floor. The grass patch does not yet: too few tufts, clover that renders black, and a ground surface that repeats.
+- **Not verified:** any asset with the engine's foliage or grass systems, on the real landscape, or after a restart.

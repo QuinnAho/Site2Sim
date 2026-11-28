@@ -7,63 +7,58 @@ Open work only. A finished item moves to the [[Devlog]] in the same turn. Rules:
 
 Phase: stage 2, the level, on the first site: Hocking Hills, Ohio (D-016). Stage 1, data in hand, is built. Generation only for now. The flight side is parked.
 
-## Handoff, 2026-11-27 night
+## Handoff, 2026-11-27 late night
 
-**Done and on main:** stage 1 for Hocking Hills, and lane 2a, the real terrain in a level, built in the owner's own project and read back exactly ([[2a terrain level]]). Gate on main's code: `PASS gate all (79.9s) - 384 tests, lint clean`. Also a research note on Epic's dense sample projects ([[PCG in Dense Sample Projects]], D-024).
+Written at the end of a long session, so the next one starts fresh. Read this, then the tables below.
 
-**Experiment x4 ran. Its scripts are on main (D-027), and the owner turned its plugins on (D-028).** The terrain build and its check pass with them on. Branch `pve-wind` and worktree `.wt/x4` are left over: main has everything in them except the builder's own commit history. Gate on its code: `PASS gate all (138.3s) - 384 tests, lint clean`. A script places all 47,870 oaks as skinned instances and counts them back, exports a tree that survives a restart, and sets a tree's height. It cannot set the seed. Two answers are missing: the frame cost, and proof that the wind call drives the sway. The result is in [[x4 pve trees and wind]], and it waits for the owner's look and pick.
+**Done and on main, all pushed:**
+- Lane 2a: the real terrain in a level, built in the owner's project and read back exactly ([[2a terrain level]]).
+- Experiment x4: a script places all 47,870 oaks as skinned instances and sets a tree's height. Its scripts are on main and the owner turned its plugins on (D-027, D-028). Frame cost and a clean wind proof are still missing ([[x4 pve trees and wind]]).
+- Three asset passes in the owner's project: saved scans survive a restart ([[x2b assets second pass]]), six of seven paint layers have a picked surface ([[x2c megascans ground surfaces]]), and 21 scatter assets are installed ([[x2d megascans ground scatter]]). About 1.1 GB under `ue/Content/Fab`, ignored by git.
+- A research note on Epic's dense samples ([[PCG in Dense Sample Projects]]), and decisions D-024 to D-032.
+- Last proof on main's code: `PASS gate all (69.4s) - 384 tests, lint clean`, and with the plugins on `PASS s2sue build (61.0s)` and `PASS s2sue check (39.5s)`.
 
-**The Unreal slot is free** since the owner closed the editor on the evening of 2026-11-27. Check for a running editor before every Unreal command.
+**In flight:** nothing. No builder is running and the Unreal slot is free. Left over: branch `pve-wind` with worktree `.wt/x4`, where the owner looks at the tree test levels, and the remote branch `terrain`, fully on main.
 
-**See it, on the dev PC:** the terrain frames in `.runs/previews/`. The trees in `.wt/x4/.runs/x4/clip/clip.gif`, and `on_a.png` and `off_a.png` in `.wt/x4/.runs/x4/wind/`. The level opens as [[2a terrain level]] says under "After the merge".
-
-**The next steps:**
-1. When x2d reports: check `git status`, look at its frames, write its note. Then the owner's yes on the surface picks, and a rock test on a real slope.
-2. The owner's pick on x4. A second pass has four needs, listed at the end of the x4 note.
-3. The ground material, with library surfaces chosen by mask (D-022), after the owner has picked surfaces.
-4. The shader cache: the system drive has room again (D-026). Check the next editor log for refused cache writes, and time a second launch. If shaders still compile every time, try option 3 of D-025.
-5. Read the Electric Dreams PCG graphs and write down their structure and parameters, as the base for the scatter step (D-032). On the owner's go, once the sample is whole in one place. It needs the Unreal slot and a way to point the kit at a second project.
+**The next three steps:**
+1. Read the Electric Dreams PCG graphs and write down their structure and parameters, as the base for the scatter step (D-032). On the owner's go, once the sample is whole in one place. It needs a way to point the kit at a second project.
+2. The ground material on the real landscape: the six picked surfaces blended by mask, with depth from their height maps (D-031), and the rock layer tested on a real slope. It needs the owner's yes on the picks and a go for the lane.
+3. The scatter step, designed from step 1 and fed by the paint layers, with the keepers from x2d. Grass needs a system that places thousands per patch.
 
 **Traps:**
-- The system drive was nearly full during x4. The engine's shader cache lives there and refused writes, so every start compiled shaders again, and one editor died when the page file could not grow (D-025). It has about 26 GB free since the evening of 2026-11-27 (D-026). Check it before a long Unreal run.
-- The copy of the oak pack in `.wt/x4` has two foliage meshes rewritten by an export. Copy the pack again before that worktree is used for anything else.
-- The data drive reports more free room than it has. It ran out of real room on 2026-11-27 while Windows showed plenty, and every write over a few megabytes failed. An Unreal run in that state truncated the generated level and two cache files, and the next start crashed in the asset scanner until the level was deleted and rebuilt. Before a long Unreal run, prove room with a real write of about 1 GB, not with the free number.
-- The remote branch `terrain` still exists. It is fully on main, and a permission check stopped its delete.
+- The data drive shows about 93 GB more free room than it has. When it ran out, an Unreal run truncated the generated level and two caches, and later starts crashed in the asset scanner. Prove room with a real 1 GB write before a long run. The repair is in [[Known]].
+- A Fab title does not tell the look, and thumbnails cannot be fetched. Install and frame before judging. Save twice after an import.
+- A free Fab listing installs straight from a marketplace search. Nothing has to be added to the owner's library by hand (D-030).
+- The copy of the oak pack in `.wt/x4` has two foliage meshes rewritten by an export.
 
 **How to work from here:** a fresh session per block of work, a handoff at each milestone, and effort no higher than it needs.
 
 ## Waiting on the owner
 
-1. **Experiment x4: a second pass, go or later.** The owner has looked: the trees look good and too alike (D-029), so PVE trees stay the route. Still missing are the frame cost and a clean wind proof. Recommended: the second pass, because the frame cost on the 8 GB card is the number that decides between swaying trees and static ones. The plugins and the Nanite foliage setting are on in the owner's project (D-028).
-2. **More room on the system drive (D-026).** The obvious caches are cleared. The larger things are the owner's to pick: the list was given in the session and is kept in private notes.
-3. **The Unreal slot.** Free. While the owner's editor is open the slot is taken, and an editor window that opens by itself is a builder's.
-4. **Ground surfaces: yes or change, per paint layer.** The pass x2c framed 20 free Megascans surfaces and has a pick for six of the seven layers ([[x2c megascans ground surfaces]]). The contact sheets are in `.runs/x2c/sheets/` on the dev PC. Rock has no pick yet: it needs a test on a slope.
-5. **Read the Electric Dreams PCG graphs: go, and finish the sample's move.** The owner wants the scatter built on what that sample does (D-032). The sample is split by a cancelled move: about 26 GB in the launcher's cache and about 29 GB on the data drive. It has to be whole in one place first, and the move is the owner's to finish or to hand over. The City Sample PCG project is not on the PC: a large download and an install ([[PCG in Dense Sample Projects]], D-024).
-6. **The closer layer: six picks** in [[Closer Layer - Approaches]]. What it should give first, a scan's own texture, the capture tool (an install), where to prove it, when, and whether the owner can fly a site. Nothing is built before the pick (D-022).
-7. **The remote branch `terrain`: delete it, yes or leave.** Merged, and no longer needed.
-8. **The Android file server plugin stays off in the project file (D-012): yes or revert.**
-9. **The public wording.** The README and the one-line pitch still name drones. Reword them to plain environment generation while the flight side is parked, or leave them.
-10. **A look at the working targets:** [[Architecture]] and [[Roadmap]] (D-014), [[Validation]] (D-015).
-11. **A license for the repo.** The README says the code has none yet.
-12. **The ground surfaces and the tree density.** Seven surfaces as a first cut, and filled trees up to 130 per hectare of canopy, a figure with no source behind it (D-018). Both are tuning data, meant to be changed after a look at the report page.
-13. **Who labels the points for rung V3:** the owner by eye, or a separate agent that only sees imagery crops.
-14. **A leftover:** a builder's scratch copy at the top of the data drive, `s2s-scratch`, 22 MB. Safe to delete. A safety check stopped the orchestrator from removing a top-level folder.
-15. **Installs, when wanted.** Visual Studio 2022 at 17.14 with the C++ game workload and the Windows 11 SDK 26100, for any C++ (D-009). Stages 1 to 3 do not need it.
+1. **The six surface picks: yes, or name the ones to change.** The sheets are in `.runs/x2c/sheets/` on the dev PC ([[x2c megascans ground surfaces]]).
+2. **Read the Electric Dreams PCG graphs: go, and the sample's move.** The sample is split by a cancelled move, about 26 GB in the launcher's cache and about 29 GB on the data drive. It has to be whole in one place, and the move is the owner's to finish or hand over (D-032).
+3. **The ground material lane: go or later.** With depth from the height maps (D-031).
+4. **Experiment x4, a second pass: go or later.** For the frame cost on the 8 GB card and a clean wind proof.
+5. **Tree variety from PVE: go or later** (D-029).
+6. **A lidar canopy check on the tree heights (x7): go or later.** The heights come from a model's estimate that reads tall canopy short, and nothing has checked them.
+7. **The remote branch `terrain`: delete it, yes or leave.**
+8. **The shader cache (D-025, D-026).** The system drive has room again. Whether launches now keep their shaders is not checked.
+9. **The closer layer: six picks** in [[Closer Layer - Approaches]] (D-022).
+10. **Smaller calls:** the Android file server plugin stays off (D-012), the README's wording while the flight side is parked, a license for the repo, a look at [[Architecture]], [[Roadmap]] and [[Validation]], the ground surfaces table and tree density (D-018), who labels points for rung V3, a leftover scratch folder `s2s-scratch` at the top of the data drive, and the Visual Studio update for any C++ (D-009).
 
 Standing unless the owner objects: "the owner" as the public wording, and the kit living in a folder of this repo.
 
 ## In progress
 
-| Lane | What | Unreal | Note |
-|---|---|---|---|
-| x2d | Ground scatter assets from Megascans (D-031): grass, ground plants, forest debris, rubble and rocks, shortlisted per group, installed and framed. A builder started at about 10:25 PM on 2026-11-27 with a 75 minute box, in the owner's project | yes | result in `.runs/x2d/`, note to be written |
+Nothing is running.
 
 ## Next, not started
 
 | Lane | What | Unreal | Blocked by |
 |---|---|---|---|
-| x4 | A second pass of PVE trees and wind, for the frame cost and the wind proof ([[x4 pve trees and wind]]) | yes | the owner's pick |
-| 2 | The rest of milestone 2: the ground material from Megascans surfaces chosen by mask (D-022, D-030), the georeference, the level's own checks and frames | yes | the owner's pick of surfaces, after x2c |
+| x10 | Read the Electric Dreams PCG graphs: their structure, inputs and parameters, as the base for the scatter (D-032) | yes | the owner's go, and the sample whole in one place |
+| 2 | The rest of milestone 2: the ground material from the picked Megascans surfaces, blended by mask with depth (D-022, D-030, D-031), the georeference, the level's own checks and frames | yes | the owner's yes on the picks, and a go |
+| x4 | A second pass of PVE trees and wind, for the frame cost and the wind proof ([[x4 pve trees and wind]]) | yes | the owner's go |
 | 1c | Rung V3 of [[Validation]]: the ground masks against points labelled by eye and kept away from the builder | no | who labels the points, the owner's call |
 
 ## Experiments queued
