@@ -269,4 +269,5 @@ Append-only. Read the tail, never the whole note.
   - Displaced geometry on a Nanite landscape works behind its switch. Displacement runs in the landscape's own space, so its size has to be divided by the Z scale: the first try gave 1 m spikes. At 4 cm the gravel shows real stones. It costs 393 s to build against 68 s, and 222 MB on disk against 39 MB.
   - The frame capture ignores exposure, so shadows have no fill light. That is a change for the kit.
 - **Seen by the owner:** good and solid for now. The edge between grass and leaves is harsh, tiled surfaces repeat, and the gorge's geometry does not look great. Three follow-ups are queued on the [[Board]].
-- **Not verified:** anything in the owner's own project. The level there is not rebuilt yet, because an editor was open. Peak video memory, and the look under real light.
+- **In the owner's project, the same night:** rock b went into the table and merged (`PASS gate all (77.7s) - 408 tests, lint clean`). The 4K surfaces were copied in, `process` rewrote the real package's build file only, and the level was rebuilt: `PASS s2sue build (90.3s)` and `PASS s2sue check (47.4s)` with 7 of 7 surfaces and the same heights and weights. 15 frames in `.runs/2b-owner/frames/`.
+- **Not verified:** peak video memory, the look under real light, and a play session.

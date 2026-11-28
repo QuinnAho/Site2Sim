@@ -11,7 +11,7 @@ What is known, and what is not verified yet. It was a section of the [[Board]] u
 - A fresh editor refuses tool calls for about 7 seconds after its port answers. The kit waits for it. A tool call takes about 1 s, of which the engine needs under 0.1 s: the rest is not explained yet.
 - A level build runs as the commandlet with `-AllowCommandletRendering`. The plain commandlet saves the data but leaves the terrain flat, and opening the level later does not repair it.
 - The first landscape build on a cold shader cache can sit silent for 5 minutes. Give that run `--no-progress-sec 900`.
-- The real-size terrain (2017 vertices) is built and read back in the owner's project ([[2a terrain level]]). A material from library surfaces and a Nanite landscape with displacement are proven on it in a worktree ([[2b ground material]]), not yet in the owner's project.
+- The real-size terrain (2017 vertices) is built and read back in the owner's project ([[2a terrain level]]). A material from library surfaces is built and read back there too ([[2b ground material]]). A Nanite landscape with displacement is proven in a worktree only, behind its switch.
 - A Megascans surface's 2K size has no height map. The 4K size has one, as its own texture. The build wants the 4K size and fails with the listing's link when it is missing.
 - Landscape displacement runs in the landscape's own space, so its size is divided by the Z scale. On walls it still runs about 4 times too large.
 - The frame capture ignores exposure and its paths are relative to the editor's working folder, so `--out` has to be absolute. `s2sue frames` does not wait for the editor's slow tasks and can need a second try.

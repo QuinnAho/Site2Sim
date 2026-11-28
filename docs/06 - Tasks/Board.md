@@ -7,39 +7,30 @@ Open work only. A finished item moves to the [[Devlog]] in the same turn. Rules:
 
 Phase: stage 2, the level, on the first site: Hocking Hills, Ohio (D-016). Stage 1, data in hand, is built. Generation only for now. The flight side is parked.
 
-## State, 2026-11-28 early morning
-
-Newer than the handoff below it. Read this first.
-
-- **Step 1 of the handoff is done:** x10 read the Electric Dreams graphs and is merged ([[x10 electric dreams graphs]], [[Electric Dreams PCG Graphs]]). On main: `PASS gate all (81.7s) - 388 tests, lint clean`.
-- **Step 2 is merged:** lane 2b, the ground material, after the owner's look at the frames (D-034, [[2b ground material]]). On main: `PASS gate all (157.1s) - 407 tests, lint clean`.
-- **Not done yet, and first for the next session:** build the level in the owner's own project. With no Unreal process running: prove room with a real 1 GB write, copy the ten `High/` surface folders (1.10 GB, listed in the lane note) from `.wt/2b/ue/Content/Fab` into `ue/Content/Fab`, run `process` on the real package, `validate` it, then `s2sue build` and `s2sue check` from the main checkout, and take the frames again. Until then the owner's level shows flat mask colours.
-- **The worktree `.wt/2b` stays** until that build passes: it holds the 4K surfaces and the level the owner looked at.
-- **Step 3 waits for a pick:** [[Scatter Step - Approaches]].
-- **The owner asked for no frames page:** say which folder and which files to open.
-
-## Handoff, 2026-11-27 late night
+## Handoff, 2026-11-28 early morning
 
 Written at the end of a long session, so the next one starts fresh. Read this, then the tables below.
 
 **Done and on main, all pushed:**
-- Lane 2a: the real terrain in a level, built in the owner's project and read back exactly ([[2a terrain level]]).
-- Experiment x4: a script places all 47,870 oaks as skinned instances and sets a tree's height. Its scripts are on main and the owner turned its plugins on (D-027, D-028). Frame cost and a clean wind proof are still missing ([[x4 pve trees and wind]]).
-- Three asset passes in the owner's project: saved scans survive a restart ([[x2b assets second pass]]), six of seven paint layers have a picked surface ([[x2c megascans ground surfaces]]), and 21 scatter assets are installed ([[x2d megascans ground scatter]]). About 1.1 GB under `ue/Content/Fab`, ignored by git.
-- A research note on Epic's dense samples ([[PCG in Dense Sample Projects]]), and decisions D-024 to D-032.
-- Last proof on main's code: `PASS gate all (69.4s) - 384 tests, lint clean`, and with the plugins on `PASS s2sue build (61.0s)` and `PASS s2sue check (39.5s)`.
+- Experiment x10, merged at `35a0eab`: the Electric Dreams PCG graphs read in 5.9, traced through the dump ([[x10 electric dreams graphs]], [[Electric Dreams PCG Graphs]]). The kit takes `--project`.
+- Lane 2b, merged at `b5f5941`, with rock b at `fb47458`: the ground material from seven Megascans surfaces at their real size, blended by height map, built and read back in the owner's project ([[2b ground material]], D-034).
+- An approaches note for the scatter step ([[Scatter Step - Approaches]]).
+- Last proof on main's code: `PASS gate all (77.7s) - 408 tests, lint clean`. In the owner's project: `PASS s2sue build (90.3s)` and `PASS s2sue check (47.4s)`, 7 of 7 surfaces, heights and weights unchanged. Frames in `.runs/2b-owner/frames/`, the lane's own in `.runs/2b/frames/`.
 
-**In flight:** nothing. No builder is running and the Unreal slot is free. Left over: branch `pve-wind` with worktree `.wt/x4`, where the owner looks at the tree test levels, and the remote branch `terrain`, fully on main.
+**In flight:** nothing. No builder is running and the Unreal slot is free. Left over: branch `pve-wind` with worktree `.wt/x4`, and four remote branches that are fully on main.
 
-**The next three steps:**
-1. Read the Electric Dreams PCG graphs and write down their structure and parameters, as the base for the scatter step (D-032). The go is given (D-033). The sample is whole again since 2026-11-27: 54.2 GB and 23,517 files in the folder `UnrealSamples` at the top of the data drive, with its project file under `data/`. Write the lane note first. It needs a way to point the kit at a second project, and the sample is made for engine 5.5.
-2. The ground material on the real landscape: the six picked surfaces blended by mask, with depth from their height maps (D-031), and the rock layer tested on a real slope. The picks have the owner's yes and the lane has its go (D-033). Write its lane note first.
-3. The scatter step, designed from step 1 and fed by the paint layers, with the keepers from x2d. Grass needs a system that places thousands per patch.
+**The next three steps, each waiting on the owner:**
+1. The scatter step: four picks in [[Scatter Step - Approaches]]. On the pick, write the lane note first. If trees come first, the tree build step is its own lane.
+2. The ground's look, three follow-ups from D-034, each with its own go: a material blending pass (the tile repeat, and the harsh edge between grass and leaves), displaced geometry tuned (the gravel frame is liked), and geometry detail added by hand, which starts with an approaches note.
+3. Light for frames: the capture ignores exposure, so shadows are black and rock on the gorge walls cannot be judged. The fix is in the kit. It needs a go.
 
 **Traps:**
-- The data drive shows about 93 GB more free room than it has. When it ran out, an Unreal run truncated the generated level and two caches, and later starts crashed in the asset scanner. Prove room with a real 1 GB write before a long run. The repair is in [[Known]].
-- A Fab title does not tell the look, and thumbnails cannot be fetched. Install and frame before judging. Save twice after an import.
-- A free Fab listing installs straight from a marketplace search. Nothing has to be added to the owner's library by hand (D-030).
+- The data drive shows about 93 GB more free room than it has. Prove room with a real 1 GB write before a long Unreal run. The repair after a full drive is in [[Known]].
+- A scratch project that reaches another project's content through a junction: remove the junction with `rmdir` before any recursive delete, and count folders as well as files, because the editor makes empty folders in the source.
+- A builder's research note needs its claims traced before it merges. x10's first sampler table was labelled by guess.
+- A Fab title does not tell the look. Install and frame before judging. Save twice after an import. The 2K size of a surface has no height map.
+- `s2sue frames` wants an absolute `--out`, and can need a second try while the editor is busy.
+- The owner wants to be told which folder and files to open. No frames page unless asked.
 - The copy of the oak pack in `.wt/x4` has two foliage meshes rewritten by an export.
 
 **How to work from here:** a fresh session per block of work, a handoff at each milestone, and effort no higher than it needs.
@@ -47,11 +38,12 @@ Written at the end of a long session, so the next one starts fresh. Read this, t
 ## Waiting on the owner
 
 0. **Three follow-ups from the look at the ground (D-034): go or later, each.** Tuning the displaced geometry, a material blending pass, and geometry detail added by hand. They are in the experiments table below.
+0. **Light for frames: go or later.** A kit change so the capture takes an exposure and shadows get fill.
 0. **The scatter step: four picks** in [[Scatter Step - Approaches]] (D-032). The graph, grass, the named parameters, and whether trees come first. A few words answer it.
 1. **Experiment x4, a second pass: go or later.** For the frame cost on the 8 GB card and a clean wind proof.
 2. **Tree variety from PVE: go or later** (D-029).
 3. **A lidar canopy check on the tree heights (x7): go or later.** The heights come from a model's estimate that reads tall canopy short, and nothing has checked them.
-4. **The remote branches `terrain` and `x10`: delete them, yes or leave.** Both are fully on main.
+4. **The remote branches `terrain`, `x10`, `ground` and `rock-b`: delete them, yes or leave.** All four are fully on main.
 5. **The shader cache (D-025, D-026).** The system drive has room again. Whether launches now keep their shaders is not checked.
 6. **The closer layer: six picks** in [[Closer Layer - Approaches]] (D-022).
 7. **Smaller calls:** the Android file server plugin stays off (D-012), the README's wording while the flight side is parked, a license for the repo, a look at [[Architecture]], [[Roadmap]] and [[Validation]], the ground surfaces table and tree density (D-018), who labels points for rung V3, a leftover scratch folder `s2s-scratch` at the top of the data drive, and the Visual Studio update for any C++ (D-009).
@@ -61,15 +53,13 @@ Standing unless the owner objects: "the owner" as the public wording, and the ki
 
 ## In progress
 
-| Lane | What | Unreal | Where |
-|---|---|---|---|
-| 2b | The ground material is merged. Left: rock b in the surface table (branch `rock-b`, no Unreal), then the build in the owner's project, which needs every editor closed | yes, for the build | branch `rock-b`, worktree `.wt/rock` |
+Nothing is running.
 
 ## Next, not started
 
 | Lane | What | Unreal | Blocked by |
 |---|---|---|---|
-| 2 | The rest of milestone 2 after 2b: the georeference, the level's own checks and frames | yes | 2b |
+| 2 | The rest of milestone 2: the georeference, the level's own checks and frames | yes | a lane note and the owner's go |
 | x4 | A second pass of PVE trees and wind, for the frame cost and the wind proof ([[x4 pve trees and wind]]) | yes | the owner's go |
 | 1c | Rung V3 of [[Validation]]: the ground masks against points labelled by eye and kept away from the builder | no | who labels the points, the owner's call |
 

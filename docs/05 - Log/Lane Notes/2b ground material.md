@@ -2,8 +2,8 @@
 updated: 2026-11-28
 lane: 2b
 branch: ground, merged
-worktree: .wt/2b, kept: it holds the level the owner looked at and the 4K surfaces
-status: merged on 2026-11-28 at b5f5941 after the owner's look at the frames (D-034). not yet built in the owner's project
+worktree: none
+status: merged on 2026-11-28 at b5f5941 after the owner's look at the frames (D-034), rock b added at fb47458, and built and read back in the owner's project
 ---
 # Lane 2b: the ground material on the real landscape
 
@@ -235,5 +235,14 @@ By the orchestrator on 2026-11-28.
 - **The owner's look (D-034):** good in the frames, merge. Rock b. The displaced frames do not look good, except gravel. The edge between grass and leaves is harsh. The geometry does not look great.
 - **Merged** with no conflict, head `b5f5941`. On main with the data present: `PASS gate all (157.1s) - 407 tests, lint clean`.
 - **Rock b** goes into the surface table as its own small change, branch `rock-b`.
-- **Still to do, with the editor closed:** copy the ten `High/` folders into the owner's project, run `process` on the real package, then build and check the level there. Until then the level in the owner's project shows the flat mask colours.
+- **Rock b merged,** head `fb47458`. On main with the data present: `PASS gate all (77.7s) - 408 tests, lint clean`.
+- **Built in the owner's own project,** from the main checkout with no editor open, after a real 1 GB write on the data drive:
+  - The surfaces: 50 files, 1.03 GB, copied into `ue/Content/Fab`. Only files the project did not have were copied, and none of the 408 it already had differed.
+  - The package: `process` on the real one changed `unreal/build.json` only. `PASS validate hocking_hills - 37 checks, 33 passed`, with `unreal.surfaces`: 7 of 7 paint layers show a surface.
+  - `PASS s2sue build (90.3s) - built /Game/Sites/hocking_hills/hocking_hills (step_terrain, step_sun, step_start, step_ground_material)`
+  - `PASS s2sue check (47.4s) - material M_s2s_ground compiled clean, 7/7 surfaces read their 4 textures, 28 textures on 0 own samplers, player start 2.00 m above the ground, merged 100/100 heights within 2 steps (worst 0.000 cm, 0.00 steps), trace 100/100 heights within 2 steps (worst 0.082 cm, 0.42 steps), 140 weights within 2 of 255 (worst 0.00)`
+  - `PASS s2sue frames`, 15 frames in `.runs/2b-owner/frames/`. The orchestrator looked at `terrain_gorge`: the walls now carry rock b and no longer show flat grey, but most of them sit in black shadow, because shadows have no fill light.
+  - On disk: 71 actor files, 36.5 MB. `git status` clean after every run.
+- **Tidied:** the lane's 47 frames were copied to `.runs/2b/frames/` in the main checkout. The worktrees `.wt/2b` and `.wt/rock` and their local branches are gone. Nothing in them had changed while the owner had the editor open.
+- **To open it:** the owner's project, level `/Game/Sites/hocking_hills/hocking_hills`. Select the Player Start and press F, or press Play.
 - **Follow-ups queued on the [[Board]], each waiting for a go:** tuning the displaced geometry, a material blending pass, and geometry detail added by hand.
