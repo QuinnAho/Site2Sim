@@ -68,9 +68,15 @@ def engine_new_level(level, half, ground_z, provider_path):
     import unreal
 
     lvl = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
-    if not lvl.new_level(level, False):
-        raise RuntimeError(f"new_level failed for {level}")
     actors = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
+    if unreal.EditorAssetLibrary.does_asset_exist(level):
+        # a rerun empties this experiment's own level rather than making it again
+        world = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
+        if world.get_path_name().split(".")[0] != level and not lvl.load_level(level):
+            raise RuntimeError(f"load_level failed for {level}")
+        actors.destroy_actors(actors.get_all_level_actors())
+    elif not lvl.new_level(level, False):
+        raise RuntimeError(f"new_level failed for {level}")
     plane = actors.spawn_actor_from_object(unreal.load_asset("/Engine/BasicShapes/Plane"),
                                            unreal.Vector(0, 0, ground_z))
     plane.set_actor_scale3d(unreal.Vector(half / 50.0, half / 50.0, 1.0))  # the plane is 100 cm wide

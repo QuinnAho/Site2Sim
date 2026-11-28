@@ -34,7 +34,7 @@ def main():
     ini.write_text(INI, encoding="utf-8")
     ddc.mkdir(parents=True, exist_ok=True)
     if verb == "warm":
-        args = ["run", str(C.HERE / "x4_warm.py"), "--form", "editor", "--no-progress-sec", "900",
+        args = ["run", str(C.HERE / "x4_warm.py"), "--form", "editor", "--no-progress-sec", "3000",
                 "--timeout-sec", "3600"]
     else:
         args = ["editor"]

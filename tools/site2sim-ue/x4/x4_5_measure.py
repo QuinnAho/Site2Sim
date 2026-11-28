@@ -17,6 +17,9 @@ import sys
 
 import x4common as C
 
+COLUMNS = ("FrameTime", "GameThreadTime", "RenderThreadTime", "RHIThreadTime", "GPUTime",
+           "GPUMem/LocalUsedMB", "GPUMem/LocalBudgetMB", "GPUSceneInstanceCount")
+
 
 def mean(xs):
     return round(sum(xs) / len(xs), 3) if xs else None
@@ -28,14 +31,14 @@ def csv_means(lines):
 
     rows = list(csv.reader(lines))
     head = rows[0]
-    want = [c for c in head if c in ("FrameTime", "GameThreadTime", "RenderThreadTime", "RHIThreadTime")
-            or c.startswith("GPUTime") or c == "GPU/Total"]
+    want = [c for c in head if c in COLUMNS]
     idx = {c: head.index(c) for c in want}
     vals = {c: [] for c in want}
     n = 0
+    ft = head.index("FrameTime")
     for r in rows[1:]:
-        if not r or not r[0].replace(".", "", 1).isdigit():
-            continue  # the trailing metadata rows
+        if len(r) < len(head) or not r[ft].replace(".", "", 1).isdigit():
+            continue  # the header repeated at the end and the metadata row
         n += 1
         for c, i in idx.items():
             try:
@@ -61,10 +64,12 @@ async def engine_measure(level, pose, perf_cvars, warmup, seconds, extra_cvars):
         if not lvl.load_level(level):
             raise RuntimeError(f"load_level failed for {level}")
         world = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
-    perf = unreal.get_default_object(unreal.EditorPerformanceSettings)
-    perf.set_editor_property("throttle_cpu_when_not_foreground", False)
+    # the editor's background throttle setting has no python class in 5.9, the t.IdleWhenNotForeground
+    # cvar in perf_cvars is what is left
     for c in [*perf_cvars, *extra_cvars]:
         unreal.SystemLibrary.execute_console_command(world, c)
+    # a level viewport that is not realtime draws the scene only when something changes
+    lvl.editor_set_viewport_realtime(True)
     loc, rot = pose["location"], pose["rotation"]
     unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).set_level_viewport_camera_info(
         unreal.Vector(loc["x"], loc["y"], loc["z"]), unreal.Rotator(roll=rot["roll"], pitch=rot["pitch"],
@@ -100,6 +105,7 @@ async def engine_measure(level, pose, perf_cvars, warmup, seconds, extra_cvars):
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--counts")
+    ap.add_argument("--parse-only", action="store_true", help="read the last run's csv files again")
     ap.add_argument("--mode-at-max", action="store_true",
                     help="also measure DynamicWind.Mode 0 at the top count")
     args = ap.parse_args(argv)
@@ -116,6 +122,16 @@ def main(argv=None):
         cheap = ["DynamicWind.Mode 0", *wind[1:]]
         runs += [(max(counts), name, "parametric", cheap) for name in ("ground", "high")]
     out, fails = [], []
+    if args.parse_only:
+        old = json.loads((C.out_dir() / "measure.json").read_text(encoding="utf-8"))["rows"]
+        csv_dir = C.ROOT / "ue/Saved/Profiling/CSV"
+        for r in old:
+            lines = (csv_dir / r["csv"]).read_text(encoding="utf-8", errors="replace").splitlines()
+            r.update(csv_means(lines))
+            out.append(r)
+            if not r.get("frames"):
+                fails.append(f"{r['count']} {r['pose']} {r['wind_mode']}: no csv frames")
+        runs = []
     with C.session() as s:
         for n, name, mode, extra in runs:
             r = C.call_engine(s, "x4_5_measure", "engine_measure", f"{t['level']}_{n}", poses[name],

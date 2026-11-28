@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """x4 step 6: what a script controls in a PVE tree.
 
-python tools/site2sim-ue/x4/x4_6_export.py export|check|control, with an editor the kit started.
+python tools/site2sim-ue/x4/x4_6_export.py export|check|control|scale, with an editor the kit started.
 - export: copy the pack's PVE asset into /Game/Sites/x4, run it, export one skeletal mesh with the pack's wind
   settings and save=True. the pack itself is never written.
 - check: run after a restart. load the saved mesh and report its parts, skeleton, wind data and materials.
@@ -85,11 +85,11 @@ def _settings(graph, folder, name, wind_path):
     return entry.node_name, cfg
 
 
-async def _run_and_export(graph, folder, name, wind_path, limits):
+async def _run_and_export(graph, folder, name, wind_path, limits, save=True):
     pve = _pve()
     ex = await _wait(pve.execute_graph(graph), limits["execute_sec"], "execute_graph")
     node, cfg = _settings(graph, folder, name, wind_path)
-    out = await _wait(pve.export_with_settings(graph, node, cfg, True, True), limits["export_sec"], "export")
+    out = await _wait(pve.export_with_settings(graph, node, cfg, save, True), limits["export_sec"], "export")
     return {"execute": ex, "export": out, "node": node, "mesh": _mesh_facts(f"{folder}/{name}")}
 
 
@@ -126,7 +126,7 @@ async def engine_control(graph_path, folder, wind_path, limits, scale, seed):
     import unreal
 
     pve = _pve()
-    graph = unreal.load_asset(graph_path)
+    graph = pve.get_graph(unreal.load_asset(graph_path))
     nodes = list(graph.get_editor_property("nodes"))
     grower = next((n for n in nodes if _kind(n, "Grower")), None)
     out = {"nodes": _nodes(graph), "node_types": [str(t) for t in pve.list_node_types()][:200]}
@@ -140,7 +140,8 @@ async def engine_control(graph_path, folder, wind_path, limits, scale, seed):
         out["grower_seed_get"] = _try(lambda: gs.get_editor_property("seed"))
         out["grower_seed_set"] = _try(lambda: gs.set_editor_property("seed", seed))
     # seed route: the PCG settings' own seed on the grower, then run and export to see if the tree changed
-    out["seed_export"] = await _run_and_export(graph, folder, "x4_oak_seed", wind_path, limits)
+    # no save from here on: a saved export also saves rebuilt foliage part meshes inside the oak pack
+    out["seed_export"] = await _run_and_export(graph, folder, "x4_oak_seed", wind_path, limits, False)
     # height route: a Scale node between the export node's upstream and the export node
     export_node = next(n for n in nodes if _kind(n, "Export"))
     in_pin = export_node.get_editor_property("input_pins")[0]
@@ -159,8 +160,25 @@ async def engine_control(graph_path, folder, wind_path, limits, scale, seed):
     e1 = graph.add_edge(up_node, label(up_pin), sn, label(sn.get_editor_property("input_pins")[0]))
     e2 = graph.add_edge(sn, label(sn.get_editor_property("output_pins")[0]), export_node, label(in_pin))
     out["scale_wired"] = e1 is not None and e2 is not None
-    out["scale_export"] = await _run_and_export(graph, folder, "x4_oak_scaled", wind_path, limits)
+    out["scale_export"] = await _run_and_export(graph, folder, "x4_oak_scaled", wind_path, limits, False)
     return out
+
+
+async def engine_scale_existing(src_path, folder, graph_name, wind_path, limits, factor):
+    """height by the Scale nodes the pack's graph already has: a fresh unsaved copy, every Scale node's
+    scale times factor, run and export without saving, read the height off the mesh."""
+    import unreal
+
+    pve = _pve()
+    graph = pve.create_graph(graph_name, folder, unreal.load_asset(src_path))
+    before = {}
+    for n in graph.get_editor_property("nodes"):
+        if _kind(n, "PVScaleSettings"):
+            st = n.get_settings()
+            before[n.get_name()] = st.get_editor_property("scale")
+            st.set_editor_property("scale", before[n.get_name()] * factor)
+    res = await _run_and_export(graph, folder, "x4_oak_scale_existing", wind_path, limits, False)
+    return {"scale_nodes_before": before, "factor": factor, **res}
 
 
 def main():
@@ -187,6 +205,13 @@ def main():
             ok = True
             note = (f"scale wired {r.get('scale_wired')}, scaled height "
                     f"{r['scale_export']['mesh'].get('height_cm')} cm, seed set {r.get('grower_seed_set')}")
+        elif verb == "scale":
+            r = C.call_engine(s, "x4_6_export", "engine_scale_existing", src, folder,
+                              x["graph_name"] + "_scale",
+                              wind, x["limits"], x["scale"])
+            ok = r["mesh"]["loaded"]
+            note = (f"scale nodes {r['scale_nodes_before']} times {x['scale']}: "
+                    f"height {r['mesh'].get('height_cm')} cm")
         else:
             print(__doc__)
             return 2

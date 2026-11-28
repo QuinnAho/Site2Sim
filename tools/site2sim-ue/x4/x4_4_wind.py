@@ -55,13 +55,45 @@ def frame_diff(png_a, png_b, threshold, use_mask=True):
             "changed_share": round(changed / n, 5) if n else None}
 
 
+def block_means(png, block):
+    """grey mean of each block x block square. averaging removes the per-pixel noise that nanite foliage
+    renders differently every frame, and keeps the motion of leaves and branches."""
+    w, h, ct, rows = pixels.decode(png)
+    bpp = pixels.BYTES_PER_PIXEL[ct]
+    out = []
+    for by in range(h // block):
+        line = []
+        for bx in range(w // block):
+            tot = 0
+            for y in range(by * block, (by + 1) * block):
+                r = rows[y]
+                for x in range(bx * block, (bx + 1) * block):
+                    o = x * bpp
+                    tot += r[o] + r[o + 1] + r[o + 2]
+            line.append(tot / (3 * block * block))
+        out.append(line)
+    return out
+
+
+def block_diff(png_a, png_b, block, threshold):
+    """mean absolute difference of the block means, and the share of blocks that changed by more than
+    threshold grey levels."""
+    a, b = block_means(png_a, block), block_means(png_b, block)
+    d = [abs(x - y) for ra, rb in zip(a, b, strict=True) for x, y in zip(ra, rb, strict=True)]
+    return {"blocks": len(d), "mean_abs_diff": round(sum(d) / len(d), 3),
+            "changed_share": round(sum(v > threshold for v in d) / len(d), 5)}
+
+
 # engine side, runs inside the editor
 
 def set_wind(direction, speed, amplitude):
     import unreal
 
     world = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
-    sub = unreal.SubsystemBlueprintLibrary.get_world_subsystem(world, unreal.DynamicWindSubsystem)
+    # 5.9 python has no getter for a world subsystem, so find the instance whose outer is this world
+    wp = world.get_path_name()
+    sub = next((o for o in unreal.ObjectIterator(unreal.DynamicWindSubsystem)
+                if o.get_outer() is not None and o.get_outer().get_path_name() == wp), None)
     if sub is None:
         raise RuntimeError("no DynamicWindSubsystem on the editor world")
     p = unreal.DynamicWindParameters()
@@ -94,11 +126,15 @@ async def shot(pose, folder, name):
 
     args = {"location": pose["location"], "rotation": pose["rotation"], "fov": pose["fov"],
             "mode": "Lit", "width": pose["width"], "height": pose["height"], "name": name, "out_dir": folder}
+    import unreal
+
+    world = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
     t = time.perf_counter()
+    wt = unreal.GameplayStatics.get_time_seconds(world)
     answer = await execute_tool(VK, "capture_pose", args)
     rv = answer.get("returnValue") if isinstance(answer, dict) else answer
     info = json.loads(rv) if isinstance(rv, str) else rv
-    return {"t_start": t, "t_end": time.perf_counter(), **(info or {})}
+    return {"t_start": t, "t_end": time.perf_counter(), "world_t": wt, **(info or {})}
 
 
 async def pair(pose, folder, stem, gap):
@@ -107,7 +143,8 @@ async def pair(pose, folder, stem, gap):
     a = await shot(pose, folder, f"{stem}_a")
     await asyncio.sleep(gap)
     b = await shot(pose, folder, f"{stem}_b")
-    return {"a": a, "b": b, "gap_sec": round(b["t_start"] - a["t_start"], 3)}
+    return {"a": a, "b": b, "gap_sec": round(b["t_start"] - a["t_start"], 3),
+            "world_gap_sec": round(b["world_t"] - a["world_t"], 3)}
 
 
 async def engine_wind(level, cvars, wind, off, pose, wind_dir, clip_dir, gap, clip, waits):
@@ -120,18 +157,31 @@ async def engine_wind(level, cvars, wind, off, pose, wind_dir, clip_dir, gap, cl
     await asyncio.sleep(waits["warm_sec"])
     out = {"blend_on": set_wind(wind["direction"], wind["speed_mps"], wind["amplitude"])}
     await asyncio.sleep(wind["settle_sec"])
+    # a capture takes over a second of wall time, so world time is slowed to bring the pair's gap near
+    # the asked one. the wind reads the world's delta time, so it slows with it
+    console([f"slomo {waits['pair_dilation']}"])
     out["on"] = await pair(pose, wind_dir, "on", gap)
+    console(["slomo 1"])
     out["blend_off"] = set_wind(wind["direction"], off["speed_mps"], off["amplitude"])
+    # the call alone left the trees moving, so the off pair also uses the plugin's override switches
+    console([f"DynamicWind.OverrideSpeed {off['speed_mps']}",
+             f"DynamicWind.OverrideAmplitude {off['amplitude']}"])
     await asyncio.sleep(off["settle_sec"])
+    console([f"slomo {waits['pair_dilation']}"])
     out["off"] = await pair(pose, wind_dir, "off", gap)
+    console(["slomo 1"])
+    console(["DynamicWind.OverrideSpeed -1", "DynamicWind.OverrideAmplitude -1"])
     set_wind(wind["direction"], wind["speed_mps"], wind["amplitude"])
     await asyncio.sleep(wind["settle_sec"])
     frames = []
+    console([f"slomo {waits['clip_dilation']}"])
     for i in range(clip["frames"]):
         frames.append(await shot(pose, clip_dir, f"clip_{i:02d}"))
         await asyncio.sleep(clip["interval_sec"])
-    t0 = frames[0]["t_start"]
-    out["clip"] = [{"t": round(f["t_start"] - t0, 3), "path": f.get("path")} for f in frames]
+    console(["slomo 1"])
+    t0, w0 = frames[0]["t_start"], frames[0]["world_t"]
+    out["clip"] = [{"t": round(f["t_start"] - t0, 3), "world_t": round(f["world_t"] - w0, 3),
+                    "path": f.get("path")} for f in frames]
     return out
 
 
@@ -150,34 +200,42 @@ def stitch_gif(paths, out):
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--count", type=int, default=1000)
+    ap.add_argument("--judge-only", action="store_true", help="judge the frames of the last run again")
     args = ap.parse_args(argv)
     t = C.tuning()
     near = next(p for p in json.loads((C.out_dir() / "poses.json").read_text(encoding="utf-8"))["poses"]
                 if p["name"] == "near")
     wind_dir, clip_dir = C.out_dir() / "wind", C.out_dir() / "clip"
-    with C.session() as s:
-        res = C.call_engine(s, "x4_4_wind", "engine_wind", f"{t['level']}_{args.count}", t["frame_cvars"],
-                            t["wind"], t["wind_off"], near, str(wind_dir), str(clip_dir), t["pair_gap_sec"],
-                            t["clip"], t["waits"])
-    th = t["changed_threshold"]
+    if args.judge_only:
+        res = json.loads((C.out_dir() / "wind.json").read_text(encoding="utf-8"))
+    else:
+        with C.session() as s:
+            res = C.call_engine(s, "x4_4_wind", "engine_wind", f"{t['level']}_{args.count}", t["frame_cvars"],
+                                t["wind"], t["wind_off"], near, str(wind_dir), str(clip_dir),
+                                t["pair_gap_sec"],
+                                t["clip"], t["waits"])
+    th, blk = t["changed_threshold"], t["block"]
     for k in ("on", "off"):
         a, b = (open(res[k][x]["path"], "rb").read() for x in ("a", "b"))
         res[k]["foliage"] = frame_diff(a, b, th, True)
         res[k]["whole"] = frame_diff(a, b, th, False)
+        res[k]["blocks"] = block_diff(a, b, blk["size"], blk["threshold"])
     clip_paths = [f["path"] for f in res["clip"]]
-    res["clip_steps"] = [frame_diff(open(p, "rb").read(), open(q, "rb").read(), th, False)["mean_abs_diff"]
+    res["clip_steps"] = [block_diff(open(p, "rb").read(), open(q, "rb").read(), blk["size"],
+                                    blk["threshold"])["mean_abs_diff"]
                          for p, q in zip(clip_paths, clip_paths[1:], strict=False)]
     res["gif"] = stitch_gif(clip_paths, clip_dir / "clip.gif")
     C.write_json("wind.json", res)
-    on, off = res["on"]["foliage"], res["off"]["foliage"]
+    on, off = res["on"]["blocks"], res["off"]["blocks"]
     over = t["sway_over_floor"]
-    ok = ((on["mean_abs_diff"] or 0) > over * (off["mean_abs_diff"] or 0)
-          and on["changed_share"] > off["changed_share"])
-    print(json.dumps({k: res[k] for k in ("on", "off")}, indent=1)[:3000])
-    print(f"{'PASS' if ok else 'FAIL'} x4 wind - foliage on: mean diff {on['mean_abs_diff']}, changed "
-          f"{on['changed_share']:.2%} (gap {res['on']['gap_sec']} s); off: mean diff {off['mean_abs_diff']}, "
-          f"changed {off['changed_share']:.2%} (gap {res['off']['gap_sec']} s), "
-          f"clip {len(clip_paths)} frames")
+    ok = on["mean_abs_diff"] > over * off["mean_abs_diff"] and on["changed_share"] > off["changed_share"]
+    print(json.dumps({k: {m: res[k][m] for m in ("foliage", "whole", "blocks", "gap_sec", "world_gap_sec")}
+                      for k in ("on", "off")}, indent=1))
+    print(f"{'PASS' if ok else 'FAIL'} x4 wind - {blk['size']} px blocks, wind on: mean diff "
+          f"{on['mean_abs_diff']}, changed {on['changed_share']:.2%}; "
+          f"wind off: mean diff {off['mean_abs_diff']}, "
+          f"changed {off['changed_share']:.2%} (world gaps {res['on']['world_gap_sec']} and "
+          f"{res['off']['world_gap_sec']} s), clip {len(clip_paths)} frames")
     return 0 if ok else 1
 
 

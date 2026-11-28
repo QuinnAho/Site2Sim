@@ -49,9 +49,18 @@ def session():
 def run_code(s, code, rec=None):
     """run python in the editor and return the script's last value."""
     rec = rec if rec is not None else {"steps": []}
-    _, value = kitmcp.tool(s, PY_TOOLSET, "execute_python",
-                           {"script": {"content": code, "language": "Python"}}, rec, time.monotonic)
-    return value
+    busy = tuning()["busy_retry"]
+    for _ in range(busy["tries"]):
+        try:
+            _, value = kitmcp.tool(s, PY_TOOLSET, "execute_python",
+                                   {"script": {"content": code, "language": "Python"}}, rec, time.monotonic)
+            return value
+        except kitmcp.McpFail as e:
+            # the editor refuses calls while it builds meshes or compiles, and says the call changed nothing
+            if "slow task" not in str(e):
+                raise
+            time.sleep(busy["wait_sec"])
+    raise kitmcp.McpFail(f"editor still busy after {busy['tries']} tries")
 
 
 def call_engine(s, module, func, *args):
