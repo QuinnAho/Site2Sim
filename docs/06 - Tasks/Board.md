@@ -21,7 +21,7 @@ Written at the end of a long session, so the next one starts fresh. Read this, t
 **In flight:** nothing. No builder is running and the Unreal slot is free. Left over: branch `pve-wind` with worktree `.wt/x4`, where the owner looks at the tree test levels, and the remote branch `terrain`, fully on main.
 
 **The next three steps:**
-1. Read the Electric Dreams PCG graphs and write down their structure and parameters, as the base for the scatter step (D-032). The go is given (D-033). Write its lane note first. It needs a way to point the kit at a second project, and the sample is made for engine 5.5.
+1. Read the Electric Dreams PCG graphs and write down their structure and parameters, as the base for the scatter step (D-032). The go is given (D-033). The sample is whole again since 2026-11-27: 54.2 GB and 23,517 files in the folder `UnrealSamples` at the top of the data drive, with its project file under `data/`. Write the lane note first. It needs a way to point the kit at a second project, and the sample is made for engine 5.5.
 2. The ground material on the real landscape: the six picked surfaces blended by mask, with depth from their height maps (D-031), and the rock layer tested on a real slope. The picks have the owner's yes and the lane has its go (D-033). Write its lane note first.
 3. The scatter step, designed from step 1 and fed by the paint layers, with the keepers from x2d. Grass needs a system that places thousands per patch.
 

@@ -350,3 +350,4 @@ Newest last. A changed decision gets a new entry, and the old one is marked supe
 - **Challenged:** nothing.
 - **Left out on purpose:** the second pass of x4, tree variety and the lidar canopy check. Each still waits for its own go.
 - **Fallback:** none needed.
+- **Done the same evening:** the move is finished. 21,808 files and 25.6 GB went across with none failed, the copy in the launcher's cache is gone, and the sample is whole on the data drive at 54.2 GB.
