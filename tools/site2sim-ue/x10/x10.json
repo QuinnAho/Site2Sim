@@ -1,0 +1,22 @@
+{
+  "depth": 3,
+  "graph_props": ["generation_radii", "use_actor_componentless_generation", "hi_gen_cook_scope",
+                  "graph_usage_context", "ignore_landscape_tracking", "is_standalone_graph", "category"],
+  "max_str": 300,
+  "max_items": 64,
+  "skip_props": ["static_class", "get_class", "tool_data", "debug_settings", "determinism_settings",
+                 "const_metadata", "mutable_metadata", "editor_property",
+                 "nodes", "input_node", "output_node", "graph", "subgraph_instance", "outer"],
+  "fixture": {
+    "graph": "/Engine/Transient.X10Fixture",
+    "param_name": "Density",
+    "param_default": 0.25,
+    "nodes": 3,
+    "edges": 2
+  },
+  "sample_junction_name": "Content",
+  "expected_assets_min": 10,
+  "expected_assets_max": 500,
+  "max_failed_graphs": 3
+}
+
