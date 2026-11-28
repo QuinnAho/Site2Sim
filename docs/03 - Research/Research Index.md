@@ -30,7 +30,7 @@ Research passes on 2026-11-27: eleven notes at kickoff, two more that morning, e
 | [[Terrain Tools]] | numpy and WhiteboxTools for terrain derivatives, lidar read without PDAL, keyless USGS water. No invented detail on a site used for replay | No. Its live requests were run by the agent |
 | [[Land Cover Mapping]] | Ground masks from rules on aerial imagery, canopy height and slope. A 30 m vegetation map gives the biome. No open 1 m model has weights that can ship | No. Its three live requests were run by the agent |
 | [[Landscape Material Grass and Water]] | One material with 8 weight-blended layers on shared samplers. Grass types first, a water plane first, no collision on small scatter | No |
-| [[PVE and Wind]] | Trees grown in the engine can be exported by script. Wind only moves skinned instances. A script probably cannot set height or seed | No |
+| [[PVE and Wind]] | Trees grown in the engine can be exported by script. Wind only moves skinned instances. A script probably cannot set height or seed | Partly, and run: experiment x4 placed the trees, exported one, set a height, and corrected several names |
 | [[Sensors and Labels]] | Scene captures for camera and depth, a stencil value per scatter class, ground classes from a raster lookup, ranges by line trace. The engine has no fisheye lens | No |
 | [[Sun Sky and Weather]] | The sun position is a pure function for the pipeline. Five sky actors, manual exposure, and keyless hourly airport weather for a past date | Yes: the worked sun position and the light rotation, by hand |
 
@@ -49,7 +49,7 @@ The spec is the owner's ([[Spec Site2Sim]]). These are proposals, not edits.
 
 ## Still open
 
-- Whether a script can set a PVE tree's height and seed, and what 50,000 swaying trees cost on 8 GB.
+- What 47,870 swaying trees cost on 8 GB, and proof that the wind call drives the sway. Experiment x4 could measure neither. It did show that a script sets a PVE tree's height through the graph's Scale nodes and cannot set its seed ([[x4 pve trees and wind]]).
 - The real cost of about 1 million scatter instances on 8 GB.
 - Every Python name in the material, grass, water and PVE notes is inferred from its C++ name.
 - The terms pages of four data sources were not read ([[Third Party]]).

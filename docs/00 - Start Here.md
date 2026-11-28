@@ -16,7 +16,7 @@ This vault is the project's memory. Every session reads this note and [[Board]] 
 | Latest report | [[2026-11-27 Stage 1]]: the data side built for the first site, with pictures. Before it: [[2026-11-27 Night Loop]] |
 | Example data | Two public flights in `data/` (not in git): `data/README.md` |
 | Direction | Generation only for now, no flight stack (D-016). Landscape first: natural terrain before anything urban (D-007). Trees from PVE, other assets from Megascans through the Fab library (D-008, D-016) |
-| Waiting | A few picks and yes or no calls: [[Board]] |
+| Waiting | The owner's pick on the trees experiment (x4), the shader cache (D-025), and a few yes or no calls: [[Board]] |
 | Unreal project | Blueprint-only, committed as a baseline. The real-size landscape builds from the package by one command ([[2a terrain level]]). C++ returns as a plugin when the sim slice needs it (D-009) |
 | Repo | Public. Push is allowed. Unreal project in `ue/`, vault in `docs/`, pipeline in `pipeline/` |
 | Engine | UE 5.9.0 (CL 60738873), launcher build |

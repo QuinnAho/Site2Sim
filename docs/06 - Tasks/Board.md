@@ -7,52 +7,60 @@ Open work only. A finished item moves to the [[Devlog]] in the same turn. Rules:
 
 Phase: stage 2, the level, on the first site: Hocking Hills, Ohio (D-016). Stage 1, data in hand, is built. Generation only for now. The flight side is parked.
 
-## Handoff, 2026-11-27 evening, second block
+## Handoff, 2026-11-27 night
 
-**Done and on main:** stage 1 for Hocking Hills, and lane 2a, the real terrain in a level. `terrain` went onto main in order at `e6ecbee`. Gate on that head: `PASS gate all (79.9s) - 384 tests, lint clean`. The level is built in the owner's own project and read back exactly ([[2a terrain level]]). `validate` from main passes the package again, so the trap in the last handoff is gone.
+**Done and on main:** stage 1 for Hocking Hills, and lane 2a, the real terrain in a level, built in the owner's own project and read back exactly ([[2a terrain level]]). Gate on main's code: `PASS gate all (79.9s) - 384 tests, lint clean`. Also a research note on Epic's dense sample projects ([[PCG in Dense Sample Projects]], D-024).
 
-**See the level:** `python tools/ue-kit/uekit.py editor`, open `/Game/Sites/hocking_hills/hocking_hills`, then `python tools/site2sim-ue/s2sue.py view start_view --poses tools/site2sim-ue/poses/hocking_hills.json`. Only while no builder holds the Unreal slot. Six frames from the owner's project are in `.runs/previews/` on the dev PC.
+**Experiment x4 ran and is not merged.** Branch `pve-wind`, pushed, worktree `.wt/x4`, no builder running. Gate on its code: `PASS gate all (138.3s) - 384 tests, lint clean`. A script places all 47,870 oaks as skinned instances and counts them back, exports a tree that survives a restart, and sets a tree's height. It cannot set the seed. Two answers are missing: the frame cost, and proof that the wind call drives the sway. The result is in [[x4 pve trees and wind]], and it waits for the owner's look and pick.
 
-**In flight: experiment x4, PVE trees and wind.** Branch `pve-wind`, worktree `.wt/x4`, a builder started at about 5:45 PM on 2026-11-27 with a 150 minute box. It holds the Unreal slot. Its scope and its result go in [[x4 pve trees and wind]].
+**The Unreal slot is the owner's.** An editor on the owner's project was opened by hand at about 7:30 PM on 2026-11-27. Nothing Unreal runs until it is closed.
+
+**See it, on the dev PC:** the terrain frames in `.runs/previews/`. The trees in `.wt/x4/.runs/x4/clip/clip.gif`, and `on_a.png` and `off_a.png` in `.wt/x4/.runs/x4/wind/`. The level opens as [[2a terrain level]] says under "After the merge".
 
 **The next steps:**
-1. When x4 reports: run the gate on its head in `.wt/x4`, look at its frames, and put its numbers in front of the owner. It is an experiment, so nothing merges before the owner has seen the frames and picked.
-2. The second asset pass (x2b), in the owner's project, once the slot is free: the two scans again with a save (D-020), and a short list of tiling forest floor surfaces from the library for the owner's pick.
-3. The ground material, with library surfaces chosen by mask (D-022). It needs the owner's pick of surfaces first.
+1. The owner's pick on x4. A second pass has four needs, listed at the end of the x4 note.
+2. The second asset pass (x2b), once the owner's editor is closed. Its scope is written: [[x2b assets second pass]]. Brief a fresh builder from that note.
+3. The ground material, with library surfaces chosen by mask (D-022), after the owner has picked surfaces.
+
+**Traps:**
+- The system drive is nearly full. The engine's shader cache lives there and refused writes during x4, so every start compiled shaders again, and one editor died when the page file could not grow (D-025).
+- The copy of the oak pack in `.wt/x4` has two foliage meshes rewritten by an export. Copy the pack again before that worktree is used for anything else.
+- The remote branch `terrain` still exists. It is fully on main, and a permission check stopped its delete.
 
 **How to work from here:** a fresh session per block of work, a handoff at each milestone, and effort no higher than it needs.
 
 ## Waiting on the owner
 
-1. **The closer layer: six picks** in [[Closer Layer - Approaches]]. What it should give first, a scan's own texture, the capture tool (an install), where to prove it, when, and whether the owner can fly a site. Nothing is built before the pick (D-022).
-2. **The Unreal slot.** Taken by the x4 builder until it reports. While the owner's editor is open the slot is taken, so say before opening it. An editor window that opens by itself is a builder's.
-3. **A tiling forest floor surface.** The library has 24 materials. Pick one, or add one to the library. The second asset pass brings a short list.
-4. **The Android file server plugin stays off in the project file (D-012): yes or revert.**
-5. **The public wording.** The README and the one-line pitch still name drones. Reword them to plain environment generation while the flight side is parked, or leave them.
-6. **A look at the working targets:** [[Architecture]] and [[Roadmap]] (D-014), [[Validation]] (D-015).
-7. **A license for the repo.** The README says the code has none yet.
-8. **The ground surfaces and the tree density.** Seven surfaces as a first cut, and filled trees up to 130 per hectare of canopy, a figure with no source behind it (D-018). Both are tuning data, meant to be changed after a look at the report page.
-9. **Who labels the points for rung V3:** the owner by eye, or a separate agent that only sees imagery crops.
-10. **A leftover:** a builder's scratch copy at the top of the data drive, `s2s-scratch`, 22 MB. Safe to delete. A safety check stopped the orchestrator from removing a top-level folder.
-11. **Installs, when wanted.** Visual Studio 2022 at 17.14 with the C++ game workload and the Windows 11 SDK 26100, for any C++ (D-009). Stages 1 to 3 do not need it.
-
-12. **Download the City Sample PCG project, to read its forest graphs: yes or later.** It is the closest shipped example to what this project builds, and it is not on the dev PC ([[PCG in Dense Sample Projects]], D-024). A large download and an install, so the owner's call.
+1. **Experiment x4: look, then pick.** A short second pass for the two missing answers, or take trees placed by script as enough for now, or drop PVE trees. Recommended: the second pass, because the frame cost on the 8 GB card is the number that decides between swaying trees and static ones. Until the pick, the two plugins and the Nanite foliage setting stay off in the owner's project (D-021).
+2. **The shader cache (D-025).** Free room on the system drive, or move the engine's cache to the data drive. Three options and a recommendation are in the entry.
+3. **The Unreal slot.** The owner's editor is open. The second asset pass starts when it is closed. While the owner's editor is open the slot is taken, and an editor window that opens by itself is a builder's.
+4. **Ground surfaces from the library.** By title, the 24 materials read so far hold no forest floor, grass, gravel or asphalt ([[x2b assets second pass]]). The second asset pass reads the whole library and brings a short list, with free public surfaces for the gaps. Adding them to the library is the owner's step.
+5. **Download the City Sample PCG project, to read its forest graphs: yes or later.** It is the closest shipped example to what this project builds, and it is not on the dev PC ([[PCG in Dense Sample Projects]], D-024). A large download and an install.
+6. **The closer layer: six picks** in [[Closer Layer - Approaches]]. What it should give first, a scan's own texture, the capture tool (an install), where to prove it, when, and whether the owner can fly a site. Nothing is built before the pick (D-022).
+7. **The remote branch `terrain`: delete it, yes or leave.** Merged, and no longer needed.
+8. **The Android file server plugin stays off in the project file (D-012): yes or revert.**
+9. **The public wording.** The README and the one-line pitch still name drones. Reword them to plain environment generation while the flight side is parked, or leave them.
+10. **A look at the working targets:** [[Architecture]] and [[Roadmap]] (D-014), [[Validation]] (D-015).
+11. **A license for the repo.** The README says the code has none yet.
+12. **The ground surfaces and the tree density.** Seven surfaces as a first cut, and filled trees up to 130 per hectare of canopy, a figure with no source behind it (D-018). Both are tuning data, meant to be changed after a look at the report page.
+13. **Who labels the points for rung V3:** the owner by eye, or a separate agent that only sees imagery crops.
+14. **A leftover:** a builder's scratch copy at the top of the data drive, `s2s-scratch`, 22 MB. Safe to delete. A safety check stopped the orchestrator from removing a top-level folder.
+15. **Installs, when wanted.** Visual Studio 2022 at 17.14 with the C++ game workload and the Windows 11 SDK 26100, for any C++ (D-009). Stages 1 to 3 do not need it.
 
 Standing unless the owner objects: "the owner" as the public wording, and the kit living in a folder of this repo.
 
 ## In progress
 
-| Lane | What | Unreal | Note |
-|---|---|---|---|
-| x4 | PVE trees and wind, from the Megaplants oak pack: place 1,000, 10,000 and all 47,870 trees as skinned instances, show the sway by frames, measure the cost on the 8 GB card, and find out what a script can control. Go given (D-021). On its own branch, `pve-wind`, with two experimental plugins on. A builder is running | yes | [[x4 pve trees and wind]] |
+Nothing is running.
 
 ## Next, not started
 
 | Lane | What | Unreal | Blocked by |
 |---|---|---|---|
-| 1c | Rung V3 of [[Validation]]: the ground masks against points labelled by eye and kept away from the builder | no | who labels the points, the owner's call |
-| x2b | Assets, second pass: install the two scans again with a save step (allowed by D-020), and bring a short list of tiling forest floor surfaces from the library | yes | the Unreal slot, after x4 |
+| x2b | Assets, second pass: read the whole library, install the two scans again with a save step (D-020), and bring a surface table for the seven paint layers ([[x2b assets second pass]]) | yes | the Unreal slot: the owner's editor is open |
+| x4 | A second pass of PVE trees and wind, for the frame cost and the wind proof ([[x4 pve trees and wind]]) | yes | the owner's pick |
 | 2 | The rest of milestone 2: the ground material from library surfaces chosen by mask (D-022), the georeference, the level's own checks and frames | yes | the owner's pick of surfaces, and x2b |
+| 1c | Rung V3 of [[Validation]]: the ground masks against points labelled by eye and kept away from the builder | no | who labels the points, the owner's call |
 
 ## Experiments queued
 

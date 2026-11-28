@@ -248,3 +248,16 @@ Newest last. A changed decision gets a new entry, and the old one is marked supe
 - **Left out on purpose:** downloading either sample. They are large, and an install is the owner's call. Building anything from the note before the owner has seen it.
 - **Fallback:** none needed.
 
+## D-025 The shader cache should hold between launches
+
+- **Status:** noted by the owner, 2026-11-27. Not urgent, to be noted. Nothing is changed yet.
+- **What was noted:** the project seems to compile its shaders again on every launch. They should be cached.
+- **What was found the same evening:** the engine keeps its local cache in the user profile on the system drive, and that drive is nearly full. The x4 builder saw 0.25 to 1.1 GB free during its run, and the orchestrator read about 7 GB free after it. Two of x4's editor logs hold 535 cache writes refused with "Insufficient Storage (507)", and the cache folder was down to 434 MB. With the cache pointed at a folder inside the worktree, x4's starts fell from a compile of 15 to 25 minutes to 33 to 101 s ([[x4 pve trees and wind]]). The owner's own launch that evening had no refused write in its log when it was read, so for that launch the cause is likely, not proven.
+- **The options, for the owner's pick:**
+  1. Free room on the system drive. It removes the cause, and the page file needs the room too: one x4 editor died because it could not grow.
+  2. Point the engine's local cache at the data drive for this user, with the engine's own environment setting. One cache for every Unreal project on the PC.
+  3. Keep the cache inside this repo, in `ue/DerivedDataCache`, which git already ignores, for the kit's runs and the owner's launches alike. It fits the rule that caches stay inside the repo folder. It needs a project setting whose exact form has not been looked up, so it starts as a small experiment.
+- **Recommended:** 1 now, and 3 as the lasting fix.
+- **Challenged:** nothing.
+- **Left out on purpose:** changing any setting on the PC or in the owner's project before the pick.
+- **Fallback:** the kit sets the cache folder for its own runs only, as x4 did.

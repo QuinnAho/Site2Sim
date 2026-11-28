@@ -185,3 +185,15 @@ Append-only. Read the tail, never the whole note.
 - **Not verified:** a play session, and the view helper on an editor a person opened.
 - **A note on times:** this entry's time is the dev PC's clock. The entry above carries a later time than the clock showed when this one was written.
 
+### 7:41 PM, Nov 27  Experiment x4 ran, a research pass on dense samples, and two notes from the owner
+
+- **What happened:** experiment x4, PVE trees and wind, ran for about 105 minutes on its own branch and stopped with four of its six answers. A read-only research pass looked at how Epic's sample projects build a dense world, on the owner's note (D-024). The owner also noted that shaders compile again on every launch (D-025). The scope of the second asset pass was written.
+- **Why it matters:** the route for trees is half proven. A script places all 47,870 oaks as skinned instances, exports a tree that survives a restart, and sets its height. What decides between swaying trees and static ones, the cost on the 8 GB card, is still not measured.
+- **Evidence:**
+  - x4, gated by the orchestrator on the branch's code: `PASS gate all (138.3s) - 384 tests, lint clean`. The builder's lines: `PASS x4 place - 10000 read back 10000 (0.5 MB), 47870 read back 47870 (2.3 MB)`, `PASS x4 export check` after a restart, and `FAIL x4 wind - 16 px blocks, wind on: mean diff 2.972, changed 25.22%; wind off: mean diff 2.262, changed 18.17%`.
+  - The orchestrator looked at the frames: full crowns, leaning with the wind on and upright with it off. On the frames left on disk, wind on against wind off differs by 6.28 to 7.43 per block, against 5.05 inside wind on and 3.15 inside wind off. A hint, not the proof asked for.
+  - The frame cost came back flat at every count, with 7 instances in the GPU scene: the kit's detached editor did not draw the level.
+  - The cache: 535 writes refused with "Insufficient Storage (507)" in two of x4's logs.
+- **Found on the way:** the trees need the Nanite foliage project setting. A saved export rewrote two foliage meshes inside the pack copy. The pre-push hook blocked every push from a worktree and now finds its term list from one. A private term in the x4 note, the video card's model, was taken out before the branch's first push.
+- **Research:** [[PCG in Dense Sample Projects]]. The old City Sample is not PCG. The newer City Sample PCG level is, with a forest step and Megaplants trees, and its graphs are unread because the sample is not on the dev PC.
+- **Not verified:** everything in Unreal was run by the builder only. The owner's editor was open when it reported, so the orchestrator reran nothing there. The second asset pass has not started for the same reason.

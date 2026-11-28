@@ -3,7 +3,7 @@ updated: 2026-11-27
 lane: x2b
 branch: none. it changes no tracked file
 worktree: none. it runs in the owner's project
-status: scope written. waits for the Unreal slot, after x4
+status: scope written. waits for the Unreal slot, which the owner's editor holds
 ---
 # Experiment x2b: assets, second pass
 
