@@ -316,3 +316,15 @@ Newest last. A changed decision gets a new entry, and the old one is marked supe
 - **Challenged:** nothing. The pushback was right.
 - **Left out on purpose:** anything not free, limited-time offers, packs and plugins.
 - **Fallback:** the library's own surfaces, framed in x2b.
+
+## D-031 Depth in the ground material, and ground scatter from Megascans
+
+- **Status:** said by the owner, 2026-11-27, while the surface pass x2c was running.
+- **What was said:** Unreal has features that give a material depth, and the project may want to use them. Grass, rubble and the like will be extremely important, and Megascans should have a lot of them.
+- **The reading:** two directions for the ground, not a change of plan. The ground material should use the height map each Megascans surface ships with, not only colour and normals. And the ground needs scattered 3D assets on top of it, picked from Megascans the same way the surfaces are.
+- **What it changes:**
+  1. The ground material lane gets a depth step. The routes to compare, cheapest first: blending layers by their height maps, a parallax effect in the shader, and real displaced geometry on a Nanite landscape. None is run yet, and what 5.9 offers for each has not been checked in the engine. The terrain detail experiment on the [[Board]] already names the material as one of its routes (D-023), so the two are joined there.
+  2. An asset pass for ground scatter is queued behind x2c: grass, ground plants, forest debris, rubble and small rocks from the free Megascans catalog, shortlisted per paint layer and framed.
+- **Challenged:** one rule holds for the depth step. A level stays physically accurate (D-022): displaced geometry may add detail finer than the 1 m data, but the measured surface and the collision that a check reads must not move.
+- **Left out on purpose:** building the ground material or the scatter graph now. Both wait for the owner's pick of surfaces.
+- **Fallback:** a flat-shaded material with normals only, and no scatter.
