@@ -18,7 +18,7 @@ Phase: stage 2, the level, on the first site: Hocking Hills, Ohio (D-016). Stage
 **See it, on the dev PC:** the terrain frames in `.runs/previews/`. The trees in `.wt/x4/.runs/x4/clip/clip.gif`, and `on_a.png` and `off_a.png` in `.wt/x4/.runs/x4/wind/`. The level opens as [[2a terrain level]] says under "After the merge".
 
 **The next steps:**
-1. When x2c reports: check `git status`, look at its frames, write its note, and put the picks in front of the owner.
+1. When x2d reports: check `git status`, look at its frames, write its note. Then the owner's yes on the surface picks, and a rock test on a real slope.
 2. The owner's pick on x4. A second pass has four needs, listed at the end of the x4 note.
 3. The ground material, with library surfaces chosen by mask (D-022), after the owner has picked surfaces.
 4. The shader cache: the system drive has room again (D-026). Check the next editor log for refused cache writes, and time a second launch. If shaders still compile every time, try option 3 of D-025.
@@ -37,7 +37,7 @@ Phase: stage 2, the level, on the first site: Hocking Hills, Ohio (D-016). Stage
 1. **Experiment x4: a second pass, go or later.** The owner has looked: the trees look good and too alike (D-029), so PVE trees stay the route. Still missing are the frame cost and a clean wind proof. Recommended: the second pass, because the frame cost on the 8 GB card is the number that decides between swaying trees and static ones. The plugins and the Nanite foliage setting are on in the owner's project (D-028).
 2. **More room on the system drive (D-026).** The obvious caches are cleared. The larger things are the owner's to pick: the list was given in the session and is kept in private notes.
 3. **The Unreal slot.** Free. While the owner's editor is open the slot is taken, and an editor window that opens by itself is a builder's.
-4. **Ground surfaces: pick one per paint layer.** The pass x2c brings two framed candidates per layer from the whole free Megascans catalog (D-030). Nothing has to be added to the library by hand: that ask was wrong and is withdrawn.
+4. **Ground surfaces: yes or change, per paint layer.** The pass x2c framed 20 free Megascans surfaces and has a pick for six of the seven layers ([[x2c megascans ground surfaces]]). The contact sheets are in `.runs/x2c/sheets/` on the dev PC. Rock has no pick yet: it needs a test on a slope.
 5. **Read Epic's samples in the engine: go or later.** The Electric Dreams sample is already on the dev PC (D-026), so its PCG graphs can be opened from a copy on the data drive, which needs about 54 GB there. The City Sample PCG project, the closest shipped example to what this project builds, is not on the PC: a large download and an install ([[PCG in Dense Sample Projects]], D-024).
 6. **The closer layer: six picks** in [[Closer Layer - Approaches]]. What it should give first, a scan's own texture, the capture tool (an install), where to prove it, when, and whether the owner can fly a site. Nothing is built before the pick (D-022).
 7. **The remote branch `terrain`: delete it, yes or leave.** Merged, and no longer needed.
@@ -56,13 +56,12 @@ Standing unless the owner objects: "the owner" as the public wording, and the ki
 
 | Lane | What | Unreal | Note |
 |---|---|---|---|
-| x2c | Ground surfaces from the whole free Megascans catalog (D-030): two candidates for each of the seven paint layers, installed and framed at their real scan size. A builder started at about 9:50 PM on 2026-11-27 with a 75 minute box, in the owner's project | yes | result in `.runs/x2c/`, note to be written |
+| x2d | Ground scatter assets from Megascans (D-031): grass, ground plants, forest debris, rubble and rocks, shortlisted per group, installed and framed. A builder started at about 10:25 PM on 2026-11-27 with a 75 minute box, in the owner's project | yes | result in `.runs/x2d/`, note to be written |
 
 ## Next, not started
 
 | Lane | What | Unreal | Blocked by |
 |---|---|---|---|
-| x2d | Ground scatter assets from the free Megascans catalog (D-031): grass, ground plants, forest debris, rubble and small rocks, shortlisted per paint layer, installed and framed | yes | the Unreal slot, after x2c |
 | x4 | A second pass of PVE trees and wind, for the frame cost and the wind proof ([[x4 pve trees and wind]]) | yes | the owner's pick |
 | 2 | The rest of milestone 2: the ground material from Megascans surfaces chosen by mask (D-022, D-030), the georeference, the level's own checks and frames | yes | the owner's pick of surfaces, after x2c |
 | 1c | Rung V3 of [[Validation]]: the ground masks against points labelled by eye and kept away from the builder | no | who labels the points, the owner's call |

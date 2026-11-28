@@ -230,3 +230,12 @@ Append-only. Read the tail, never the whole note.
 - **Seen:** the orchestrator looked at two of the three frames. The gravel is desert red and the rock reads as sand. None fits an Ohio forest as it is.
 - **Also today:** the owner looked at the x4 trees and found them good and too alike, so a tree variety experiment is queued (D-029).
 - **Not verified:** any surface on a real landscape, and the free candidates, which are not in the library yet.
+
+### 9:54 PM, Nov 27  Ground surfaces from the whole Megascans catalog
+
+- **What happened:** the owner pushed back on the library-only surface search (D-030), and was right. The pass x2c searched the whole free Megascans catalog, installed 20 surfaces and framed each at its real scan size. The owner also asked for depth in the ground material and for ground scatter (D-031), and the scatter pass x2d was started.
+- **Why it matters:** six of the seven paint layers now have a surface that fits an Ohio forest park, where the library-only pass had three poor ones and four gaps.
+- **Evidence:** the builder's result file and sheets in `.runs/x2c/`, with `git status` clean and no Unreal process left, both checked by the orchestrator. Over a hundred free candidates per layer. All 20 installs came straight from marketplace search results, with nothing added to the owner's library.
+- **Seen:** the orchestrator looked at three of the seven sheets. The oak leaf litter and the grey gravel fit. None of four rock surfaces reads as rock on a flat plane.
+- **What went wrong first:** the orchestrator's own brief for x2b limited the search to the library and told the owner to add surfaces by hand. The Fab tool's description says free listings install directly.
+- **Not verified:** any surface on the real landscape, and the rock layer at all.
