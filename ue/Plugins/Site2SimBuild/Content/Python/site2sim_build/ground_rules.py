@@ -39,8 +39,8 @@ def texture_paths(scan_id, asset_paths, root, tier, tier_dir, size, suffixes):
 
 
 def missing_message(layer, surface, tier, size):
-    return (f"paint layer {layer} wants surface {surface['scan_id']} ({surface['title']}) at {tier} {size}, "
-            f"which is not installed. install it from {surface['listing']}")
+    # short, link first: the kit's one-line verdict cuts a long reason
+    return f"{layer}: install {surface['listing']} ({surface['scan_id']}, {tier} {size})"
 
 
 def plan_layers(paint_layers, find):

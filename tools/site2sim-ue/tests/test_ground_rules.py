@@ -86,7 +86,7 @@ def test_every_missing_surface_is_named_with_its_link():
     msg = R.missing_message("gravel", paint[1]["surface"], "High", "4K")
     print(missing, msg)
     assert missing == ["gravel", "asphalt"]
-    assert msg.endswith("install it from https://www.fab.com/listings/nothere1")
+    assert msg == "gravel: install https://www.fab.com/listings/nothere1 (nothere1, High 4K)"
 
 
 def test_world_axes_planes_cover_each_axis_once():
