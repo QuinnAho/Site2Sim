@@ -3,7 +3,7 @@ updated: 2026-11-27
 lane: x2b
 branch: none. it changes no tracked file
 worktree: none. it runs in the owner's project
-status: scope written. ready to start, the Unreal slot is free
+status: done on 2026-11-27. both scans survive a restart, and three of the seven paint layers have a library surface
 ---
 # Experiment x2b: assets, second pass
 
@@ -43,3 +43,45 @@ New saved assets under `ue/Content/Fab`, which git ignores (D-020). Nothing else
 ## Stop clause
 
 Stop and report if the toolset asks for a sign-in again, if an install needs a click, if one download passes 2 GB, if an Unreal process appears that the builder did not start, or after 60 minutes.
+
+## Result
+
+Run on 2026-11-27 in the owner's project, through the kit's `editor` and `mcp` verbs, in about 14 minutes. The builder's own result and every raw reply are in `.runs/x2b/` on the dev PC. No tracked file changed.
+
+**Verdict against "Decided by":**
+
+- **A saved scan loads with its parts after a restart: yes for both.** The cliff and the leaf patch each load with their mesh, their material instance and their three textures after the editor was stopped and started again.
+- **The surface table is filled.** Three of the seven paint layers have a surface in the owner's library. Four are gaps, each with free public candidates.
+
+**The whole library:** 1,698 listings, read to the end of the cursor. 1,544 are 3D models, 53 are materials, and the rest are tools, examples and effects. The first pass read one page and called the library small. The 53 materials are mostly volcanic ground and rock, forest rock with and without moss, two barks, one gravel, one rocky dirt, one sand and one granite, and six material packs.
+
+**Saving, found by trying:**
+
+- An import does not touch the disk. Watching the content folder shows nothing, so the asset registry is the thing to watch.
+- One save call left the two material instances unsaved. A second identical call cleared them. A save step has to save twice, or check what is still unsaved.
+- On disk after the save: 5 files and about 18 MB for the cliff, 5 files and about 20 MB for the leaf patch.
+- A material listing installs the same way as a scan and lands under `/Game/Fab/Megascans/Surfaces/` as a material instance with four 2k textures.
+
+**The surface table:**
+
+| Paint layer | In the owner's library | Free public candidates for a gap |
+|---|---|---|
+| `forest_floor` | gap. Only 3D patches, nothing that tiles | Forest Floor `95f47239-9d21-4b71-ab9f-c1b29b7c4399`, Moist Fallen Leaves `1eb8ff02-d0f9-4ac7-ac7b-bf6ded352635`, Mossy Forest Floor |
+| `grass` | gap | Grass `2f4c8d27-9de0-43c4-ae85-1038b4eda16a`, Grass Cut `25b144b3-c2a4-4720-bfc0-1f062dc71eb1`, Uncut Grass |
+| `bare_soil` | Cave African Ground Rocky Dirt Medium (framed), Forest Mediterranean Ground Sand Rough | |
+| `rock` | Forest Nordic Rock Stone Rough 01 (framed), Rough 02, Grassland English Rock Granite Rough, and mossy rocks | |
+| `gravel` | Desert American Ground Gravel Rough (framed) | |
+| `asphalt` | gap | Asphalt Road `fc52e5d3-8c95-4e0e-af45-0763cbd3ffd9`, Asphalt `eb97ec51-1041-46a4-831d-78178efd2651`, Asphalt Fresh |
+| `water_bed` | gap. The library's water pack is surface water, not a bed | Riverbed Growth `1c64729b-1fbe-45a4-b54a-40293b2ea1aa`, Wet Sand `f04cc2c7-7f74-4bf6-a1d5-18985120df92`, Moist Lakebed Growth |
+
+The public candidates are all Megascans surfaces marked free. The search tool gives no price, only that flag. Whether they install before they are in the owner's library was not tried.
+
+**Frames,** each surface tiled every 2 m on a flat 20 m plane, in `.runs/x2b/frames/`. The orchestrator looked at the rock and gravel frames and agrees with the builder's lines:
+
+- `surface_bare_soil.png`: even rust-brown grit. Reads as dry clay. Faint repeat bands near the horizon.
+- `surface_rock.png`: smooth pale tan, almost no relief. It reads as sand, not as rock.
+- `surface_gravel.png`: orange-red crust with flat stones. The most convincing of the three, and the colour of a desert.
+
+**What it means:** the workflow is whole now: search, install, save twice, restart, and the asset is there. But none of the three framed surfaces looks like an Ohio hardwood forest as it is. All are warm red or tan. The parent material has a tint, which may be enough for soil and gravel. The rock needs a different pick, and four layers need surfaces the library does not hold yet.
+
+**Not verified:** the look of any library surface beyond the three frames, since thumbnails are small blurred spheres. Whether the library's master material works as a landscape layer: a plane is not a landscape. The real repeat size of each scan: the 2 m is the builder's choice. Why the first save leaves material instances unsaved. Why the cliff reads 2,555 triangles after the restart against 3,980 in the first pass.

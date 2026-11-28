@@ -18,7 +18,7 @@ Phase: stage 2, the level, on the first site: Hocking Hills, Ohio (D-016). Stage
 **See it, on the dev PC:** the terrain frames in `.runs/previews/`. The trees in `.wt/x4/.runs/x4/clip/clip.gif`, and `on_a.png` and `off_a.png` in `.wt/x4/.runs/x4/wind/`. The level opens as [[2a terrain level]] says under "After the merge".
 
 **The next steps:**
-1. The second asset pass (x2b). The slot is free and its scope is written: [[x2b assets second pass]]. Brief a fresh builder from that note.
+1. After the owner has added surfaces to the library: install and frame them next to the three already framed, on a patch of the real landscape this time, so the owner can pick one per paint layer.
 2. The owner's pick on x4. A second pass has four needs, listed at the end of the x4 note.
 3. The ground material, with library surfaces chosen by mask (D-022), after the owner has picked surfaces.
 4. The shader cache: the system drive has room again (D-026). Check the next editor log for refused cache writes, and time a second launch. If shaders still compile every time, try option 3 of D-025.
@@ -37,7 +37,7 @@ Phase: stage 2, the level, on the first site: Hocking Hills, Ohio (D-016). Stage
 1. **Experiment x4: a second pass, go or later.** The owner has looked: the trees look good and too alike (D-029), so PVE trees stay the route. Still missing are the frame cost and a clean wind proof. Recommended: the second pass, because the frame cost on the 8 GB card is the number that decides between swaying trees and static ones. The plugins and the Nanite foliage setting are on in the owner's project (D-028).
 2. **More room on the system drive (D-026).** The obvious caches are cleared. The larger things are the owner's to pick: the list was given in the session and is kept in private notes.
 3. **The Unreal slot.** Free. While the owner's editor is open the slot is taken, and an editor window that opens by itself is a builder's.
-4. **Ground surfaces from the library.** By title, the 24 materials read so far hold no forest floor, grass, gravel or asphalt ([[x2b assets second pass]]). The second asset pass reads the whole library and brings a short list, with free public surfaces for the gaps. Adding them to the library is the owner's step.
+4. **Ground surfaces: add four free surfaces to the Fab library, and pick.** The second asset pass read the whole library: three of the seven paint layers have a surface there, and forest floor, grass, asphalt and water bed do not. Free public candidates with their ids are in [[x2b assets second pass]]. Adding them to the library is the owner's step. The three framed library surfaces all read red or tan, so the picks for soil, rock and gravel are open too.
 5. **Read Epic's samples in the engine: go or later.** The Electric Dreams sample is already on the dev PC (D-026), so its PCG graphs can be opened from a copy on the data drive, which needs about 54 GB there. The City Sample PCG project, the closest shipped example to what this project builds, is not on the PC: a large download and an install ([[PCG in Dense Sample Projects]], D-024).
 6. **The closer layer: six picks** in [[Closer Layer - Approaches]]. What it should give first, a scan's own texture, the capture tool (an install), where to prove it, when, and whether the owner can fly a site. Nothing is built before the pick (D-022).
 7. **The remote branch `terrain`: delete it, yes or leave.** Merged, and no longer needed.
@@ -54,16 +54,14 @@ Standing unless the owner objects: "the owner" as the public wording, and the ki
 
 ## In progress
 
-| Lane | What | Unreal | Note |
-|---|---|---|---|
-| x2b | Assets, second pass: the whole library, the two scans saved, and a surface table for the seven paint layers. A builder started at about 9:15 PM on 2026-11-27 with a 60 minute box, in the owner's project | yes | [[x2b assets second pass]] |
+Nothing is running.
 
 ## Next, not started
 
 | Lane | What | Unreal | Blocked by |
 |---|---|---|---|
 | x4 | A second pass of PVE trees and wind, for the frame cost and the wind proof ([[x4 pve trees and wind]]) | yes | the owner's pick |
-| 2 | The rest of milestone 2: the ground material from library surfaces chosen by mask (D-022), the georeference, the level's own checks and frames | yes | the owner's pick of surfaces, and x2b |
+| 2 | The rest of milestone 2: the ground material from library surfaces chosen by mask (D-022), the georeference, the level's own checks and frames | yes | the owner's pick of surfaces, and four of them are not in the library yet |
 | 1c | Rung V3 of [[Validation]]: the ground masks against points labelled by eye and kept away from the builder | no | who labels the points, the owner's call |
 
 ## Experiments queued

@@ -221,3 +221,12 @@ Append-only. Read the tail, never the whole note.
 - **What went wrong first:** three Unreal runs failed before those. The data drive had run out of real room while Windows still showed free space, so writes failed: one run lost its result file, one build saved a truncated level, and the next two starts crashed in the asset scanner. The owner freed room, the generated level and the scanner's cache were deleted, and the rebuild passed with no write error in its log.
 - **A side effect:** the editor's per-project settings file in `ue/Saved` was emptied by a failed write. The editor makes it again with defaults.
 - **Not verified:** frames of the level with the plugins on, and the tree scripts in the owner's project. Only the terrain build and its read-back were rerun.
+
+### 9:24 PM, Nov 27  The second asset pass: saved scans stay, and four ground layers have no surface yet
+
+- **What happened:** experiment x2b ran in the owner's project in about 14 minutes. It read the owner's whole Fab library, installed the two scans again and saved them, restarted the editor, and framed three library surfaces.
+- **Why it matters:** the asset workflow is whole: search, install, save, restart, and the asset is there. And the ground material now has a real list to start from, with its gaps named.
+- **Evidence:** from the builder's result file, with `git status` clean and no Unreal process left, both checked by the orchestrator. Both scans load after a restart with mesh, material and three textures. The library holds 1,698 listings and 53 materials. Three paint layers have a library surface, and forest floor, grass, asphalt and water bed are gaps with free public candidates listed.
+- **Seen:** the orchestrator looked at two of the three frames. The gravel is desert red and the rock reads as sand. None fits an Ohio forest as it is.
+- **Also today:** the owner looked at the x4 trees and found them good and too alike, so a tree variety experiment is queued (D-029).
+- **Not verified:** any surface on a real landscape, and the free candidates, which are not in the library yet.

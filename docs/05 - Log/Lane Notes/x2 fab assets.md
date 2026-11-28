@@ -68,7 +68,7 @@ Run on 2026-11-27 in the owner's project, through the kit's `editor` and `mcp` v
 - **The tree is the find.** The oak is a ready PVE asset with wind settings and four skeletal trees. That is the owner's first choice for trees (D-016), already grown. Experiment x4 can start from this pack instead of growing a tree by script.
 - **Scans need a save step.** The two scans were imported into the editor's memory and were gone when it closed. This run was told to save nothing in the owner's project, so whether a save keeps them is not tried. It is the owner's call.
 - **The ground pick was wrong for the job.** A landscape needs tiling surfaces, and this was a 3D patch of leaves. The library listed 24 materials: the right pick is among those, or has to be added to the library by the owner.
-- **The library is small:** 24 materials and a few dozen models.
+- **The library is small:** 24 materials and a few dozen models. Corrected by the second pass on 2026-11-27: that was one page. The library holds 1,698 listings, 53 of them materials ([[x2b assets second pass]]).
 
 **Side effects, both handled:**
 
