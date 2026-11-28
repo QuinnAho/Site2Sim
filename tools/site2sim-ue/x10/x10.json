@@ -1,5 +1,8 @@
 {
   "depth": 3,
+  "descriptor_keys": ["StaticMesh", "OverrideMaterials", "ComponentClass", "Mobility", "InstanceStartCullDistance",
+                      "InstanceEndCullDistance", "InstanceLODDistanceScale", "CollisionEnabled",
+                      "CollisionProfileName", "bCastShadow", "bCastDynamicShadow"],
   "graph_props": ["generation_radii", "use_actor_componentless_generation", "hi_gen_cook_scope",
                   "graph_usage_context", "ignore_landscape_tracking", "is_standalone_graph", "category"],
   "max_str": 300,

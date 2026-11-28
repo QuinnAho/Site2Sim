@@ -7,6 +7,7 @@ numbers (depth, string length) are in x10.json.
 """
 import json
 import os
+import re
 from pathlib import Path
 
 import unreal
@@ -120,10 +121,14 @@ def spawner_entries(settings):
         return None
     out = {"selector": sel.get_class().get_name(), "entries": []}
     for e in list(getattr(sel, "mesh_entries", []) or []):
-        d = getattr(e, "descriptor", None)
-        out["entries"].append({"weight": getattr(e, "weight", None),
-                               "category": str(getattr(e, "category_entry", "")),
-                               "descriptor": to_plain(d, 2) if d is not None else None})
+        # the descriptor is not a Python property, so read it from the struct's text form
+        text = e.export_text()
+        item = {"weight": getattr(e, "weight", None)}
+        for key in TUNING["descriptor_keys"]:
+            m = re.search(rf"\b{key}=(\([^)]*\)|\"[^\"]*\"|[^,)]*)", text)
+            if m:
+                item[key] = m.group(1).strip(chr(34))
+        out["entries"].append(item)
     return out
 
 
