@@ -173,3 +173,29 @@ These numbers are not the forest's cost. GPU time and memory stay flat across th
 - Whether a saved export survives a restart once the pack copy is restored.
 - Steps 3 to 6 ran with under 1.1 GB free on the C: drive, which caused one editor crash.
 - Pushing: the pre-push hook looks for its term list in the worktree's own git folder, finds none, and blocks every push. The commits are local only.
+
+## Checked by the orchestrator
+
+On 2026-11-27, after the builder's report. Nothing in Unreal was rerun: the owner's editor was open by then.
+
+- **The gate** on the branch, with the downloaded data present: `PASS gate all (138.3s) - 384 tests, lint clean`. One line of this note changed after that run.
+- **The project file** differs from main by the two plugin entries only.
+- **Frames looked at:** `on_a.png` and `off_a.png`. Both show a stand of oaks with full crowns, trunks and shadows, and no missing parts. With the wind on the crowns lean to the east. With it off they stand upright.
+- **One more comparison,** on the four frames left on disk by the last run, in 16 px blocks:
+
+| Pair | Mean block difference | Blocks changed by more than 4 |
+|---|---|---|
+| wind on, frame a against b | 5.05 | 40.4% |
+| wind off, frame a against b | 3.15 | 24.2% |
+| wind on against wind off, frames a | 7.43 | 49.4% |
+| wind on against wind off, frames b | 6.28 | 42.4% |
+
+  The wind setting changes the trees' pose by more than the motion inside either state, and the trees move less with the wind off. But they are not still at zero. This is a hint that the call works. It is not the proof this experiment asked for.
+
+**What a second pass needs,** if the owner wants the two missing answers:
+
+1. A window that draws. The frame cost has to be read in a game window or a play session, not in the kit's detached editor.
+2. Frames at a fixed time step, so two frames are exactly 0.25 s apart, and a longer settle at zero wind.
+3. Room on the system drive, or the engine's cache kept inside the repo for every run. The run had under 1.1 GB free there and lost one editor to it.
+4. A fresh copy of the oak pack in the worktree.
+
