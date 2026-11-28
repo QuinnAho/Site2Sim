@@ -14,12 +14,13 @@ Read this, then the tables below.
 **In flight:**
 - Lane 2c, the light: both rounds are back on branch `light` at `b4869ed`. The orchestrator re-ran the gate there: `PASS gate all (80.1s) - 433 tests, 8 skipped, lint clean`. It waits for the owner's eyes on the frames, then merges.
 - Lane 2d, the scatter: the half with no Unreal in it is built on branch `scatter` at `80fe43c`, in `.wt/2d`, cut from `light`. The orchestrator re-ran the gate there: `PASS gate all (73.3s) - 462 tests, 8 skipped, lint clean`, and `unreal.scatter` passes on the real package. At merge, the lane note is added on both sides: take the branch's copy.
-- An Unreal editor has `.wt/2c`'s project open since 13:28. No agent started it. 2d's Unreal half waits until it is closed.
+- Lane 2d's Unreal half is with a builder in `.wt/2d` since about 18:40, and holds the Unreal slot. The owner closed the editor first. Do not open Unreal while it runs.
+- The owner judges a level by flying around it in the editor, not by frames. A lane hands over the project and level to open and how to find the work. Frames stay as the builder's own evidence.
 - Left over: branch `pve-wind` with worktree `.wt/x4`, and four remote branches that are fully on main.
 
 **The next steps:**
-1. **The owner looks at 2c's frames** in `.wt/2c/.runs/2c/frames/`. Most worth it: `terrain_gorge__light`, `eye_grass__light` next to `../frames_before_fill/eye_grass__light`, `gorge_floor__light`, `eye_asphalt__light`, `terrain_car_parks__light`.
-2. **2d's Unreal half:** the fixture's four proofs first, then the step, the checks and the frames ([[2d scatter]], steps 1 and 4 to 10). It needs the Unreal slot.
+1. **The owner's word on 2c's light: merge or fix.** The lit level is in `.wt/2c/ue/Site2Sim.uproject`, and 2d's level carries the same light.
+2. **2d's Unreal half, running:** the fixture's four proofs first, then the step, the checks and a few frames ([[2d scatter]], steps 1 and 4 to 10). It hands over a level to fly.
 3. **Waiting on the owner:** whether a tree build step comes before the scatter, and a go or later on three follow-ups for the ground's look (D-034): a material blending pass, displaced geometry tuned, and geometry detail added by hand, which starts with an approaches note.
 
 **Traps:**
@@ -53,8 +54,8 @@ Standing unless the owner objects: "the owner" as the public wording, and the ki
 
 | Lane | What | Unreal | State |
 |---|---|---|---|
-| 2c | The lighting step and a frame capture that can show it ([[2c lighting]], D-035) | done with the slot | built on branch `light` at `b4869ed`. Frames now go through the editor's main view, so the shade gets the sky's fill: `eye_grass` went from 20.8% pure black to 0.14%. Four fixture proofs pass with their true FAILs, the check passes with lane 2b's heights and weights, EV100 12.5. `gorge_floor`, a 9 m slot, is still too dark to judge rock. Frames are slower: 223 s for 16 against 170 s. Waits for the owner's eyes |
-| 2d | The scatter step, approach B, on a 256 m patch ([[2d scatter]], D-035) | yes, next | the pipeline half is built on branch `scatter` at `80fe43c`: a table of 13 classes, `build.json` 0.5.0 and `site.json` 0.6.0, the check `unreal.scatter` with its fault, the patch picker, and a judge with four rules. The patch sits 4 m from the car parks pose, holds 6 of 7 layers and 381 trees, and budgets about 18,250 stored instances. The water bed is 0.0% of it, so reeds get almost nothing. The Unreal half follows when the slot is free |
+| 2c | The lighting step and a frame capture that can show it ([[2c lighting]], D-035) | done | built on branch `light` at `b4869ed`. Frames now go through the editor's main view, so the shade gets the sky's fill: `eye_grass` went from 20.8% pure black to 0.14%. Four fixture proofs pass with their true FAILs, the check passes with lane 2b's heights and weights, EV100 12.5. `gorge_floor`, a 9 m slot, is still too dark to judge rock. Frames are slower: 223 s for 16 against 170 s. Waits for the owner's eyes |
+| 2d | The scatter step, approach B, on a 256 m patch ([[2d scatter]], D-035) | yes, holds the slot | the pipeline half is built on branch `scatter` at `80fe43c`: a table of 13 classes, `build.json` 0.5.0 and `site.json` 0.6.0, the check `unreal.scatter` with its fault, the patch picker, and a judge with four rules. The patch sits 4 m from the car parks pose, holds 6 of 7 layers and 381 trees, and budgets about 18,250 stored instances. The water bed is 0.0% of it, so reeds get almost nothing. The Unreal half is with a builder and holds the slot |
 
 ## Next, not started
 
