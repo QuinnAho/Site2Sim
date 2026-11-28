@@ -1009,7 +1009,13 @@
     },
     {
       "layer": "rock",
-      "surface": null
+      "scan_id": "wgoradh",
+      "title": "Rock Cliff",
+      "source": "Fab, Quixel Megascans",
+      "listing": "https://www.fab.com/listings/6ae4a321-fb8c-4f67-b223-f540c5974b36",
+      "license": "Fab Professional license, free listing",
+      "date": "2026-11-27",
+      "published": "2026-11-06"
     },
     {
       "layer": "gravel",
@@ -1470,7 +1476,7 @@
       },
       {
         "file": "unreal/build.json",
-        "sha256": "d464f2b065c28c282cff210f4ea1a27dfcfa9d517b5d98eb5188264ba4cae6d4"
+        "sha256": "02c8ba4eb51c8b86b7a7bc92555051e2b938b63ed292948afa7092df51a1b88a"
       },
       {
         "file": "ATTRIBUTION.md",

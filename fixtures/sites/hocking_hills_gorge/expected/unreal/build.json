@@ -123,7 +123,17 @@
       "col0": "west",
       "weights_sum": 255,
       "colour": "#8c8c8c",
-      "surface": null
+      "surface": {
+        "scan_id": "wgoradh",
+        "title": "Rock Cliff",
+        "scan_size_m": 2.0,
+        "projection": "world_axes",
+        "listing": "https://www.fab.com/listings/6ae4a321-fb8c-4f67-b223-f540c5974b36",
+        "published": "2026-11-06",
+        "source": "Fab, Quixel Megascans",
+        "license": "Fab Professional license, free listing",
+        "date": "2026-11-27"
+      }
     },
     {
       "id": 5,
