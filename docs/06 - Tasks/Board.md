@@ -34,7 +34,7 @@ Phase: stage 2, the level, on the first site: Hocking Hills, Ohio (D-016). Stage
 
 ## Waiting on the owner
 
-1. **Experiment x4: look, then pick.** A short second pass for the two missing answers, or take trees placed by script as enough for now, or drop PVE trees. Recommended: the second pass, because the frame cost on the 8 GB card is the number that decides between swaying trees and static ones. The plugins and the Nanite foliage setting are on in the owner's project (D-028).
+1. **Experiment x4: a second pass, go or later.** The owner has looked: the trees look good and too alike (D-029), so PVE trees stay the route. Still missing are the frame cost and a clean wind proof. Recommended: the second pass, because the frame cost on the 8 GB card is the number that decides between swaying trees and static ones. The plugins and the Nanite foliage setting are on in the owner's project (D-028).
 2. **More room on the system drive (D-026).** The obvious caches are cleared. The larger things are the owner's to pick: the list was given in the session and is kept in private notes.
 3. **The Unreal slot.** Free. While the owner's editor is open the slot is taken, and an editor window that opens by itself is a builder's.
 4. **Ground surfaces from the library.** By title, the 24 materials read so far hold no forest floor, grass, gravel or asphalt ([[x2b assets second pass]]). The second asset pass reads the whole library and brings a short list, with free public surfaces for the gaps. Adding them to the library is the owner's step.
@@ -72,6 +72,7 @@ Each needs a go. "Decided by" is fixed before the run.
 | # | Idea | Slot | Unreal | Decided by |
 |---|---|---|---|---|
 | | Terrain detail: the level reads as low in resolution up close (D-023). Compare ways to add detail finer than the 1 m data: detail from the ground material (normals, displacement), lidar points gridded finer where they are dense enough, and an erosion-style pass | terrain builder, ground material | yes | frames from the same close poses, and the measured surface must not move: heights at the checkpoints stay within the read-back limit, or the result says where they do not |
+| | Tree variety from PVE: the four pack oaks look too alike in a stand (D-029). Find what a script can change to grow different trees from one PVE asset (the grower's seed did nothing in x4), then grow 8 to 12 variants and place them mixed | trees | yes | frames of the same stand with 4 trees and with the grown set, side by side, and the count of distinct silhouettes in a row of 12 |
 | x5 | Mesh Terrain on a 256 m patch with a stamped texture and a carved sphere ([[Mesh Terrain Deep Dive]]) | terrain builder | yes | it builds, saves, reloads and traces at the right heights |
 | x6 | Wetness at 1 m against 3 m, checked against mapped streams ([[Terrain Tools]]) | terrain derivatives | no | over 70% of stream length inside the wettest 10% of cells, no false ponds at roads, under 2 minutes |
 | x7 | Lidar points to ground and canopy with no PDAL | elevation, canopy | no | median difference to the 1 m terrain under 0.2 m, under 5 minutes |

@@ -296,3 +296,13 @@ Newest last. A changed decision gets a new entry, and the old one is marked supe
 - **Challenged:** the orchestrator held the switch back until the terrain build and its check passed with it on.
 - **Left out on purpose:** placing trees in the site's level. That is a build step still to be designed, after the owner's pick on x4.
 - **Fallback:** take out the two entries and the one setting line.
+
+## D-029 The trees look good, and too alike
+
+- **Status:** said by the owner, 2026-11-27, after opening the x4 test levels with Nanite foliage on.
+- **What was said:** the trees and their assets look good. The trees look a bit too similar, so the project may need to play with growing vegetation in PVE. The next tasks carry on.
+- **The reading:** PVE trees stay the route for trees. Variety is a new experiment, queued, not started. The second asset pass is next, as planned.
+- **What it changes:** an experiment on tree variety goes on the [[Board]]. What x4 already found bears on it: the pack has four whole trees, a script can change a tree's height through the graph's Scale nodes, and setting the grower node's seed from a script gave an identical tree ([[x4 pve trees and wind]]). So variety has to come from somewhere a script can reach, and finding where is the experiment's first job.
+- **Challenged:** nothing.
+- **Left out on purpose:** starting it now, and other species.
+- **Fallback:** the four pack trees with yaw, scale and height bands, as placed in x4.
