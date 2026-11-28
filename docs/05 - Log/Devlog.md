@@ -1,5 +1,5 @@
 ---
-updated: 2026-11-27
+updated: 2026-11-28
 ---
 # Devlog
 
@@ -282,3 +282,11 @@ Append-only. Read the tail, never the whole note.
 - **Speed:** the new capture adds about 1.4 s per pose: a 16-pose frames run took 170 s against 147.5 s.
 - **Not verified:** the light in a real view or a play session, clouds in a capture, and anything in the owner's project. Nothing is merged.
 
+
+### 5:50 PM, Nov 28  Lane 2c, fix round: the shade gets the sky's fill
+
+- **What happened:** the fix round found that a scene capture sees about 1/133 of the sky light a main view sees, and the cause is not found. So the kit gained a new capture route, `main_view`, that pilots a camera in the editor's level viewport and takes the engine's high-res screenshot. It is now the default for frames. The old routes stay by name. A sky fixture proves the fill, and the exposure moved to EV100 12.5.
+- **Evidence:** run by the orchestrator on the branch's head `b4869ed`: `PASS gate all (80.1s) - 433 tests, 8 skipped, lint clean`, exit 0. By the builder: four fixture proofs, each with a true FAIL (fill 1/8.6 against 1/106 on the old route), `PASS s2sue check (60.6s)` with lane 2b's heights and weights, and 16 frames. The orchestrator looked at `eye_grass` and `terrain_gorge`: the grass in shade is dark green and the gorge walls sit in blue fill.
+- **Not yet:** `gorge_floor`, a 9 m slot with 21 to 25 m walls, is still too dark to judge rock. Frames take 223 s for 16 against 170 s.
+- **Not verified:** the route with the editor window hidden, hardware ray tracing through it, a play session, and the settle count for this route. Nothing is merged. It waits for the owner's eyes.
+- **Next:** lane 2d's pipeline half went to a builder in `.wt/2d`. Its Unreal half waits for the slot, which an editor opened at 13:28 holds.

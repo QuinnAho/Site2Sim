@@ -1,5 +1,5 @@
 ---
-updated: 2026-11-27
+updated: 2026-11-28
 ---
 # Board
 
@@ -7,21 +7,19 @@ Open work only. A finished item moves to the [[Devlog]] in the same turn. Rules:
 
 Phase: stage 2, the level, on the first site: Hocking Hills, Ohio (D-016). Stage 1, data in hand, is built. Generation only for now. The flight side is parked.
 
-## Handoff, 2026-11-28 early morning
+## Now, 2026-11-28 evening
 
-Written at the end of a long session, so the next one starts fresh. Read this, then the tables below.
+Read this, then the tables below.
 
-**Done and on main, all pushed:**
-- Experiment x10, merged at `35a0eab`: the Electric Dreams PCG graphs read in 5.9, traced through the dump ([[x10 electric dreams graphs]], [[Electric Dreams PCG Graphs]]). The kit takes `--project`.
-- Lane 2b, merged at `b5f5941`, with rock b at `fb47458`: the ground material from seven Megascans surfaces at their real size, blended by height map, built and read back in the owner's project ([[2b ground material]], D-034).
-- An approaches note for the scatter step ([[Scatter Step - Approaches]]).
-- Last proof on main's code: `PASS gate all (77.7s) - 408 tests, lint clean`. In the owner's project: `PASS s2sue build (90.3s)` and `PASS s2sue check (47.4s)`, 7 of 7 surfaces, heights and weights unchanged. Frames in `.runs/2b-owner/frames/`, the lane's own in `.runs/2b/frames/`.
+**In flight:**
+- Lane 2c, the light: both rounds are back on branch `light` at `b4869ed`. The orchestrator re-ran the gate there: `PASS gate all (80.1s) - 433 tests, 8 skipped, lint clean`. It waits for the owner's eyes on the frames, then merges.
+- Lane 2d, the scatter: the half with no Unreal in it (the scatter table, `build.json` 0.5.0, the check `unreal.scatter`, the patch picker and the judge) is with a builder in `.wt/2d` on branch `scatter`, cut from `light`.
+- An Unreal editor has `.wt/2c`'s project open since 13:28. No agent started it. 2d's Unreal half waits until it is closed.
+- Left over: branch `pve-wind` with worktree `.wt/x4`, and four remote branches that are fully on main.
 
-**In flight:** nothing. No builder is running and the Unreal slot is free. Left over: branch `pve-wind` with worktree `.wt/x4`, and four remote branches that are fully on main.
-
-**The next three steps:**
-1. **A lighting step. Go given (D-035).** Use the engine's flagship features: Lumen for bounce light and reflections, the sky, shadows and fog, and an exposure that the kit's frame capture respects. No MegaLights. Measure video memory on the 8 GB card, since ray tracing is on. Write the lane note first. Today shadows are black and rock on the gorge walls cannot be judged.
-2. **The scatter step, approach B. Go given (D-035):** our own small graph in the Electric Dreams shape, built by script, fed by the paint layers and the tree table, on a 256 m patch first ([[Scatter Step - Approaches]]). Grass through grass types and the eight parameters are taken as recommended. Write the lane note first. It shares the Unreal slot with step 1, so one after the other.
+**The next steps:**
+1. **The owner looks at 2c's frames** in `.wt/2c/.runs/2c/frames/`. Most worth it: `terrain_gorge__light`, `eye_grass__light` next to `../frames_before_fill/eye_grass__light`, `gorge_floor__light`, `eye_asphalt__light`, `terrain_car_parks__light`.
+2. **2d's Unreal half:** the fixture's four proofs first, then the step, the checks and the frames ([[2d scatter]], steps 1 and 4 to 10). It needs the Unreal slot.
 3. **Waiting on the owner:** whether a tree build step comes before the scatter, and a go or later on three follow-ups for the ground's look (D-034): a material blending pass, displaced geometry tuned, and geometry detail added by hand, which starts with an approaches note.
 
 **Traps:**
@@ -55,8 +53,8 @@ Standing unless the owner objects: "the owner" as the public wording, and the ki
 
 | Lane | What | Unreal | State |
 |---|---|---|---|
-| 2c | The lighting step and a frame capture that can show it ([[2c lighting]], D-035) | yes, holds the slot | the first round is back on branch `light` at `e21a6f8`: the capture holds an exposure and shows Lumen, the light step and its check pass, and the gate passes on that head. Not yet: shade is near black in the frames, because the kit's editor never refreshes the sky light's capture. A fix round for the sky's fill is running in `.wt/2c`. Nothing merges before the owner has seen frames |
-| 2d | The scatter step, approach B, on a 256 m patch ([[2d scatter]], D-035) | yes | the lane note is written. Next in the slot, after 2c's fix round and its verifier. Its branch is cut from `light` |
+| 2c | The lighting step and a frame capture that can show it ([[2c lighting]], D-035) | done with the slot | built on branch `light` at `b4869ed`. Frames now go through the editor's main view, so the shade gets the sky's fill: `eye_grass` went from 20.8% pure black to 0.14%. Four fixture proofs pass with their true FAILs, the check passes with lane 2b's heights and weights, EV100 12.5. `gorge_floor`, a 9 m slot, is still too dark to judge rock. Frames are slower: 223 s for 16 against 170 s. Waits for the owner's eyes |
+| 2d | The scatter step, approach B, on a 256 m patch ([[2d scatter]], D-035) | yes, next | the pipeline half is with a builder in `.wt/2d`, branch `scatter`, no Unreal. The Unreal half follows when the slot is free |
 
 ## Next, not started
 
