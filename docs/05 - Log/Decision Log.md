@@ -379,3 +379,16 @@ Newest last. A changed decision gets a new entry, and the old one is marked supe
 - **Challenged:** nothing. One cost to watch: the project has ray tracing on, and Lumen with ray tracing takes video memory on the 8 GB card. The lighting step measures it.
 - **Left out on purpose:** starting either lane in the session that logged this. A handoff was already written, so the next session starts them fresh, each with its lane note first.
 - **Fallback:** the plain sun and sky from lane 2b, and a graph of our own without the sample's shape ([[UE 5.9 PCG Scatter]]).
+
+## D-036 The speed of the Unreal runs counts
+
+- **Status:** said by the owner, 2026-11-28, while lane 2c's builder was running. Not urgent: something to keep in mind.
+- **What was said:** for the editor runs, speed is also important and should be considered. It is not the biggest deal now.
+- **The reading:** how long a round of Unreal runs takes is a design input from here on, beside modular and proven. A round today is three process starts: a build of about 90 s, a read-back of about 47 s, and 15 frames in about 115 s ([[2b ground material]]). The sentence could also mean how fast the built level draws in the editor. That is the frame cost, which the kit cannot read yet ([[Known]]). The first reading is the orchestrator's.
+- **What it changes:**
+  1. Every lane reports the seconds of its runs before and after its change, and says so when a change makes a round slower.
+  2. Lanes iterate on the smallest thing that proves the point: a fixture, then a patch, then the site. A step reruns alone by name.
+  3. One experiment is queued on the [[Board]], with no go: one editor kept warm across build, read-back and frames, in place of a process start per verb.
+- **Challenged:** one thing holds. Speed never buys a false green. A faster run still needs its exit code, its result file and its sentinel, and a frame still waits until the light has settled.
+- **Left out on purpose:** any speed work now. No lane is re-scoped for it.
+- **Fallback:** the runs as they are.

@@ -94,7 +94,7 @@ Grass is its own step file behind its own switch, so the engine's grass system c
    - the existing `terrain_car_parks`
    - the three `ClutterDensity` frames, and grass off and on if step 6 was kept
    - a verdict per frame, "Works" or "Not yet", from looking at it.
-10. **Measured and reported:** stored instances per class and per layer, seconds for the scatter step, the level's size on disk before and after, and video memory sampled the way lane 2c does it.
+10. **Measured and reported:** stored instances per class and per layer, seconds for the scatter step, the level's size on disk before and after, and video memory sampled the way lane 2c does it. Also the seconds of one round (build, read-back, frames) before and after, and of a rerun of the scatter step alone, which is the loop a tuning change pays for (D-036).
 
 ## Decided by
 
