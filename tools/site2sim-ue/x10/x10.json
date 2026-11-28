@@ -15,6 +15,9 @@
     "edges": 2
   },
   "sample_junction_name": "Content",
+  "scratch_plugins": ["PCG"],
+  "dump_root": "/Game/PCG",
+  "skip_classes": ["Texture2D", "StaticMesh", "Material", "MaterialInstanceConstant", "SkeletalMesh"],
   "expected_assets_min": 10,
   "expected_assets_max": 500,
   "max_failed_graphs": 3

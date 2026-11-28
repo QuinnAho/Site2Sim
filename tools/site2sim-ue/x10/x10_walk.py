@@ -107,11 +107,10 @@ def pin_names(pins):
 
 
 def subgraph_of(settings):
-    for n in ("subgraph_override", "subgraph", "graph"):
-        g = getattr(settings, n, None)
-        if g is not None and not callable(g):
-            return path_of(g)
-    return None
+    over = getattr(settings, "subgraph_override", None)
+    inst = getattr(settings, "subgraph_instance", None)
+    g = over if over is not None else getattr(inst, "graph", None)
+    return path_of(g) if g is not None else None
 
 
 def spawner_entries(settings):
@@ -156,10 +155,18 @@ def dump_graph(graph):
             item["subgraph"] = subgraph_of(s)
             item["spawner"] = spawner_entries(s)
         nodes.append(item)
+    reads = []
+    for node in graph.nodes:
+        s = node.get_settings()
+        if isinstance(s, (unreal.PCGGetActorPropertySettings, unreal.PCGDataFromActorSettings)):
+            sel = getattr(s, "actor_selector", None)
+            reads.append({"node": node.get_name(), "class": s.get_class().get_name(),
+                          "property": str(getattr(s, "property_name", "")),
+                          "selector": to_plain(sel, 1) if sel is not None else None})
     edges = [{"from": f"{e.src_node}.{e.src_pin}", "to": f"{e.dest_node}.{e.dest_pin}"} for e in st.edges]
     return {"kind": "graph", "class": graph.get_class().get_name(), "name": str(st.name),
             "description": str(st.description), "node_count": len(nodes), "nodes": nodes, "edges": edges,
-            "params": params, "structure_nodes": [str(n.name) for n in st.nodes],
+            "params": params, "actor_reads": reads, "structure_nodes": [str(n.name) for n in st.nodes],
             "generation": {n: to_plain(getattr(graph, n, None), 2) for n in TUNING["graph_props"]},
             "generation_changed": diff_props(graph, TUNING["depth"])}
 
@@ -174,12 +181,41 @@ def dump_any(asset):
                 "props": diff_props(asset, TUNING["depth"])}
     gen = getattr(asset, "generated_class", None)
     if isinstance(asset, unreal.Blueprint) or gen is not None:
-        cdo = unreal.get_default_object(asset.generated_class()) if callable(gen) else None
+        cls = asset.generated_class() if callable(gen) else None
+        cdo = unreal.get_default_object(cls) if cls is not None else None
         return {"kind": "blueprint", "class": asset.get_class().get_name(),
-                "parent": str(asset.parent_class) if hasattr(asset, "parent_class") else None,
-                "defaults": diff_props(cdo, TUNING["depth"]) if cdo is not None else None}
+                "generated_class": cls.get_name() if cls is not None else None,
+                "base": base_name(cdo), "variables": own_props(cdo)}
     return {"kind": "asset", "class": asset.get_class().get_name(),
             "props": diff_props(asset, TUNING["depth"])}
+
+
+BASES = ("Actor", "PCGBlueprintElement", "PCGSettings", "Object")
+
+
+def base_name(cdo):
+    """the engine class the blueprint builds on, the first of BASES the object is an instance of."""
+    for n in BASES:
+        if cdo is not None and isinstance(cdo, getattr(unreal, n)):
+            return n
+    return None
+
+
+def own_props(cdo):
+    """a blueprint class default: the properties the engine base class does not have (its variables)."""
+    base = base_name(cdo)
+    if base is None:
+        return None
+    known = set(dir(unreal.get_default_object(getattr(unreal, base))))
+    out = {}
+    for n in prop_names(cdo):
+        if n in known:
+            continue
+        try:
+            out[n] = to_plain(getattr(cdo, n), TUNING["depth"])
+        except Exception:  # noqa: BLE001
+            continue
+    return out
 
 
 def list_assets(root):
