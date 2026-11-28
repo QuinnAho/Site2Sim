@@ -5,6 +5,7 @@ Standard library only, Windows only. Project facts live in tools/ue-kit.json.
 Verbs: info, run <script.py> [--ue-arg <switch>]... [--env KEY=VALUE]... [--no-progress-sec N],
 editor [--stop], mcp list|describe <toolset>|call <toolset> <tool> [--args <json>] [--expect <text>]...,
 smoke <scenario.json> [--level <path>] [--no-open].
+info and run take --project <uproject> to replace the configured project for that call.
 A run passes only when the exit code is 0, the engine's result file says "ok"
 and the script wrote its own sentinel JSON (path in env UEKIT_SENTINEL).
 An mcp call passes only on a reply with content and no tool error. A smoke passes only
@@ -53,6 +54,15 @@ def load_config():
     cfg["root"] = root
     cfg["uproject_path"] = (root / cfg["uproject"]).resolve()
     return cfg
+
+
+def use_project(cfg, project):
+    """--project replaces the configured project for this call only."""
+    if project:
+        path = Path(project).resolve()
+        if path.suffix.lower() != ".uproject" or not path.is_file():
+            raise Refuse(f"--project is not an existing .uproject file: {project}")
+        cfg["uproject_path"] = path
 
 
 def find_engine(uproject):
@@ -326,9 +336,11 @@ def main(argv=None):
     sys.stdout.reconfigure(errors="replace")
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="verb", required=True)
-    sub.add_parser("info")
+    i = sub.add_parser("info")
+    i.add_argument("--project", help="a .uproject to use instead of the configured one")
     r = sub.add_parser("run")
     r.add_argument("script")
+    r.add_argument("--project", help="a .uproject to use instead of the configured one")
     r.add_argument("--form", choices=["commandlet", "editor"], default="commandlet")
     r.add_argument("--timeout-sec", type=int)
     r.add_argument("--ue-arg", action="append", default=[], help="engine switch, repeatable")
@@ -357,6 +369,7 @@ def main(argv=None):
     cfg, run_dir = None, None
     try:
         cfg = load_config()
+        use_project(cfg, getattr(args, "project", None))
         engine = find_engine(cfg["uproject_path"])
         rec["engineVersion"] = engine_version(engine)
         if args.verb == "info":
