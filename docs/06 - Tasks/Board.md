@@ -50,13 +50,13 @@ Standing unless the owner objects: "the owner" as the public wording, and the ki
 
 | Lane | What | Unreal | Where |
 |---|---|---|---|
-| x10 | Read the Electric Dreams PCG graphs in 5.9 through a scratch project ([[x10 electric dreams graphs]]). Started 2026-11-27. It holds the Unreal slot | yes | branch `x10`, worktree `.wt/x10` |
+| x10 | Read the Electric Dreams PCG graphs in 5.9 through a scratch project ([[x10 electric dreams graphs]]). The read is done: 18 graphs, none failed. A second pass, with no Unreal, traces the dump to correct the note before the merge | done | branch `x10`, worktree `.wt/x10` |
+| 2b | The ground material on the real landscape ([[2b ground material]]). Started 2026-11-27. It holds the Unreal slot | yes | branch `ground`, worktree `.wt/2b` |
 
 ## Next, not started
 
 | Lane | What | Unreal | Blocked by |
 |---|---|---|---|
-| 2b | The ground material from the six picked Megascans surfaces, blended by mask with depth, and rock tested on the gorge wall ([[2b ground material]]). Go given (D-033) | yes | the Unreal slot, after x10 |
 | 2 | The rest of milestone 2 after 2b: the georeference, the level's own checks and frames | yes | 2b |
 | x4 | A second pass of PVE trees and wind, for the frame cost and the wind proof ([[x4 pve trees and wind]]) | yes | the owner's go |
 | 1c | Rung V3 of [[Validation]]: the ground masks against points labelled by eye and kept away from the builder | no | who labels the points, the owner's call |
