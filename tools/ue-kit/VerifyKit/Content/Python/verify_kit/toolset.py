@@ -196,7 +196,9 @@ class VerifyKit(unreal.ToolsetDefinition):
 
         Routes: "toolset" is the engine's capture tool, one view with no view state, any view mode.
         "view_state" is a scene capture that keeps its view state and renders settle_frames times, so
-        Lumen's bounce light and a set exposure show. Each route reads only the options it knows.
+        Lumen's bounce light and a set exposure show. "main_view" is the level viewport's own render
+        through a piloted camera after settle_frames run-up frames, so the sky light's real-time
+        capture also lights the shade. Each route reads only the options it knows.
 
         Args:
             location: Camera location in cm.
@@ -208,11 +210,13 @@ class VerifyKit(unreal.ToolsetDefinition):
             height: Image height in pixels.
             name: File name stem of the PNG.
             mode: View mode, toolset route only.
-            settle_frames: Renders before the frame counts, view_state route. 0 takes the kit config's.
-            ev100: A manual exposure for this frame, view_state route. 0 keeps the level's own.
-            global_illumination: Lumen for global illumination and reflections, else none. view_state route.
+            settle_frames: Renders before the frame counts, view_state and main_view. 0 takes the kit
+                config's.
+            ev100: A manual exposure for this frame, view_state and main_view. 0 keeps the level's own.
+            global_illumination: Lumen for global illumination and reflections, else none. view_state and
+                main_view.
             ray_tracing: Let the capture use hardware ray tracing if the project has it on. view_state route.
-            again: Render once more and save <name>__again, to measure settling. view_state route.
+            again: Render once more and save <name>__again, to measure settling. view_state and main_view.
 
         Returns:
             JSON with the route, the PNG path, seconds, what the route used, and the mean, spread and

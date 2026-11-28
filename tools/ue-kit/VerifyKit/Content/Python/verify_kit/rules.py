@@ -135,6 +135,27 @@ def settle_fails(diff, limit):
     return [] if diff < limit else [f"two captures in a row differ by {diff:.2%}, the limit is {limit:.0%}"]
 
 
+def fill_fails(shade, sun, ratio_range, white_limit, black_limit):
+    """open shade that sees the sky against sunlit ground in one frame. each is {"stats", "region"}
+    with the frame's pixels.stats and the region's pixels.region. the frame may not clip, and the
+    shade's linear luminance over the sun's must fall inside ratio_range, e.g. 1/11 to 1/3. (fails, ratio)."""
+    fails = clip_fails("frame", sun["stats"], white_limit, black_limit)
+    hi = sun["region"]["luminance"]
+    ratio = shade["region"]["luminance"] / hi if hi > 0 else 0.0
+    if not ratio_range[0] <= ratio <= ratio_range[1]:
+        fails.append(f"shade over sun is 1/{1 / ratio if ratio > 0 else math.inf:.1f}, want "
+                     f"1/{1 / ratio_range[1]:g} to 1/{1 / ratio_range[0]:g}")
+    return fails, ratio
+
+
+PNG_END = b"\x00\x00\x00\x00IEND\xaeB`\x82"
+
+
+def png_complete(data):
+    """a png file is whole once it ends on its IEND chunk. the engine writes screenshots after the draw."""
+    return data[:8] == b"\x89PNG\r\n\x1a\n" and data.endswith(PNG_END)
+
+
 def route_name(name):
     """a capture route's name, checked, since it names a module route_<name>.py."""
     if not re.fullmatch(r"[a-z][a-z0-9_]*", name or ""):

@@ -21,7 +21,7 @@
     100.0,
     500.0
   ],
-  "frame_route": "view_state",
+  "frame_route": "main_view",
   "frame_mode_route": "toolset",
   "frame_settle_frames": 64,
   "frame_ray_tracing": false,

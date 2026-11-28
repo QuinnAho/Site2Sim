@@ -3,7 +3,7 @@ updated: 2026-11-28
 lane: 2c
 branch: light
 worktree: .wt/2c
-status: built on branch light, waiting for the owner's eyes. the capture proofs pass, the light step and its check pass, shadow fill on the real level is not yet good
+status: built on branch light, waiting for the owner's eyes. fix round done, the frames now go through the main view and show the sky's fill in the shade. 4 fixture proofs pass, ev100 12.5, frames pass the clip rule. frames are slower, 223 s against 170 s
 ---
 # Lane 2c: light the level with the engine's best
 
@@ -245,3 +245,88 @@ The frames most worth the owner's eyes: `terrain_gorge__before` next to `terrain
 - Anything in the owner's project. All of this ran in the worktree.
 
 Run records: `.runs/20261128T070853Z-s2sue-frames` (before), `20261128T073742Z-s2sue-frames` (light), `20261128T074050Z-s2sue-frames` (hardware ray tracing), `20261128T074234Z-s2sue-frames` (old route true FAIL), `20261128T075502Z-s2sue-check` (the level as left). Fixture proofs: `.runs/2c/proof1/`, `.runs/2c/proof2/`. Calibration frames: `.runs/2c/cal/`, `.runs/2c/cal2/`.
+
+## Fix round: the sky's fill
+
+Run 2026-11-28 in the `.wt/2c` worktree, UE 5.9.0, real GPU, never `-nullrhi`. About 150 minutes against a 90 minute box. The overrun went to the full 16-frame run, the rebuild and the proofs.
+
+**The reference frame (route a, worked first, about 10 minutes).** The kit's detached editor does have a level viewport that is shown (`ListEditorViewports`: 1085 x 870, visible). The engine toolset's `CaptureEditorViewport` forces one `Viewport->Draw()` and reads it back. That is a main view, so the engine refreshes the sky light's real-time capture for it. On `eye_grass` it showed green grass in the shade where the view state route shows black. Routes b (game mode) and c (Movie Render Queue) were not needed.
+
+**What the engine did, measured on `eye_grass`:**
+- Drawing the main view first does not fix the scene capture. After 17 viewport draws the view state route still gave 20.8% pure black, the same as before. So "draw first" is not the fix.
+- It is not the sky capture's freshness alone. With Lumen off in the viewport (`r.Lumen.DiffuseIndirect.Allow 0`) the shade still has its fill. With Lumen off in the scene capture the shade is still near black: its sky part measured 0.0035 against 0.47 in sun (1/133). Turning off the scene capture's distance field AO and screen space AO changed nothing. Why a scene capture sees so much less sky light is not found. Both read the same scene sky data (`IndirectLightRendering.cpp`, `SceneRendering.cpp`).
+- So the fix is a new route that renders the main view.
+
+**The fix: a new capture route, `route_main_view.py`.** A transient `CameraActor` at the pose, with the pose's field of view and no aspect lock, is piloted in the level viewport with game view on. The engine's `HighResShot WxH filename=...`, with `r.HighResScreenshotDelay` set to the settle count, renders it at the asked size after that many run-up frames (`UnrealClient.cpp`, `FViewport::HighResScreenshot`). The detached editor only draws when asked, so one `CaptureEditorViewport` call forces the draw, and the screenshot happens inside it. The route waits for the PNG to end on its IEND chunk, then ejects the pilot, restores the game view and the delay, and destroys the camera. A set EV100 goes on the camera's own post-process settings (the shared `post.py`, which `route_view_state.py` now uses too).
+- Config: `frame_route` in `s2sue.json` and `capture_route` in `tools/ue-kit.json` are now `main_view`. The settle count is still `frame_settle_frames` and `capture_settle_frames` (64).
+- No route was deleted. `view_state` and `toolset` still run by name. The hocking level stays clean after main view captures (checked with the dirty package list).
+
+**The proof, on a second fixture.** `tools/ue-kit/probes/light_fixture_sky.py`: a grey floor (0.5), the preset's sun (110 000 lux, 35 degrees up, flagged for the atmosphere), a sky atmosphere, a real-time sky light at 1, and a 3 m panel 6 m up whose shadow on the floor is open shade. An unbound volume turns the tone curve off, so codes stay linear in the scene's light. Seen from 15 m straight up at EV100 14.5. Regions and the range (1/11 to 1/3) were fixed in `light_proof.json` before the run. The judgment is `rules.fill_fails`, tested in `tools/ue-kit/tests/test_fill_rules.py` (10 tests, five runs green).
+
+| Proof | Check | Line |
+|---|---|---|
+| the sky fills the shade | main_view route, shade over sun | PASS: 1/8.6 (want 1/3 to 1/11), 3.1 stops |
+| | true FAIL, view_state route as on `e21a6f8` | FAIL: shade over sun is 1/106.4 |
+| exposure is held | as before | PASS: 3.14x, true FAIL 92.2% white |
+| bounce is shown | as before | PASS: 18 228x, red over green 2.48 against 1.00, true FAIL 1.00x |
+| it settles | as before | PASS: 0.18%, true FAIL 2.20% |
+
+`PASS light_proof (125.1s) - exposure PASS and its true FAIL fails, bounce PASS and its true FAIL fails, settle PASS and its true FAIL fails, fill PASS and its true FAIL fails`. The 1/8.6 sits where the hand estimate put clear-day open shade (1.5 to 3.5 stops).
+
+**Recalibration, 2 rounds, only the EV100 moved.** Through the main view route on 6 and then 7 poses at 11.5, 12, 12.5 and 13. At 11.5 the gravel washes pale (mean 222), at 13 the slot floor goes 13% black. Picked **EV100 12.5**: gravel mean 193 with its stones readable, the gorge walls in blue fill. One stop closer to sunny 16 than before, as expected once the shade has its sky.
+
+**Checks on the level as left** (rebuilt with the default steps and EV100 12.5):
+
+| Run | Line |
+|---|---|
+| check | `PASS s2sue check (60.6s) - light: sun 110000 lux for the atmosphere, sky light real-time, 1 fog, manual ev100 12.5, material M_s2s_ground compiled clean, 7/7 surfaces read their 4 textures, 28 textures on 0 own samplers, player start 2.00 m above the ground, merged 100/100 heights within 2 steps (worst 0.000 cm, 0.00 steps), trace 100/100 heights within 2 steps (worst 0.082 cm, 0.42 steps), 140 weights within 2 of 255 (worst 0.00)` |
+| 16 frames | `PASS s2sue frames (223.4s) - 16 frames ... by route main_view+toolset`. `eye_grass` 0.14% pure black (was 20.8%), `gorge_floor` 6.5% |
+| gate | `PASS gate all (106.2s) - 433 tests, 8 skipped, lint clean` |
+
+**`gorge_floor` moved.** Read off `unreal/height.png`: for every vertex, the shortest width across which both opposite sides rise 12 m, on flat floor. The narrowest is 9 m wide at x 12 300, y 65 800 cm, with the walls 21 to 25 m high within 15 m. The pose stands 1.7 m above it and looks 20 m along the slot (yaw 90).
+
+**Frames** in `.runs/2c/frames/` as `<pose>__light.png`. The first builder's light frames are in `.runs/2c/frames_before_fill/`. Calibration frames in `.runs/2c/cal_fill/`, the reference experiments in `.runs/2c/fill/`.
+
+| Pose | Verdict |
+|---|---|
+| `terrain_gorge` | Works. The gorge walls sit in blue sky light with their ledges and shape readable. Rock texture is too far to judge from here |
+| `terrain_lake` | Works. Soft shading on the slopes, nothing black |
+| `terrain_car_parks` | Works. The gorge in front is now blue shade with its floor visible, not black |
+| `terrain_site` | Works. All the gorges in blue shade under a blue sky |
+| `terrain_gorge_collision` | Works. The collision view, unchanged (toolset route) |
+| `start_view` | Works. Haze in the distance, the gorge on the left in fill |
+| `eye_forest_floor` | Works. Leaf litter in sun, every leaf readable |
+| `eye_grass` | Works. The grass in the slot's shade is dark green with blades visible, no longer black, and it passes the clip rule. Still dark: it is the floor of a narrow cut |
+| `eye_bare_soil` | Works for the soil. The slope behind in shadow is dark blue grey, not black |
+| `eye_rock` | Works. Rock with leaves on it, lit, detail readable |
+| `eye_gravel` | Works. Stones readable, no longer washed out |
+| `eye_asphalt` | Works. The gorge's rock wall on the right shows its faces in sun and in fill |
+| `eye_water_bed` | Works. Even mud |
+| `blend_grass_asphalt` | Works |
+| `rock_wall` | Works. Rock and leaf litter read in sun |
+| `gorge_floor` | Not yet for judging rock. It is now a real 9 m slot: the far floor is lit green by the sky and the right walls show fill, but the near floor and the left wall are near black (6.5% pure black). A slot this deep and narrow is that dark at an exposure set for open ground |
+
+Most worth the owner's eyes: `terrain_gorge__light`, `eye_grass__light` next to `frames_before_fill/eye_grass__light`, `gorge_floor__light`, `eye_asphalt__light`, `terrain_car_parks__light`.
+
+**Speed** (same machine, same package, one run each):
+
+| | Before (view_state) | After (main_view) |
+|---|---|---|
+| one capture call, as the frames verb times it | 2.55 s | 4.28 s (mean of 32) |
+| the route's own seconds per frame | 0.5 to 0.9 s | 1.37 s (1.23 to 1.51) |
+| `s2sue frames`, 16 poses | 170.0 s | 223.4 s |
+
+The main view is slower. The 64 run-up frames go through the engine's screenshot path, which flushes the renderer every frame, and the forced draw also reads back the 1085 x 870 viewport. About 1.7 s more per call is spent outside the route and is not found: the PNGs are the same format as before. The settle count (64) is a config value and the first lever. It was not swept for this route, only one settle line (`eye_grass` again after 64: 0.69% apart).
+
+**What is swappable now:** the route by name (`main_view`, `view_state`, `toolset`) in `capture_route` and `frame_route`. The settle count in config. The exposure helper in `post.py`. The fill range, regions and EV100 in `light_proof.json`. `light_proof.py --proofs` runs any of the four.
+
+**Not verified:**
+- Why a scene capture gets so little sky light. The view state route stays, as the true FAIL and by name.
+- The main view route with the editor window hidden or minimized. `CaptureEditorViewport` refuses a viewport that is not shown, so such a run would fail with that error.
+- Hardware ray tracing through the main view route (`ray_tracing` is ignored there).
+- What a play session shows. The editor's main view is the nearest thing measured.
+- The settle count for this route: 64 was kept from the view state route.
+- Where the extra 1.7 s per capture call goes.
+- One session on the sky fixture left its level dirty after captures. The hocking level stayed clean. Not traced.
+
+Run records: `.runs/20261128T083623Z-s2sue-frames` (the 16 frames), `.runs/2c/proof3/` (all four proofs), `.runs/2c/proof_fill1/` (the first fill proof), `.runs/2c/fix_chain.log` (build, check, frames).

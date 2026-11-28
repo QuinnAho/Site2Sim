@@ -212,20 +212,20 @@
     },
     {
       "name": "gorge_floor",
-      "why": "1.7 m above the gorge floor where both sides rise 16 m within 45 m and the floor runs level for 30 m each way, looking along it (lane 2c). only the sky and bounce light reach it",
+      "why": "1.7 m above the narrowest slot in the height image: both walls rise 12 m within 9 m of floor (21 to 25 m within 15 m), looking 20 m along it (lane 2c fix round). only the sky and bounce light reach it",
       "target_cm": {
-        "x": -28952.2,
-        "y": 79265.4,
-        "z": 22290.0
+        "x": 12300.0,
+        "y": 67800.0,
+        "z": 23654.8
       },
       "location": {
-        "x": -30800.0,
-        "y": 78500.0,
-        "z": 22433.2
+        "x": 12300.0,
+        "y": 65800.0,
+        "z": 23814.2
       },
       "rotation": {
-        "pitch": 0.0,
-        "yaw": 22.5,
+        "pitch": -4.56,
+        "yaw": 90.0,
         "roll": 0.0
       },
       "fov": 60,

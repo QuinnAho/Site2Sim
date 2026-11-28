@@ -12,7 +12,7 @@
     "toolset": "verify_kit.toolset.VerifyKit",
     "python_toolset": "editor_toolset.toolsets.python_scripting.PythonScriptingTools"
   },
-  "capture_route": "view_state",
+  "capture_route": "main_view",
   "capture_settle_frames": 64,
   "smoke": {"min_pixel_spread": 2.0}
 }

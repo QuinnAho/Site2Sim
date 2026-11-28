@@ -7,33 +7,11 @@ import os
 
 import unreal
 
-from verify_kit import rules
+from verify_kit import post, rules
 
 # a short wait every few renders lets the editor tick, so shaders and textures can arrive in between
 SETTLE_WAIT_EVERY = 8
 SETTLE_WAIT_SEC = 0.05
-# the physical camera a set ev100 is made with. only the shutter moves
-CAMERA_FSTOP = 8.0
-CAMERA_ISO = 100.0
-
-
-def settings(pp, ev100, global_illumination):
-    """the capture's own post-process settings. ev100 0 keeps the level's exposure."""
-    gi = unreal.DynamicGlobalIlluminationMethod.LUMEN if global_illumination else \
-        unreal.DynamicGlobalIlluminationMethod.NONE
-    refl = unreal.ReflectionMethod.LUMEN if global_illumination else unreal.ReflectionMethod.NONE
-    values = {"dynamic_global_illumination_method": gi, "reflection_method": refl}
-    if ev100:
-        values.update(auto_exposure_method=unreal.AutoExposureMethod.AEM_MANUAL,
-                      auto_exposure_apply_physical_camera_exposure=True, auto_exposure_bias=0.0,
-                      camera_iso=CAMERA_ISO, depth_of_field_fstop=CAMERA_FSTOP,
-                      camera_shutter_speed=rules.shutter_for_ev100(ev100, CAMERA_FSTOP, CAMERA_ISO),
-                      vignette_intensity=0.0, bloom_intensity=0.0,
-                      local_exposure_highlight_contrast_scale=1.0, local_exposure_shadow_contrast_scale=1.0)
-    for k, v in values.items():
-        pp.set_editor_property(f"override_{k}", True)
-        pp.set_editor_property(k, v)
-    return pp
 
 
 async def capture(world, location, rotation, out_dir, name, fov, width, height, opts):
@@ -60,7 +38,8 @@ async def capture(world, location, rotation, out_dir, name, fov, width, height, 
             "capture_every_frame": False, "capture_on_movement": False,
             "always_persist_rendering_state": True, "use_ray_tracing_if_enabled": rt_on,
             "fov_angle": fov, "post_process_blend_weight": 1.0,
-            "post_process_settings": settings(comp.get_editor_property("post_process_settings"), ev100, gi)})
+            "post_process_settings": post.settings(comp.get_editor_property("post_process_settings"),
+                                                   ev100, gi)})
         for i in range(frames):
             comp.capture_scene()
             if (i + 1) % SETTLE_WAIT_EVERY == 0:

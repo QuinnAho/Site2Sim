@@ -10,7 +10,10 @@ builds light_fixture.py's level in it, and runs three proofs, each with its true
 - bounce is shown: a face only bounce light reaches is brighter and redder with lumen on than off.
   the true FAIL is the old route as the "on" frame.
 - it settles: two renders in a row differ by under a limit. the true FAIL is one settle frame.
-plus a sweep of settle frames against that difference. ends on PASS|FAIL light_proof (time) - note.
+- the sky fills the shade: on light_fixture_sky.py's level, open shade over sunlit floor falls inside a
+  ratio. the true FAIL is the view_state route, whose scene capture never refreshes the sky light.
+plus a sweep of settle frames against that difference. --proofs picks some of them.
+ends on PASS|FAIL light_proof (time) - note.
 """
 import argparse
 import json
@@ -28,6 +31,7 @@ import uekit  # noqa: E402
 from verify_kit import pixels, rules  # noqa: E402
 
 FIXTURE = HERE / "light_fixture.py"
+PROOFS = ("exposure", "bounce", "settle", "fill")
 
 
 def main(argv=None):
@@ -35,7 +39,12 @@ def main(argv=None):
     ap.add_argument("--out", required=True)
     ap.add_argument("--attach", action="store_true")
     ap.add_argument("--config", default=str(HERE / "light_proof.json"))
+    ap.add_argument("--proofs", default=",".join(PROOFS), help="comma separated, default all")
     args = ap.parse_args(argv)
+    which = set(args.proofs.split(","))
+    if not which or which - set(PROOFS):
+        print(f"FAIL light_proof (0.0s) - --proofs takes some of {','.join(PROOFS)}")
+        return 1
     t0 = time.monotonic()
     out = Path(args.out)
     if not out.is_absolute():
@@ -55,7 +64,7 @@ def main(argv=None):
             uekit_verb(["editor"])
             opened = True
         with kitmcp.Session(mod, url, kcfg["mcp"]["timeout_sec"]) as s:
-            result = prove(s, kcfg, cfg, out, rec)
+            result = prove(s, kcfg, cfg, out, rec, which)
     except (RuntimeError, kitmcp.McpFail) as e:
         result = {"passed": False, "note": str(e)}
     finally:
@@ -75,14 +84,19 @@ def uekit_verb(verb):
         raise RuntimeError(f"uekit {' '.join(verb)} failed: {r.stdout.strip()[-300:]}")
 
 
-def prove(s, kcfg, cfg, out, rec):
-    py, vk = kcfg["verify_kit"]["python_toolset"], kcfg["verify_kit"]["toolset"]
-    content = f"exec(compile(open(r'{FIXTURE}').read(), r'{FIXTURE}', 'exec'))\n_out"
+def build(s, py, path, cfg, rec):
+    content = f"exec(compile(open(r'{path}').read(), r'{path}', 'exec'))\n_out"
     _, fixture = kitmcp.tool(s, py, "execute_python", {"script": {"content": content, "language": "Python"}},
                              rec, time.monotonic)
     if not isinstance(fixture, dict) or fixture.get("fixture") not in ("built", "loaded"):
-        raise RuntimeError(f"the fixture did not build: {fixture}")
+        raise RuntimeError(f"the fixture {path.name} did not build: {fixture}")
     time.sleep(cfg["shader_wait_sec"])  # the fixture's materials compile before a frame counts
+    return fixture
+
+
+def prove(s, kcfg, cfg, out, rec, which):
+    py, vk = kcfg["verify_kit"]["python_toolset"], kcfg["verify_kit"]["toolset"]
+    fixture = build(s, py, FIXTURE, cfg, rec) if which - {"fill"} else None
 
     def frame(pose, name, **opts):
         p = cfg["poses"][pose]
@@ -103,21 +117,23 @@ def prove(s, kcfg, cfg, out, rec):
         fails, ratio = rules.exposure_fails(bright, dark, e["ratio"], e["white_limit"], e["black_limit"])
         return {"fails": fails, "ratio": ratio, "bright": slim(bright), "dark": slim(dark)}
 
-    res["proofs"]["exposure"] = {
-        "check": exp_case(frame("lit", "exposure_ev13", ev100=e["bright_ev100"]),
-                          frame("lit", "exposure_ev15", ev100=e["dark_ev100"])),
-        "true_fail": exp_case(frame("lit", "exposure_old_a", route=cfg["old_route"]),
-                              frame("lit", "exposure_old_b", route=cfg["old_route"]))}
+    if "exposure" in which:
+        res["proofs"]["exposure"] = {
+            "check": exp_case(frame("lit", "exposure_ev13", ev100=e["bright_ev100"]),
+                              frame("lit", "exposure_ev15", ev100=e["dark_ev100"])),
+            "true_fail": exp_case(frame("lit", "exposure_old_a", route=cfg["old_route"]),
+                                  frame("lit", "exposure_old_b", route=cfg["old_route"]))}
 
     def bounce_case(on, off):
         r_on, r_off = pixels.region(on["png"], b["region"]), pixels.region(off["png"], b["region"])
         fails, facts = rules.bounce_fails(r_on, r_off, b["min_gain"], b["min_redder"], b["dark_floor"])
         return {"fails": fails, **facts, "on": r_on, "off": r_off}
 
-    off = frame("shade", "bounce_off", ev100=b["ev100"], global_illumination=False)
-    res["proofs"]["bounce"] = {
-        "check": bounce_case(frame("shade", "bounce_on", ev100=b["ev100"]), off),
-        "true_fail": bounce_case(frame("shade", "bounce_old", route=cfg["old_route"]), off)}
+    if "bounce" in which:
+        off = frame("shade", "bounce_off", ev100=b["ev100"], global_illumination=False)
+        res["proofs"]["bounce"] = {
+            "check": bounce_case(frame("shade", "bounce_on", ev100=b["ev100"]), off),
+            "true_fail": bounce_case(frame("shade", "bounce_old", route=cfg["old_route"]), off)}
 
     def settle_case(frames):
         f = frame("shade", f"settle_{frames}", ev100=st["ev100"], settle_frames=frames, again=True)
@@ -125,9 +141,26 @@ def prove(s, kcfg, cfg, out, rec):
         return {"fails": rules.settle_fails(diff, st["limit"]), "settle_frames": frames, "diff": diff,
                 "seconds": f["facts"]["seconds"], "stats": f["stats"]}
 
-    res["proofs"]["settle"] = {"check": settle_case(0), "true_fail": settle_case(st["fail_frames"])}
-    res["settle_sweep"] = [settle_case(n) for n in st["sweep"]]
-    bad = [f"{k} check: {'; '.join(v['check']['fails'])}"
+    if "settle" in which:
+        res["proofs"]["settle"] = {"check": settle_case(0), "true_fail": settle_case(st["fail_frames"])}
+        res["settle_sweep"] = [settle_case(n) for n in st["sweep"]]
+
+    if "fill" in which:
+        fl = cfg["fill"]
+        res["fill_fixture"] = build(s, py, HERE / fl["fixture"], cfg, rec)
+
+        def fill_case(route, name):
+            f = frame("fill", name, route=route, ev100=fl["ev100"])
+            shade = {"stats": f["stats"], "region": pixels.region(f["png"], fl["shade_region"])}
+            sun = {"stats": f["stats"], "region": pixels.region(f["png"], fl["sun_region"])}
+            fails, ratio = rules.fill_fails(shade, sun, fl["ratio"], fl["white_limit"], fl["black_limit"])
+            return {"fails": fails, "route": route, "ratio": ratio, "one_over": 1 / ratio if ratio else None,
+                    "seconds": f["facts"]["seconds"], "shade": shade["region"], "sun": sun["region"],
+                    "stats": f["stats"]}
+
+        res["proofs"]["fill"] = {"check": fill_case(fl["route"], "fill_" + fl["route"]),
+                                 "true_fail": fill_case(fl["old_route"], "fill_" + fl["old_route"])}
+    bad =[f"{k} check: {'; '.join(v['check']['fails'])}"
            for k, v in res["proofs"].items() if v["check"]["fails"]]
     bad += [f"{k} true FAIL did not fail" for k, v in res["proofs"].items() if not v["true_fail"]["fails"]]
     res["passed"] = not bad
