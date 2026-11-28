@@ -1,0 +1,82 @@
+---
+updated: 2026-11-27
+lane: x10
+branch: x10
+worktree: .wt/x10
+status: started 2026-11-27. no result yet
+---
+# Experiment x10: read the Electric Dreams PCG graphs
+
+**The ask:** build the scatter on what Electric Dreams already does, fed from the site package, with a few named parameters (D-032). Go given by the owner (D-033).
+
+**The question:** how do the sample's graphs place a dense forest floor, what feeds them, and which parameters do they expose?
+
+## What exists
+
+Checked on 2026-11-27 by listing files. Nothing was opened in an engine.
+
+- **The sample** is whole in the folder `UnrealSamples` at the top of the data drive: `ElectricDreamsSample_5.5/data/ElectricDreamsSample.uproject`, 54.2 GB, 23,517 files. Its project file names engine 5.5, one C++ module (audio only) and three C++ plugins (a camera, a hover drone, interpolators), with binaries built for 5.5.
+- **Its PCG content** is under `Content/PCG/`: `Graphs/` with the folders `Ditch`, `Forest`, `FX` and `Ground` (17 assets with PCG in the name, among them `PCGDemo_Forest`, `PCGDemo_ForestSettings`, `PCGDemo_Ground`, `PCGDemo_Background` and three sub graphs), `Assets/PCGAssemblies/` with 47 assemblies in eight folders, `Assets/PCGCustomNodes/` and `Script/`.
+- **Its PCG levels** are under `Content/Levels/PCG/`: the full level, a close range cut, and four breakdown levels. `Breakdown_Levels/ElectricDreams_PCGForest` is the forest on a small landscape patch ([[PCG in Dense Sample Projects]]).
+- **Engines on the dev PC,** by the launcher's record: 5.5.4, 5.6.1, 5.8.4 and 5.9.0. So the sample's own engine is installed.
+- **The kit knows one project.** `tools/ue-kit/uekit.py:50` reads `uproject` from `tools/ue-kit.json`, and `:58` finds the engine from that project's engine association.
+- **Epic's own PCG tools in 5.9:** agent skills under `Engine/Plugins/PCG/Skills/` (one is `debug-inspection`) and a PCG toolset for MCP ([[MCP Toolset Catalogue]]). Neither has been tried on a graph here.
+- **Room on the data drive** was proven on 2026-11-27 before this lane: a real 1 GB write, read back equal, then deleted.
+
+## The route
+
+Read the graphs in engine 5.9, through a scratch project that holds no content of its own.
+
+- A scratch project `.runs/x10/proj/` with a 5.9 project file, no C++ module, the PCG plugin on, and a `Content` folder that is a directory junction to the sample's `Content`. The sample's `/Game/...` paths stay the same, so its graphs find their sub graphs.
+- Why 5.9: the scatter is built in 5.9, so what 5.9 loads is what can be reused. The kit's pass rule needs 5.9's result file. Every file the engine writes lands in the scratch project, not in the sample.
+- The other ways: open the sample in place with 5.5 (it writes its own folders into the sample, and the kit's pass rule cannot hold there), or convert a copy (another 54 GB). The 5.5 route is the fallback, and it is the orchestrator's call, not the builder's.
+- **The junction trap.** Deleting the scratch project with a recursive delete can follow the junction and delete the sample's content. The junction is removed first, with `cmd /c rmdir <junction>`, which removes only the link. Nothing else may delete under `.runs/x10/proj/` while the junction exists.
+- Nothing is saved from the scratch project. The scripts load and read only.
+
+## Steps
+
+1. **The kit takes a second project.** `uekit.py run` and `info` accept `--project <path to a .uproject>`, which replaces the configured project for that call. Offline tests in the kit's own tests: the flag wins, a missing file is refused with a plain reason, and with no flag nothing changes.
+2. **Prove the walker on a fixture first.** A script makes a small graph in the worktree's own project: 3 nodes, 2 edges and one graph parameter with a known default. The walker dumps it and the dump must match exactly. One true FAIL: an asset path that does not exist fails the run.
+3. **Make the scratch project,** by a script outside the engine that takes the sample's path as an argument. Count the sample's files and bytes before anything opens it.
+4. **Dump every PCG asset under `/Game/PCG/`** to JSON in `.runs/x10/dump/`, one file per asset:
+   - a graph: its nodes (class, title, and each setting that differs from the class default), its pins and edges, the sub graphs it calls, its graph parameters with type and default, and its generation settings (hierarchical generation, grid sizes, anything about runtime generation).
+   - a spawner node: its mesh entries with their weights, and its collision and cull settings.
+   - a settings or data asset, a custom node or an assembly: its class, its properties, and for an assembly its point count and its attribute names.
+   - every asset that failed to load, with the engine's reason.
+5. **Where the graphs are used.** For the forest breakdown level first, then the full PCG level: which actors hold a PCG component, which graph each runs, the parameter values each overrides, and what each is fed (landscape, splines, volumes, tags). Read the actors' own packages if that avoids loading a 4 km level. Time box 30 minutes, then skip it and say so.
+6. **Write the research note** `docs/03 - Research/Electric Dreams PCG Graphs.md`, at most 200 lines, saying what was run:
+   - how the forest floor and the ground are built, stage by stage, from inputs to spawners.
+   - one table of the exposed parameters: name, type, default, what it changes.
+   - the numbers found: densities, spacings, scale ranges, cull distances, grid sizes, instance counts where the data gives them.
+   - what feeds each graph, and for each input what the site package could give in its place (the seven paint layers, the tree table, the terrain).
+   - how assemblies are used, and whether the output is baked or made at runtime.
+   - what 5.9 changed on load: nodes it upgraded, deprecated or could not load.
+7. **Take the scratch project down:** remove the junction the safe way, then count the sample's files and bytes again.
+
+## Decided by
+
+Fixed before the run.
+
+- The fixture's dump matches the graph that was made, node for node.
+- Every graph under `/Game/PCG/Graphs/` is dumped with no load failure, or the note names each failure and its reason.
+- The sample has the same number of files and bytes after as before.
+
+## Not in this lane
+
+Building any graph in the project. Copying any sample asset into the repo or the project. Running a generation in the sample. Frames. The scatter's design: that is an approaches note for the owner, written from this lane's result.
+
+## Reuse check
+
+Read Epic's `debug-inspection` skill and the PCG toolset's tool list before writing a walker. If one of them already dumps a graph's nodes and edges, use it and write only the glue.
+
+## What it changes in the owner's project
+
+Nothing. It runs in its worktree and in a scratch project. Nothing is written into the sample.
+
+## Stop clause
+
+Stop and report after 120 minutes, or if more than 3 graphs fail to load in 5.9, if the sample's file count changes, if a write to the data drive fails, or if an Unreal process appears that the builder did not start.
+
+## Result
+
+Not run yet.

@@ -48,14 +48,15 @@ Standing unless the owner objects: "the owner" as the public wording, and the ki
 
 ## In progress
 
-Nothing is running.
+| Lane | What | Unreal | Where |
+|---|---|---|---|
+| x10 | Read the Electric Dreams PCG graphs in 5.9 through a scratch project ([[x10 electric dreams graphs]]). Started 2026-11-27. It holds the Unreal slot | yes | branch `x10`, worktree `.wt/x10` |
 
 ## Next, not started
 
 | Lane | What | Unreal | Blocked by |
 |---|---|---|---|
-| x10 | Read the Electric Dreams PCG graphs: their structure, inputs and parameters, as the base for the scatter (D-032). Go given (D-033) | yes | nothing. Its lane note comes first |
-| 2 | The rest of milestone 2: the ground material from the six picked Megascans surfaces, blended by mask with depth (D-022, D-030, D-031), the georeference, the level's own checks and frames. Go given (D-033) | yes | the Unreal slot, after x10 or before it |
+| 2 | The rest of milestone 2: the ground material from the six picked Megascans surfaces, blended by mask with depth (D-022, D-030, D-031), the georeference, the level's own checks and frames. Go given (D-033) | yes | the Unreal slot, after x10. Its lane note comes first |
 | x4 | A second pass of PVE trees and wind, for the frame cost and the wind proof ([[x4 pve trees and wind]]) | yes | the owner's go |
 | 1c | Rung V3 of [[Validation]]: the ground masks against points labelled by eye and kept away from the builder | no | who labels the points, the owner's call |
 
