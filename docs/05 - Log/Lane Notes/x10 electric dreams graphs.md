@@ -3,7 +3,7 @@ updated: 2026-11-27
 lane: x10
 branch: x10
 worktree: .wt/x10
-status: started 2026-11-27. no result yet
+status: done 2026-11-27. all three decided-by checks hold, awaiting the orchestrator's review
 ---
 # Experiment x10: read the Electric Dreams PCG graphs
 
@@ -79,4 +79,14 @@ Stop and report after 120 minutes, or if more than 3 graphs fail to load in 5.9,
 
 ## Result
 
-Not run yet.
+The sample's graphs read clean in 5.9. Full findings are in [[Electric Dreams PCG Graphs]].
+
+- **Route held.** A scratch project with a 5.9 project file and a `Content` junction to the sample's `Content`. Run through the kit with the new `--project` flag (step 1, 4 offline tests, kit gate 34 passed, five runs of the new file all green). Headless, no renderer.
+- **Fixture (step 2).** PASS: `PASS uekit run (13.6s) - fixture dump matches: 3 nodes, 2 edges, param Density=0.25 (engine 5.9.0)`. FAIL: `FAIL uekit run (13.1s) - exit -1 (failed), result reason exit_request: LogPython: RuntimeError: asset does not exist: /Game/PCG/Nope.Nope`.
+- **Dump (step 4).** 163 assets under `/Game/PCG/`, 18 graphs, 0 failed. Last run: `PASS uekit run (47.9s) - dumped 163 of 163 assets, 18 graphs, 0 failed (0 graphs)`. The first cold start took about 90 seconds, not the 30 minutes feared. Dump in `.runs/x10/dump/` (ignored by git).
+- **Usage (step 5).** Both levels opened and read, 3 to 13 seconds each after load. Forest breakdown level: 1 PCG actor, 572,150 instances. Full level: 39 PCG components on 32 actors, 2,132,053 instances. Files in `.runs/x10/usage/`.
+- **Sample untouched (step 7).** Before: 23516 files, 58203560524 bytes. After the last teardown: 23516 files, 58203560524 bytes. Equal. The earlier note said 23,517 files, the kit's own count (links not followed) is 23,516. The junction was removed with `rmdir`, checked gone, then the scratch folder was deleted. The scratch project was made and torn down three times, and the teardown refused to delete while the link existed (tested on a fake sample first).
+- **Reuse check.** Epic's `GetGraphStructure` and `GetGraphSchema` do the node and edge list. They have no Python wrapper, so the walker calls them with `call_method`. The skill `debug-inspection` is for runtime data of a generation, not for reading a graph, so it was not used.
+- **Surprises.** The graphs have no parameters of their own: all of them sit on actor blueprints and are read by name. A walker that recurses into struct constants (`Vector.UP`) spins forever, so structs list only their own fields. A mesh entry's descriptor is not visible to Python, only through the struct's text form.
+- **Not verified.** A generation, grid sizes, assembly point data, default values of the large assembly graph, the sample's content license.
+- **Needed from outside the brief's list.** None.
