@@ -11,7 +11,7 @@ Phase: stage 2, the level, on the first site: Hocking Hills, Ohio (D-016). Stage
 
 **Done and on main:** stage 1 for Hocking Hills, and lane 2a, the real terrain in a level, built in the owner's own project and read back exactly ([[2a terrain level]]). Gate on main's code: `PASS gate all (79.9s) - 384 tests, lint clean`. Also a research note on Epic's dense sample projects ([[PCG in Dense Sample Projects]], D-024).
 
-**Experiment x4 ran and is not merged.** Branch `pve-wind`, pushed, worktree `.wt/x4`, no builder running. Gate on its code: `PASS gate all (138.3s) - 384 tests, lint clean`. A script places all 47,870 oaks as skinned instances and counts them back, exports a tree that survives a restart, and sets a tree's height. It cannot set the seed. Two answers are missing: the frame cost, and proof that the wind call drives the sway. The result is in [[x4 pve trees and wind]], and it waits for the owner's look and pick.
+**Experiment x4 ran. Its scripts are on main, its plugin switch is not (D-027).** Branch `pve-wind`, pushed, worktree `.wt/x4`, no builder running. The branch holds the two plugin entries for the project file. Gate on its code: `PASS gate all (138.3s) - 384 tests, lint clean`. A script places all 47,870 oaks as skinned instances and counts them back, exports a tree that survives a restart, and sets a tree's height. It cannot set the seed. Two answers are missing: the frame cost, and proof that the wind call drives the sway. The result is in [[x4 pve trees and wind]], and it waits for the owner's look and pick.
 
 **The Unreal slot is the owner's.** An editor on the owner's project was opened by hand at about 7:30 PM on 2026-11-27. Nothing Unreal runs until it is closed.
 
@@ -33,7 +33,7 @@ Phase: stage 2, the level, on the first site: Hocking Hills, Ohio (D-016). Stage
 
 ## Waiting on the owner
 
-1. **Experiment x4: look, then pick.** A short second pass for the two missing answers, or take trees placed by script as enough for now, or drop PVE trees. Recommended: the second pass, because the frame cost on the 8 GB card is the number that decides between swaying trees and static ones. Until the pick, the two plugins and the Nanite foliage setting stay off in the owner's project (D-021).
+1. **Experiment x4: look, then pick.** A short second pass for the two missing answers, or take trees placed by script as enough for now, or drop PVE trees. Recommended: the second pass, because the frame cost on the 8 GB card is the number that decides between swaying trees and static ones. Until the owner says "plugins on", the two plugins and the Nanite foliage setting stay off in the owner's project (D-021, D-027). Turning them on first needs the terrain build and its check rerun with them on.
 2. **More room on the system drive (D-026).** The obvious caches are cleared. The larger things are the owner's to pick: the list was given in the session and is kept in private notes.
 3. **The Unreal slot.** The owner's editor is open. The second asset pass starts when it is closed. While the owner's editor is open the slot is taken, and an editor window that opens by itself is a builder's.
 4. **Ground surfaces from the library.** By title, the 24 materials read so far hold no forest floor, grass, gravel or asphalt ([[x2b assets second pass]]). The second asset pass reads the whole library and brings a short list, with free public surfaces for the gaps. Adding them to the library is the owner's step.

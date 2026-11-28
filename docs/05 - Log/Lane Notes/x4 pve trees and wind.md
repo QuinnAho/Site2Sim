@@ -3,7 +3,7 @@ updated: 2026-11-27
 lane: x4
 branch: pve-wind
 worktree: .wt/x4
-status: run 2026-11-27. trees place and a script exports and scales a tree. sway not cleanly proven, frame time not measured
+status: run 2026-11-27. trees place and a script exports and scales a tree. sway not cleanly proven, frame time not measured. the scripts are on main, the plugin switch is not (D-027)
 ---
 # Experiment x4: PVE trees and wind
 
@@ -199,3 +199,6 @@ On 2026-11-27, after the builder's report. Nothing in Unreal was rerun: the owne
 3. Room on the system drive, or the engine's cache kept inside the repo for every run. The run had under 1.1 GB free there and lost one editor to it.
 4. A fresh copy of the oak pack in the worktree.
 
+## On main
+
+Since 2026-11-27 (D-027) the scripts in `tools/site2sim-ue/x4/` are on main. The two plugin entries in the project file are not: they stay on the branch `pve-wind`, with the builder's own commits. The scripts need those plugins and the Nanite foliage setting, so run them on a branch that turns both on. Before the plugins go on in the owner's project, the terrain build and its check have to pass with them on.

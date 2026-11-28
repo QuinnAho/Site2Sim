@@ -205,3 +205,10 @@ Append-only. Read the tail, never the whole note.
 - **Evidence:** free room read before and after: about 8 GB, then about 26 GB.
 - **Found on the way:** the Electric Dreams sample is on the dev PC, 54 GB in the launcher's download cache. The research note that said otherwise is corrected.
 - **Not verified:** that launches now keep their shaders. Nothing in Unreal was run: the owner's editor was open.
+
+### 7:57 PM, Nov 27  The x4 scripts are on main, with the switch off
+
+- **What happened:** the owner asked for things to be merged into main (D-027). The experiment's scripts went on. The two experimental plugin entries stayed on the branch.
+- **Why it matters:** main holds everything that was built, and the owner's project still loads no experimental plugin.
+- **Evidence:** the gate on main at `a293bae`, the commit that brought the scripts in: `PASS gate all (103.0s) - 384 tests, lint clean`.
+- **Not verified:** the terrain build and its check with the plugins on. That run needs the Unreal slot, which the owner's editor held.

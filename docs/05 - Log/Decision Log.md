@@ -272,3 +272,13 @@ Newest last. A changed decision gets a new entry, and the old one is marked supe
 - **Challenged:** nothing.
 - **Left out on purpose:** deleting or moving anything a person downloaded or installed, turning off hibernation, and moving the page file. Each is a pick for the owner.
 - **Fallback:** options 2 and 3 of D-025 still stand if the drive fills again.
+
+## D-027 The x4 scripts go onto main, with the switch off
+
+- **Status:** decided by the owner, 2026-11-27, who asked for things to be merged into main.
+- **What was decided:** what is left on a branch goes onto main.
+- **The reading:** the only work not on main was experiment x4's branch. Its scripts went onto main. Its two plugin entries in the project file did not. They are the switch for an experimental feature, and three things say it stays off until the owner says "plugins on": the project's rule that experimental features are off by default, D-021, which left that call for after the numbers, and the fact that the terrain build and its check have not been run with the plugins on. The owner's editor was open, so that run could not be made.
+- **What it changes:** `tools/site2sim-ue/x4/` is on main. The scripts need the two plugins and the Nanite foliage setting, so they run only on a branch that turns those on. The branch `pve-wind` keeps the switch and the builder's own commits.
+- **Challenged:** merging the switch as well. Said to the owner with the reasons above, and offered as a one-word yes.
+- **Left out on purpose:** the plugin entries, and the Nanite foliage project setting.
+- **Fallback:** dropping the experiment is deleting the folder.
