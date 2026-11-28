@@ -1,0 +1,130 @@
+"""the scatter step's pure rules, with no unreal: meshes by scan id, branches, the patch box and volume,
+tree points, cluster and sampler numbers, cull and collision, the dump and its counts. numbers worked by
+hand."""
+import math
+import sys
+from pathlib import Path
+
+import pytest
+
+HERE = Path(__file__).resolve().parents[1]
+PLUGIN = HERE.parents[1] / "ue" / "Plugins" / "Site2SimBuild" / "Content" / "Python"
+sys.path.insert(0, str(PLUGIN))
+sys.path.insert(0, str(HERE))
+import s2sue  # noqa: E402
+from site2sim_build import scatter_rules as R  # noqa: E402
+
+ROOTS = ("/Game/Fab/Megascans/3D", "/Game/Fab/Megascans/Plants")
+
+
+def row(name, branch="rocks", layers=("rock",), density=0.1, scale=(0.5, 1.0), cull=(64.0, 128.0)):
+    return {"class": name, "branch": branch, "layers": list(layers), "weight": [0.5, 1.0],
+            "density_param": "RockDensity", "density_per_m2": density, "scale": list(scale),
+            "slope_max_deg": 60.0,
+            "cull_m": list(cull), "sink_cm": 5.0, "scan_id": "abc", "listing": "https://www.fab.com/listings/x"}
+
+
+def build(patch):
+    return {"location_cm": {"x": -1000.0, "y": -2000.0, "z": 0.0},
+            "scale_cm": {"x": 100.0, "y": 100.0, "z": 25.0},
+            "landscape": {"vertices": 11}, "height_encoding": {"min_m": 200.0, "max_m": 300.0},
+            "scatter": {"patch": patch, "classes": [], "branches": []}}
+
+
+def test_find_meshes_takes_only_the_scans_static_meshes():
+    paths = ["/Game/Fab/Megascans/3D/rocks_small_pack_abc/Medium/abc_tier_2/StaticMeshes/abc_000.abc_000",
+             "/Game/Fab/Megascans/3D/rocks_small_pack_abc/Medium/abc_tier_2/StaticMeshes/abc_001",
+             "/Game/Fab/Megascans/3D/rocks_small_pack_abc/Medium/abc_tier_2/Materials/MI_abc.MI_abc",
+             "/Game/Fab/Megascans/Plants/plant_abc/Medium/FoliageTypes/FT_abc_VarA.FT_abc_VarA",
+             "/Game/Fab/Megascans/3D/rocks_xabc/Medium/StaticMeshes/other.other",
+             "/Game/Elsewhere/thing_abc/StaticMeshes/x.x"]
+    got = R.find_meshes("abc", paths, ROOTS)
+    print(got)
+    base = "/Game/Fab/Megascans/3D/rocks_small_pack_abc/Medium/abc_tier_2/StaticMeshes"
+    assert got == [f"{base}/abc_000.abc_000", f"{base}/abc_001.abc_001"]
+    assert R.find_meshes("zzz", paths, ROOTS) == []
+
+
+def test_by_branch_keeps_listed_order_drops_grass_and_unlisted():
+    sc = {"branches": ["rocks", "edges"],
+          "classes": [row("a"), row("g", branch="grass"), row("b", branch="edges"),
+                      row("w", branch="water_edge")]}
+    got = R.by_branch(sc)
+    print({k: [c["class"] for c in v] for k, v in got.items()})
+    assert list(got) == ["rocks", "edges"]
+    assert [c["class"] for c in got["rocks"]] == ["a"] and [c["class"] for c in got["edges"]] == ["b"]
+    assert R.missing_branches(["rocks", "logs"], ["rocks"]) == ["logs"]
+
+
+def test_patch_box_and_volume():
+    b = build({"x_min_cm": -500.0, "x_max_cm": 500.0, "y_min_cm": 0.0, "y_max_cm": 2000.0})
+    assert R.patch_box(b) == (-500.0, 500.0, 0.0, 2000.0)
+    # z: 200 m to 300 m, plus 10 m each side, so 19000 to 31000 cm, centre 25000, half 6000 cm
+    centre, scale = R.volume(b, 1000.0, 100.0)
+    print(centre, scale)
+    assert centre == (0.0, 1000.0, 25000.0)
+    assert scale == (5.0, 10.0, 60.0)
+    # no patch: the whole landscape, 10 quads of 1 m from the corner
+    assert R.patch_box(build(None)) == (-1000.0, 0.0, -2000.0, -1000.0)
+
+
+def test_trees_near_takes_those_whose_cluster_reaches_the_box():
+    rows = [{"id": "1", "x_cm": "0", "y_cm": "0", "z_cm": "5"},
+            {"id": "2", "x_cm": "650", "y_cm": "0", "z_cm": "5"},
+            {"id": "3", "x_cm": "450", "y_cm": "0", "z_cm": "5"}]
+    got = R.trees_near(rows, (-100.0, 100.0, -100.0, 100.0), 500.0)
+    print(got)
+    assert got == [(0.0, 0.0, 5.0, 1), (450.0, 0.0, 5.0, 3)]
+
+
+def test_cluster_numbers():
+    # 0.1 per m2 over a 5.5 m disc (95.03 m2): 9.5 -> 10 points
+    assert R.cluster_size(0.1, 5.5) == round(0.1 * math.pi * 30.25) == 10
+    assert R.cluster_size(0.0001, 1.0) == 1
+    a, b = R.cluster_offsets(19, 550.0, 7), R.cluster_offsets(19, 550.0, 7)
+    assert a == b and len(a) == 19
+    assert all(math.hypot(x, y) <= 550.0 for x, y in a)
+    assert R.cluster_offsets(19, 550.0, 8) != a
+
+
+def test_rates_slope_seeds_cull_collision():
+    assert R.slope_floor(60.0) == pytest.approx(0.5)
+    assert R.class_seed(0, 100) != R.class_seed(1, 100)
+    assert R.cull_cm((64.0, 128.0), 0.5) == (3200, 6400)
+    assert R.cull_cm((64.0, 128.0), 1.0) == (6400, 12800)
+    # a 60 cm boulder at 1.4 times is 84 cm, under 1 m: no collision. at 2.0 times it is 120 cm
+    assert R.wants_collision(60.0, 1.4, 100.0) is False
+    assert R.wants_collision(60.0, 2.0, 100.0) is True
+
+
+def test_class_plan_has_every_number_a_chain_needs():
+    p = R.class_plan(row("a"), 0, {"CullScale": 0.5}, ["m1", "m2"], 30.0,
+                     {"cluster_radius_m": 5.5, "cluster_seed": 1, "sampler_seed": 2,
+                      "collision_min_cm": 100.0})
+    print(p)
+    assert p["rate"] == 0.1 and len(p["cluster"]) == 10
+    assert p["cull"] == (3200, 6400) and p["collision"] is False and p["tag"] == "s2s.scatter.a"
+    assert p["weight"] == (0.5, 1.0) and p["scale"] == (0.5, 1.0) and p["sink_cm"] == 5.0
+    assert R.param_types({"Seed": 1, "RockDensity": 1.0}) == {"Seed": "int", "RockDensity": "double"}
+
+
+def test_dump_rows_and_counts():
+    comps = [(["s2s.scatter.fern", "PCG Generated Component"], [(1.0, 2.0, 3.0), (4.123456, 5.0, 6.0)]),
+             (["PCG Generated Component"], [(9.0, 9.0, 9.0)]),
+             (["s2s.scatter.stone"], [(7.0, 8.0, 9.0)])]
+    rows = R.dump_rows(comps)
+    print(rows)
+    assert rows == [{"class": "fern", "x": 1.0, "y": 2.0, "z": 3.0},
+                    {"class": "fern", "x": 4.12, "y": 5.0, "z": 6.0},
+                    {"class": "stone", "x": 7.0, "y": 8.0, "z": 9.0}]
+    assert R.counts(rows) == {"fern": 2, "stone": 1}
+    classes = [row("fern", layers=("forest_floor",)), row("stone", layers=("rock", "bare_soil"))]
+    assert R.counts_by_layer({"fern": 2, "stone": 1}, classes) == {"forest_floor": 2, "rock+bare_soil": 1}
+
+
+def test_s2sue_generates_only_after_a_build_that_made_the_scatter():
+    with_block, without = {"scatter": {"classes": []}}, {}
+    assert s2sue.wants_generate(with_block, None) is True
+    assert s2sue.wants_generate(with_block, "step_scatter") is True
+    assert s2sue.wants_generate(with_block, "step_terrain,step_light") is False
+    assert s2sue.wants_generate(without, None) is False

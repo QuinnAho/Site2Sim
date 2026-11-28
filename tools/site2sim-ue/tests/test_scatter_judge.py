@@ -1,9 +1,10 @@
 """the scatter judge, with no unreal: a 40 x 40 vertex package made by hand, worked numbers.
 
-the grid is 1 m a cell, origin (0, 0), flat ground at z 1000 cm. layer a is weight 1.0 on columns 0 to 19
-(x 0 to 1900 cm), layer b is weight 0.5 on columns 20 to 39. so a's area is 20 x 40 = 800 m2 and b's weight
-area is 0.5 x 800 = 400 m2. fern is on a at 0.01 per m2, so its budget is 8. chip is on b at 0.02 per m2,
-so its budget is 8 too. the grass class has no budget.
+the grid is 1 m a cell, origin (0, 0), flat ground at z 1000 cm, so the landscape spans 39 x 39 m. layer a
+is weight 1.0 on columns 0 to 19 (x 0 to 1900 cm), layer b is weight 0.5 on columns 20 to 39. read
+bilinearly, a is 0.5 or more for x up to 19.5 m: 19.5 x 39 = 760.5 m2. b is 0.2 or more from x 19.4 m, which
+the 4 x 4 points per cell count as 78 of 156 columns, 760.5 m2 too. fern is on a and chip on b, both at 0.01
+per m2, so both budgets are 7.605. the grass class has no budget.
 """
 import sys
 from pathlib import Path
@@ -15,6 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import scatter_judge as S  # noqa: E402
 
 CFG = {"weight_share_min": 0.99, "ground_tol_cm": 100.0, "budget_tolerance": 0.5, "budget_slack_min": 3,
+       "budget_subsamples": 4,
        "repeat_tol_cm": 1.0}
 
 
@@ -28,10 +30,10 @@ def pkg():
     a[:, :20] = 1.0
     b = np.zeros((40, 40))
     b[:, 20:] = 0.5
-    build = {"scale_cm": {"x": 100.0}, "location_cm": {"x": 0.0, "y": 0.0},
+    build = {"scale_cm": {"x": 100.0}, "location_cm": {"x": 0.0, "y": 0.0}, "landscape": {"vertices": 40},
              "scatter": {"patch": None, "classes": [
                  cls("fern", ["a"], [0.5, 1.0], 0.01),
-                 cls("chip", ["b"], [0.2, 0.8], 0.02, "edges"),
+                 cls("chip", ["b"], [0.2, 0.8], 0.01, "edges"),
                  cls("clumps", ["a"], [0.5, 1.0], 3.0, "grass")]}}
     return {"build": build, "masks": {"a": a, "b": b}, "ground_cm": np.full((40, 40), 1000.0)}
 
@@ -46,10 +48,10 @@ def moved(dump, dx):
     return [{**d, "x": d["x"] + dx} for d in dump]
 
 
-def test_the_budget_is_density_times_the_weight_area():
-    b = S.budgets(pkg()["build"]["scatter"], pkg()["masks"], (0.0, 0.0), 100.0)
+def test_the_budget_is_density_times_the_in_range_area():
+    b = S.budgets(pkg()["build"]["scatter"], pkg()["masks"], (0.0, 0.0), 100.0, 4, (0.0, 3900.0, 0.0, 3900.0))
     print(b)
-    assert b == pytest.approx({"fern": 8.0, "chip": 8.0})
+    assert b == pytest.approx({"fern": 7.605, "chip": 7.605})
 
 
 def test_a_true_pass():
@@ -151,7 +153,7 @@ REAL = Path(__file__).resolve().parents[3] / "sites" / "hocking_hills"
 def test_the_real_packages_budget_in_its_patch():
     p = S.load_package(REAL)
     sc = p["build"]["scatter"]
-    b = S.budgets(sc, p["masks"], (p["build"]["location_cm"]["x"], p["build"]["location_cm"]["y"]), 100.0)
+    b = S.budgets(sc, p["masks"], (p["build"]["location_cm"]["x"], p["build"]["location_cm"]["y"]), 100.0, 4)
     total = sum(b.values())
     print({k: round(v) for k, v in b.items()}, round(total))
     assert 2_000 < total < 150_000

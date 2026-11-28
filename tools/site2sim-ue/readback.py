@@ -18,6 +18,7 @@ import unreal
 HERE = os.path.dirname(os.path.abspath(__file__))
 # the build plugin's tuning names the light step's tag and the variables to read
 sys.path.insert(0, os.path.join(HERE, "..", "..", "ue", "Plugins", "Site2SimBuild", "Content", "Python"))
+from site2sim_build import scatter_dump  # noqa: E402
 from site2sim_build import tuning as T  # noqa: E402
 
 EDIT_LAYER = "Layer"
@@ -153,6 +154,13 @@ def read(cps, level, cfg, sec, out):
     out["weights"] = weights
     out["material"] = material(ls, sec)
     out["light"] = timed(sec, "light", light)
+    # the scatter: every instance's class and place for the judge, and one facts row per component
+    scatter_out = os.environ.get("S2S_SCATTER_OUT")
+    if scatter_out:
+        rows, facts = timed(sec, "scatter_dump", scatter_dump.read, scatter_dump.volumes())
+        with open(scatter_out, "w", encoding="utf-8") as f:
+            json.dump(rows, f)
+        out["scatter"] = {"instances": len(rows), "components": facts}
     # the player start: a straight-down trace from it must find the ground just below
     starts = [a for a in unreal.get_editor_subsystem(unreal.EditorActorSubsystem).get_all_level_actors()
               if isinstance(a, unreal.PlayerStart)]

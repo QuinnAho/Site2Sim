@@ -1,6 +1,7 @@
 {
   "uekit": "tools/ue-kit/uekit.py",
   "build_runner": "ue/Plugins/Site2SimBuild/Content/Python/site2sim_build_run.py",
+  "generate_runner": "ue/Plugins/Site2SimBuild/Content/Python/site2sim_build_generate.py",
   "readback_script": "tools/site2sim-ue/readback.py",
   "runs_dir": ".runs",
   "ue_args": [
@@ -38,6 +39,7 @@
     "ground_tol_cm": 100.0,
     "budget_tolerance": 0.5,
     "budget_slack_min": 3,
+    "budget_subsamples": 4,
     "repeat_tol_cm": 1.0
   }
 }

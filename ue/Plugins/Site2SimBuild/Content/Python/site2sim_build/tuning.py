@@ -88,3 +88,28 @@ NO_SURFACE_ROUGHNESS = 0.8
 GROUND_DISPLACEMENT = False
 DISPLACEMENT_MAGNITUDE_CM = 4.0
 DISPLACEMENT_CENTER = 0.5
+
+# the ground scatter (lane 2d). a PCG graph built by script from build.json's scatter block, one volume over
+# the patch. the per-class numbers are the package's, these are the engine-side choices of how to place them
+SCATTER_GRAPH_NAME = "PCG_s2s_scatter"
+# the volume's name in the outliner, so selecting it and pressing F flies to the patch
+SCATTER_ACTOR_LABEL = "S2S_Scatter"
+# where fab installs megascans meshes. a scan's folder ends in _<scan id>
+FAB_MESH_ROOTS = ("/Game/Fab/Megascans/3D", "/Game/Fab/Megascans/Plants")
+# the cluster copied onto every tree: a disc this wide around the trunk (the Electric Dreams shape).
+# sized so the 381 trees of the example patch cover about its forest floor
+SCATTER_CLUSTER_RADIUS_M = 5.5
+SCATTER_CLUSTER_SEED = 2026
+# the base the per-class sampler seeds are made from
+SCATTER_SAMPLER_SEED = 4242
+# a class at least this tall at its largest scale gets collision, smaller ones none (the brief: under 1 m)
+SCATTER_COLLISION_MIN_CM = 100.0
+# the volume's z covers every height the landscape can hold, plus this
+SCATTER_VOLUME_Z_MARGIN_CM = 1000.0
+# a PCG volume's brush is a 200 cm cube at scale 1
+PCG_VOLUME_HALF_CM = 100.0
+# how long the generate run waits for the graph before it fails
+SCATTER_GENERATE_TIMEOUT_SEC = 600.0
+
+# grass through the engine's landscape grass types, its own step. off until the owner has seen it
+SCATTER_GRASS = False

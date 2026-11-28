@@ -1,0 +1,30 @@
+{
+  "site_id": "hocking_hills",
+  "units": "engine cm and degrees, X east, Y south, Z up",
+  "how": "lane 2d poses in the 256 m scatter patch, read off the package's height image and paint images",
+  "poses": [
+    {
+      "name": "scatter_far_cull",
+      "why": "200 m south of the patch centre and 40 m up, for the cull distance frames",
+      "target_cm": {
+        "x": -2400.0,
+        "y": -66400.0,
+        "z": 27003.8
+      },
+      "location": {
+        "x": -2400.0,
+        "y": -46400.0,
+        "z": 30924.5
+      },
+      "rotation": {
+        "pitch": -11.09,
+        "yaw": -90.0,
+        "roll": 0.0
+      },
+      "fov": 60,
+      "mode": "Lit",
+      "width": 1280,
+      "height": 720
+    }
+  ]
+}

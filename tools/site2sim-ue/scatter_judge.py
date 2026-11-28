@@ -12,7 +12,8 @@ four rules, one verdict line:
   weights  99% or more of each class's instances sit where one of its layers' weight is inside the class's
            weight range
   ground   every instance is within 1 m of the ground under it, plus the class's sink_cm
-  counts   each stored class holds its budget (density times its layers' weight area in the patch)
+  counts   each stored class holds its budget (density times the patch area where its layers' highest weight,
+           read bilinearly, is inside its weight range)
            give or take the larger of budget_tolerance of it and budget_slack_min instances
   repeat   a second dump with the same seed has the same counts and every place within 1 cm
 
@@ -72,25 +73,25 @@ def _by_class(dump: list[dict]) -> dict[str, np.ndarray]:
     return {k: np.array(v, float).reshape(-1, 3) for k, v in out.items()}
 
 
-def budgets(scatter: dict, masks: dict, origin_cm, scale_cm: float) -> dict[str, float]:
-    """stored instances per class: density times the weight area of its layers inside the patch. grass
-    classes are drawn by the engine's grass system and have no budget."""
+def budgets(scatter: dict, masks: dict, origin_cm, scale_cm: float, sub: int,
+            extent_cm=None) -> dict[str, float]:
+    """stored instances per class: density times the area where the highest weight of its layers, read
+    bilinearly the way the engine reads it, is inside the class's weight range. the area is counted on
+    sub x sub points per cell over the patch (or extent_cm, the whole landscape, when there is none).
+    grass classes are drawn by the engine's grass system and have no budget."""
     patch = scatter.get("patch")
+    x0, x1, y0, y1 = ((patch["x_min_cm"], patch["x_max_cm"], patch["y_min_cm"], patch["y_max_cm"]) if patch
+                      else extent_cm)
+    step = scale_cm / sub
+    xs, ys = np.meshgrid(np.arange(x0, x1, step) + step / 2, np.arange(y0, y1, step) + step / 2)
+    cell_m2 = (step / 100.0) ** 2
     out = {}
     for c in scatter["classes"]:
         if c["branch"] == GRASS:
             continue
-        area_m2 = 0.0
-        for layer in c["layers"]:
-            m = masks[layer]
-            if patch:
-                cols = origin_cm[0] + np.arange(m.shape[1]) * scale_cm
-                rows = origin_cm[1] + np.arange(m.shape[0]) * scale_cm
-                cin = (cols >= patch["x_min_cm"]) & (cols < patch["x_max_cm"])
-                rin = (rows >= patch["y_min_cm"]) & (rows < patch["y_max_cm"])
-                m = m[np.ix_(rin, cin)]
-            area_m2 += float(m.sum()) * (scale_cm / 100.0) ** 2
-        out[c["class"]] = c["density_per_m2"] * area_m2
+        w = np.max([sample(masks[layer], xs, ys, origin_cm, scale_cm) for layer in c["layers"]], axis=0)
+        lo, hi = c["weight"]
+        out[c["class"]] = c["density_per_m2"] * float(((w >= lo) & (w <= hi)).sum()) * cell_m2
     return out
 
 
@@ -168,7 +169,9 @@ def judge(dump: list[dict], pkg: dict, cfg: dict, dump_again: list[dict] | None 
     by = {k: v for k, v in by.items() if k in known}
     problems["weights"] += weight_fails(by, classes, pkg["masks"], origin, scale, cfg["weight_share_min"])
     problems["ground"] = ground_fails(by, classes, pkg["ground_cm"], origin, scale, cfg["ground_tol_cm"])
-    budget = budgets(scatter, pkg["masks"], origin, scale)
+    n = pkg["build"]["landscape"]["vertices"]
+    extent = (origin[0], origin[0] + (n - 1) * scale, origin[1], origin[1] + (n - 1) * scale)
+    budget = budgets(scatter, pkg["masks"], origin, scale, cfg["budget_subsamples"], extent)
     problems["counts"] = count_fails(by, budget, cfg["budget_tolerance"], cfg["budget_slack_min"])
     if dump_again is not None:
         again = {k: v for k, v in _by_class(dump_again).items() if k in known}
