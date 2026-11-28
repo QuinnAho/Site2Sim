@@ -35,10 +35,11 @@ Written at the end of a long session, so the next one starts fresh. Read this, t
 
 ## Waiting on the owner
 
+0. **The scatter step: four picks** in [[Scatter Step - Approaches]] (D-032). The graph, grass, the named parameters, and whether trees come first. A few words answer it.
 1. **Experiment x4, a second pass: go or later.** For the frame cost on the 8 GB card and a clean wind proof.
 2. **Tree variety from PVE: go or later** (D-029).
 3. **A lidar canopy check on the tree heights (x7): go or later.** The heights come from a model's estimate that reads tall canopy short, and nothing has checked them.
-4. **The remote branch `terrain`: delete it, yes or leave.**
+4. **The remote branches `terrain` and `x10`: delete them, yes or leave.** Both are fully on main.
 5. **The shader cache (D-025, D-026).** The system drive has room again. Whether launches now keep their shaders is not checked.
 6. **The closer layer: six picks** in [[Closer Layer - Approaches]] (D-022).
 7. **Smaller calls:** the Android file server plugin stays off (D-012), the README's wording while the flight side is parked, a license for the repo, a look at [[Architecture]], [[Roadmap]] and [[Validation]], the ground surfaces table and tree density (D-018), who labels points for rung V3, a leftover scratch folder `s2s-scratch` at the top of the data drive, and the Visual Studio update for any C++ (D-009).
@@ -50,7 +51,6 @@ Standing unless the owner objects: "the owner" as the public wording, and the ki
 
 | Lane | What | Unreal | Where |
 |---|---|---|---|
-| x10 | Read the Electric Dreams PCG graphs in 5.9 through a scratch project ([[x10 electric dreams graphs]]). The read is done: 18 graphs, none failed. A second pass, with no Unreal, traces the dump to correct the note before the merge | done | branch `x10`, worktree `.wt/x10` |
 | 2b | The ground material on the real landscape ([[2b ground material]]). Started 2026-11-27. It holds the Unreal slot | yes | branch `ground`, worktree `.wt/2b` |
 
 ## Next, not started

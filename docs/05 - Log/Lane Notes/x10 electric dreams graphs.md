@@ -1,9 +1,9 @@
 ---
 updated: 2026-11-27
 lane: x10
-branch: x10
-worktree: .wt/x10
-status: done 2026-11-27. all three decided-by checks hold, awaiting the orchestrator's review
+branch: x10, merged
+worktree: none
+status: merged on 2026-11-27 at 35a0eab. 18 graphs read in 5.9, none failed, and the note is traced through the dump
 ---
 # Experiment x10: read the Electric Dreams PCG graphs
 
@@ -92,3 +92,14 @@ The sample's graphs read clean in 5.9. Full findings are in [[Electric Dreams PC
 - **Surprises.** The graphs have no parameters of their own: all of them sit on actor blueprints and are read by name. A walker that recurses into struct constants (`Vector.UP`) spins forever, so structs list only their own fields. A mesh entry's descriptor is not visible to Python, only through the struct's text form.
 - **Not verified.** A generation, grid sizes, assembly point data, default values of the large assembly graph, the sample's content license.
 - **Needed from outside the brief's list.** None.
+
+## After the merge
+
+By the orchestrator on 2026-11-27.
+
+- **Checked before the merge:** the gate on the branch's committed head, `PASS gate all (77.1s) - 380 tests, 8 skipped, lint clean` (the worktree has no downloaded data, so 8 skip). No Unreal process and no scratch project left. The sample folder counted again: 23,517 files and the same bytes.
+- **The note was sent back once.** Its first sampler table carried labels that were not traced. A second pass traced the dump and corrected it.
+- **Merged** with no conflict. On main, with the data present: `PASS gate all (81.7s) - 388 tests, lint clean`.
+- **The dump was kept:** copied to `.runs/x10/` in the main checkout before the worktree was removed.
+- **Two empty files** the builder left at the top of the main checkout were removed.
+- **What it leads to:** [[Scatter Step - Approaches]], four picks for the owner.

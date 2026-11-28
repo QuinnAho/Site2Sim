@@ -247,3 +247,14 @@ Append-only. Read the tail, never the whole note.
 - **Evidence:** the builder's result file and frames in `.runs/x2d/`, with `git status` clean and no Unreal process left, both checked by the orchestrator. Every install was free under both license tiers.
 - **Seen:** the orchestrator looked at the two dressed patches. The forest floor patch reads as a woodland floor. The grass patch does not yet: too few tufts, clover that renders black, and a ground surface that repeats.
 - **Not verified:** any asset with the engine's foliage or grass systems, on the real landscape, or after a restart.
+
+### 11:40 PM, Nov 27  The Electric Dreams graphs, read in 5.9
+
+- **What happened:** experiment x10 loaded the sample's 163 PCG assets in engine 5.9 through a scratch project and dumped them to JSON: 18 graphs, none failed. A second pass traced the forest, ground and ditch graphs edge by edge and corrected the note. It is merged. The kit takes `--project` for a second project. An approaches note for the scatter step waits for the owner ([[Scatter Step - Approaches]]). Lane 2b, the ground material, is running.
+- **Why it matters:** the scatter step now has a real structure to copy. The sample's forest floor is not sampled: clusters are copied onto tree points and thinned by one knob. Its parameters are variables on an actor, its bounds are hand-drawn splines, and its output is stored, not made at runtime.
+- **Evidence:** on main after the merge, `PASS gate all (81.7s) - 388 tests, lint clean`. The walker's fixture: a 3 node graph dumped back exactly, and a missing asset failed the run. The dump is in `.runs/x10/` on the dev PC. Two instance counts in the note were read again from the dump by the orchestrator and match.
+- **What went wrong:**
+  - The first note labelled its samplers by guess. The trace showed the "ground clutter" sampler is the tree sampler, with its density overridden from the actor. A note built on a dump still needs its claims traced.
+  - The editor made three empty folders in the sample through the junction. The lane counted files and bytes, so it did not see them. The orchestrator removed them, and the count now includes folders.
+  - The builder left two empty files at the top of the main checkout. Removed.
+- **Not verified:** a generation. The live forest actor's values, the cluster tables and the insides of the assemblies are not in the dump.
