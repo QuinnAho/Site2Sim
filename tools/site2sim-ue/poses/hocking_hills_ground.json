@@ -1,0 +1,214 @@
+{
+  "site_id": "hocking_hills",
+  "units": "engine cm and degrees, X east, Y south, Z up",
+  "how": "lane 2b close poses, read off the package's checkpoints, height image and paint images",
+  "poses": [
+    {
+      "name": "eye_forest_floor",
+      "why": "1.7 m above forest_floor_middle, looking 6 m along the ground the way forest_floor runs (255 of 255 there)",
+      "target_cm": {
+        "x": 1400.0,
+        "y": 1700.0,
+        "z": 31116.3
+      },
+      "location": {
+        "x": 800.0,
+        "y": 1700.0,
+        "z": 31177.1
+      },
+      "rotation": {
+        "pitch": -5.79,
+        "yaw": 0.0,
+        "roll": 0.0
+      },
+      "fov": 60,
+      "mode": "Lit",
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "name": "eye_grass",
+      "why": "1.7 m above grass_middle, looking 6 m along the ground the way grass runs (235 of 255 there)",
+      "target_cm": {
+        "x": -11500.0,
+        "y": -39200.0,
+        "z": 25074.7
+      },
+      "location": {
+        "x": -11500.0,
+        "y": -38600.0,
+        "z": 25347.0
+      },
+      "rotation": {
+        "pitch": -24.41,
+        "yaw": -90.0,
+        "roll": 0.0
+      },
+      "fov": 60,
+      "mode": "Lit",
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "name": "eye_bare_soil",
+      "why": "1.7 m above bare_soil_middle, looking 6 m along the ground the way bare_soil runs (250 of 255 there)",
+      "target_cm": {
+        "x": -39229.6,
+        "y": -28154.3,
+        "z": 22570.0
+      },
+      "location": {
+        "x": -39000.0,
+        "y": -27600.0,
+        "z": 22745.7
+      },
+      "rotation": {
+        "pitch": -16.32,
+        "yaw": -112.5,
+        "roll": 0.0
+      },
+      "fov": 60,
+      "mode": "Lit",
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "name": "eye_rock",
+      "why": "1.7 m above rock_middle, looking 6 m along the ground the way rock runs (241 of 255 there)",
+      "target_cm": {
+        "x": -40254.3,
+        "y": 36670.4,
+        "z": 25160.2
+      },
+      "location": {
+        "x": -39700.0,
+        "y": 36900.0,
+        "z": 26709.5
+      },
+      "rotation": {
+        "pitch": -68.83,
+        "yaw": -157.5,
+        "roll": 0.0
+      },
+      "fov": 60,
+      "mode": "Lit",
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "name": "eye_gravel",
+      "why": "1.7 m above gravel_middle, looking 6 m along the ground the way gravel runs (255 of 255 there)",
+      "target_cm": {
+        "x": 9475.7,
+        "y": -19824.3,
+        "z": 31096.6
+      },
+      "location": {
+        "x": 9900.0,
+        "y": -19400.0,
+        "z": 31258.8
+      },
+      "rotation": {
+        "pitch": -15.13,
+        "yaw": -135.0,
+        "roll": 0.0
+      },
+      "fov": 60,
+      "mode": "Lit",
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "name": "eye_asphalt",
+      "why": "1.7 m above asphalt_middle, looking 6 m along the ground the way asphalt runs (255 of 255 there)",
+      "target_cm": {
+        "x": -11770.4,
+        "y": -44754.3,
+        "z": 26622.5
+      },
+      "location": {
+        "x": -12000.0,
+        "y": -44200.0,
+        "z": 26781.6
+      },
+      "rotation": {
+        "pitch": -14.85,
+        "yaw": -67.5,
+        "roll": 0.0
+      },
+      "fov": 60,
+      "mode": "Lit",
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "name": "eye_water_bed",
+      "why": "1.7 m above water_bed_middle, looking 6 m along the ground the way water_bed runs (255 of 255 there)",
+      "target_cm": {
+        "x": 28200.0,
+        "y": 28300.0,
+        "z": 27887.4
+      },
+      "location": {
+        "x": 27600.0,
+        "y": 28300.0,
+        "z": 28057.4
+      },
+      "rotation": {
+        "pitch": -15.82,
+        "yaw": 0.0,
+        "roll": 0.0
+      },
+      "fov": 60,
+      "mode": "Lit",
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "name": "blend_grass_asphalt",
+      "why": "where grass and asphalt both weigh 100 or more nearest the car parks (101 and 127), from 3 m up and 4 m south",
+      "target_cm": {
+        "x": 6900.0,
+        "y": -77100.0,
+        "z": 27118.2
+      },
+      "location": {
+        "x": 6900.0,
+        "y": -76700.0,
+        "z": 27418.2
+      },
+      "rotation": {
+        "pitch": -36.87,
+        "yaw": -90.0,
+        "roll": 0.0
+      },
+      "fov": 60,
+      "mode": "Lit",
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "name": "rock_wall",
+      "why": "a full-rock vertex on a 60 deg wall near the gorge, seen level from 15 m out on its downhill side",
+      "target_cm": {
+        "x": -39000.0,
+        "y": 53800.0,
+        "z": 26603.2
+      },
+      "location": {
+        "x": -40421.2,
+        "y": 53320.1,
+        "z": 26603.2
+      },
+      "rotation": {
+        "pitch": 0.0,
+        "yaw": 18.66,
+        "roll": 0.0
+      },
+      "fov": 50,
+      "mode": "Lit",
+      "width": 1280,
+      "height": 720
+    }
+  ]
+}

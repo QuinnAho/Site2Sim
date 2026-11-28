@@ -178,6 +178,19 @@ def ground_block(g) -> dict:
     }
 
 
+MATERIAL_FIELDS = ("scan_id", "title", "source", "listing", "license", "date", "published")
+
+
+def ground_materials_block(paint_layers: list[dict]) -> list[dict]:
+    """source, date and license of the surface each paint layer shows, read off build.json's own blocks.
+    a layer with no pick says so."""
+    out = []
+    for p in paint_layers:
+        s = p.get("surface")
+        out.append({"layer": p["name"], **({k: s[k] for k in MATERIAL_FIELDS} if s else {"surface": None})})
+    return out
+
+
 def trees_block(t, seed: int) -> dict:
     from site2sim.process import species, tree_fill, tree_tops, tree_tuning
     from site2sim.process import trees as step
@@ -274,6 +287,7 @@ def manifest(req: Request, layers, vectors, engine, tools: dict, attribution_sha
     extra = {}
     if ground:
         extra["ground"] = ground_block(ground)
+        extra["ground_materials"] = ground_materials_block(engine.build.get("paint_layers", []))
     if trees:
         extra["trees"] = trees_block(trees, req.seed)
     if references:

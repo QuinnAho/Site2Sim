@@ -169,11 +169,14 @@ def engine_extra(pkg: SitePackage) -> dict:
 
     m = pkg.manifest
     paint = []
+    # the surface field is judged by unreal.surfaces, so here it is taken as build.json gives it
+    given = {p["name"]: p for p in pkg.build.get("paint_layers", [])}
     if "ground" in m:
         for s in SURFACES:
             f = paint_file(s["name"])
             paint.append({"id": s["id"], "name": s["name"], "colour": s["colour"], "file": f,
-                          "sha256": file_sha256(pkg.path(f))})
+                          "sha256": file_sha256(pkg.path(f)),
+                          **{k: v for k, v in given.get(s["name"], {}).items() if k == "surface"}})
     trees = None
     if "trees" in m:
         trees = {"file": TREES_CSV, "sha256": file_sha256(pkg.path(TREES_CSV)), "count": m["trees"]["count"],

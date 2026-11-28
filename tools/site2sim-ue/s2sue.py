@@ -95,8 +95,11 @@ def do_check(args, cfg, run_dir, rec):
     env = {"S2S_CHECKPOINTS": str(cps_path), "S2S_LEVEL": args.level, "S2S_READBACK_OUT": str(out)}
     uekit_call(cfg, run_args(cfg, cfg["readback_script"], env), rec)
     drop = cfg["start_drop_cm"] if "start" in build else None
+    paint = build.get("paint_layers", [])
+    # build.json 0.4.0 names a surface per paint layer, and then the ground material is checked too
+    ground = (paint, cfg["ground_material"]) if any(p.get("surface") for p in paint) else None
     fails, facts, nums = J.judge(load(cps_path), load(out), build["landscape"]["vertices"],
-                                 cfg["height_tol_steps"], cfg["weight_tol_255"], drop)
+                                 cfg["height_tol_steps"], cfg["weight_tol_255"], drop, ground)
     rec["metrics"] = nums
     if fails:
         raise Fail("; ".join(fails))

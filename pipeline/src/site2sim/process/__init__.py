@@ -33,7 +33,7 @@ from site2sim.package import (
 from site2sim.package.attribution import attribution_md
 from site2sim.package.manifest import manifest, reference_entry, tool_versions
 from site2sim.package.unreal import build_json, ground_build_fields, write_png16
-from site2sim.process import checkpoint_tuning, ground_tuning
+from site2sim.process import checkpoint_tuning, ground_tuning, surface_tuning
 from site2sim.process import ground as ground_step
 from site2sim.process import trees as tree_step
 from site2sim.process.checkpoints import pick_checkpoints, start_block
@@ -261,7 +261,8 @@ class EngineOut:
 
 def engine_extra(ground, trees) -> dict:
     colour = {s["id"]: s["colour"] for s in ground_tuning.SURFACES}
-    paint = [{"id": s["id"], "name": s["name"], "colour": colour[s["id"]], **s["png"]}
+    paint = [{"id": s["id"], "name": s["name"], "colour": colour[s["id"]], **s["png"],
+              "surface": surface_tuning.surface_for(s["name"])}
              for s in ground.surfaces] if ground else []
     tr = None
     if trees:

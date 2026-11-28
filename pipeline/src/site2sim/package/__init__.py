@@ -11,7 +11,7 @@ import json
 import shutil
 from pathlib import Path
 
-SCHEMA_VERSION = "0.4.0"
+SCHEMA_VERSION = "0.5.0"
 
 MANIFEST = "site.json"
 RAW_DIR = "raw"

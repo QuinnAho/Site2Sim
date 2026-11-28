@@ -17,7 +17,7 @@ from site2sim.frames.grid_transform import vertex_xy
 from site2sim.frames.height_encoding import CM_PER_M, MID, STEPS_PER_SCALE, HeightEncoding
 from site2sim.frames.landscape_layout import Layout
 
-BUILD_SCHEMA_VERSION = "0.3.0"
+BUILD_SCHEMA_VERSION = "0.4.0"
 PAINT_BIT_DEPTH = 8
 PNG_BIT_DEPTH = 16
 
@@ -88,7 +88,8 @@ def ground_build_fields(paint: list[dict], trees: dict | None, checkpoints: dict
     """the optional build.json blocks: the paint layers in the surface table's order, the tree file and
     the checkpoints file.
 
-    paint holds (id, name, colour, file, sha256) per surface. trees holds file, sha256, count and columns.
+    paint holds (id, name, colour, file, sha256, surface) per surface. surface is the installed material
+    the layer shows, or None for a layer with no pick. trees holds file, sha256, count and columns.
     checkpoints holds file, sha256 and the two point counts.
     """
     out: dict = {}
@@ -97,7 +98,9 @@ def ground_build_fields(paint: list[dict], trees: dict | None, checkpoints: dict
             {"id": p["id"], "name": p["name"], "file": p["file"], "sha256": p["sha256"],
              "bit_depth": PAINT_BIT_DEPTH, "row0": "north", "col0": "west", "weights_sum": 255,
              # a display colour from the class table, for a preview material only
-             "colour": p["colour"]}
+             "colour": p["colour"],
+             # 0.4.0: the installed surface it shows, null for no pick. left out by a writer before 0.4.0
+             **({"surface": p["surface"]} if "surface" in p else {})}
             for p in paint
         ]
     if trees:

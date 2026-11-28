@@ -55,10 +55,42 @@ def start_fails(rb, drop_cm):
     return [], drop
 
 
-def judge(cps, rb, vertices, height_tol_steps, weight_tol, start_drop_cm=None):
+def material_fails(mat, paint_layers, want):
+    """the landscape's material against build.json's surfaces. want holds the material's name, the size
+    and suffixes of a surface's textures, and the sampler limit. (fails, fact)."""
+    if mat is None:
+        return ["the landscape has no material"], None
+    fails = []
+    name = mat["path"].rsplit(".", 1)[-1]
+    if name != want["name"]:
+        fails.append(f"the landscape's material is {name}, want {want['name']}")
+    if mat["errors"]:
+        fails.append(f"the material has {len(mat['errors'])} compile errors, first {mat['errors'][0][:200]}")
+    used = {t.rsplit("/", 1)[-1].split(".")[0] for t in mat["textures"]}
+    surfaced = [p for p in paint_layers if p.get("surface")]
+    for p in surfaced:
+        sid = p["surface"]["scan_id"]
+        lack = [s for s in want["suffixes"] if f"T_{sid}_{want['size']}_{s}" not in used]
+        if lack:
+            fails.append(f"{p['name']}: the material does not read {sid}'s {', '.join(lack)}")
+    if mat["samplers"] > want["max_samplers"]:
+        fails.append(f"the material takes {mat['samplers']} own samplers, "
+                     f"the limit is {want['max_samplers']}")
+    fact = (f"material {name} compiled clean, {len(surfaced)}/{len(surfaced)} surfaces read their "
+            f"{len(want['suffixes'])} textures, {len(used)} textures on {mat['samplers']} own samplers")
+    return fails, None if fails else fact
+
+
+def judge(cps, rb, vertices, height_tol_steps, weight_tol, start_drop_cm=None, ground=None):
     """(fails, facts, numbers) for a read-back rb against checkpoints cps on a landscape of vertices.
-    with start_drop_cm, the player start is held to it too."""
+    with start_drop_cm, the player start is held to it too. with ground, (paint layers, want), the
+    landscape's material is held to build.json's surfaces."""
     fails, facts = [], []
+    if ground is not None:
+        mf, fact = material_fails(rb.get("material"), *ground)
+        fails += mf
+        if fact:
+            facts.append(fact)
     if start_drop_cm is not None:
         sf, drop = start_fails(rb, start_drop_cm)
         fails += sf
@@ -71,7 +103,7 @@ def judge(cps, rb, vertices, height_tol_steps, weight_tol, start_drop_cm=None):
         fails.append(f"landscape resolution {res or 'unknown'}, want {vertices} x {vertices}")
     hs, ws = height_rows(cps, rb), weight_rows(cps, rb)
     nums = {"heights": len(hs), "weights": len(cps["weights"]), "step_cm": cps["height_step_cm"],
-            "starts": rb.get("starts")}
+            "starts": rb.get("starts"), "material": rb.get("material")}
     for src in ("merged", "trace"):
         missing = [r["name"] for r in hs if r[f"{src}_cm"] is None]
         errs = [(r, r[f"{src}_err_steps"]) for r in hs]
