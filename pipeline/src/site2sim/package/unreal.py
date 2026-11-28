@@ -17,7 +17,7 @@ from site2sim.frames.grid_transform import vertex_xy
 from site2sim.frames.height_encoding import CM_PER_M, MID, STEPS_PER_SCALE, HeightEncoding
 from site2sim.frames.landscape_layout import Layout
 
-BUILD_SCHEMA_VERSION = "0.4.0"
+BUILD_SCHEMA_VERSION = "0.5.0"
 PAINT_BIT_DEPTH = 8
 PNG_BIT_DEPTH = 16
 
@@ -84,9 +84,10 @@ def build_json(
     }
 
 
-def ground_build_fields(paint: list[dict], trees: dict | None, checkpoints: dict | None = None) -> dict:
-    """the optional build.json blocks: the paint layers in the surface table's order, the tree file and
-    the checkpoints file.
+def ground_build_fields(paint: list[dict], trees: dict | None, checkpoints: dict | None = None,
+                        scatter: dict | None = None) -> dict:
+    """the optional build.json blocks: the paint layers in the surface table's order, the tree file, the
+    checkpoints file and the scatter block (0.5.0).
 
     paint holds (id, name, colour, file, sha256, surface) per surface. surface is the installed material
     the layer shows, or None for a layer with no pick. trees holds file, sha256, count and columns.
@@ -108,6 +109,8 @@ def ground_build_fields(paint: list[dict], trees: dict | None, checkpoints: dict
         out["trees"] = {**trees, "units": units}
     if checkpoints:
         out["checkpoints"] = dict(checkpoints)
+    if scatter:
+        out["scatter"] = scatter
     return out
 
 

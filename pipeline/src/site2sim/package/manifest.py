@@ -191,6 +191,14 @@ def ground_materials_block(paint_layers: list[dict]) -> list[dict]:
     return out
 
 
+SCATTER_FIELDS = ("class", "scan_id", "title", "source", "listing", "license", "date", "published")
+
+
+def scatter_assets_block(scatter: dict) -> list[dict]:
+    """source, date and license of every scatter class, read off build.json's own scatter block."""
+    return [{k: c[k] for k in SCATTER_FIELDS} for c in scatter["classes"]]
+
+
 def trees_block(t, seed: int) -> dict:
     from site2sim.process import species, tree_fill, tree_tops, tree_tuning
     from site2sim.process import trees as step
@@ -288,6 +296,8 @@ def manifest(req: Request, layers, vectors, engine, tools: dict, attribution_sha
     if ground:
         extra["ground"] = ground_block(ground)
         extra["ground_materials"] = ground_materials_block(engine.build.get("paint_layers", []))
+    if engine.build.get("scatter"):
+        extra["scatter_assets"] = scatter_assets_block(engine.build["scatter"])
     if trees:
         extra["trees"] = trees_block(trees, req.seed)
     if references:

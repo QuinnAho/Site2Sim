@@ -33,7 +33,7 @@ from site2sim.package import (
 from site2sim.package.attribution import attribution_md
 from site2sim.package.manifest import manifest, reference_entry, tool_versions
 from site2sim.package.unreal import build_json, ground_build_fields, write_png16
-from site2sim.process import checkpoint_tuning, ground_tuning, surface_tuning
+from site2sim.process import checkpoint_tuning, ground_tuning, scatter_tuning, surface_tuning
 from site2sim.process import ground as ground_step
 from site2sim.process import trees as tree_step
 from site2sim.process.checkpoints import pick_checkpoints, start_block
@@ -259,7 +259,7 @@ class EngineOut:
     checkpoints_sha256: str | None = None
 
 
-def engine_extra(ground, trees) -> dict:
+def engine_extra(ground, trees, site_id: str | None = None) -> dict:
     colour = {s["id"]: s["colour"] for s in ground_tuning.SURFACES}
     paint = [{"id": s["id"], "name": s["name"], "colour": colour[s["id"]], **s["png"],
               "surface": surface_tuning.surface_for(s["name"])}
@@ -268,7 +268,8 @@ def engine_extra(ground, trees) -> dict:
     if trees:
         tr = {"file": tree_step.TREES_CSV, "sha256": trees.csv_sha256, "count": len(trees.table),
               "columns": list(tree_step.CSV_COLUMNS)}
-    return ground_build_fields(paint, tr)
+    scatter = scatter_tuning.scatter_for(site_id) if ground and trees and site_id else None
+    return ground_build_fields(paint, tr, scatter=scatter)
 
 
 def checkpoints_block(doc: dict, sha256: str) -> dict:
@@ -341,7 +342,7 @@ def run_process(req: Request, root: Path | None = None) -> ProcessResult:
             )
             trees = tree_step.write_trees(stage, table, grid)
             trees.seconds = time.perf_counter() - t0
-        engine = make_engine_files(stage, req, layers[0], engine_extra(ground, trees),
+        engine = make_engine_files(stage, req, layers[0], engine_extra(ground, trees, req.site_id),
                                    ground.weights if ground is not None else None)
         credits = [(lay.rule.layer, lay.record["source"]) for lay in layers]
         credits += [(v.vf.id, v.record["source"]) for v in vectors]
