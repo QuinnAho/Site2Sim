@@ -56,7 +56,8 @@ Standing unless the owner objects: "the owner" as the public wording, and the ki
 
 | Lane | What | Unreal | Blocked by |
 |---|---|---|---|
-| 2 | The rest of milestone 2: the ground material from the six picked Megascans surfaces, blended by mask with depth (D-022, D-030, D-031), the georeference, the level's own checks and frames. Go given (D-033) | yes | the Unreal slot, after x10. Its lane note comes first |
+| 2b | The ground material from the six picked Megascans surfaces, blended by mask with depth, and rock tested on the gorge wall ([[2b ground material]]). Go given (D-033) | yes | the Unreal slot, after x10 |
+| 2 | The rest of milestone 2 after 2b: the georeference, the level's own checks and frames | yes | 2b |
 | x4 | A second pass of PVE trees and wind, for the frame cost and the wind proof ([[x4 pve trees and wind]]) | yes | the owner's go |
 | 1c | Rung V3 of [[Validation]]: the ground masks against points labelled by eye and kept away from the builder | no | who labels the points, the owner's call |
 
