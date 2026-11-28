@@ -3,7 +3,7 @@ updated: 2026-11-27
 ---
 # Research Index
 
-Research passes on 2026-11-27: eleven notes at kickoff, two more that morning, eleven on the night loop, and one that evening on the closer layer. The agents read the UE 5.9.0 source on disk and the web. **They ran nothing in Unreal**, so each note is evidence of what was read, and each ends with a "Not verified" list. The orchestrator's corrections sit in a review block at the top of each note.
+Research passes on 2026-11-27: eleven notes at kickoff, two more that morning, eleven on the night loop, one that evening on the closer layer, and one on Epic's dense sample projects (D-024). The agents read the UE 5.9.0 source on disk and the web. **They ran nothing in Unreal**, so each note is evidence of what was read, and each ends with a "Not verified" list. The orchestrator's corrections sit in a review block at the top of each note.
 
 | Note | The answer in one line | Checked by the orchestrator |
 |---|---|---|
@@ -25,6 +25,7 @@ Research passes on 2026-11-27: eleven notes at kickoff, two more that morning, e
 | [[Validation Research]] | Six checks from terrain error up to a replayed flight, and five rules for keeping agent-built work honest. No standard says how close a sim must be | No. Half of it is thin |
 | [[Mesh Terrain Deep Dive]] | Keep the base on Landscape. Mesh Terrain is for an overhang, a cave or a scan seam, and its useful routes need small C++ wrappers | No |
 | [[Closer Layer from Drone and Car Imagery]] | Photogrammetry from the owner's own flights, placed by camera positions and a fit to the lidar terrain, joined as a Nanite mesh over a landscape hole. No open street imagery inside the first site. Many of the newer models have non-commercial weights | No. Read only. Options in [[Closer Layer - Approaches]] |
+| [[PCG in Dense Sample Projects]] | Both samples bake in the editor. The old City Sample is Houdini and a rule processor, and the newer City Sample PCG level is real PCG on a 128 m grid with a forest step and Megaplants trees. Electric Dreams gives the assembly route and no numbers | No. Neither sample was opened |
 | [[PX4 with Unreal]] | PX4 as its own process, an Unreal C++ plugin on its simulator interface in lockstep. First spike on PX4's own physics. No AirSim fork lists 5.9 | No |
 | [[Terrain Tools]] | numpy and WhiteboxTools for terrain derivatives, lidar read without PDAL, keyless USGS water. No invented detail on a site used for replay | No. Its live requests were run by the agent |
 | [[Land Cover Mapping]] | Ground masks from rules on aerial imagery, canopy height and slope. A 30 m vegetation map gives the biome. No open 1 m model has weights that can ship | No. Its three live requests were run by the agent |
@@ -54,4 +55,5 @@ The spec is the owner's ([[Spec Site2Sim]]). These are proposals, not edits.
 - The terms pages of four data sources were not read ([[Third Party]]).
 - No open flight with video over natural US terrain was found, so the image and replay checks wait for real flights.
 - Epic's "8 km open world from survey data" guide would not load for an agent.
+- The graphs of Epic's sample projects are unread: neither sample is on the dev PC. The City Sample PCG level's outer forest graph is the one worth opening ([[PCG in Dense Sample Projects]]).
 - The spec's slice 2 questions now have a first research note ([[Closer Layer from Drone and Car Imagery]]). Nothing in it is run: the capture tool on this PC, the registration error on real photos, and the join to the landscape are all open.

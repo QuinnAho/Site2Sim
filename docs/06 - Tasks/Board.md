@@ -15,8 +15,6 @@ Phase: stage 2, the level, on the first site: Hocking Hills, Ohio (D-016). Stage
 
 **In flight: experiment x4, PVE trees and wind.** Branch `pve-wind`, worktree `.wt/x4`, a builder started at about 5:45 PM on 2026-11-27 with a 150 minute box. It holds the Unreal slot. Its scope and its result go in [[x4 pve trees and wind]].
 
-**Also in flight:** a read-only research pass on dense PCG in Epic's sample projects (D-024). Its note lands in `docs/03 - Research/`, then goes into the [[Research Index]].
-
 **The next steps:**
 1. When x4 reports: run the gate on its head in `.wt/x4`, look at its frames, and put its numbers in front of the owner. It is an experiment, so nothing merges before the owner has seen the frames and picked.
 2. The second asset pass (x2b), in the owner's project, once the slot is free: the two scans again with a save (D-020), and a short list of tiling forest floor surfaces from the library for the owner's pick.
@@ -38,6 +36,8 @@ Phase: stage 2, the level, on the first site: Hocking Hills, Ohio (D-016). Stage
 10. **A leftover:** a builder's scratch copy at the top of the data drive, `s2s-scratch`, 22 MB. Safe to delete. A safety check stopped the orchestrator from removing a top-level folder.
 11. **Installs, when wanted.** Visual Studio 2022 at 17.14 with the C++ game workload and the Windows 11 SDK 26100, for any C++ (D-009). Stages 1 to 3 do not need it.
 
+12. **Download the City Sample PCG project, to read its forest graphs: yes or later.** It is the closest shipped example to what this project builds, and it is not on the dev PC ([[PCG in Dense Sample Projects]], D-024). A large download and an install, so the owner's call.
+
 Standing unless the owner objects: "the owner" as the public wording, and the kit living in a folder of this repo.
 
 ## In progress
@@ -45,7 +45,6 @@ Standing unless the owner objects: "the owner" as the public wording, and the ki
 | Lane | What | Unreal | Note |
 |---|---|---|---|
 | x4 | PVE trees and wind, from the Megaplants oak pack: place 1,000, 10,000 and all 47,870 trees as skinned instances, show the sway by frames, measure the cost on the 8 GB card, and find out what a script can control. Go given (D-021). On its own branch, `pve-wind`, with two experimental plugins on. A builder is running | yes | [[x4 pve trees and wind]] |
-| r | Research: how Epic's shipped samples, the City Sample and Electric Dreams, build a dense world with PCG, and what Site2Sim takes from it (D-024). Read only. An agent is writing [[PCG in Dense Sample Projects]] | no | [[Research Index]] |
 
 ## Next, not started
 
