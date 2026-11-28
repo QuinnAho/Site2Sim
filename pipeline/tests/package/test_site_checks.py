@@ -56,6 +56,8 @@ def test_the_ids_of_steps_1_to_4(results):
         "layers.complete",
         # lane 2a, the points the built level is read back at
         "unreal.checkpoints",
+        # lane 2b, the surface each paint layer shows
+        "unreal.surfaces",
     ]
 
 

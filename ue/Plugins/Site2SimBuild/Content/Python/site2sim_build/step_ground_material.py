@@ -5,6 +5,9 @@ reads only build.json: each paint layer's surface names a scan id, a scan size a
 surface is found among the installed fab assets by that id, and a missing one fails the build with its
 listing's link. a layer with no surface keeps its build.json colour. the maps only set where a layer is,
 through the paint weights, and are never drawn on the ground.
+
+route C, behind tuning.GROUND_DISPLACEMENT (off): the same height maps as nanite displacement on a nanite
+landscape, centred on the measured surface. the save builds the nanite mesh.
 """
 
 import unreal
@@ -18,7 +21,7 @@ CLEAR_FOLDER = True
 # the material outputs blended per layer, in the order the blend nodes are made
 CHANNELS = ("base_colour", "normal", "roughness", "ao")
 PROPERTY = {"base_colour": "MP_BASE_COLOR", "normal": "MP_NORMAL", "roughness": "MP_ROUGHNESS",
-            "ao": "MP_AMBIENT_OCCLUSION"}
+            "ao": "MP_AMBIENT_OCCLUSION", "displacement": "MP_DISPLACEMENT"}
 SAMPLER = {"base_colour": "SAMPLERTYPE_COLOR", "normal": "SAMPLERTYPE_NORMAL", "orm": "SAMPLERTYPE_MASKS",
            "height": "SAMPLERTYPE_ALPHA"}
 
@@ -81,7 +84,8 @@ def top_layer(g, wp, surface, tex):
     uv = g.mul(g.mask(wp, "", (True, True, False)), "", const_b=R.uv_per_cm(surface["scan_size_m"]))
     s = {k: g.sample(tex[k], k, uv) for k in ("base_colour", "normal", "orm", "height")}
     return {"base_colour": (s["base_colour"], "RGB"), "normal": (s["normal"], "RGB"),
-            "roughness": (s["orm"], "G"), "ao": (s["orm"], "R"), "height": (s["height"], "R")}
+            "roughness": (s["orm"], "G"), "ao": (s["orm"], "R"), "height": (s["height"], "R"),
+            "displacement": (s["height"], "R")}
 
 
 def world_axes_layer(g, wp, surface, tex):
@@ -117,7 +121,8 @@ def world_axes_layer(g, wp, surface, tex):
     g.wire(w_top, "", nrm, "Alpha")
     return {"base_colour": (sums["base_colour"], ""), "normal": (nrm, ""),
             "roughness": (g.mask(sums["orm"], "", (False, True, False)), ""),
-            "ao": (g.mask(sums["orm"], "", (True, False, False)), ""), "height": (sums["height"], "")}
+            "ao": (g.mask(sums["orm"], "", (True, False, False)), ""), "height": (sums["height"], ""),
+            "displacement": (sums["height"], "")}
 
 
 def colour_layer(g, rgb):
@@ -125,7 +130,10 @@ def colour_layer(g, rgb):
     flat = g.node(unreal.MaterialExpressionConstant3Vector, constant=unreal.LinearColor(0, 0, 1, 1))
     rough = g.node(unreal.MaterialExpressionConstant, r=T.NO_SURFACE_ROUGHNESS)
     ao = g.node(unreal.MaterialExpressionConstant, r=1.0)
-    return {"base_colour": (c, ""), "normal": (flat, ""), "roughness": (rough, ""), "ao": (ao, "")}
+    # a layer with no height map sits on the measured surface: the centre of the displacement
+    still = g.node(unreal.MaterialExpressionConstant, r=T.DISPLACEMENT_CENTER)
+    return {"base_colour": (c, ""), "normal": (flat, ""), "roughness": (rough, ""), "ao": (ao, ""),
+            "displacement": (still, "")}
 
 
 def installed_finder():
@@ -162,9 +170,11 @@ def run(ctx):
         raise RuntimeError("could not create the ground material")
     g = Graph(mat)
     wp = g.node(unreal.MaterialExpressionWorldPosition)
-    blends = {c: g.node(unreal.MaterialExpressionLandscapeLayerBlend, x=-400) for c in CHANNELS}
+    # route C adds the blended height maps as nanite displacement, centred on the measured surface
+    channels = CHANNELS + (("displacement",) if T.GROUND_DISPLACEMENT else ())
+    blends = {c: g.node(unreal.MaterialExpressionLandscapeLayerBlend, x=-400) for c in channels}
     height_blend = T.GROUND_HEIGHT_BLEND
-    made, inputs = [], {c: [] for c in CHANNELS}
+    made, inputs = [], {c: [] for c in channels}
     for step in plan:
         kind, name = step[0], step[1]
         if kind == "surface":
@@ -177,16 +187,16 @@ def run(ctx):
             outs = colour_layer(g, step[2])
             made.append({"layer": name, "colour": [round(v, 4) for v in step[2]]})
         ht = height_blend and "height" in outs
-        for c in CHANNELS:
+        for c in channels:
             li = unreal.LayerBlendInput()
             li.set_editor_property("layer_name", name)
             li.set_editor_property("blend_type", unreal.LandscapeLayerBlendType.LB_HEIGHT_BLEND if ht
                                    else unreal.LandscapeLayerBlendType.LB_WEIGHT_BLEND)
             inputs[c].append((li, outs[c], outs.get("height") if ht else None))
-    for c in CHANNELS:
+    for c in channels:
         blends[c].set_editor_property("layers", [li for li, _, _ in inputs[c]])
     ctx.out["blend_pins"] = [str(n) for n in mel.get_material_expression_input_names(blends["base_colour"])]
-    for c in CHANNELS:
+    for c in channels:
         for li, (src, out), h in inputs[c]:
             name = str(li.get_editor_property("layer_name"))
             g.wire(src, out, blends[c], f"Layer {name}")
@@ -195,6 +205,14 @@ def run(ctx):
         if not mel.connect_material_property(blends[c], "", getattr(unreal.MaterialProperty, PROPERTY[c])):
             raise RuntimeError(f"could not connect the {c} blend to {PROPERTY[c]}")
     ctx.out["ground_nodes"] = g.made
+    if T.GROUND_DISPLACEMENT:
+        mat.set_editor_property("enable_tessellation", True)
+        # displacement runs in the landscape's local space, so the actor's z scale multiplies it (lane 2b
+        # measured about 1 m of relief from a magnitude of 4). divide it out to keep the scan's centimetres
+        magnitude = T.DISPLACEMENT_MAGNITUDE_CM / ctx.build["scale_cm"]["z"]
+        mat.set_editor_property("displacement_scaling", unreal.DisplacementScaling(
+            magnitude=magnitude, center=T.DISPLACEMENT_CENTER))
+        ctx.out["displacement_magnitude_local"] = magnitude
     errors = ctx.timed("recompile_material", mel.recompile_material, mat)
     ctx.out["material_errors"] = [str(e) for e in errors]
     if errors:
@@ -204,5 +222,8 @@ def run(ctx):
     ctx.out["save_material"] = unreal.EditorAssetLibrary.save_loaded_asset(mat, False)
     for ls in found:
         ctx.timed("set_landscape_material", ls.set_editor_property, "landscape_material", mat)
+        # the save builds the nanite mesh. off again when the switch is off, so the switch restores the old level
+        ctx.timed("set_enable_nanite", ls.set_editor_property, "enable_nanite", T.GROUND_DISPLACEMENT)
+    ctx.out["displacement"] = T.GROUND_DISPLACEMENT
     ctx.out["ground_material"] = mat.get_path_name()
     ctx.out["ground_layers"] = made

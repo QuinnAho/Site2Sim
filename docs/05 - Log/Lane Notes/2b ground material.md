@@ -3,7 +3,7 @@ updated: 2026-11-27
 lane: 2b
 branch: ground
 worktree: .wt/2b
-status: written 2026-11-27. waits for the unreal slot, after x10
+status: run 2026-11-28 on branch ground. waits for the owner's eyes on the frames
 ---
 # Lane 2b: the ground material on the real landscape
 
@@ -103,4 +103,126 @@ Stop and report after 180 minutes, or if the material does not compile after 30 
 
 ## Result
 
-Not run yet.
+Run 2026-11-28 on UE 5.9.0 in the `.wt/2b` worktree, real GPU (8018 MB), never `-nullrhi`. Package: a copy of `sites/hocking_hills` under `.runs/2b/pkg/`. Surfaces: a copy of the installed `ue/Content/Fab`, plus the installs below.
+
+**Step 1, the height maps.** The middle size (2K, `Medium/<id>_tier_2`) has no height map. Its material instance points `HeightTexture` at the engine's `T_DefaultDisplacement`, and its `ORM` is ambient occlusion in red, roughness in green and metallic in blue (all 0 on the three read). The next size up (4K, `High/<id>_tier_1`) adds `T_<id>_4K_H`, one channel compressed as alpha. It is 90 to 113 MB per surface on disk. The low size (1K) was not checked. The Megascans master material (`M_MS_Srf`) samples that texture as alpha with a shared wrap sampler into Displacement, magnitude 4 and centre 0.5. The engine's `PCG_LandscapeLarge` was not read: its plugin is not enabled in this project.
+
+**Installed** through the editor's Fab tools, `gltf` format, the `_4k_ue_high.zip` file. No click or sign-in was asked for. Each lands beside the existing mid size, as `ue/Content/Fab/Megascans/Surfaces/<folder>/High/`:
+
+| Folder | Bytes |
+|---|---|
+| `forest_floor_a_ulzoadon` | 113 029 440 |
+| `grass_b_oilpq0` | 90 465 423 |
+| `bare_soil_c_sgekddoa` | 113 180 983 |
+| `gravel_b_tkbhfjyaw` | 113 296 045 |
+| `asphalt_b_tkjlddjcw` | 100 519 776 |
+| `water_bed_b_peDhI20` | 101 002 725 |
+| `rock_a_xfipfgn` | 111 345 562 |
+| `rock_b_wgoradh` | 115 788 168 |
+| `rock_c_se1mdg0a` | 120 540 036 |
+| `rock_d_umelfhllw` | 121 840 808 |
+
+The six picks take 631 MB, all ten 1.10 GB. `ue/Content/Fab` is now 2.24 GB.
+
+**What was built.**
+- Package side:
+  - `pipeline/src/site2sim/process/surface_tuning.py`: the surface table, one row per paint layer (scan id, title, scan size, projection, listing, published date), with source, license and date. Rock is `None`.
+  - `build.json` 0.4.0: a `surface` block per paint layer, or `null`.
+  - `site.json` 0.5.0: a `ground_materials` block, source, date and license per layer.
+  - The check `unreal.surfaces` with its fault `surface_on_wrong_layer` (grass and asphalt swapped).
+  - `process` rewrote the copy from its own `raw/` folder, with no fetch. `height.png`, `checkpoints.json`, the seven paint images and `trees.csv` are byte for byte main's. `build.json` differs only in the new field and its version. Validate: `PASS validate hocking_hills - 37 checks, 33 passed`.
+- Engine side:
+  - `step_ground_material.py`, one file, after the terrain step. The pure rules are in `ground_rules.py` beside it, tested in the gate.
+  - `__init__.py` now has `DEFAULT_STEPS`. The preview material runs only by name.
+  - The material: per surface layer, base colour, normal, roughness and ambient occlusion, sampled from world position at the scan's real size, with shared wrap samplers. Four layer blend nodes use height blending, with the layer's own `H` as its height. A layer with no surface keeps its `build.json` colour.
+  - A `world_axes` projection samples along the three world axes, weighted by the ground's normal to the 4th power. Its normal map is the top projection's, faded to flat on a wall.
+  - Route C sits behind `GROUND_DISPLACEMENT` (off).
+- The check: `s2sue check` adds a material line when `build.json` names surfaces. It says whether the landscape's material is `M_s2s_ground`, whether a fresh compile is clean, whether every surface's four textures are read, and how many samplers are not shared.
+
+**Verdict lines:**
+
+| Run | Line |
+|---|---|
+| first full build | `PASS s2sue build (67.7s) - ... (step_terrain, step_sun, step_start, step_ground_material)` |
+| read-back on the ground material | `PASS s2sue check (45.1s) - material M_s2s_ground compiled clean, 6/6 surfaces read their 4 textures, 24 textures on 0 own samplers, player start 2.00 m above the ground, merged 100/100 heights within 2 steps (worst 0.000 cm, 0.00 steps), trace 100/100 heights within 2 steps (worst 0.082 cm, 0.42 steps), 140 weights within 2 of 255 (worst 0.00)` |
+| true FAIL, a scan id not installed (`zzmissing0` for grass) | `FAIL s2sue build (23.8s) - ... grass: install https://www.fab.com/listings/22dd0fcd-ee19-4da3-a546-8aca1b227484 (zzmissing0, High 4K)` |
+| true FAIL of the material line, the preview material on | `FAIL s2sue check (44.7s) - the landscape's material is M_s2s_preview, want M_s2s_ground; forest_floor: the material does not read ulzoadon's B, N, ORM, H; ...` |
+| frames, ground | `PASS s2sue frames (115.0s) - 15 frames` |
+| frames, preview | `PASS s2sue frames (131.6s) - 15 frames` |
+| the level as left, switch off, after route C | `PASS s2sue check (46.6s)`, the same line as the read-back above |
+
+The heights and weights match lane 2a's numbers exactly.
+
+**Measured.**
+- Build: 67.7 s for a full new level in this worktree (the shader cache was not cold). The ground step alone: 5 to 6 s inside a 50 to 95 s run, `recompile_material` 1.6 to 3.1 s, 45 nodes.
+- On disk: 71 actor files, 38.8 MB. Lane 2a had 70: the sun step now adds a sky atmosphere. The material is 100 KB with the map and layer infos.
+- Instruction and sampler counts: not reported. Outside a landscape the layer blend compiles every layer to nothing (`StaticTerrainLayerWeight` returns none without a weightmap), so the material's own statistics read 3 samples and 0 used textures. The per-component instances the landscape makes for each mix of layers are not reachable from Python (`material_instances` is not exposed). The check therefore reads the nodes: 24 textures, all on shared wrap samplers.
+- Video memory: the editor reports the adapter (8018 MB) and a streaming pool, set to 1000 MB at start, not a peak. Its log has no over-budget line.
+
+**Step 4, light.** Took 20 minutes.
+- Kept: a sky atmosphere in the sun step.
+- Not kept: a fixed exposure. The frame capture is the engine's `SceneCaptureToolset`, one view with no view state. Measured in an editor:
+  - a 100 000 lux sun with an unbound post-process volume at a fixed EV100 15 gave pure white
+  - so did manual exposure at -14 EV
+  - with the volume removed and the sun at 10 lux, the ground was still white
+  - with the sky light turned off it read
+- The white came from the sky light's real-time capture of the atmosphere. The capture keeps a stale, very bright one. Real-time capture is off again and the sun is back at 10 lux, so the shadows still get no fill and read dark navy.
+- The real fix is in the kit (an exposure for `capture_pose`) or a sky light captured once in the editor. Neither is in this lane.
+
+**Frames** in `.runs/2b/frames/` at 1280 x 720, `<pose>__preview.png` and `<pose>__ground.png`. The close poses are in `tools/site2sim-ue/poses/hocking_hills_ground.json`, read off the package's checkpoints, height and paint images. The ground verdicts, from looking at each frame:
+
+| Pose | Verdict |
+|---|---|
+| `eye_forest_floor` | Works. Oak leaves at a believable size, no repeat seen within 30 m, a clear sky. |
+| `eye_grass` | Not yet. The grass texture reads in the sunlit corner, but most of the frame is a slope in shadow, dark green to black. |
+| `eye_bare_soil` | Works. Dry cracked mud, lit. The far slope behind is in black shadow. |
+| `eye_gravel` | Works. A gravel path at its real stone size, blending into soil and grass at its edges. |
+| `eye_asphalt` | Works. A fine asphalt road between leaf-covered banks. The leaves cross the edge by height, not as a straight line. |
+| `eye_water_bed` | Works for the surface. Even wet mud across the lake bed. There is no water, which is not this lane's. |
+| `eye_rock` | Not yet. Rock has no pick, so it is the flat grey, and the forest floor's leaf pattern shows through it. |
+| `blend_grass_asphalt` | Works. The grass meets the asphalt along an uneven edge where the taller grass shows through. |
+| `rock_wall` | Not yet. Rock is the flat grey, a pale blur on the wall. |
+| `terrain_gorge` | Not yet. The gorge's shapes read, but the walls are flat grey in dark blue shadow, and the forest floor reads as an even grey-brown from this far. |
+| `terrain_lake` | Works. The lake bed's mud, the green shore and the trail around it. |
+| `terrain_car_parks` | Works for the layout. Asphalt rows, grass, forest floor and the gorge in front all read, but from this far each surface looks flat. |
+| `terrain_site` | Works for the layout. The whole site reads under a blue sky. From 2 km every surface looks flat, the known far-repeat question. |
+| `start_view` | Works for the layout, the same as `terrain_site`. |
+| `terrain_gorge_collision` | Works. The same as lane 2a. |
+
+The preview frames show the same poses in flat colours. The close previews are soft blurs of colour, as expected.
+
+**Step 5, rock on the gorge wall.** Each candidate was built as the rock layer with the `world_axes` projection (scratch `build.json` copies, not committed) and framed from `rock_wall` and `eye_rock`. Frames: `rock_wall__rock_a.png` to `rock_wall__rock_d.png`, and `eye_rock__<candidate>.png`. The world-axes projection holds: no stretch on the wall.
+- `rock_a` Cracked Sandstone (`xfipfgn`, 1 m): the only sandstone, in a buff-pink colour close to the gorge's, but at 15 m it shows almost no detail.
+- `rock_b` Rock Cliff (`wgoradh`, 2 m): a weathered pale rock face, no repeat seen. The best read of the four.
+- `rock_c` Mossy Rock (`se1mdg0a`, 2 m): an ochre lichen speckle, reads more like ground than a cliff.
+- `rock_d` Mossy Rock Cliff (`umelfhllw`, 2 m): moss streaks that repeat plainly every 2 m.
+
+The builder's pick is `rock_b`, with `rock_a` as the sandstone. The table still has no rock pick: that is the owner's call. No extra search was made, since two of the four read as rock.
+
+**Step 6, route C.** Built behind `GROUND_DISPLACEMENT`, which was turned on in a local copy for these runs and is off in git. Took 20 minutes.
+- What the switch does:
+  - the material gets tessellation on, a fifth layer blend of the height maps into Displacement, and centre 0.5
+  - a layer with no surface gets 0.5, so it stays on the measured surface
+  - the landscape gets `enable_nanite`
+  - the save builds the Nanite mesh (`ALandscapeProxy::PreSave`), no extra call needed
+- First try, magnitude 4 as in `M_MS_Srf`: relief of tens of centimetres to a metre, spikes and shards on every surface (`eye_grass__displaced.png`, `eye_water_bed__displaced.png` and the others from that run). Landscape displacement runs in the actor's local space, so the Z scale of 25 multiplies it. The step now divides the magnitude by `build.json`'s Z scale (4 / 25 = 0.16 local units = 4 cm).
+- Second try, 4 cm: `PASS s2sue build (392.6s)`, of which the save that builds the Nanite mesh is most. `eye_gravel__displaced.png` shows real stones with their own shadows, a step past route A. `eye_forest_floor__displaced.png` is close to route A. `blend_grass_asphalt`, `eye_asphalt` and `rock_wall` were framed too. The other four `__displaced` frames are from the first try and show the 1 m spikes.
+- On walls the relief is about 4 times larger, since displacement there runs along X and Y (scale 100). Not framed close.
+- With the switch on, after the first try (the second was not checked): `PASS s2sue check (93.0s) - material M_s2s_ground compiled clean, ... merged 100/100 heights within 2 steps (worst 0.000 cm, 0.00 steps), trace 100/100 heights within 2 steps (worst 0.082 cm, 0.42 steps), 140 weights within 2 of 255 (worst 0.00)`. The collision does not take the displacement.
+- On disk with Nanite on: 222 MB for the 71 actor files, against 38.8 MB off. Off again it went back to 38.8 MB and the same check line. No out-of-memory line on the 8 GB card. Peak use was not reported.
+
+**What the engine proved different from what was read:**
+- The mid size has no height map. The 4K size does, as a separate one-channel texture.
+- A landscape material's own statistics and used textures are empty, see Measured.
+- `capture_pose` paths are relative to the editor's working folder, so `--out` has to be absolute. The first run wrote into the engine's `Binaries/Win64`, and those files were moved back.
+- `s2sue frames` does not wait for the editor's slow tasks. Rock c's frames failed twice ("the Unreal Editor is running a slow task") and passed on the third try.
+- A frames run's editor can still be closing when its quit returns. A build started right after it was refused ("an Unreal process is already running").
+- The kit's one-line verdict cuts a long reason, so the missing-surface message puts the link first.
+
+**Not verified:**
+- The low (1K) size, for a height map.
+- Real per-mix instruction counts and peak video memory.
+- The look under real light. The capture ignores exposure, and the shadows have no fill.
+- A play session.
+- Route C's second try under `s2sue check`, and its relief on walls up close.
+- Anything in the owner's project. All of this ran in the worktree's copy. The ten `High/` folders above have to be brought to `ue/Content/Fab` there after the merge, and the level rebuilt.
