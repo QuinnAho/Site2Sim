@@ -20,5 +20,11 @@
   "start_drop_cm": [
     100.0,
     500.0
-  ]
+  ],
+  "ground_material": {
+    "name": "M_s2s_ground",
+    "size": "4K",
+    "suffixes": ["B", "N", "ORM", "H"],
+    "max_samplers": 16
+  }
 }

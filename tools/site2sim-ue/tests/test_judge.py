@@ -91,3 +91,45 @@ def test_two_landscapes_fail():
     r = rb()
     r["landscapes"] = 2
     assert J.judge(cps(), r, 5, 2, 2)[0] == ["2 landscapes in the level, want 1"]
+
+
+WANT = {"name": "M_s2s_ground", "size": "4K", "suffixes": ["B", "N", "ORM", "H"], "max_samplers": 16}
+PAINT = [{"name": "grass", "surface": {"scan_id": "oilpq0"}}, {"name": "rock", "surface": None}]
+
+
+def mat(name="M_s2s_ground", errors=(), samplers=3, drop=None):
+    tex = [f"/Game/Fab/x/T_oilpq0_4K_{s}.T_oilpq0_4K_{s}" for s in WANT["suffixes"] if s != drop]
+    return {"path": f"/Game/Sites/s/step_ground_material/{name}.{name}", "errors": list(errors),
+            "samplers": samplers, "textures": tex}
+
+
+def with_mat(m):
+    r = rb()
+    r["material"] = m
+    return r
+
+
+def test_the_ground_material_line_passes_on_a_clean_material():
+    fails, facts, _ = J.judge(cps(), with_mat(mat()), 5, 2, 2, None, (PAINT, WANT))
+    print(fails, facts)
+    assert fails == []
+    assert facts[0] == ("material M_s2s_ground compiled clean, 1/1 surfaces read their 4 textures, "
+                        "4 textures on 3 own samplers")
+
+
+def test_the_ground_material_line_names_each_problem():
+    cases = [(mat(name="M_s2s_preview"), "the landscape's material is M_s2s_preview, want M_s2s_ground"),
+             (mat(errors=["[SM6] bad pin"]), "the material has 1 compile errors, first [SM6] bad pin"),
+             (mat(drop="H"), "grass: the material does not read oilpq0's H"),
+             (mat(samplers=17), "the material takes 17 own samplers, the limit is 16"),
+             (None, "the landscape has no material")]
+    for m, want in cases:
+        fails, _, _ = J.judge(cps(), with_mat(m), 5, 2, 2, None, (PAINT, WANT))
+        print(fails)
+        assert fails == [want]
+
+
+def test_no_ground_check_without_surfaces():
+    # a build.json before 0.4.0: the material is not judged, as before
+    fails, facts, _ = J.judge(cps(), with_mat(None), 5, 2, 2)
+    assert fails == [] and not any(f.startswith("material") for f in facts)

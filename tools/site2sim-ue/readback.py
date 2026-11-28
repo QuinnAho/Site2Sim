@@ -43,6 +43,30 @@ def trace(world, x, y, top, bottom):
     return p[5].z, (p[9].get_name() if p[9] else None)
 
 
+def material(ls, sec):
+    """the landscape's material as the saved level has it: its path, what a fresh compile says, and the
+    textures its sample nodes read with how many samplers they take. read off the nodes, because outside
+    a landscape the layer blend compiles to nothing, and the per-component instances the landscape makes
+    for each mix of layers are not reachable from python. nothing is saved."""
+    mat = ls.get_editor_property("landscape_material")
+    if mat is None:
+        return None
+    mel = unreal.MaterialEditingLibrary
+    errors = timed(sec, "recompile_material", mel.recompile_material, mat)
+    own_sampler = unreal.SamplerSourceMode.SSM_FROM_TEXTURE_ASSET
+    textures, own = set(), set()
+    for e in mel.get_material_expressions(mat):
+        if isinstance(e, unreal.MaterialExpressionTextureSample):
+            t = e.get_editor_property("texture")
+            if t is not None:
+                textures.add(t.get_path_name())
+                if e.get_editor_property("sampler_source") == own_sampler:
+                    # a sample with its texture's own sampler takes one of the limited slots
+                    own.add(t.get_path_name())
+    return {"path": mat.get_path_name(), "errors": [str(e) for e in errors], "samplers": len(own),
+            "nodes": mel.get_num_material_expressions(mat), "textures": sorted(textures)}
+
+
 def read(cps, level, cfg, sec, out):
     les = unreal.get_editor_subsystem(unreal.LandscapeEditorSubsystem)
     lvl = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
@@ -80,6 +104,7 @@ def read(cps, level, cfg, sec, out):
         for w, p in zip(weights, cps["weights"], strict=True):
             w["merged"][layer] = data[p["row"] * res.x + p["col"]]
     out["weights"] = weights
+    out["material"] = material(ls, sec)
     # the player start: a straight-down trace from it must find the ground just below
     starts = [a for a in unreal.get_editor_subsystem(unreal.EditorActorSubsystem).get_all_level_actors()
               if isinstance(a, unreal.PlayerStart)]

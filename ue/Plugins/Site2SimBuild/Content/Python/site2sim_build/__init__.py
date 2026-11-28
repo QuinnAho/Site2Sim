@@ -5,5 +5,8 @@ choices like the sun, from tuning.py. everything a step makes carries its tag, s
 redo that step alone.
 """
 
-# the steps in build order, as module names in this package
-STEPS = ("step_terrain", "step_sun", "step_start", "step_preview_material")
+# every step a run may name, as module names in this package
+STEPS = ("step_terrain", "step_sun", "step_start", "step_preview_material", "step_ground_material")
+# the steps a run makes when it names none, in build order. the preview material is for frames only,
+# so it runs only by name
+DEFAULT_STEPS = ("step_terrain", "step_sun", "step_start", "step_ground_material")

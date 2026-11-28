@@ -20,3 +20,29 @@ SKY_LIGHT_LOWER_HEMISPHERE = (0.25, 0.25, 0.25)
 
 # the preview material: one weight-blended flat colour per paint layer, nothing else
 PREVIEW_MATERIAL_NAME = "M_s2s_preview"
+
+# the ground material: each paint layer's installed surface, blended by the paint weights
+GROUND_MATERIAL_NAME = "M_s2s_ground"
+# where fab installs megascans surfaces, and the size that carries a height map. the mid size (2K,
+# tier_2) has none: its material points at the engine's default displacement texture (lane 2b step 1)
+FAB_SURFACES_ROOT = "/Game/Fab/Megascans/Surfaces"
+SURFACE_TIER = "High"
+SURFACE_TIER_DIR = "tier_1"
+SURFACE_TEXTURE_SIZE = "4K"
+# texture suffixes. ORM holds ambient occlusion in red, roughness in green, metallic (all 0) in blue.
+# H is one channel, read as alpha the way the megascans master material reads it
+SURFACE_TEXTURES = {"base_colour": "B", "normal": "N", "orm": "ORM", "height": "H"}
+# route A: where layers meet, the higher parts of one show through the other. off is a plain weight blend
+GROUND_HEIGHT_BLEND = True
+# a world-axes layer weights its three projections by the ground's normal to this power, so a wall
+# takes the side projection and flat ground the top one
+WORLD_AXES_SHARPNESS = 4.0
+# a layer with no surface keeps its build.json colour, with a plain normal and this roughness
+NO_SURFACE_ROUGHNESS = 0.8
+
+# route C: real relief on a nanite landscape from the same height maps. experimental, off by default.
+# magnitude and centre are the megascans master material's own (M_MS_Srf displacement_scaling), centred
+# so the measured surface stays the middle of the relief
+GROUND_DISPLACEMENT = False
+DISPLACEMENT_MAGNITUDE_CM = 4.0
+DISPLACEMENT_CENTER = 0.5
