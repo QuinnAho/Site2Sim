@@ -9,11 +9,18 @@ WORLD_PARTITION_GRID_SIZE = 2
 # the actor must land on build.json's corner to float noise, in cm
 LOCATION_TOL_CM = 0.01
 
-# a plain sun, so a lit frame shows the ground without a lighting build. low from the north-west
+# a plain sun, so a lit frame shows the ground without a lighting build. low from the north-west.
+# a real date's sun is its own experiment
 SUN_ROTATION_DEG = {"pitch": -35.0, "yaw": 45.0, "roll": 0.0}
+# set for the frames, not for a real day: the frame capture renders one view with no exposure of its own
+# and does not apply an exposure volume (lane 2b step 4 measured it: a 100 000 lux sun at a fixed ev100 15,
+# and at a manual -14 ev, both came back pure white). at 10 lux the lit ground reads
 SUN_INTENSITY_LUX = 10.0
-# the sky light only fills the shadows. real-time capture stays off: with no sky atmosphere it draws a
-# warning over every frame and captures black anyway
+# a sky atmosphere draws the sky and the haze over distance, lit by the sun
+SKY_ATMOSPHERE = True
+# the sky light only fills the shadows. real-time capture stays off: the frame capture keeps a stale
+# capture of the atmosphere that washed every frame out white (lane 2b step 4), and a still capture
+# made in the commandlet comes back black, so for now the shadows get no fill
 SKY_LIGHT_INTENSITY = 1.0
 SKY_LIGHT_REAL_TIME_CAPTURE = False
 SKY_LIGHT_LOWER_HEMISPHERE = (0.25, 0.25, 0.25)
