@@ -1,0 +1,20 @@
+{
+  "why": "the light fixture's three proofs for a capture that keeps a view state, each with its true FAIL. regions and margins fixed before the run (lane 2c)",
+  "route": "view_state",
+  "old_route": "toolset",
+  "width": 640,
+  "height": 360,
+  "fov": 60,
+  "shader_wait_sec": 20,
+  "poses": {
+    "lit": {"location": {"x": 150, "y": 0, "z": 150}, "rotation": {"pitch": -10, "yaw": 0, "roll": 0},
+            "why": "the red wall in full sun over a strip of sunlit grey floor"},
+    "shade": {"location": {"x": 450, "y": 0, "z": 150}, "rotation": {"pitch": -5, "yaw": 180, "roll": 0},
+              "why": "the white wall's face in its own shadow, reached only by bounce light"}
+  },
+  "exposure": {"bright_ev100": 13, "dark_ev100": 15, "region": [0.1, 0.77, 0.9, 0.86],
+               "ratio": [2.5, 5.0], "white_limit": 0.02, "black_limit": 0.2},
+  "bounce": {"ev100": 10, "region": [0.3, 0.2, 0.7, 0.6], "min_gain": 4.0, "min_redder": 0.5,
+             "dark_floor": 0.0005},
+  "settle": {"ev100": 10, "limit": 0.01, "sweep": [1, 2, 4, 8, 16, 32, 64, 128], "fail_frames": 1}
+}
