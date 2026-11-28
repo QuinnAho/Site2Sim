@@ -338,3 +338,15 @@ Newest last. A changed decision gets a new entry, and the old one is marked supe
 - **Challenged:** one rule holds. Map data sets bounds (D-022): the sample's graphs decide how things are placed inside an area, and the site package decides where the areas are. The first research pass also found that the samples bake in the editor, so "dynamic" here means driven by parameters and rebuilt, until a runtime route is shown to work.
 - **Left out on purpose:** moving the owner's half-moved sample, and starting the reading, before the owner says go.
 - **Fallback:** a plain graph of our own that reads the paint layers ([[UE 5.9 PCG Scatter]]).
+
+## D-033 Three gos: the Electric Dreams graphs, the six surfaces, the ground material
+
+- **Status:** decided by the owner, 2026-11-27, at the end of the session, as answers to three asks.
+- **What was decided:**
+  1. A go to read the Electric Dreams PCG graphs (D-032), and the orchestrator finishes the sample's move to the data drive.
+  2. Yes to the six picked ground surfaces ([[x2c megascans ground surfaces]]).
+  3. A go for the ground material lane, with depth from the surfaces' height maps (D-031).
+- **What it changes:** two lanes can start: x10, reading the sample's graphs, and lane 2, the ground material on the real landscape. Both need the one Unreal slot, so they run one after the other. The rock layer still has no surface: the ground material lane tests rock candidates on a real slope.
+- **Challenged:** nothing.
+- **Left out on purpose:** the second pass of x4, tree variety and the lidar canopy check. Each still waits for its own go.
+- **Fallback:** none needed.

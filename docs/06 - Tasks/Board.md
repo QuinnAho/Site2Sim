@@ -21,8 +21,8 @@ Written at the end of a long session, so the next one starts fresh. Read this, t
 **In flight:** nothing. No builder is running and the Unreal slot is free. Left over: branch `pve-wind` with worktree `.wt/x4`, where the owner looks at the tree test levels, and the remote branch `terrain`, fully on main.
 
 **The next three steps:**
-1. Read the Electric Dreams PCG graphs and write down their structure and parameters, as the base for the scatter step (D-032). On the owner's go, once the sample is whole in one place. It needs a way to point the kit at a second project.
-2. The ground material on the real landscape: the six picked surfaces blended by mask, with depth from their height maps (D-031), and the rock layer tested on a real slope. It needs the owner's yes on the picks and a go for the lane.
+1. Read the Electric Dreams PCG graphs and write down their structure and parameters, as the base for the scatter step (D-032). The go is given (D-033). Write its lane note first. It needs a way to point the kit at a second project, and the sample is made for engine 5.5.
+2. The ground material on the real landscape: the six picked surfaces blended by mask, with depth from their height maps (D-031), and the rock layer tested on a real slope. The picks have the owner's yes and the lane has its go (D-033). Write its lane note first.
 3. The scatter step, designed from step 1 and fed by the paint layers, with the keepers from x2d. Grass needs a system that places thousands per patch.
 
 **Traps:**
@@ -35,16 +35,14 @@ Written at the end of a long session, so the next one starts fresh. Read this, t
 
 ## Waiting on the owner
 
-1. **The six surface picks: yes, or name the ones to change.** The sheets are in `.runs/x2c/sheets/` on the dev PC ([[x2c megascans ground surfaces]]).
-2. **Read the Electric Dreams PCG graphs: go, and the sample's move.** The sample is split by a cancelled move, about 26 GB in the launcher's cache and about 29 GB on the data drive. It has to be whole in one place, and the move is the owner's to finish or hand over (D-032).
-3. **The ground material lane: go or later.** With depth from the height maps (D-031).
-4. **Experiment x4, a second pass: go or later.** For the frame cost on the 8 GB card and a clean wind proof.
-5. **Tree variety from PVE: go or later** (D-029).
-6. **A lidar canopy check on the tree heights (x7): go or later.** The heights come from a model's estimate that reads tall canopy short, and nothing has checked them.
-7. **The remote branch `terrain`: delete it, yes or leave.**
-8. **The shader cache (D-025, D-026).** The system drive has room again. Whether launches now keep their shaders is not checked.
-9. **The closer layer: six picks** in [[Closer Layer - Approaches]] (D-022).
-10. **Smaller calls:** the Android file server plugin stays off (D-012), the README's wording while the flight side is parked, a license for the repo, a look at [[Architecture]], [[Roadmap]] and [[Validation]], the ground surfaces table and tree density (D-018), who labels points for rung V3, a leftover scratch folder `s2s-scratch` at the top of the data drive, and the Visual Studio update for any C++ (D-009).
+1. **Experiment x4, a second pass: go or later.** For the frame cost on the 8 GB card and a clean wind proof.
+2. **Tree variety from PVE: go or later** (D-029).
+3. **A lidar canopy check on the tree heights (x7): go or later.** The heights come from a model's estimate that reads tall canopy short, and nothing has checked them.
+4. **The remote branch `terrain`: delete it, yes or leave.**
+5. **The shader cache (D-025, D-026).** The system drive has room again. Whether launches now keep their shaders is not checked.
+6. **The closer layer: six picks** in [[Closer Layer - Approaches]] (D-022).
+7. **Smaller calls:** the Android file server plugin stays off (D-012), the README's wording while the flight side is parked, a license for the repo, a look at [[Architecture]], [[Roadmap]] and [[Validation]], the ground surfaces table and tree density (D-018), who labels points for rung V3, a leftover scratch folder `s2s-scratch` at the top of the data drive, and the Visual Studio update for any C++ (D-009).
+
 
 Standing unless the owner objects: "the owner" as the public wording, and the kit living in a folder of this repo.
 
@@ -56,8 +54,8 @@ Nothing is running.
 
 | Lane | What | Unreal | Blocked by |
 |---|---|---|---|
-| x10 | Read the Electric Dreams PCG graphs: their structure, inputs and parameters, as the base for the scatter (D-032) | yes | the owner's go, and the sample whole in one place |
-| 2 | The rest of milestone 2: the ground material from the picked Megascans surfaces, blended by mask with depth (D-022, D-030, D-031), the georeference, the level's own checks and frames | yes | the owner's yes on the picks, and a go |
+| x10 | Read the Electric Dreams PCG graphs: their structure, inputs and parameters, as the base for the scatter (D-032). Go given (D-033) | yes | nothing. Its lane note comes first |
+| 2 | The rest of milestone 2: the ground material from the six picked Megascans surfaces, blended by mask with depth (D-022, D-030, D-031), the georeference, the level's own checks and frames. Go given (D-033) | yes | the Unreal slot, after x10 or before it |
 | x4 | A second pass of PVE trees and wind, for the frame cost and the wind proof ([[x4 pve trees and wind]]) | yes | the owner's go |
 | 1c | Rung V3 of [[Validation]]: the ground masks against points labelled by eye and kept away from the builder | no | who labels the points, the owner's call |
 
