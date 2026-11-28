@@ -66,7 +66,7 @@ def test_light_line_passes_on_the_preset():
     fails, fact = J.light_fails(light_read(), WANT)
     print(fact)
     assert fails == [] and fact == "light: sun 110000 lux for the atmosphere, sky light real-time, 1 fog, " \
-                                   "manual ev100 15"
+                                   "manual ev100 11.5"
 
 
 @pytest.mark.parametrize("change, reason", [
@@ -78,7 +78,7 @@ def test_light_line_passes_on_the_preset():
     ({"sky_lights": [{"real_time_capture": False}]}, "1 sky lights, 0 with real-time capture"),
     ({"fogs": []}, "0 height fogs"),
     ({"volumes": [{"unbound": True, "method": "manual", "physical_camera": True, "ev100": 13.0}]},
-     "the volume's exposure is ev100 13.00, want 15"),
+     "the volume's exposure is ev100 13.00, want 11.5"),
 ])
 def test_light_line_fails_with_a_reason(change, reason):
     fails, fact = J.light_fails(light_read(**change), WANT)

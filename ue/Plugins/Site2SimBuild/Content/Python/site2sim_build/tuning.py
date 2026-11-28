@@ -45,9 +45,11 @@ LIGHT_PRESETS = {
                 "volumetric": False},
         # volumetric clouds, off until their cost is measured and the owner has seen them
         "clouds": {"on": False},
-        # one unbound volume. manual exposure through the physical camera: ev100 15 is the sunny-16 rule.
-        # auto and local exposure off so two runs match. bloom and vignette off: a sensor, not a lens look
-        "exposure": {"on": True, "ev100": 15.0, "fstop": 8.0, "iso": 100.0, "bloom": 0.0, "vignette": 0.0,
+        # one unbound volume. manual exposure through the physical camera. the sunny-16 rule says 15, but
+        # calibrated on this level (lane 2c, 3 rounds, only this number moved) 15 left the dark leaf-litter
+        # ground near black. 11.5 keeps the brightest ground (gravel) under clipping and shows the gorge's
+        # shadow. auto and local exposure off so two runs match. bloom and vignette off: a sensor, not a lens
+        "exposure": {"on": True, "ev100": 11.5, "fstop": 8.0, "iso": 100.0, "bloom": 0.0, "vignette": 0.0,
                      "lumen_gi": True, "lumen_reflections": True},
     },
 }

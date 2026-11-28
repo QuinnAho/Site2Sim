@@ -25,14 +25,17 @@ DEFAULT_WIDTH, DEFAULT_HEIGHT = 1280, 720
 KIT_CONFIG = Path(__file__).resolve().parents[5] / "ue-kit.json"
 
 
-def default_route():
+def kit_config():
     with open(KIT_CONFIG, encoding="utf-8") as f:
-        return json.load(f)["capture_route"]
+        return json.load(f)
 
 
 async def _capture(route, location, rotation, out_dir, name, fov, width, height, opts):
     """run a capture route by name, then add the frame's pixel stats."""
-    mod = importlib.import_module(f"verify_kit.route_{rules.route_name(route or default_route())}")
+    kit = kit_config()
+    mod = importlib.import_module(f"verify_kit.route_{rules.route_name(route or kit['capture_route'])}")
+    # the settle count is a config value: more frames settle the light further and cost time per frame
+    opts = {**opts, "settle_frames": opts.get("settle_frames") or kit["capture_settle_frames"]}
     os.makedirs(out_dir, exist_ok=True)
     t = time.perf_counter()
     out = await mod.capture(_world(), location, rotation, out_dir, name, fov, width, height, opts)
@@ -205,7 +208,7 @@ class VerifyKit(unreal.ToolsetDefinition):
             height: Image height in pixels.
             name: File name stem of the PNG.
             mode: View mode, toolset route only.
-            settle_frames: Renders before the frame counts, view_state route. 0 takes the route's default.
+            settle_frames: Renders before the frame counts, view_state route. 0 takes the kit config's.
             ev100: A manual exposure for this frame, view_state route. 0 keeps the level's own.
             global_illumination: Lumen for global illumination and reflections, else none. view_state route.
             ray_tracing: Let the capture use hardware ray tracing if the project has it on. view_state route.

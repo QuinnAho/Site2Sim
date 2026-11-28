@@ -9,8 +9,6 @@ import unreal
 
 from verify_kit import rules
 
-# renders before the frame counts. measured on the light fixture (lane 2c)
-SETTLE_FRAMES = 64
 # a short wait every few renders lets the editor tick, so shaders and textures can arrive in between
 SETTLE_WAIT_EVERY = 8
 SETTLE_WAIT_SEC = 0.05
@@ -39,9 +37,10 @@ def settings(pp, ev100, global_illumination):
 
 
 async def capture(world, location, rotation, out_dir, name, fov, width, height, opts):
-    """write <name>.png in out_dir. opts: settle_frames, ev100 (0 keeps the level's), global_illumination,
-    ray_tracing, and again (render once more and write <name>__again.png). returns facts."""
-    frames = int(opts.get("settle_frames") or SETTLE_FRAMES)
+    """write <name>.png in out_dir. opts: settle_frames (renders before the frame counts), ev100 (0 keeps
+    the level's), global_illumination, ray_tracing, and again (render once more and write
+    <name>__again.png). returns facts."""
+    frames = int(opts["settle_frames"])
     ev100 = float(opts.get("ev100") or 0.0)
     gi, rt_on = bool(opts.get("global_illumination", True)), bool(opts.get("ray_tracing", False))
     actors = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
