@@ -45,6 +45,19 @@ About 50 nodes, in four branches that share the landscape and the parameters. Ea
 
 Left out: the 9 m sandstone slab, which needs placing by hand, the stump, the mushrooms, the clover and the giant reed.
 
+## Built to be swapped
+
+The owner's rule, said again on 2026-11-28: everything built is modular and open to change. For this lane that means four seams, each named in the result.
+
+| What | How it changes |
+|---|---|
+| **A class** (a fern, a stone) | one row of data in the pipeline's table. Add, drop or retune it with no code change |
+| **A branch** (clusters on trees, rocks, edges, water edge) | one file with one function that adds its nodes to the graph. `build.json` lists the branches to run, by name. A new idea, such as logs or wildflowers, is a new file. Dropping one is deleting a file |
+| **An input** (where tree points come from, where bounds come from) | one file per source. Tree points come from the table now, and from placed trees once a tree step exists. Bounds come from paint weights now. The branch does not know which source it got |
+| **A parameter** | a named number in `build.json`. A new knob is one row and one wire |
+
+Grass is its own step file behind its own switch, so the engine's grass system can be swapped for PCG grass later without touching the graph.
+
 ## Steps
 
 1. **Prove the four unknowns on the fixture landscape,** before the real one. One small graph of 6 to 10 nodes, built by script, saved, generated, and read back by a second process.
@@ -57,6 +70,7 @@ Left out: the 9 m sandstone slab, which needs placing by hand, the stump, the mu
 3. **The patch.** A 256 m square around the gorge car parks, picked by a small script from the package's masks: it holds at least 5 of the 7 layers at 1% or more each, and at least 300 trees. Its bounds go in the tuning data. The whole site is the same block with no bounds.
 4. **The build step,** `step_scatter.py`, one file, after the ground material. It reads only `build.json`. It runs when the file has a scatter block and does nothing without one.
    - It builds the graph by script, in the step's own folder beside the level. The pure rules (which class goes where, the numbers per class) sit in a file beside it and are tested in the gate.
+   - The step itself only wires: it reads the branch names from `build.json`, calls each branch's file to add its nodes, and joins them to the shared inputs and parameters. A branch named in the file and missing on disk fails the build with its name.
    - The eight parameters are graph parameters with those names: `Seed`, `ClutterDensity`, `DebrisDensity`, `RockDensity`, `RubbleDensity`, `WaterEdgeDensity`, `GrassDensity`, `CullScale`. The step sets them from `build.json`. On the actor in the editor they can be turned by hand.
    - It finds each mesh by its scan id and fails with the listing's link when one is not installed, the way the ground step does.
    - No collision on anything under 1 m. Cull distances per class from the sample: leaf piles 64 to 128 m, ferns 100 to 200 m, stones and boulders 200 to 400 m, each times `CullScale`.
@@ -88,6 +102,7 @@ Fixed before the run.
 
 - The fixture's four proofs pass, with the true FAIL.
 - The scatter line passes on the patch, with the true FAIL.
+- The seams hold: one branch taken out of `build.json`'s list builds a level without that branch's classes and nothing else changed, by the counts.
 - The read-back is unchanged.
 - The frames, by the owner.
 - The numbers: instances per class, build seconds, size on disk, video memory.
