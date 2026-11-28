@@ -258,3 +258,15 @@ Append-only. Read the tail, never the whole note.
   - The editor made three empty folders in the sample through the junction. The lane counted files and bytes, so it did not see them. The orchestrator removed them, and the count now includes folders.
   - The builder left two empty files at the top of the main checkout. Removed.
 - **Not verified:** a generation. The live forest actor's values, the cluster tables and the insides of the assemblies are not in the dump.
+
+### 1:20 AM, Nov 28  The ground material is on the landscape
+
+- **What happened:** lane 2b put six Megascans surfaces on the real landscape, each at its real scan size, blended by the paint weights and by each surface's height map. The package now names the surface per paint layer, and the build fails with the listing's link when one is not installed. The owner looked at the frames and it is merged (D-034). Rock b is the rock pick.
+- **Why it matters:** the level no longer shows debug colours. The ground reads as leaf litter, grass, mud, gravel and asphalt up close, and the measured heights and paint weights did not move.
+- **Evidence:** on main after the merge, `PASS gate all (157.1s) - 407 tests, lint clean`. On the branch, run by the orchestrator: `PASS s2sue check (53.0s) - material M_s2s_ground compiled clean, 6/6 surfaces read their 4 textures, 24 textures on 0 own samplers, ... 100/100 heights within 2 steps, 140 weights within 2 of 255`. Two true fails by the builder: a scan id that is not installed, and the preview material in place of the ground material. 47 frames in `.wt/2b/.runs/2b/frames/`.
+- **Found on the way:**
+  - The 2K size of a surface has no height map. The 4K size does, so the six picks and four rock candidates were installed again at 4K, 1.10 GB.
+  - Displaced geometry on a Nanite landscape works behind its switch. Displacement runs in the landscape's own space, so its size has to be divided by the Z scale: the first try gave 1 m spikes. At 4 cm the gravel shows real stones. It costs 393 s to build against 68 s, and 222 MB on disk against 39 MB.
+  - The frame capture ignores exposure, so shadows have no fill light. That is a change for the kit.
+- **Seen by the owner:** good and solid for now. The edge between grass and leaves is harsh, tiled surfaces repeat, and the gorge's geometry does not look great. Three follow-ups are queued on the [[Board]].
+- **Not verified:** anything in the owner's own project. The level there is not rebuilt yet, because an editor was open. Peak video memory, and the look under real light.

@@ -351,3 +351,17 @@ Newest last. A changed decision gets a new entry, and the old one is marked supe
 - **Left out on purpose:** the second pass of x4, tree variety and the lidar canopy check. Each still waits for its own go.
 - **Fallback:** none needed.
 - **Done the same evening:** the move is finished. 21,808 files and 25.6 GB went across with none failed, the copy in the launcher's cache is gone, and the sample is whole on the data drive at 54.2 GB.
+
+## D-034 The ground material merges, rock b, and three notes on the look
+
+- **Status:** decided by the owner, 2026-11-28, after looking at lane 2b's frames.
+- **What was said:** the ground material looks good in the frames and is solid for now, so it merges. Rock candidate b looks better. Most of the displaced frames do not look good, the gravel one looks pretty good and is worth playing with. Unreal has many material blending features for realism and the project should use them, for example against the repeat of tiled surfaces. The edge between the grass and the leaves is harsh. The geometry does not look great: the owner wants to go into the World Partition level and enhance its detail, perhaps with something from Landscape mode, and is not sure how. It may all look better once the layers on top are there.
+- **The reading:**
+  1. Lane 2b merges ([[2b ground material]]).
+  2. Rock b, the Rock Cliff scan, is the rock layer's surface.
+  3. Displaced geometry stays behind its switch, off. Tuning it is a queued experiment. Four of the displaced frames came from a first try at the wrong scale, which is why they look bad.
+  4. A material blending pass is queued: hiding the tile repeat, softer edges where layers meet (grass against leaves is the named case), and what else the engine's blending offers.
+  5. Geometry detail added by hand is a new direction, not started.
+- **Challenged:** two things on the geometry. A generated level is a build output and a rebuild clears it, so hand work needs a home that a rebuild keeps. And the measured surface must not move (D-022): hand detail belongs on its own landscape layer or in meshes on top, so the measured layer underneath can still be read back. The level is already a World Partition level with 64 landscape parts, so working on one area at a time is possible today.
+- **Left out on purpose:** starting any of the three follow-ups. Each waits for a go. The scatter picks are still open ([[Scatter Step - Approaches]]).
+- **Fallback:** the material as merged.

@@ -1,9 +1,9 @@
 ---
-updated: 2026-11-27
+updated: 2026-11-28
 lane: 2b
-branch: ground
-worktree: .wt/2b
-status: run 2026-11-28 on branch ground. waits for the owner's eyes on the frames
+branch: ground, merged
+worktree: .wt/2b, kept: it holds the level the owner looked at and the 4K surfaces
+status: merged on 2026-11-28 at b5f5941 after the owner's look at the frames (D-034). not yet built in the owner's project
 ---
 # Lane 2b: the ground material on the real landscape
 
@@ -226,3 +226,14 @@ The builder's pick is `rock_b`, with `rock_a` as the sandstone. The table still 
 - A play session.
 - Route C's second try under `s2sue check`, and its relief on walls up close.
 - Anything in the owner's project. All of this ran in the worktree's copy. The ten `High/` folders above have to be brought to `ue/Content/Fab` there after the merge, and the level rebuilt.
+
+## After the merge
+
+By the orchestrator on 2026-11-28.
+
+- **Checked before the owner looked:** on the branch's committed head, `PASS gate all (105.4s) - 395 tests, 8 skipped, lint clean` (the worktree has no flight data, so 8 skip) and `PASS s2sue check (53.0s)` with the material line and lane 2a's heights and weights. The orchestrator looked at 11 of the 47 frames and agrees with the builder's verdicts on those.
+- **The owner's look (D-034):** good in the frames, merge. Rock b. The displaced frames do not look good, except gravel. The edge between grass and leaves is harsh. The geometry does not look great.
+- **Merged** with no conflict, head `b5f5941`. On main with the data present: `PASS gate all (157.1s) - 407 tests, lint clean`.
+- **Rock b** goes into the surface table as its own small change, branch `rock-b`.
+- **Still to do, with the editor closed:** copy the ten `High/` folders into the owner's project, run `process` on the real package, then build and check the level there. Until then the level in the owner's project shows the flat mask colours.
+- **Follow-ups queued on the [[Board]], each waiting for a go:** tuning the displaced geometry, a material blending pass, and geometry detail added by hand.

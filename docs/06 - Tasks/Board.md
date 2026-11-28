@@ -12,8 +12,9 @@ Phase: stage 2, the level, on the first site: Hocking Hills, Ohio (D-016). Stage
 Newer than the handoff below it. Read this first.
 
 - **Step 1 of the handoff is done:** x10 read the Electric Dreams graphs and is merged ([[x10 electric dreams graphs]], [[Electric Dreams PCG Graphs]]). On main: `PASS gate all (81.7s) - 388 tests, lint clean`.
-- **Step 2 is built and not merged:** lane 2b, the ground material, is on branch `ground` in `.wt/2b` ([[2b ground material]]). Checked by the orchestrator on its committed head: `PASS gate all (105.4s) - 395 tests, 8 skipped, lint clean` (the worktree has no flight data, so 8 skip) and `PASS s2sue check (53.0s)` with lane 2a's heights and weights. Its frames are in `.wt/2b/.runs/2b/frames/`. It waits for the owner's look.
-- **After the owner's OK on 2b:** merge, run the gate on main, copy the ten `High/` surface folders (1.10 GB, listed in the lane note) from `.wt/2b/ue/Content/Fab` into the owner's project with the editor closed, run `process` on the real package, then build and check the level there.
+- **Step 2 is merged:** lane 2b, the ground material, after the owner's look at the frames (D-034, [[2b ground material]]). On main: `PASS gate all (157.1s) - 407 tests, lint clean`.
+- **Not done yet, and first for the next session:** build the level in the owner's own project. With no Unreal process running: prove room with a real 1 GB write, copy the ten `High/` surface folders (1.10 GB, listed in the lane note) from `.wt/2b/ue/Content/Fab` into `ue/Content/Fab`, run `process` on the real package, `validate` it, then `s2sue build` and `s2sue check` from the main checkout, and take the frames again. Until then the owner's level shows flat mask colours.
+- **The worktree `.wt/2b` stays** until that build passes: it holds the 4K surfaces and the level the owner looked at.
 - **Step 3 waits for a pick:** [[Scatter Step - Approaches]].
 - **The owner asked for no frames page:** say which folder and which files to open.
 
@@ -45,7 +46,7 @@ Written at the end of a long session, so the next one starts fresh. Read this, t
 
 ## Waiting on the owner
 
-0. **Lane 2b, three calls** after a look at the frames in `.wt/2b/.runs/2b/frames/`: merge it or fix first, a rock pick (a, b, or keep looking), and displaced geometry (keep it off, on by default, or drop it).
+0. **Three follow-ups from the look at the ground (D-034): go or later, each.** Tuning the displaced geometry, a material blending pass, and geometry detail added by hand. They are in the experiments table below.
 0. **The scatter step: four picks** in [[Scatter Step - Approaches]] (D-032). The graph, grass, the named parameters, and whether trees come first. A few words answer it.
 1. **Experiment x4, a second pass: go or later.** For the frame cost on the 8 GB card and a clean wind proof.
 2. **Tree variety from PVE: go or later** (D-029).
@@ -62,7 +63,7 @@ Standing unless the owner objects: "the owner" as the public wording, and the ki
 
 | Lane | What | Unreal | Where |
 |---|---|---|---|
-| 2b | The ground material on the real landscape ([[2b ground material]]). Built and checked on 2026-11-28. It waits for the owner's look at the frames before it merges. The Unreal slot is free | done | branch `ground`, worktree `.wt/2b` |
+| 2b | The ground material is merged. Left: rock b in the surface table (branch `rock-b`, no Unreal), then the build in the owner's project, which needs every editor closed | yes, for the build | branch `rock-b`, worktree `.wt/rock` |
 
 ## Next, not started
 
@@ -78,6 +79,9 @@ Each needs a go. "Decided by" is fixed before the run.
 
 | # | Idea | Slot | Unreal | Decided by |
 |---|---|---|---|---|
+| | Displaced geometry, tuned (D-034). The gravel frame at 4 cm is liked, the rest is not judged yet. Try the relief per surface, the fade with distance, and the walls, where it runs 4 times too large. Behind its switch | ground material | yes | frames from the same close poses with the switch off and on, the read-back unchanged, build seconds and size on disk |
+| | A material blending pass (D-034). Hide the repeat of tiled surfaces, and soften the edges where layers meet: grass against leaves is harsh. Candidates: a second tiling size blended in by distance, a large noise that varies colour, a wider and noisier blend band, blending rock in by slope | ground material | yes | frames from fixed poses: the grass and leaves edge up close, and each surface from 30 m and 300 m, before and after. The read-back unchanged |
+| | Geometry detail added by hand (D-034). The gorge walls do not look great. Find where hand work can live so a rebuild keeps it and the measured layer stays readable: a second landscape layer, landscape patches, or cliff meshes on the walls. An approaches note first | terrain builder | yes | a hand edit survives a rebuild, and the read-back of the measured layer still passes |
 | | Terrain detail: the level reads as low in resolution up close (D-023). Compare ways to add detail finer than the 1 m data: depth from the ground material (D-031: layers blended by height map, a parallax effect, displaced geometry on a Nanite landscape), lidar points gridded finer where they are dense enough, and an erosion-style pass | terrain builder, ground material | yes | frames from the same close poses, and the measured surface must not move: heights at the checkpoints stay within the read-back limit, or the result says where they do not |
 | | Tree variety from PVE: the four pack oaks look too alike in a stand (D-029). Find what a script can change to grow different trees from one PVE asset (the grower's seed did nothing in x4), then grow 8 to 12 variants and place them mixed | trees | yes | frames of the same stand with 4 trees and with the grown set, side by side, and the count of distinct silhouettes in a row of 12 |
 | x5 | Mesh Terrain on a 256 m patch with a stamped texture and a carved sphere ([[Mesh Terrain Deep Dive]]) | terrain builder | yes | it builds, saves, reloads and traces at the right heights |
