@@ -1,6 +1,6 @@
 ---
 updated: 2026-11-27
-status: open. four picks wait for the owner. nothing here is built
+status: pick 1 is B (D-035). grass G1 and the eight parameters are taken as recommended, not confirmed. trees first (T1) is still open. nothing here is built
 ---
 # Scatter step: approaches
 

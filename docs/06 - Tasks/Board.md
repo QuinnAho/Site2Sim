@@ -19,10 +19,10 @@ Written at the end of a long session, so the next one starts fresh. Read this, t
 
 **In flight:** nothing. No builder is running and the Unreal slot is free. Left over: branch `pve-wind` with worktree `.wt/x4`, and four remote branches that are fully on main.
 
-**The next three steps, each waiting on the owner:**
-1. The scatter step: four picks in [[Scatter Step - Approaches]]. On the pick, write the lane note first. If trees come first, the tree build step is its own lane.
-2. The ground's look, three follow-ups from D-034, each with its own go: a material blending pass (the tile repeat, and the harsh edge between grass and leaves), displaced geometry tuned (the gravel frame is liked), and geometry detail added by hand, which starts with an approaches note.
-3. Light for frames: the capture ignores exposure, so shadows are black and rock on the gorge walls cannot be judged. The fix is in the kit. It needs a go.
+**The next three steps:**
+1. **A lighting step. Go given (D-035).** Use the engine's flagship features: Lumen for bounce light and reflections, the sky, shadows and fog, and an exposure that the kit's frame capture respects. No MegaLights. Measure video memory on the 8 GB card, since ray tracing is on. Write the lane note first. Today shadows are black and rock on the gorge walls cannot be judged.
+2. **The scatter step, approach B. Go given (D-035):** our own small graph in the Electric Dreams shape, built by script, fed by the paint layers and the tree table, on a 256 m patch first ([[Scatter Step - Approaches]]). Grass through grass types and the eight parameters are taken as recommended. Write the lane note first. It shares the Unreal slot with step 1, so one after the other.
+3. **Waiting on the owner:** whether a tree build step comes before the scatter, and a go or later on three follow-ups for the ground's look (D-034): a material blending pass, displaced geometry tuned, and geometry detail added by hand, which starts with an approaches note.
 
 **Traps:**
 - The data drive shows about 93 GB more free room than it has. Prove room with a real 1 GB write before a long Unreal run. The repair after a full drive is in [[Known]].
@@ -38,8 +38,8 @@ Written at the end of a long session, so the next one starts fresh. Read this, t
 ## Waiting on the owner
 
 0. **Three follow-ups from the look at the ground (D-034): go or later, each.** Tuning the displaced geometry, a material blending pass, and geometry detail added by hand. They are in the experiments table below.
-0. **Light for frames: go or later.** A kit change so the capture takes an exposure and shadows get fill.
-0. **The scatter step: four picks** in [[Scatter Step - Approaches]] (D-032). The graph, grass, the named parameters, and whether trees come first. A few words answer it.
+0. **Trees before the scatter: yes or no** (D-035). A tree build step on the real terrain is a new lane. Without it the scatter's first frames show no trees.
+0. **Grass and the parameter names** were taken as recommended in [[Scatter Step - Approaches]], not confirmed. A word changes either.
 1. **Experiment x4, a second pass: go or later.** For the frame cost on the 8 GB card and a clean wind proof.
 2. **Tree variety from PVE: go or later** (D-029).
 3. **A lidar canopy check on the tree heights (x7): go or later.** The heights come from a model's estimate that reads tall canopy short, and nothing has checked them.

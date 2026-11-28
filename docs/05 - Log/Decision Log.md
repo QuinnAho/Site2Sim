@@ -365,3 +365,17 @@ Newest last. A changed decision gets a new entry, and the old one is marked supe
 - **Challenged:** two things on the geometry. A generated level is a build output and a rebuild clears it, so hand work needs a home that a rebuild keeps. And the measured surface must not move (D-022): hand detail belongs on its own landscape layer or in meshes on top, so the measured layer underneath can still be read back. The level is already a World Partition level with 64 landscape parts, so working on one area at a time is possible today.
 - **Left out on purpose:** starting any of the three follow-ups. Each waits for a go. The scatter picks are still open ([[Scatter Step - Approaches]]).
 - **Fallback:** the material as merged.
+
+## D-035 The scatter graph is our own, the light uses the engine's best, and the data still decides
+
+- **Status:** said by the owner, 2026-11-28, as an answer to the scatter picks and the light. Told to continue if there are no questions.
+- **What was said:** for the scatter, leaning to approach B. For the light, use the engine's flagship features, Lumen and the like. MegaLights is probably not needed. It should still be based on the canopy map, the aerial imagery, and other video imagery where there is some.
+- **The reading:**
+  1. **Scatter, pick 1: B.** Our own small graph in the Electric Dreams shape, built by script ([[Scatter Step - Approaches]]).
+  2. **The data still decides.** Read as a rule for the scatter and for the look in general: the engine's features add realism, and what goes where still comes from the site's data, the canopy map and the aerial imagery now, video imagery from the closer layer later (D-022). The owner's sentence could also be read as being about the light alone. This reading is the orchestrator's.
+  3. **Light: a go for a lighting step** that uses Lumen for bounce light and reflections, with the sky, shadows and fog the engine offers, and an exposure the frame capture respects. MegaLights is for many local lights, and an outdoor site has one sun, so it is left out.
+- **Taken as recommended, not confirmed:** grass through grass types from the ground material (G1), and the eight named parameters as listed. The owner answered pick 1 only and said to continue. Either can change with a word.
+- **Still open:** whether a tree build step comes before the scatter (T1). It is a new lane, so it needs its own yes. Without one, the scatter's first cut uses the tree points alone and its frames show no trees.
+- **Challenged:** nothing. One cost to watch: the project has ray tracing on, and Lumen with ray tracing takes video memory on the 8 GB card. The lighting step measures it.
+- **Left out on purpose:** starting either lane in the session that logged this. A handoff was already written, so the next session starts them fresh, each with its lane note first.
+- **Fallback:** the plain sun and sky from lane 2b, and a graph of our own without the sample's shape ([[UE 5.9 PCG Scatter]]).
