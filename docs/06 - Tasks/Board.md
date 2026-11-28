@@ -15,6 +15,8 @@ Phase: stage 2, the level, on the first site: Hocking Hills, Ohio (D-016). Stage
 
 **In flight: experiment x4, PVE trees and wind.** Branch `pve-wind`, worktree `.wt/x4`, a builder started at about 5:45 PM on 2026-11-27 with a 150 minute box. It holds the Unreal slot. Its scope and its result go in [[x4 pve trees and wind]].
 
+**Also in flight:** a read-only research pass on dense PCG in Epic's sample projects (D-024). Its note lands in `docs/03 - Research/`, then goes into the [[Research Index]].
+
 **The next steps:**
 1. When x4 reports: run the gate on its head in `.wt/x4`, look at its frames, and put its numbers in front of the owner. It is an experiment, so nothing merges before the owner has seen the frames and picked.
 2. The second asset pass (x2b), in the owner's project, once the slot is free: the two scans again with a save (D-020), and a short list of tiling forest floor surfaces from the library for the owner's pick.
@@ -43,6 +45,7 @@ Standing unless the owner objects: "the owner" as the public wording, and the ki
 | Lane | What | Unreal | Note |
 |---|---|---|---|
 | x4 | PVE trees and wind, from the Megaplants oak pack: place 1,000, 10,000 and all 47,870 trees as skinned instances, show the sway by frames, measure the cost on the 8 GB card, and find out what a script can control. Go given (D-021). On its own branch, `pve-wind`, with two experimental plugins on. A builder is running | yes | [[x4 pve trees and wind]] |
+| r | Research: how Epic's shipped samples, the City Sample and Electric Dreams, build a dense world with PCG, and what Site2Sim takes from it (D-024). Read only. An agent is writing [[PCG in Dense Sample Projects]] | no | [[Research Index]] |
 
 ## Next, not started
 

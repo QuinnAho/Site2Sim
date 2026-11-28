@@ -237,3 +237,14 @@ Newest last. A changed decision gets a new entry, and the old one is marked supe
 - **Challenged:** one tension is written into the experiment, not decided here. The terrain is one measured height per square metre, and the owner's own rule is that things stay physically accurate (D-022). An erosion simulation moves the ground to where it never was. So the experiment has to add detail finer than the data without moving the measured surface, or say plainly where it does.
 - **Left out on purpose:** doing it now.
 - **Fallback:** none needed.
+
+## D-024 Learn dense PCG from Epic's shipped sample projects
+
+- **Status:** noted by the owner, 2026-11-27, while experiment x4 was running.
+- **What was decided:** the project should learn from real shipped sample projects, with the City Sample and the Electric Dreams Environment named, for how PCG works in a real dense environment. The current work carries on.
+- **The reading:** a new research source, not a change of plan. A read-only research pass on those samples was started at once, in parallel with x4, since it needs no Unreal.
+- **What it changes:** the PCG research so far came from the engine source and small examples ([[UE 5.9 PCG Scatter]]). A new note, [[PCG in Dense Sample Projects]], says how the samples build and run a dense world and what each of the plan's claims looks like against them. It feeds the tree placement after x4 and the scatter step.
+- **Challenged:** nothing. One point is left for the research to settle: which of the named samples is built with the PCG framework itself, and which with other tools.
+- **Left out on purpose:** downloading either sample. They are large, and an install is the owner's call. Building anything from the note before the owner has seen it.
+- **Fallback:** none needed.
+
