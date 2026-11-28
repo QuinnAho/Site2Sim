@@ -290,3 +290,10 @@ Append-only. Read the tail, never the whole note.
 - **Not yet:** `gorge_floor`, a 9 m slot with 21 to 25 m walls, is still too dark to judge rock. Frames take 223 s for 16 against 170 s.
 - **Not verified:** the route with the editor window hidden, hardware ray tracing through it, a play session, and the settle count for this route. Nothing is merged. It waits for the owner's eyes.
 - **Next:** lane 2d's pipeline half went to a builder in `.wt/2d`. Its Unreal half waits for the slot, which an editor opened at 13:28 holds.
+
+### 6:30 PM, Nov 28  Lane 2d, the pipeline half: the package names the scatter
+
+- **What happened:** the half of the scatter lane with no Unreal in it was built on branch `scatter`, while an editor held the Unreal slot. A table of 13 classes (ferns, branches, leaf piles, stones, boulders, rubble, reeds and two grasses), each with its scan, layers, branch and numbers, goes into `build.json` 0.5.0. The manifest records source, date and license per class, which moved `site.json` to 0.6.0. A new check, `unreal.scatter`, holds the table to the paint layers. A script picks the 256 m patch, and a judge outside the engine will hold the engine's instances to the masks on four rules.
+- **Evidence:** run by the orchestrator on `80fe43c`: `PASS gate all (73.3s) - 462 tests, 8 skipped, lint clean`, exit 0, and `ok unreal.scatter [gating]: 0 problems 13 scatter classes on 7 paint layers, 4 branches` on the real package. The true FAIL is the fault `scatter_on_wrong_layer`. The judge has a true PASS and a true FAIL per rule.
+- **The patch:** 4 m from the car parks pose, 6 of 7 layers at 1% or more, 381 trees, about 18,250 stored instances at the starting densities. The water bed is 0.0% of it.
+- **Not verified:** anything in Unreal. The densities, scales and slope limits are starting guesses. The judge samples weights bilinearly, and the engine may differ at layer edges.
