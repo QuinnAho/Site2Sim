@@ -212,3 +212,12 @@ Append-only. Read the tail, never the whole note.
 - **Why it matters:** main holds everything that was built, and the owner's project still loads no experimental plugin.
 - **Evidence:** the gate on main at `a293bae`, the commit that brought the scripts in: `PASS gate all (103.0s) - 384 tests, lint clean`.
 - **Not verified:** the terrain build and its check with the plugins on. That run needs the Unreal slot, which the owner's editor held.
+
+### 8:45 PM, Nov 27  Plugins on, after a full drive
+
+- **What happened:** the owner said "plugins on" (D-028). The two x4 plugins and the Nanite foliage setting went on in the project, and were pushed after the terrain build and its check passed with them on.
+- **Why it matters:** the tree scripts on main can run in the owner's project, and the terrain level is proven not to change with the plugins loaded.
+- **Evidence:** `PASS uekit run (28.7s) - plugins loaded, r.Nanite.Foliage 1, foliage supported True`. `PASS s2sue build (61.0s)`. `PASS s2sue check (39.5s) - player start 2.00 m above the ground, merged 100/100 heights within 2 steps (worst 0.000 cm, 0.00 steps), trace 100/100 heights within 2 steps (worst 0.082 cm, 0.42 steps), 140 weights within 2 of 255 (worst 0.00)`. `PASS gate all (69.4s) - 384 tests, lint clean` on `cf136fd`.
+- **What went wrong first:** three Unreal runs failed before those. The data drive had run out of real room while Windows still showed free space, so writes failed: one run lost its result file, one build saved a truncated level, and the next two starts crashed in the asset scanner. The owner freed room, the generated level and the scanner's cache were deleted, and the rebuild passed with no write error in its log.
+- **A side effect:** the editor's per-project settings file in `ue/Saved` was emptied by a failed write. The editor makes it again with defaults.
+- **Not verified:** frames of the level with the plugins on, and the tree scripts in the owner's project. Only the terrain build and its read-back were rerun.

@@ -15,7 +15,7 @@ What is known, and what is not verified yet. It was a section of the [[Board]] u
 - The gate covers the Python side only, and CI runs it on every push. Tests that need downloaded data skip when it is absent, and the verdict line says how many skipped. CI has no data, so it always skips those.
 - Nothing Unreal runs in CI. The kit's checks run on the dev PC only.
 - Every Python name in the material, grass and water notes is inferred from its C++ name. The PVE and wind names were run in experiment x4, and its note says which exist ([[x4 pve trees and wind]]).
-- From x4: the pack's trees need Nanite foliage, a project setting that is off. The kit's editor is started detached and its level viewport does not draw, so a frame cost cannot be read in it. Python in 5.9 has no getter for a world subsystem. A saved PVE export rewrites foliage meshes inside the pack it came from.
+- From x4: the pack's trees need Nanite foliage, a project setting that is on since D-028, with the two plugins. The kit's editor is started detached and its level viewport does not draw, so a frame cost cannot be read in it. Python in 5.9 has no getter for a world subsystem. A saved PVE export rewrites foliage meshes inside the pack it came from.
 - The engine's local shader cache lives on the system drive. It refused writes during x4, when that drive was nearly full (D-025). The drive has room again since 2026-11-27 (D-026), and whether launches now keep their shaders is not checked.
 - The local pre-push hook finds its term list from a worktree since 2026-11-27. Before that it blocked every push from one.
 - Each fetch module's terms were read by its builder and are in its record ([[Third Party]]). No terms page was found for LANDFIRE: its product metadata says no constraints. The Fab license text that could be read says nothing on machine learning (D-008).
@@ -40,3 +40,6 @@ What is known, and what is not verified yet. It was a section of the [[Board]] u
 - The project has ray tracing on. The first shader compile was slow, and it costs video memory on an 8 GB card.
 - Slice 2, the closer layer, is being researched for the first time (D-022). Before that only the Mesh Terrain seam idea existed.
 - The first terrain frames colour the ground by mask in flat colours. That is a debug view. The real ground material uses library surfaces chosen by mask, and the aerial image is never put on the ground (D-022).
+
+- The data drive's free number cannot be trusted: it reports more room than the drive really has. When the real room ran out on 2026-11-27, writes failed while plenty showed as free. Prove room with a real write of about 1 GB.
+- An Unreal run that hits a full drive leaves truncated files behind: the generated level, the asset scanner's cache in `ue/Intermediate`, and the editor's own per-project settings in `ue/Saved`. The next start then crashes in the asset scanner. The repair that worked: delete the generated level and that cache, and build again.

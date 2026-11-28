@@ -11,14 +11,14 @@ Phase: stage 2, the level, on the first site: Hocking Hills, Ohio (D-016). Stage
 
 **Done and on main:** stage 1 for Hocking Hills, and lane 2a, the real terrain in a level, built in the owner's own project and read back exactly ([[2a terrain level]]). Gate on main's code: `PASS gate all (79.9s) - 384 tests, lint clean`. Also a research note on Epic's dense sample projects ([[PCG in Dense Sample Projects]], D-024).
 
-**Experiment x4 ran. Its scripts are on main, its plugin switch is not (D-027).** Branch `pve-wind`, pushed, worktree `.wt/x4`, no builder running. The branch holds the two plugin entries for the project file. Gate on its code: `PASS gate all (138.3s) - 384 tests, lint clean`. A script places all 47,870 oaks as skinned instances and counts them back, exports a tree that survives a restart, and sets a tree's height. It cannot set the seed. Two answers are missing: the frame cost, and proof that the wind call drives the sway. The result is in [[x4 pve trees and wind]], and it waits for the owner's look and pick.
+**Experiment x4 ran. Its scripts are on main (D-027), and the owner turned its plugins on (D-028).** The terrain build and its check pass with them on. Branch `pve-wind` and worktree `.wt/x4` are left over: main has everything in them except the builder's own commit history. Gate on its code: `PASS gate all (138.3s) - 384 tests, lint clean`. A script places all 47,870 oaks as skinned instances and counts them back, exports a tree that survives a restart, and sets a tree's height. It cannot set the seed. Two answers are missing: the frame cost, and proof that the wind call drives the sway. The result is in [[x4 pve trees and wind]], and it waits for the owner's look and pick.
 
-**The Unreal slot is the owner's.** An editor on the owner's project was opened by hand at about 7:30 PM on 2026-11-27. Nothing Unreal runs until it is closed.
+**The Unreal slot is free** since the owner closed the editor on the evening of 2026-11-27. Check for a running editor before every Unreal command.
 
 **See it, on the dev PC:** the terrain frames in `.runs/previews/`. The trees in `.wt/x4/.runs/x4/clip/clip.gif`, and `on_a.png` and `off_a.png` in `.wt/x4/.runs/x4/wind/`. The level opens as [[2a terrain level]] says under "After the merge".
 
 **The next steps:**
-1. The second asset pass (x2b), once the owner's editor is closed. Its scope is written: [[x2b assets second pass]]. Brief a fresh builder from that note.
+1. The second asset pass (x2b). The slot is free and its scope is written: [[x2b assets second pass]]. Brief a fresh builder from that note.
 2. The owner's pick on x4. A second pass has four needs, listed at the end of the x4 note.
 3. The ground material, with library surfaces chosen by mask (D-022), after the owner has picked surfaces.
 4. The shader cache: the system drive has room again (D-026). Check the next editor log for refused cache writes, and time a second launch. If shaders still compile every time, try option 3 of D-025.
@@ -27,15 +27,16 @@ Phase: stage 2, the level, on the first site: Hocking Hills, Ohio (D-016). Stage
 **Traps:**
 - The system drive was nearly full during x4. The engine's shader cache lives there and refused writes, so every start compiled shaders again, and one editor died when the page file could not grow (D-025). It has about 26 GB free since the evening of 2026-11-27 (D-026). Check it before a long Unreal run.
 - The copy of the oak pack in `.wt/x4` has two foliage meshes rewritten by an export. Copy the pack again before that worktree is used for anything else.
+- The data drive reports more free room than it has. It ran out of real room on 2026-11-27 while Windows showed plenty, and every write over a few megabytes failed. An Unreal run in that state truncated the generated level and two cache files, and the next start crashed in the asset scanner until the level was deleted and rebuilt. Before a long Unreal run, prove room with a real write of about 1 GB, not with the free number.
 - The remote branch `terrain` still exists. It is fully on main, and a permission check stopped its delete.
 
 **How to work from here:** a fresh session per block of work, a handoff at each milestone, and effort no higher than it needs.
 
 ## Waiting on the owner
 
-1. **Experiment x4: look, then pick.** A short second pass for the two missing answers, or take trees placed by script as enough for now, or drop PVE trees. Recommended: the second pass, because the frame cost on the 8 GB card is the number that decides between swaying trees and static ones. Until the owner says "plugins on", the two plugins and the Nanite foliage setting stay off in the owner's project (D-021, D-027). Turning them on first needs the terrain build and its check rerun with them on.
+1. **Experiment x4: look, then pick.** A short second pass for the two missing answers, or take trees placed by script as enough for now, or drop PVE trees. Recommended: the second pass, because the frame cost on the 8 GB card is the number that decides between swaying trees and static ones. The plugins and the Nanite foliage setting are on in the owner's project (D-028).
 2. **More room on the system drive (D-026).** The obvious caches are cleared. The larger things are the owner's to pick: the list was given in the session and is kept in private notes.
-3. **The Unreal slot.** The owner's editor is open. The second asset pass starts when it is closed. While the owner's editor is open the slot is taken, and an editor window that opens by itself is a builder's.
+3. **The Unreal slot.** Free. While the owner's editor is open the slot is taken, and an editor window that opens by itself is a builder's.
 4. **Ground surfaces from the library.** By title, the 24 materials read so far hold no forest floor, grass, gravel or asphalt ([[x2b assets second pass]]). The second asset pass reads the whole library and brings a short list, with free public surfaces for the gaps. Adding them to the library is the owner's step.
 5. **Read Epic's samples in the engine: go or later.** The Electric Dreams sample is already on the dev PC (D-026), so its PCG graphs can be opened from a copy on the data drive, which needs about 54 GB there. The City Sample PCG project, the closest shipped example to what this project builds, is not on the PC: a large download and an install ([[PCG in Dense Sample Projects]], D-024).
 6. **The closer layer: six picks** in [[Closer Layer - Approaches]]. What it should give first, a scan's own texture, the capture tool (an install), where to prove it, when, and whether the owner can fly a site. Nothing is built before the pick (D-022).
@@ -59,7 +60,7 @@ Nothing is running.
 
 | Lane | What | Unreal | Blocked by |
 |---|---|---|---|
-| x2b | Assets, second pass: read the whole library, install the two scans again with a save step (D-020), and bring a surface table for the seven paint layers ([[x2b assets second pass]]) | yes | the Unreal slot: the owner's editor is open |
+| x2b | Assets, second pass: read the whole library, install the two scans again with a save step (D-020), and bring a surface table for the seven paint layers ([[x2b assets second pass]]) | yes | nothing. Ready to start |
 | x4 | A second pass of PVE trees and wind, for the frame cost and the wind proof ([[x4 pve trees and wind]]) | yes | the owner's pick |
 | 2 | The rest of milestone 2: the ground material from library surfaces chosen by mask (D-022), the georeference, the level's own checks and frames | yes | the owner's pick of surfaces, and x2b |
 | 1c | Rung V3 of [[Validation]]: the ground masks against points labelled by eye and kept away from the builder | no | who labels the points, the owner's call |

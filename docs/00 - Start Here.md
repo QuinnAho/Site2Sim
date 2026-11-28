@@ -17,7 +17,7 @@ This vault is the project's memory. Every session reads this note and [[Board]] 
 | Example data | Two public flights in `data/` (not in git): `data/README.md` |
 | Direction | Generation only for now, no flight stack (D-016). Landscape first: natural terrain before anything urban (D-007). Trees from PVE, other assets from Megascans through the Fab library (D-008, D-016) |
 | Waiting | The owner's pick on the trees experiment (x4), the shader cache (D-025), and a few yes or no calls: [[Board]] |
-| Unreal project | Blueprint-only, committed as a baseline. The real-size landscape builds from the package by one command ([[2a terrain level]]). C++ returns as a plugin when the sim slice needs it (D-009) |
+| Unreal project | Blueprint-only, committed as a baseline. The real-size landscape builds from the package by one command ([[2a terrain level]]). The PVE and wind plugins and Nanite foliage are on (D-028). C++ returns as a plugin when the sim slice needs it (D-009) |
 | Repo | Public. Push is allowed. Unreal project in `ue/`, vault in `docs/`, pipeline in `pipeline/` |
 | Engine | UE 5.9.0 (CL 60738873), launcher build |
 | Gate | `python tools/gate.py`. Unreal runs go through `python tools/ue-kit/uekit.py` |

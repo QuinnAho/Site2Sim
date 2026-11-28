@@ -282,3 +282,17 @@ Newest last. A changed decision gets a new entry, and the old one is marked supe
 - **Challenged:** merging the switch as well. Said to the owner with the reasons above, and offered as a one-word yes.
 - **Left out on purpose:** the plugin entries, and the Nanite foliage project setting.
 - **Fallback:** dropping the experiment is deleting the folder.
+
+## D-028 The PVE and wind plugins are on in the owner's project
+
+- **Status:** decided by the owner, 2026-11-27, with the words "plugins on", after D-027.
+- **What was decided:** the two experimental plugins of experiment x4, the Procedural Vegetation Editor and DynamicWind, go on in the project file on main, with the Nanite foliage project setting the trees need.
+- **What it changes:** `ue/Site2Sim.uproject` gains two plugin entries and `ue/Config/DefaultEngine.ini` gains `r.Nanite.Foliage=1`. The x4 scripts on main can now run in the owner's project. The project's rule says experimental features are off by default: this switch is on by the owner's own decision.
+- **Proven before the push,** with the plugins on, in the owner's project:
+  - `PASS uekit run (28.7s) - plugins loaded, r.Nanite.Foliage 1, foliage supported True`
+  - `PASS s2sue build (61.0s) - built /Game/Sites/hocking_hills/hocking_hills (step_terrain, step_sun, step_start, step_preview_material)`
+  - `PASS s2sue check (39.5s) - player start 2.00 m above the ground, merged 100/100 heights within 2 steps (worst 0.000 cm, 0.00 steps), trace 100/100 heights within 2 steps (worst 0.082 cm, 0.42 steps), 140 weights within 2 of 255 (worst 0.00)`
+  - `PASS gate all (69.4s) - 384 tests, lint clean`
+- **Challenged:** the orchestrator held the switch back until the terrain build and its check passed with it on.
+- **Left out on purpose:** placing trees in the site's level. That is a build step still to be designed, after the owner's pick on x4.
+- **Fallback:** take out the two entries and the one setting line.
