@@ -306,3 +306,13 @@ Newest last. A changed decision gets a new entry, and the old one is marked supe
 - **Challenged:** nothing.
 - **Left out on purpose:** starting it now, and other species.
 - **Fallback:** the four pack trees with yaw, scale and height bands, as placed in x4.
+
+## D-030 Ground surfaces come from the whole free Megascans catalog
+
+- **Status:** decided by the owner, 2026-11-27, as a pushback on the result of the second asset pass.
+- **What was said:** the Megascans catalog on Fab has plenty of dirt and ground surfaces.
+- **What had gone wrong:** the orchestrator had scoped the pass to the owner's own library, reported four paint layers as having no surface, and told the owner that adding surfaces to the library was the owner's step. Both were wrong. The Fab tool's own description says a free listing installs straight from a marketplace search and does not need to be in the library. Checked the same evening on one surface: free under both license tiers, and not a limited-time offer. The public searches had also returned a full page of free surfaces for every query, with more pages behind.
+- **What it changes:** a new pass, x2c, searches the whole free catalog for all seven paint layers, installs two candidates per layer and frames each at its real scan size, which the listing's description gives. The Board's ask to add four surfaces by hand is withdrawn. Each surface's record keeps its link, its free licenses and whether it forbids AI training, which bears on D-008.
+- **Challenged:** nothing. The pushback was right.
+- **Left out on purpose:** anything not free, limited-time offers, packs and plugins.
+- **Fallback:** the library's own surfaces, framed in x2b.
