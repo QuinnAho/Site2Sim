@@ -13,12 +13,11 @@ All on D-045, the owner's pick of 2026-11-29: diagnose the grown oaks against na
 
 **Handoff, 2026-11-29 10:30 AM, end of a night run.** Done and on main, pushed: all 48 Quixel listings installed and every tree's bones dumped ([[Quixel Tree Library]]), lane tf merged (`04866cd`, bands from all 216 authored trees, conifers split by habit), lane n2 merged off by default (`01b55a1`, D-047), the research note [[PVE Craft]], and a cleanup of the Board. Main: `PASS gate all (95.1s) - 604 tests, 1 skipped, lint clean`.
 
-**Running:** nothing of ours. The editor the earlier session started (pid 18588) is idle, with no unsaved packages, at about 61 GB of private memory. The permission check refused its stop twice, so the owner closes it.
+**Running:** lane v1 part 2, the diagnosis, in `.wt/v1` since 2026-11-29 (opus, high). Main was merged into `pve-variety` first (`a118f0d`, `PASS gate all (99.1s) - 607 tests, 11 skipped, lint clean`), so lane tf's judge is in the worktree. The night run's editor is closed.
 
-**The next three steps:**
-1. The owner closes the editor: `python tools/ue-kit/uekit.py editor --stop`, or close the window.
-2. Dispatch lane v1 part 2, the diagnosis, in `.wt/v1` (branch `pve-variety` at `3ecf224`, [[v1 pve variety]], part 2, eight cases since D-046). The lead: sag goes with gravity cubed, and the Grower's default 9.8 bends about 20 times more than Quixel's 3.6 ([[PVE Craft]]). Judge every case's dump with lane tf's judge, now on main, against the broadleaf band (at most 0.21 of order 1 limb length pointing down), and look at the frames before the owner flies anything.
-3. Then the Unreal queue under Next: re-process the owner's site package, then 2f, the blending pass and n1's Unreal half.
+**The next two steps:**
+1. When v1 part 2 reports: gate it, judge every case's dump with lane tf's judge against the broadleaf band (at most 0.21 of order 1 limb length pointing down), and look at the frames before the owner flies anything ([[v1 pve variety]], part 2). The lead: sag goes with gravity cubed, and the Grower's default 9.8 bends about 20 times more than Quixel's 3.6 ([[PVE Craft]]).
+2. Then the Unreal queue under Next: re-process the owner's site package, then 2f, the blending pass and n1's Unreal half.
 
 ## Waiting on the owner
 
