@@ -183,6 +183,26 @@ def write_overture(sites: Path, req: Request) -> Path:
     return write_slot(sites, req, "vectors", "overture", files, {"crs": "EPSG:4326"})
 
 
+# a public point near the golden gorge, about 1 km east and 0.7 km north of it, to anchor the gorge on
+GOLDEN_ANCHOR = {"lat": 39.43, "lon": -82.56}
+
+
+def golden_anchored(tmp: Path, anchor: dict = GOLDEN_ANCHOR) -> tuple[Path, Request]:
+    """the golden sites folder with its request on a world anchor. the raw windows were fetched without
+    one, so their records take the anchored request's geometry hash. the window's 16 m margin covers the
+    grid, which moves by under half a pitch and turns by about 0.01 degrees on the anchor's frame."""
+    from site2sim.request import load_request
+
+    base = load_request(GOLDEN / "request.json")
+    req = parse_request({**base.to_dict(), "anchor": anchor})
+    sites = golden_sites(tmp)
+    for rec in (sites / req.site_id / "raw").glob("*/fetch.json"):
+        d = json.loads(rec.read_text(encoding="utf-8"))
+        d["site_sha256"] = site_hash(req)
+        rec.write_text(json.dumps(d, indent=2), encoding="utf-8")
+    return sites, req
+
+
 def golden_with_vectors(tmp: Path) -> tuple[Path, Request]:
     """the golden sites folder plus a synthetic overture slot, and the request that names it."""
     from site2sim.request import load_request

@@ -46,7 +46,7 @@ def tool_versions() -> dict:
 
 
 def frame_block(req: Request, grid, vertical_datum: str | None) -> dict:
-    return {
+    d = {
         "crs": grid.crs,
         "origin": {"lat": req.frame.lat0, "lon": req.frame.lon0},
         "vertical_datum": vertical_datum,
@@ -62,6 +62,12 @@ def frame_block(req: Request, grid, vertical_datum: str | None) -> dict:
             "pixel_centres": "on the landscape vertices",
         },
     }
+    if req.anchor is not None:
+        # the frame is centred on the anchor, and the grid's middle sits this far from it
+        east, north = req.centre_m
+        d["anchor"] = {"lat": req.frame.lat0, "lon": req.frame.lon0,
+                       "offset_m": {"east": east, "north": north}}
+    return d
 
 
 def layer_stats(data: np.ndarray, bands: tuple[str, ...]) -> dict:

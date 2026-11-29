@@ -16,7 +16,7 @@ from rasterio.enums import ColorInterp, Resampling
 from rasterio.transform import Affine
 from rasterio.warp import reproject
 
-from site2sim.frames.grid_transform import grid_transform
+from site2sim.frames.grid_transform import grid_transform, transform_at
 from site2sim.process.tuning import (
     COG_BLOCK,
     COG_COMPRESS,
@@ -91,9 +91,16 @@ class GridLayer:
 
 
 def site_grid(req: Request) -> SiteGrid:
-    """the grid every layer sits on: one pixel per landscape vertex, in the site frame."""
+    """the grid every layer sits on: one pixel per landscape vertex, in the site frame.
+
+    centred on the origin, or on a world anchor's lattice at the site's offset from the anchor.
+    """
     n = req.layout.vertices
-    return SiteGrid(n, n, grid_transform(n, req.pitch_m), req.frame.crs)
+    if req.anchor is None:
+        tr = grid_transform(n, req.pitch_m)
+    else:
+        tr = transform_at(*req.first_vertex_m, req.pitch_m)
+    return SiteGrid(n, n, tr, req.frame.crs)
 
 
 def datum_operation(src_crs: str, dst_crs: str) -> dict:

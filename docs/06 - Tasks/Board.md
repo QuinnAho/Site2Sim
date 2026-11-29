@@ -74,7 +74,9 @@ Dispatched 2026-11-29, Python only, one worktree each. Merge order n1, r1, g1.
 | r1 | The land-use rule file ([[r1 land use rules]]) | `land-use-rules`, `.wt/r1` | engineer, sonnet, medium |
 | g1 | A shared world anchor ([[g1 world anchor]]) | `world-anchor`, `.wt/g1` | engineer, opus, high |
 
-Lane D (OSM trees) waits for n1 to merge. The Unreal queue waits on the owner: the Fab installs need a Fab sign-in in the editor.
+| v1 | Tree variety grown with PVE, the one Unreal lane ([[v1 pve variety]]) | `pve-variety`, `.wt/v1` | engineer, opus, high |
+
+Lane D (OSM trees) waits for n1 to merge. The owner moved PVE variety ahead of the Fab installs on 2026-11-29: the installs need a Fab sign-in in the editor, so they run when the owner is at it. The rest of the Unreal queue keeps its order.
 
 ## Next, not started
 
@@ -91,7 +93,7 @@ Each needs a go. "Decided by" is fixed before the run.
 
 | # | Idea | Slot | Unreal | Decided by |
 |---|---|---|---|---|
-| | Displaced geometry, tuned (D-034). The gravel frame at 4 cm is liked, the rest is not judged yet. Try the relief per surface, the fade with distance, and the walls, where it runs 4 times too large. Behind its switch | ground material | yes | frames from the same close poses with the switch off and on, the read-back unchanged, build seconds and size on disk |
+| | Displaced geometry, tuned (D-034). Recipe in [[Nanite Displacement and Tessellation]]: fade, slope mask, gravel only until 4K height maps. The gravel frame at 4 cm is liked, the rest is not judged yet. Try the relief per surface, the fade with distance, and the walls, where it runs 4 times too large. Behind its switch | ground material | yes | frames from the same close poses with the switch off and on, the read-back unchanged, build seconds and size on disk |
 | | A material blending pass (D-034). Hide the repeat of tiled surfaces, and soften the edges where layers meet: grass against leaves is harsh. Candidates: a second tiling size blended in by distance, a large noise that varies colour, a wider and noisier blend band, blending rock in by slope | ground material | yes | frames from fixed poses: the grass and leaves edge up close, and each surface from 30 m and 300 m, before and after. The read-back unchanged |
 | | Geometry detail added by hand (D-034). The gorge walls do not look great. Find where hand work can live so a rebuild keeps it and the measured layer stays readable: a second landscape layer, landscape patches, or cliff meshes on the walls. An approaches note first | terrain builder | yes | a hand edit survives a rebuild, and the read-back of the measured layer still passes |
 | | Terrain detail: the level reads as low in resolution up close (D-023). Compare ways to add detail finer than the 1 m data: depth from the ground material (D-031: layers blended by height map, a parallax effect, displaced geometry on a Nanite landscape), lidar points gridded finer where they are dense enough, and an erosion-style pass | terrain builder, ground material | yes | frames from the same close poses, and the measured surface must not move: heights at the checkpoints stay within the read-back limit, or the result says where they do not |

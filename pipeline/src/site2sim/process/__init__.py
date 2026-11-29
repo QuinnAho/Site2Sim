@@ -206,7 +206,8 @@ def make_vectors(site: Path, stage: Path, req: Request, source_id: str) -> list[
     for name in rule.files:
         raw = checked_file(site, rule.slot, rec, name)
         attrs, geoms = READERS[rule.reader](raw)
-        vf = site_vector(Path(name).stem, attrs, geoms, op["pipeline"], req.site_half_m, rule.order_by)
+        vf = site_vector(Path(name).stem, attrs, geoms, op["pipeline"], req.site_half_m, rule.order_by,
+                         req.centre_m)
         rel = f"{VECTORS_DIR}/{vf.id}.parquet"
         (stage / rel).parent.mkdir(parents=True, exist_ok=True)
         write_geoparquet(stage / rel, vf, grid.crs)
@@ -288,7 +289,7 @@ def make_engine_files(stage: Path, req: Request, height: LayerOut, extra: dict |
     write_png16(png, values)
     build = build_json(
         req.site_id, request_hash(req), req.layout, req.pitch_m, enc,
-        HEIGHT_PNG, file_sha256(png), height.record.get("vertical_datum"), extra,
+        HEIGHT_PNG, file_sha256(png), height.record.get("vertical_datum"), extra, req.first_vertex_m,
     )
     # the checkpoints are placed by build.json's own numbers, the ones the engine builds from
     doc = pick_checkpoints(values, weights, list(ground_tuning.NAMES), build, req.seed)

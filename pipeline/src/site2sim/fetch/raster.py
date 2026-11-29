@@ -36,10 +36,11 @@ class PixelWindow:
     height: int
 
 
-def native_bounds(frame: SiteFrame, half_m: float, crs, n: int = EDGE_POINTS) -> tuple[float, ...]:
+def native_bounds(frame: SiteFrame, half_m: float, crs, n: int = EDGE_POINTS,
+                  centre: tuple[float, float] = (0.0, 0.0)) -> tuple[float, ...]:
     """(xmin, ymin, xmax, ymax) of the site square plus margin in the source's projection."""
     t = pyproj.Transformer.from_crs(frame.crs, pyproj.CRS.from_user_input(crs), always_xy=True)
-    x, y = t.transform(*square_ring(half_m, n))
+    x, y = t.transform(*square_ring(half_m, n, centre))
     return float(np.min(x)), float(np.min(y)), float(np.max(x)), float(np.max(y))
 
 
@@ -108,7 +109,8 @@ def _block_bytes(ds, src: Window) -> int:
     return total
 
 
-def read_window(paths: list[str], frame: SiteFrame, half_m: float) -> WindowRead:
+def read_window(paths: list[str], frame: SiteFrame, half_m: float,
+                centre: tuple[float, float] = (0.0, 0.0)) -> WindowRead:
     """read the native pixels covering the square from one or more tiles on one grid, no resampling.
 
     the first tile's grid is the reference. later tiles only fill cells still empty.
@@ -125,7 +127,7 @@ def read_window(paths: list[str], frame: SiteFrame, half_m: float) -> WindowRead
                 raise FetchError(f"tiles have different nodata values ({ref.nodata} and {ds.nodata})")
             if ds.dtypes[0] != ref.dtypes[0]:
                 raise FetchError(f"tiles have different number types ({ref.dtypes[0]} and {ds.dtypes[0]})")
-        win = pixel_window(ref.transform, native_bounds(frame, half_m, ref.crs))
+        win = pixel_window(ref.transform, native_bounds(frame, half_m, ref.crs, centre=centre))
         offsets = [grid_offset(ref.transform, ds.transform) for ds in dsets]
 
         dtype = np.dtype(ref.dtypes[0])

@@ -103,7 +103,7 @@ def service_credit() -> str:
 
 
 def fetch(req: Request, out_dir: Path) -> Record:
-    bounds = geo_bounds(req.frame, req.fetch_half_m)
+    bounds = geo_bounds(req.frame, req.fetch_half_m, centre=req.centre_m)
     credit_text = service_credit()
     files, counts, types, units = [], {}, {}, {}
     for stem, layer in LAYERS.items():

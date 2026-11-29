@@ -152,8 +152,8 @@ def build(req: Request, urls: list[str], out_dir: Path, grids: dict[str, str] | 
     grids = GEOID_GRIDS if grids is None else grids
     try:
         with rasterio.Env(**gdal_env()):
-            w = read_window([tile_path(u) for u in urls], req.frame, req.fetch_half_m)
-            geoid = geoid_heights(req.frame.lat0, req.frame.lon0, grids)
+            w = read_window([tile_path(u) for u in urls], req.frame, req.fetch_half_m, centre=req.centre_m)
+            geoid = geoid_heights(req.site_frame.lat0, req.site_frame.lon0, grids)
     except rasterio.errors.RasterioError as e:
         raise FetchError(f"tile read failed, an ocean cell has no tile: {e}") from e
     if w.data.dtype != "float32":
@@ -207,5 +207,5 @@ def build(req: Request, urls: list[str], out_dir: Path, grids: dict[str, str] | 
 
 
 def fetch(req: Request, out_dir: Path) -> Record:
-    names = tiles_for_bounds(geo_bounds(req.frame, req.fetch_half_m))
+    names = tiles_for_bounds(geo_bounds(req.frame, req.fetch_half_m, centre=req.centre_m))
     return build(req, [tile_url(n) for n in names], out_dir)

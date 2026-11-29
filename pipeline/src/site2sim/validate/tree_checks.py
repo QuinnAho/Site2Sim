@@ -71,8 +71,8 @@ def placement(pkg: SitePackage) -> Outcome:
     bad = sorted({str(o) for o in t["origin"]} - set(ORIGINS))
     if bad:
         problems.append(f"origin values {bad[:3]} are not one of {list(ORIGINS)}")
-    half = pkg.request.site_half_m
-    out = int(((np.abs(t["east_m"]) > half) | (np.abs(t["north_m"]) > half)).sum())
+    half, (ce, cn) = pkg.request.site_half_m, pkg.request.centre_m
+    out = int(((np.abs(t["east_m"] - ce) > half) | (np.abs(t["north_m"] - cn) > half)).sum())
     if out:
         problems.append(f"{out} trees stand outside the site square")
     r, c = cells_of(pkg, t["east_m"], t["north_m"])

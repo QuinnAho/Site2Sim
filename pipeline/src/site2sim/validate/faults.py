@@ -42,7 +42,7 @@ class Fault:
     caught_by: tuple[str, ...]
     apply: Callable[[Path], None]
     # the package it is proved on: the golden fixture, or a synthetic one with open ground, since the
-    # golden gorge has none and rung v1 compares open ground only
+    # golden gorge has none and rung v1 compares open ground only, or the gorge on a world anchor
     subject: str = "golden"
 
 
@@ -181,6 +181,13 @@ def location_at_corner(folder: Path) -> None:
         b["location_cm"]["y"] -= half
     _edit_json(folder, BUILD_JSON, move)
     rehash(folder)
+
+
+def anchor_offset_half_pitch(folder: Path) -> None:
+    # the offset written from the unsnapped centre, half a pitch off the grid it should describe
+    def move(m):
+        m["frame"]["anchor"]["offset_m"]["east"] += m["frame"]["pitch_m"] / 2
+    _edit_json(folder, MANIFEST, move)
 
 
 def z_scale_off(folder: Path) -> None:
@@ -614,6 +621,8 @@ FAULTS = [
           ("unreal.trees",), tree_base_raised_5m),
     Fault("layer_dropped", "a whole layer the request names left out of the package", ("layers.complete",),
           layer_dropped),
+    Fault("anchor_offset_half_pitch", "a world anchor's offset that is not the grid's own middle",
+          ("frame.anchor",), anchor_offset_half_pitch, "anchored"),
     Fault("heights_up_5m", "a wrong vertical reference", ("terrain.v1_bias",), heights_up_5m, "open_ground"),
     Fault("heights_in_feet", "feet read as metres", ("terrain.v1_bias", "terrain.v1_rmse"), heights_in_feet,
           "open_ground"),
