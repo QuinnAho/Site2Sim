@@ -518,3 +518,27 @@ From the pack graph at the preset, wiring `grower`, as V1: `GrowthCycles` 50, `P
 ### Part 4 stop clause
 
 Time box 90 minutes from the first editor start. Stop and report if: S1's height is outside 22.4 to 25.2 m or its trunk outside 54 to 61 cm (the Scale node does not act as read), S1's leaves measure over 1.2 times V1's (a tree with giant leaves breaks D-022), `Scale_0` is not on the export chain, a set value reads back different, any pack file changes, video memory goes over 7,500 MiB, one export takes over 300 s, or an Unreal process is running that this run did not start.
+
+
+### Part 4 result
+
+**Stopped by the stop clause after S1: video memory reached 7,870 MiB** (the run's own reading, over the 7,500 limit). One editor session, started by `x4_start.py editor` after `PASS v1 pack verify - all hashes match`, and ended by `uekit.py editor --stop` (the quit raised a `BadStatusLine` as the editor closed, a second call said the editor was gone, and no Unreal process was left). Pack verified again after: `PASS v1 pack verify - all hashes match`. Not run: S3, S4, S7, S8, every frame, `variety3`, its row frames.
+
+Code: the `scale` target in `engine_make` (sets and reads back `Scale_0` only, and reads `Scale_1` and `Scale_2` back as 0.75 and 0.70), a check that `Scale_0` is on the export chain, pure rules `scale_for_height`, `bechtold_cw_m`, `fvs_height_m`, `low_limb_share`, `ratio` and `set3_row` with tests (`37 passed` five times in a row), new verbs `limbs` and `leaf`, the `real_tree` and `set3` sections of `v1.json`. S1's `Scale_0` read back 1.9 (1.899999976 as a float), the grower values read back as set, `Scale_0` was on the chain, the other two scales untouched.
+
+| Case | Seed | Scale_0 | Height m | Trunk at 1.3 m cm | Bones | Width/height | bounds W/H | Bounds width m | Bechtold width m | Width ratio | FVS height m | Height ratio | Low limb share | Judge | Export s |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| V1 | 101 | 0.95 | 11.91 | 28.7 | 1,709 | none | 0.46 | 5.49 | 6.72 | 0.82 | 20.18 | 0.59 | 0.28 | none | 76.0 |
+| S1 | 101 | 1.900 | 23.21 | 58.7 | 1,709 | 0.35 | 0.42 | 9.66 | 11.77 | 0.82 | 24.23 | 0.96 | 0.22 | `PASS /Game/Sites/_grown/set3/S1: 14 measures inside their bands` | 101.3 |
+
+Frames: none taken. Width ratio and height ratio are the mesh over Bechtold and FVS for its own trunk. Low limb share is the share of order 1 limbs under 45 degrees, from the dump.
+
+**S1 against the proof bands:** height 23.21 m inside 22.4 to 25.2, trunk 58.7 cm inside 54 to 61. The Scale node acts as read: times 2 gives 1.95 times the height (23.21 over 11.91) and 2.05 times the trunk. Bounds W/H went from 0.46 to 0.42 and the skeleton W/H is 0.35, so the proportions mostly held. Bounds width is 0.82 of Bechtold's for the trunk in both, so the tree is as wide for its trunk at 23 m as at 12 m. At 23.21 m it is 0.96 of FVS height.
+
+**S1 leaves.** Read from the exported mesh's Nanite assembly text (`.runs/v1/set3/assembly_S1.txt` and `assembly_V1.txt`): the seven part meshes are the same twig and branch meshes in both, and each node carries a Scale3D. Node scale means by part, S1 over V1: 0.655/0.650, 0.667/0.661, 0.562/0.562, 0.537/0.537, 0.917/0.910, 0.902/0.910, 0.919/0.923. All nodes: mean 0.697 against 0.694, median 0.938 in both (626 nodes against 618). Ratio about 1.00, well under the 1.2 stop. So the leaves keep their size when the Scale node doubles the tree. This is the part scales as placed, not a measured leaf in metres: no frame pair was taken.
+
+**Low limb share, V1 to V8** (order 1 limbs under 45 degrees, from the part 3b dumps, no Unreal): V1 0.28 (18 limbs), V2 0.06 (18), V3 0.14 (21), V4 0.16 (25), V5 0.40 (25), V6 0.39 (28), V7 0.36 (33), V8 0.44 (36). S1 0.22 (18). The 70 cycle trees have more low limbs than the 50 cycle ones.
+
+**Video memory:** the run's sampler 7,870 MiB, the separate 3 s sampler `vram_p4.log` 7,811 MiB. The card was at 7,568 MiB with the editor idle after the export, so this card total sits near the limit with the editor open and the first export alone passes it. Whether the later exports would have passed the limit was not tried.
+
+**Not verified:** S3, S4, S7, S8 and anything about the tall trees' shape, any frame of S1 and any look at it, a leaf size in metres, `variety3`, the restore file after the quit.

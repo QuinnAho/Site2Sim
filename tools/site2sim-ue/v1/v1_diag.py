@@ -178,7 +178,7 @@ def _vec(v):
     return [round(float(getattr(v, a)), 4) for a in ("x", "y", "z")] if v is not None else None
 
 
-def engine_leaf(mesh_path, limit):
+def engine_leaf(mesh_path, limit, text_file=None):
     """part 4: what the exported mesh holds of its foliage. the Nanite assembly's parts (the twig meshes, with
     their own bounds) and, when python can read them, the assembly's nodes and their transforms. reads only.
     returns every field it could read and the error of each it could not."""
@@ -193,6 +193,15 @@ def engine_leaf(mesh_path, limit):
         out["errors"]["assembly"] = f"{type(e).__name__}: {e}"[:300]
         return out
     out["assembly_fields"] = [a for a in dir(ad) if not a.startswith("_")][:60]
+    if text_file:
+        # the struct's text form carries the protected fields too
+        try:
+            text = ad.export_text()
+            Path(text_file).parent.mkdir(parents=True, exist_ok=True)
+            Path(text_file).write_text(text, encoding="utf-8")
+            out["text_len"] = len(text)
+        except Exception as e:
+            out["errors"]["export_text"] = f"{type(e).__name__}: {e}"[:200]
     for name in ("parts", "nodes", "instances", "transforms"):
         try:
             v = ad.get_editor_property(name)
@@ -832,7 +841,8 @@ def main():
             ok = r["read_back"] == {c: 1 for c in cases} and diag()["camera_label"] in r["cameras"]
             note = f"read back {r['read_back']}, cameras {r['cameras']}"
         elif verb == "leaf":
-            r = C.call_engine(s, "v1_diag", "engine_leaf", _mesh(t, cases[0]), 40)
+            r = C.call_engine(s, "v1_diag", "engine_leaf", _mesh(t, cases[0]), 40,
+                              str(diag_dir() / f"assembly_{cases[0]}.txt"))
             write(f"leaf_{cases[0]}.json", r)
             ok = bool(r.get("parts", {}).get("count") or r.get("nodes", {}).get("count"))
             note = (f"{cases[0]}: parts {r.get('parts', {}).get('count')}, "
