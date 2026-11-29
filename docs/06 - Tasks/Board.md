@@ -1,5 +1,5 @@
 ---
-updated: 2026-11-28
+updated: 2026-11-29
 ---
 # Board
 
@@ -53,14 +53,13 @@ Standing unless the owner objects: "the owner" as the public wording, and the ki
 
 ## In progress
 
-- **Lane 2e, the trees** ([[2e trees]]), branch `trees` at `971a1dc`, pushed. Built and checked, waiting on the owner to fly it in `.wt/2e/ue/Site2Sim.uproject` before the merge. Orchestrator's proof on the head: `PASS gate all (79.6s) - 531 tests, lint clean`, and `PASS s2sue check (62.9s) - PASS trees: 47870 instances in 4 variants, count ok, place ok, height ok, ground ok, repeat ok, PASS scatter: 16968 ...`, heights and weights as in 2d. The editor setting reads 0 in a fresh editor (D-038 proof done). On the merge: rebuild in the owner's project, with the editor closed.
-- **The owner's word on trees (D-039):** the scale band is now 0.75 to 1.6, sent to the 2e builder. PVE variety and more species are researched ([[PVE Tree Variety]]): a JSON property setter looks like it reaches the grower's seed, height and girth, read from source and not run. The rules of nature as a layer: picks open in [[Nature Rules - Approaches]], cliffs first.
+- **Two research passes, no Unreal (D-040):** how other geo tools build a level and whether a paid plugin can stand on free Quixel ([[Geo Plugin Prior Art]]), and the state of the art in ground blending ([[Ground Blending State of the Art]]). Started 2026-11-29.
 
 ## Next, not started
 
 | Lane | What | Unreal | Blocked by |
 |---|---|---|---|
-| 2f | Grass on by default, and more Fab assets for variety (D-038) | yes | 2e, then its lane note. Go given |
+| 2f | Grass on by default, and more Fab assets for variety, free Quixel only (D-038, D-040) | yes | its lane note. Go given |
 | 2 | The rest of milestone 2: the georeference, the level's own checks and frames | yes | a lane note and the owner's go |
 | x4 | A second pass of PVE trees and wind, for the frame cost and the wind proof ([[x4 pve trees and wind]]) | yes | the owner's go |
 | 1c | Rung V3 of [[Validation]]: the ground masks against points labelled by eye and kept away from the builder | no | who labels the points, the owner's call |

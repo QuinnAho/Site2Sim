@@ -339,3 +339,8 @@ Append-only. Read the tail, never the whole note.
 - **Evidence:** the orchestrator's runs on `971a1dc`: `PASS gate all (79.6s) - 531 tests, lint clean`, and `PASS s2sue check (62.9s) - PASS trees: 47870 instances in 4 variants, count ok, place ok, height ok, ground ok, repeat ok`, with the scatter at 16,968 and heights and weights as in 2d. Peak video memory 6,111 MiB in the frames. A full build 99 s before, 102 s after. The check 56 s before, 62 s after. The level 42.6 MB before, 45.5 MB after.
 - **Seen in the frames:** the trees follow the canopy and the gorge, none on the car parks. From 300 m the forest reads thin: narrow crowns with ground between them, where the real canopy is near closed. That is evidence for the crown rule (N4 in [[Nature Rules - Approaches]]).
 - **Not verified:** the owner's project, the cost in a play session, wind, and the scaled oaks up close.
+
+### 1:10 AM, Nov 29  Lane 2e merged and built in the owner's project
+
+- **What happened:** the owner flew lane 2e's level and said merge. `trees` merged to main at `d02b493`, the package was re-processed at 0.6.0 on main (byte-identical to the lane's), and the level was rebuilt in the owner's project. The owner's direction since (D-040): free Quixel assets only, a paid plugin in view, prior art studied, and research running beside the builds. Two research passes started.
+- **Evidence:** `PASS gate all (78.9s) - 531 tests, lint clean` on main. In the owner's project: `PASS s2sue build (106.4s)` and `PASS s2sue check (62.5s) - PASS trees: 47870 instances in 4 variants, count ok, place ok, height ok, ground ok, repeat ok, PASS scatter: 16968 ...`, heights and weights as before. No file in the oak pack changed.

@@ -425,3 +425,17 @@ Newest last. A changed decision gets a new entry, and the old one is marked supe
 - **Challenged:** nothing. One cost to watch: upscaled oaks also have bigger leaves, which may read wrong up close. The owner judges it by flying the level.
 - **Left out on purpose:** starting a PVE lane or any nature rule before the owner's pick on the approaches note.
 - **Fallback:** the band back to 1.25 is one number.
+
+## D-040 Lane 2e merges, free Quixel only, a product in view, and research that never stops
+
+- **Status:** said by the owner, 2026-11-29, after flying lane 2e's level. Told to merge and continue.
+- **What was said:** the trees look good for now. Every asset should come from free Quixel, so the project could one day become a plugin people pay for, one that generates trees and the rest. Study how the other geo plugins do things. Keep researching all the time: the ground blending looks bland, so look at the state of the art in Unreal.
+- **The reading:**
+  1. **Lane 2e merges.** The owner's flight stands in for eyes before merge.
+  2. **Free Quixel only.** Every asset in the default path comes from free Quixel listings on Fab (Megascans and Megaplants). The product is the generator, not the assets: a user's own Fab account would fetch them. Whether Fab's license allows a paid plugin to work this way is not checked, so it is researched first.
+  3. **Prior art as a habit.** How Landscaping System, Cesium, TopoFetch and similar tools turn map data into a level is studied for what to learn, beyond the buy-or-build question of [[Buy vs Build]].
+  4. **Research runs beside the builds.** When a part of the look reads weak, a research pass on the state of the art comes first. First up: blending in the ground material.
+- **Done in the session that logged this:** `trees` merged to main at `d02b493`. The gate on main: `PASS gate all (78.9s) - 531 tests, lint clean`. In the owner's project, with the package re-processed at 0.6.0: `PASS s2sue build (106.4s)` and `PASS s2sue check (62.5s) - PASS trees: 47870 instances in 4 variants, count ok, place ok, height ok, ground ok, repeat ok, PASS scatter: 16968 ...`, heights and weights as before. No file in the oak pack changed.
+- **Challenged:** one flag on free Quixel only. The installed oak pack is a free Megaplants listing, so it fits. Other species are not all on Fab for free (no hemlock, hickory or tulip poplar, [[PVE Tree Variety]]). Growing them with PVE from free parts is the likely way, which fits the owner's "generating trees".
+- **Left out on purpose:** any plugin packaging or store work. It is a direction, not a lane.
+- **Fallback:** none needed.

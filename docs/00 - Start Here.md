@@ -1,22 +1,22 @@
 ---
-updated: 2026-11-28
+updated: 2026-11-29
 ---
 # Site2Sim: Start Here
 
 This vault is the project's memory. Every session reads this note and [[Board]] first, and writes back what it learns. Open anything else only when the task touches it.
 
-## Status right now (2026-11-28)
+## Status right now (2026-11-29)
 
 | | |
 |---|---|
 | What | One command turns a real site into a georeferenced Unreal 5.9 level. Spec: [[Spec Site2Sim]]. The spec's flight side is parked for now (D-016) |
-| Phase | Stage 1, data in hand, is built on the first site: Hocking Hills, Ohio (D-016). The package holds terrain, layers, ground masks, trees and the engine's files, with 35 checks. Stage 2, the level, has four steps on main, all built in the owner's project: the real terrain ([[2a terrain level]]), the ground material from seven Megascans surfaces ([[2b ground material]]), the light with Lumen and a real sky ([[2c lighting]]), and the ground scatter on a 256 m patch ([[2d scatter]]). Every paint weight now reads back exactly. Order: [[Roadmap]] |
+| Phase | Stage 1, data in hand, is built on the first site: Hocking Hills, Ohio (D-016). The package holds terrain, layers, ground masks, trees and the engine's files, with 35 checks. Stage 2, the level, has five steps on main, all built in the owner's project: the real terrain ([[2a terrain level]]), the ground material from seven Megascans surfaces ([[2b ground material]]), the light with Lumen and a real sky ([[2c lighting]]), the ground scatter on a 256 m patch ([[2d scatter]]), and every tree of the site as a PVE oak ([[2e trees]]). Every paint weight and tree place reads back exactly. Order: [[Roadmap]] |
 | Done | Two research passes: [[Research Index]]. The `uv` environment, the gate with CI, the Unreal kit, the frame maths, the flight log slot with its first reader, the fetch modules ([[1b fetch]]), and the site package with its validator and the first two validation rungs ([[1c package]]) |
 | Design | The target: [[Architecture]]. The proof: [[Validation]]. Outside software: [[Third Party]] |
 | Latest report | [[2026-11-27 Stage 1]]: the data side built for the first site, with pictures. Before it: [[2026-11-27 Night Loop]] |
 | Example data | Two public flights in `data/` (not in git): `data/README.md` |
 | Direction | Generation only for now, no flight stack (D-016). Landscape first: natural terrain before anything urban (D-007). Trees from PVE, other assets from Megascans through the Fab library (D-008, D-016) |
-| Next | Lane 2e, the trees, then 2f, grass on by default and more Fab assets. Both have the owner's go (D-038). Older calls waiting: [[Board]] |
+| Next | Lane 2f, grass on by default and more assets from free Quixel (D-038, D-040). Research passes on prior art and ground blending. Calls waiting: [[Board]] |
 | Unreal project | Blueprint-only, committed as a baseline. The real-size landscape builds from the package by one command ([[2a terrain level]]). The PVE and wind plugins and Nanite foliage are on (D-028). C++ returns as a plugin when the sim slice needs it (D-009) |
 | Repo | Public. Push is allowed. Unreal project in `ue/`, vault in `docs/`, pipeline in `pipeline/` |
 | Engine | UE 5.9.0 (CL 60738873), launcher build |
