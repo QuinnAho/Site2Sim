@@ -37,6 +37,8 @@ Written at the end of a long session. Read this, then the tables below.
 - The landscape is drawn as triangles, not a bilinear surface. Anything placed on the ground reads it that way (`tree_place.py`).
 - A PVE export rebuilds foliage parts beside their sources. Hash the pack before and after, export with save off, and save only the dirty packages under `/Game/Sites/_grown`.
 - A research note's claims are traced before they are trusted.
+- The first load of a Megaplants tree builds its Nanite data, 60 to 145 s per mesh, and blocks every editor tool meanwhile. Time one load before any loop over many trees. The bones can likely be read from the Skeleton asset alone, without the mesh: not tried.
+- Fab installs and long engine scripts cannot share the editor. An install call answers "running a slow task" until the script ends.
 - The owner judges a level by flying it: hand over the project, the level and how to reach the work.
 - Left over: branch `pve-wind` with `.wt/x4`, and the probe level `/Game/Sites/_probe/t2e_fixture` in `.wt/2e`.
 
