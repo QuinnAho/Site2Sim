@@ -461,3 +461,14 @@ Newest last. A changed decision gets a new entry, and the old one is marked supe
 - **Challenged:** nothing. The rule from D-022 and D-031 holds for any displacement: the measured surface and the collision a check reads do not move.
 - **Left out on purpose:** any Unreal run for this research, since lane v1 holds the one Unreal slot.
 - **Fallback:** none needed.
+
+## D-043 Lane D parked, and the displacement tuning folds into the blending pass
+
+- **Status:** said by the owner, 2026-11-29, as picks on two calls after lanes g1 and n1 merged.
+- **What was said:** skip lane D for now. Fold the displacement tuning into the blending pass.
+- **The reading:**
+  1. Lane D, OSM trees and building footprints as a fallback, is parked. The canopy model it falls back from is global, OSM's tree points are mostly street trees, and footprints are buildings, ahead of D-007's order. It comes back when a town, or a site the canopy model misses, needs it.
+  2. The tuned displaced geometry (D-034) and the blending pass (D-041) are one Unreal lane: both change the ground material, so the owner flies and judges one set of changes. Its recipe for displacement is [[Nanite Displacement and Tessellation]], its recipe for blending [[Ground Blending State of the Art]].
+- **Challenged:** the orchestrator recommended both picks.
+- **Left out on purpose:** nothing.
+- **Fallback:** either can be split out again with a word.

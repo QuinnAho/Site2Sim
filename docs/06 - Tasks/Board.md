@@ -23,14 +23,14 @@ Python lanes, in parallel now, each in its own worktree:
 - **A, nature rules N1 and N5** ([[Nature Rules - Approaches]]): trunks on cliffs move up to stable ground and lean so the crown stays on the measured top, and filled trees on faces over about 60 degrees are dropped or made small. Pipeline half first. The lean is a new rotation in `trees.csv`, so its Unreal half queues below.
 - **B, the land-use rule file:** the mapping from land-use class to paint layer, and from layer to assets, moved into one JSON file the user edits. Proof: the package comes out byte-identical. Leave the tree asset table to lane A.
 - **C, a shared world anchor** in the manifest, so two sites tile side by side ([[Georeferencing and Frames]]).
-- **D, OSM trees and footprints as a fallback,** after A merges, since both touch `trees.py`.
+- **D, OSM trees and footprints as a fallback:** parked (D-043).
 - Merge in the order A, B, C, D. Each bumps at most one schema, and the golden fixture is regenerated after each merge.
 
 Unreal lanes, one at a time, in this order, with the owner's editor closed:
 1. **Fab installs in one editor session:** the free packs for 2f's variety, plus Norway maple, European beech and spruce. Needs the owner signed in to Fab in the editor.
 2. **PVE variety:** the setter proof (seed 7023 against 11 on one grower), then 8 to 12 grown oaks with different seeds, heights and thicker trunks ([[PVE Tree Variety]]).
 3. **Lane 2f:** grass on by default and the new assets in the scatter. Prove the grass draws first.
-4. **The blending pass:** macro variation, then the noisy band, then stochastic sampling ([[Ground Blending State of the Art]]).
+4. **The blending pass, with the displacement tuning (D-043):** macro variation, then the noisy band, then stochastic sampling ([[Ground Blending State of the Art]]). Then displacement: fade on, a slope mask on the walls, gravel only until 4K height maps ([[Nanite Displacement and Tessellation]]).
 5. **The Unreal halves of A and D.**
 
 **Traps:**
@@ -73,7 +73,7 @@ Running 2026-11-29. g1 and n1 are merged (main `cdc5185`, `PASS gate all (127.7s
 | r1 | The land-use rule file ([[r1 land use rules]]). Built and gated. A follow-up runs: validate judges a package by its own rule file, then a merge of main and site.json to 0.9.0 | `land-use-rules`, `.wt/r1` | engineer, sonnet, medium |
 | v1 | Tree variety grown with PVE, the one Unreal lane ([[v1 pve variety]]) | `pve-variety`, `.wt/v1` | engineer, opus, high |
 
-Lane D (OSM trees and footprints) waits on the owner: the canopy model it falls back from is global, so its value here is low, and footprints are buildings, ahead of D-007's order. The owner moved PVE variety ahead of the Fab installs on 2026-11-29: the installs need a Fab sign-in in the editor, so they run when the owner is at it. The rest of the Unreal queue keeps its order. The owner's site package is still the one built before n1 and g1: re-process it before the Unreal half of n1.
+Lane D (OSM trees and footprints) is parked (D-043). The displacement tuning is part of the blending pass (D-043). The owner moved PVE variety ahead of the Fab installs on 2026-11-29: the installs need a Fab sign-in in the editor, so they run when the owner is at it. The rest of the Unreal queue keeps its order. The owner's site package is still the one built before n1 and g1: re-process it before the Unreal half of n1.
 
 ## Next, not started
 
