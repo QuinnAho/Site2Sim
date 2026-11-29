@@ -16,6 +16,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 import numpy as np
+import shapely
 
 from site2sim.fetch import RECORD_NAME, file_entry, file_sha256, sites_dir
 from site2sim.frames.height_encoding import HeightEncoding, encoding_for_relief
@@ -35,7 +36,13 @@ from site2sim.package import (
 from site2sim.package.attribution import attribution_md
 from site2sim.package.manifest import manifest, reference_entry, tool_versions
 from site2sim.package.unreal import build_json, ground_build_fields, write_png16
-from site2sim.process import checkpoint_tuning, ground_tuning, scatter_tuning, surface_tuning
+from site2sim.process import (
+    checkpoint_tuning,
+    ground_tuning,
+    scatter_tuning,
+    species_landform,
+    surface_tuning,
+)
 from site2sim.process import ground as ground_step
 from site2sim.process import trees as tree_step
 from site2sim.process.checkpoints import pick_checkpoints, start_block
@@ -62,7 +69,10 @@ LAYERS = {
     "biome": "site2sim.process.biome",
     "forest_type": "site2sim.process.forest_type",
     "slope": "site2sim.process.slope",
+    "moisture": "site2sim.process.moisture",
 }
+# derived layers built only when their rule's switch is on, so a package with it off is as it was
+SWITCHED = {"moisture": species_landform.enabled}
 # layers a package cannot be without
 REQUIRED = ("height",)
 # slots only checks read (rung v1). process builds nothing from them, it only lists them in site.json
@@ -229,7 +239,7 @@ def build_layers(site: Path, stage: Path, req: Request) -> list[LayerOut]:
     for lid, modname in LAYERS.items():
         rule = importlib.import_module(modname).RULE
         if isinstance(rule, DerivedRule):
-            if all(i in built for i in rule.inputs):
+            if all(i in built for i in rule.inputs) and SWITCHED.get(lid, lambda: True)():
                 built[lid] = make_derived(stage, req, lid, built)
         elif rule.slot in req.modules or lid in REQUIRED:
             built[lid] = make_layer(site, stage, req, lid)
@@ -350,10 +360,19 @@ def _run_process(req: Request, root: Path | None, rules_file: Path | None) -> Pr
         trees = None
         if ground is not None:
             t0 = time.perf_counter()
-            classes = {n: built[n].layer.data if n in built else None for n in ("forest_type", "biome")}
+            classes = {n: built[n].layer.data if n in built else None
+                       for n in ("forest_type", "biome")}
+            moist = built["moisture"].layer.data if "moisture" in built else None
+            streams = None
+            if moist is not None:
+                lines = next((v.vf for v in vectors if v.vf.id == "flowlines"), None)
+                wkb = [] if lines is None else lines.table.column("geometry").to_numpy()
+                geoms = list(shapely.from_wkb(wkb))
+                streams = species_landform.stream_mask(geoms, moist.shape, grid.transform)
             table = tree_step.tree_table(
                 built["canopy"].layer.data, built["height"].layer.data, classes["forest_type"],
-                classes["biome"], ground.blocked, grid, req.seed,
+                classes["biome"], ground.blocked, grid, req.seed, moisture_layer=moist, streams=streams,
+                species_rule=moist is not None,
             )
             trees = tree_step.write_trees(stage, table, grid)
             trees.seconds = time.perf_counter() - t0

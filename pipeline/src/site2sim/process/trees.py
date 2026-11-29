@@ -17,10 +17,12 @@ import shapely
 from site2sim.fetch import file_sha256
 from site2sim.frames.engine_coords import site_to_engine
 from site2sim.package import LAYERS_DIR, UNREAL_DIR
+from site2sim.process import moisture
 from site2sim.process import nature_cliffs as cliffs
 from site2sim.process import nature_tuning as N
 from site2sim.process import slope as slope_layer
 from site2sim.process import species as sp
+from site2sim.process import species_landform as landform
 from site2sim.process import tree_fill as fill
 from site2sim.process import tree_place as place
 from site2sim.process import tree_tops as tops
@@ -75,6 +77,11 @@ class TreeTable:
     lean_toward_deg: np.ndarray
     rule: np.ndarray  # index into nature_cliffs.RULES
     cliffs: dict  # the cliff rules' counts for the manifest
+    # rule n2, None when it is off: the moisture index at each tree, 1 where picker 2 moved the species, and
+    # the manifest's counts
+    imi: np.ndarray | None = None
+    ruled: np.ndarray | None = None
+    landform: dict | None = None
 
     def __len__(self) -> int:
         return len(self.origin)
@@ -88,8 +95,11 @@ def cell_centres(idx: np.ndarray, grid: SiteGrid) -> np.ndarray:
 
 def tree_table(canopy: np.ndarray, height: np.ndarray, forest_type: np.ndarray | None,
                biome: np.ndarray | None, blocked: np.ndarray, grid: SiteGrid, seed: int,
-               nature: bool | None = None) -> TreeTable:
-    """nature runs the cliff rules, nature_tuning.NATURE_CLIFFS_ON when None."""
+               nature: bool | None = None, moisture_layer: np.ndarray | None = None,
+               streams: np.ndarray | None = None, species_rule: bool | None = None) -> TreeTable:
+    """nature runs the cliff rules, nature_tuning.NATURE_CLIFFS_ON when None. species_rule runs picker 2
+    (landform.enabled when None) on the surviving trees, with the package's moisture layer (made from the
+    height when None) and a mask of the cells near a flowline."""
     pitch = abs(grid.transform.a)
     det = tops.find_tops(canopy, pitch)
     ft = forest_type if forest_type is not None else np.zeros(canopy.shape, np.int64)
@@ -135,19 +145,44 @@ def tree_table(canopy: np.ndarray, height: np.ndarray, forest_type: np.ndarray |
     r, c = cliffs.cell_of(grid.transform, height.shape, cl.east, cl.north)
     cells = np.where(whole, r * grid.cols + c, cells)
     k = cl.keep
+    species_k, extra = species[k], {}
+    if landform.enabled(species_rule):
+        extra, species_k = landform_species(species[k], groups[k], cells[k], height, pitch, grid, seed,
+                                            moisture_layer, streams)
     return TreeTable(
         origin=kinds[k], cell=cells[k], east=cl.east[k], north=cl.north[k],
         ground=height.ravel()[cells[k]].astype(np.float64), height=heights[k], crown=crown[k],
-        species=species[k], group=groups[k], quotas=q,
+        species=species_k, group=groups[k], quotas=q,
         variant=pl.variant[k], yaw_deg=pl.yaw_deg[k], scale=pl.scale[k], base=base[k],
         trunk_east=cl.trunk_east[k], trunk_north=cl.trunk_north[k], trunk_base=trunk_base[k],
         lean_deg=cl.lean_deg[k], lean_toward_deg=cl.lean_toward_deg[k], rule=cl.rule[k],
-        cliffs={"on": bool(on), **cliffs.summary(cl, kinds)},
+        cliffs={"on": bool(on), **cliffs.summary(cl, kinds)}, **extra,
     )
+
+
+def landform_species(drawn: np.ndarray, group: np.ndarray, cells: np.ndarray, height: np.ndarray,
+                     pitch: float, grid: SiteGrid, seed: int, moisture_layer: np.ndarray | None,
+                     streams: np.ndarray | None) -> tuple[dict, np.ndarray]:
+    """rule n2 on the surviving trees: the table fields it adds and the new species."""
+    an = moisture.analyse(height, pitch)
+    imi_grid = moisture_layer
+    if imi_grid is None:
+        imi_grid = moisture.upsample_bilinear(an.imi, height.shape, an.k)
+    imi = imi_grid.ravel()[cells].astype(np.float64)
+    gorge = moisture.upsample_nearest(an.gorge, height.shape, an.k).ravel()[cells]
+    stream = np.zeros(len(cells), bool) if streams is None else streams.ravel()[cells]
+    ridge = moisture.upsample_nearest(an.ridge, height.shape, an.k).ravel()[cells]
+    new = landform.assign(drawn, group, imi, gorge, ridge, stream, seed)
+    ruled = new != drawn
+    return {"imi": imi.astype(np.float32), "ruled": ruled,
+            "landform": {"on": True, "module": landform.NAME, "module_version": landform.VERSION,
+                         "ruled": int(ruled.sum())}}, new
 
 
 def arrow_table(t: TreeTable) -> pa.Table:
     pts = shapely.points(t.east, t.north)
+    extra = {} if t.imi is None else {"imi": pa.array(t.imi),
+                                      "species_rule": pa.array([landform.RULES[int(r)] for r in t.ruled])}
     return pa.table({
         "id": pa.array(np.arange(len(t), dtype=np.int32)),
         "origin": pa.array([ORIGINS[k] for k in t.origin], pa.string()),
@@ -157,7 +192,7 @@ def arrow_table(t: TreeTable) -> pa.Table:
         "forest_group": pa.array(t.group.astype(np.int32)),
         "trunk_east_m": pa.array(t.trunk_east), "trunk_north_m": pa.array(t.trunk_north),
         "lean_deg": pa.array(t.lean_deg), "lean_toward_deg": pa.array(t.lean_toward_deg),
-        "rule": pa.array([cliffs.RULES[r] for r in t.rule], pa.string()),
+        "rule": pa.array([cliffs.RULES[r] for r in t.rule], pa.string()), **extra,
         "geometry": pa.array([shapely.to_wkb(p, byte_order=1) for p in pts], pa.binary()),
     })
 
