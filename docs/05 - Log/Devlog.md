@@ -382,19 +382,19 @@ Append-only. Read the tail, never the whole note.
 - **Learned:** loading a Megaplants tree the first time builds its Nanite data, 60 to 145 s per mesh. A dump that loads every tree holds the editor for hours. The owner chose to let it finish, which also warms the cache for every tree.
 - **Not verified:** the 15 installs still to run, the conifer band, bands from the tree dumps, and any grown oak judged.
 
-### 7:00 AM, Nov 29  Research: PVE craft, and a cleanup pass
+### 6:53 AM, Nov 29  Research: PVE craft, and a cleanup pass
 
 - **What happened:** two research passes on getting natural trees from PVE, one on published sources and one on the 5.9 source and the engine's sample files, written up as [[PVE Craft]]. Sag in the Grower goes with gravity cubed, so the default 9.8 bends about 20 times more than Quixel's 3.6. Quixel's settings per species are mapped to Grower fields, and Rotate Branches varies an authored tree without regrowing it. Lane v1 part 2 got two cases from it (D-046). The cleanup pass halved the Board: its traps moved into [[Known]] and [[How We Work]], the experiments table into [[Experiments]], and the Unreal queue after D-045 (2f, the blending pass, n1's Unreal half) is back on it. Five Unreal lessons went to the brain's inbox.
 - **Evidence:** read only, nothing run in Unreal. The orchestrator checked four claims in the source and corrected one (the leaf cache is also built on load). The settings table comes from a read-only script over the 17 sample files.
 - **Not verified:** any grown tree with these settings, Quixel's foliage weight scale, the shipped presets' values.
 
-### 7:15 AM, Nov 29  Lane tf, part 2
+### 6:54 AM, Nov 29  Lane tf, part 2
 
 - **What happened:** the species groups are an ordered list where the first match wins, with cypress and cedar as conifers and bamboo, dead trees and saplings in groups of their own. A source check compares each measure from bones and from growth files for the four species that have both. The baseline reran on 95 trees: broadleaf 18, conifer 8 (the two pines), sapling 4, shrub 23, plants 42 left out ([[tf tree form]]).
 - **Evidence:** the builder's run on `tree-form` at `ecc5d39`: `PASS gate all (495.2s) - 580 tests, 11 skipped, lint clean`, the new test file 5 of 5.
 - **Not verified:** whether bones and growth files can share a band. No hazel, aspen, beech or maple dump had landed yet.
 
-### 8:40 AM, Nov 29  Lane n2 merged: species follow the landform
+### 7:51 AM, Nov 29  Lane n2 merged: species follow the landform
 
 - **What happened:** a moisture index layer from the height map (Iverson's index, no soil term) and a second species picker that moves species inside each forest group by it, hemlock by gorge and off ridges, sycamore by streams ([[n2 nature species]]). Off by default (D-047). The builder's `lambda` 0.7 sorted oak almost entirely onto dry ground (71 / 13 / 1 percent by class). The orchestrator swept it on the real site and set 0.3, where the curve has the field's shape (1.30 / 0.96 / 0.74 of its mean, field 1.25 / 1.02 / 0.73).
 - **Evidence:** run by the orchestrator. Branch head `9aa8c15`: `PASS gate all (238.2s) - 572 tests, 8 skipped, lint clean`. Real site with the rule on: `ok trees.species [measured]: 0.2638 rho`, counts per group equal, hemlock on ridges 0, `PASS validate hocking_hills - 42 checks, 38 passed`. Main after the merge at `01b55a1`: `PASS gate all (233.8s) - 580 tests, lint clean`. With the rule off the real site's tree files are byte-identical to main's (the builder's run).
