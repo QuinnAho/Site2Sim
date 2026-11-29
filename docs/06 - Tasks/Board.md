@@ -7,23 +7,20 @@ Open work only. A finished item moves to the [[Devlog]] in the same turn. Rules:
 
 Phase: stage 2, the level, on the first site: Hocking Hills, Ohio (D-016). Stage 1, data in hand, is built. Generation only for now. The flight side is parked.
 
-## Handoff, 2026-11-28 night, loop mode
+## Handoff, 2026-11-28 late night, loop mode
 
-Written at the end of a long session. Read this, then the tables below. The owner set loop mode and lets the orchestrator merge 2c and 2d on its own proof (D-037).
+Written at the end of a long session. Read this, then the tables below.
 
-**Done, on branches, all pushed:**
-- Lane 2c, the light: branch `light` at `b4869ed`. Gate re-run by the orchestrator: `PASS gate all (80.1s) - 433 tests, 8 skipped, lint clean`.
-- Lane 2d, the scatter: branch `scatter` at `5833287`, in `.wt/2d`, cut from `light`. Both halves built ([[2d scatter]]), and the level now has `S2S_Scatter_Area` and a pilot camera so the patch opens in the editor. Gate re-run by the orchestrator: `PASS gate all (77.1s) - 475 tests, 8 skipped, lint clean`. Its level check still fails on one line, the merged weights below.
-- The owner flew the level in Play: "a little artificial". The orchestrator's read is no trees and no grass, more than the asset count (D-037).
+**Done and on main, pushed at `c0a3ee1`:** lanes 2c (the light) and 2d (the scatter), merged on the orchestrator's own proof (D-037), with the editor loading fix and the merged weights fix. Proof on main: `PASS gate all (73.1s) - 488 tests, lint clean`, nothing skipped. In the owner's project, rebuilt from main twice: `PASS s2sue build (97.2s)` and `PASS s2sue check (53.6s)` with `PASS scatter: 16968 instances in 11 classes, weights ok, ground ok, counts ok, repeat ok` and `PASS full weights: 4068289 vertices x 7 layers within 2 of 255 (worst 0)`.
 
-**In flight:** a builder (opus, high) on the merged paint weights, in `.wt/2d` on branch `scatter`, holding the Unreal slot, started about 20:00 with a 150 minute box. The weights differ from the masks at 300 vertices in 11 rectangular blocks, and every wrong value is forest floor, the first layer imported. It finds the cause, fixes the terrain step, and widens the read-back to every vertex. Its result lands in the lane note as "Result: the merged weights", committed on `scatter`, not pushed. Check `tasklist` for Unreal before starting anything.
+**To fly it in the owner's project:** open `ue/Site2Sim.uproject`, the level `/Game/Sites/hocking_hills/hocking_hills`. Select `S2S_Scatter_Area` in the Outliner and press Load in Details, then right-click `S2S_View_Scatter` and pick Pilot.
 
-**The next steps:**
-1. **Verify the weights fix yourself:** the gate on the branch head, the full weight line and `s2sue check` with the scatter line passing, then push `scatter`.
-2. **Merge, on the orchestrator's own proof (D-037):** `light` into main, the gate on main. Then `scatter` into main: the lane note `2d scatter.md` is added on both sides, so take the branch's copy. The gate on main, push.
-3. **Rebuild in the owner's project** (`ue/`, the editor closed): build, check, and tell the owner the two clicks to fly the patch (select `S2S_Scatter_Area`, Load in Details, then right-click `S2S_View_Scatter`, Pilot).
+**In flight:** nothing. No Unreal process is running. Worktrees `.wt/2c` and `.wt/2d` are kept for now, their branches are fully on main.
 
-**Parked for the owner (loop is not a go for new lanes):** trees before the scatter goes site-wide (recommended next), grass on by default, more Fab assets, and the older calls below.
+**The next steps, each waiting on the owner (loop is not a go for new lanes):**
+1. **Trees before the scatter goes site-wide** (recommended next, D-037). The forest floor clutter rings tree points with nothing on them.
+2. **Grass on by default, and more Fab assets for variety** (D-037).
+3. **The merge setting in the project's config** (below).
 
 **Traps:**
 - The data drive shows about 93 GB more free room than it has. Prove room with a real 1 GB write before a long Unreal run. The repair after a full drive is in [[Known]].
@@ -43,6 +40,7 @@ Written at the end of a long session. Read this, then the tables below. The owne
 0. **Three follow-ups from the look at the ground (D-034): go or later, each.** Tuning the displaced geometry, a material blending pass, and geometry detail added by hand. They are in the experiments table below.
 0. **Trees before the scatter goes site-wide: yes or no** (D-035, D-037). A tree build step on the real terrain is a new lane, recommended next. Without it the forest floor clutter rings tree points with nothing on them.
 0. **Grass on by default, and more Fab assets for variety** (D-037). Grass is built behind a switch and did not show in a capture.
+0. **The landscape merge setting in `ue/Config`: yes or no.** The build turns off the render graph's transient allocator (`r.RDG.TransientAllocator 0`) while it merges paint weights, because on this PC's GPU it shuffled texels in 300 vertices ([[2d scatter]]). The owner's own editor does not have the setting, so a paint stroke by hand could merge wrong. Setting it in the project's config fixes that, at a video memory cost that is not measured.
 0. **Grass and the parameter names** were taken as recommended in [[Scatter Step - Approaches]], not confirmed. A word changes either.
 1. **Experiment x4, a second pass: go or later.** For the frame cost on the 8 GB card and a clean wind proof.
 2. **Tree variety from PVE: go or later** (D-029).
@@ -57,10 +55,7 @@ Standing unless the owner objects: "the owner" as the public wording, and the ki
 
 ## In progress
 
-| Lane | What | Unreal | State |
-|---|---|---|---|
-| 2c | The lighting step and a frame capture that can show it ([[2c lighting]], D-035) | done | built on branch `light` at `b4869ed`. Frames now go through the editor's main view, so the shade gets the sky's fill: `eye_grass` went from 20.8% pure black to 0.14%. Four fixture proofs pass with their true FAILs, the check passes with lane 2b's heights and weights, EV100 12.5. `gorge_floor`, a 9 m slot, is still too dark to judge rock. Frames are slower: 223 s for 16 against 170 s. Waits for the owner's eyes |
-| 2d | The scatter step, approach B, on a 256 m patch ([[2d scatter]], D-035) | yes, the weights fix holds the slot | built on branch `scatter` at `5833287`, with the editor loading fix. Our own PCG graph of 122 nodes, built by script, places 16,965 instances in 11 classes on the 256 m patch by the car parks. Fixture proofs pass with their true FAIL, the knobs and the branch seam hold by the counts, the read-back is unchanged, peak video memory 5.2 GB. A full build takes 95 to 105 s against 68 s, a scatter-only rerun 51 to 54 s. Grass is behind its switch, off, and did not show in a capture. The scatter line fails on the level as left, from the merged weights, which a builder is fixing on the same branch. Then it merges (D-037) |
+Nothing in progress.
 
 ## Next, not started
 

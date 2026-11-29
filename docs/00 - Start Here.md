@@ -10,13 +10,13 @@ This vault is the project's memory. Every session reads this note and [[Board]] 
 | | |
 |---|---|
 | What | One command turns a real site into a georeferenced Unreal 5.9 level. Spec: [[Spec Site2Sim]]. The spec's flight side is parked for now (D-016) |
-| Phase | Stage 1, data in hand, is built on the first site: Hocking Hills, Ohio (D-016). The package holds terrain, layers, ground masks, trees and the engine's files, with 35 checks. Stage 2, the level, has two steps on main: the real terrain, built in the owner's project and read back exactly ([[2a terrain level]]), and the ground material from seven Megascans surfaces ([[2b ground material]]), built there too. Order: [[Roadmap]] |
+| Phase | Stage 1, data in hand, is built on the first site: Hocking Hills, Ohio (D-016). The package holds terrain, layers, ground masks, trees and the engine's files, with 35 checks. Stage 2, the level, has four steps on main, all built in the owner's project: the real terrain ([[2a terrain level]]), the ground material from seven Megascans surfaces ([[2b ground material]]), the light with Lumen and a real sky ([[2c lighting]]), and the ground scatter on a 256 m patch ([[2d scatter]]). Every paint weight now reads back exactly. Order: [[Roadmap]] |
 | Done | Two research passes: [[Research Index]]. The `uv` environment, the gate with CI, the Unreal kit, the frame maths, the flight log slot with its first reader, the fetch modules ([[1b fetch]]), and the site package with its validator and the first two validation rungs ([[1c package]]) |
 | Design | The target: [[Architecture]]. The proof: [[Validation]]. Outside software: [[Third Party]] |
 | Latest report | [[2026-11-27 Stage 1]]: the data side built for the first site, with pictures. Before it: [[2026-11-27 Night Loop]] |
 | Example data | Two public flights in `data/` (not in git): `data/README.md` |
 | Direction | Generation only for now, no flight stack (D-016). Landscape first: natural terrain before anything urban (D-007). Trees from PVE, other assets from Megascans through the Fab library (D-008, D-016) |
-| Waiting | The lighting step is built on branch `light` ([[2c lighting]]) and the scatter step on branch `scatter` ([[2d scatter]]). A fix to the landscape's merged paint weights runs on `scatter`, then both merge on the orchestrator's proof (D-037). Trees wait for a yes. The owner's call on trees before the scatter, a go or later on three follow-ups for the ground's look (D-034), and a few older calls: [[Board]] |
+| Waiting | Trees before the scatter goes site-wide (recommended next), grass on by default, more Fab assets, and the merge setting in the project's config (D-037). Older calls: [[Board]] |
 | Unreal project | Blueprint-only, committed as a baseline. The real-size landscape builds from the package by one command ([[2a terrain level]]). The PVE and wind plugins and Nanite foliage are on (D-028). C++ returns as a plugin when the sim slice needs it (D-009) |
 | Repo | Public. Push is allowed. Unreal project in `ue/`, vault in `docs/`, pipeline in `pipeline/` |
 | Engine | UE 5.9.0 (CL 60738873), launcher build |
