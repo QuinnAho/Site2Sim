@@ -66,17 +66,14 @@ Standing unless the owner objects: "the owner" as the public wording, and the ki
 
 ## In progress
 
-Dispatched 2026-11-29, Python only, one worktree each. Merge order n1, r1, g1.
+Running 2026-11-29. g1 and n1 are merged (main `cdc5185`, `PASS gate all (127.7s) - 557 tests, lint clean`).
 
 | Lane | What | Branch, worktree | Agent |
 |---|---|---|---|
-| n1 | Nature rules N1 and N5, the pipeline half ([[n1 nature cliffs]]) | `nature-cliffs`, `.wt/n1` | engineer, opus, high |
-| r1 | The land-use rule file ([[r1 land use rules]]) | `land-use-rules`, `.wt/r1` | engineer, sonnet, medium |
-| g1 | A shared world anchor ([[g1 world anchor]]) | `world-anchor`, `.wt/g1` | engineer, opus, high |
-
+| r1 | The land-use rule file ([[r1 land use rules]]). Built and gated. A follow-up runs: validate judges a package by its own rule file, then a merge of main and site.json to 0.9.0 | `land-use-rules`, `.wt/r1` | engineer, sonnet, medium |
 | v1 | Tree variety grown with PVE, the one Unreal lane ([[v1 pve variety]]) | `pve-variety`, `.wt/v1` | engineer, opus, high |
 
-Lane D (OSM trees) waits for n1 to merge. The owner moved PVE variety ahead of the Fab installs on 2026-11-29: the installs need a Fab sign-in in the editor, so they run when the owner is at it. The rest of the Unreal queue keeps its order.
+Lane D (OSM trees and footprints) waits on the owner: the canopy model it falls back from is global, so its value here is low, and footprints are buildings, ahead of D-007's order. The owner moved PVE variety ahead of the Fab installs on 2026-11-29: the installs need a Fab sign-in in the editor, so they run when the owner is at it. The rest of the Unreal queue keeps its order. The owner's site package is still the one built before n1 and g1: re-process it before the Unreal half of n1.
 
 ## Next, not started
 
