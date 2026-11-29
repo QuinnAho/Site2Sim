@@ -3,7 +3,7 @@ updated: 2026-11-29
 lane: v1
 branch: pve-variety
 worktree: .wt/v1
-status: built 2026-11-29. seed, height and girth set by script, 8 oaks grown, level built. silhouettes not counted. waits for the owner's flight
+status: merged 2026-11-29 after part 3b (D-049). the tall trees wait on a scale step, and the set waits on the owner's flight
 ---
 # Lane v1: tree variety grown with PVE
 
@@ -467,3 +467,10 @@ Heights are bounds with foliage. The Judge column is lane tf's judge on the dump
 - Row frames `row_grown.png` and `row_pack.png`: `PASS v1 set2 rowframes`. The first try used part 1's plain capture and both frames came out white (22,963 bytes each). The verb now sets the frame cvars and uses the tree frames' capture route with a blank check, and the second run passed in one try each. Longest export 110.5 s (T15), under 300.
 
 **Not verified:** any look at the trees or the frames beyond that the row frames are not blank, and any verdict on natural form or on how the set compares with the pack oaks. The level was built, not flown. The twig dirty flag in memory was not looked into.
+
+> [!note] Orchestrator review of part 3b, 2026-11-29
+> - Gate on `ce012ba`: `PASS gate all (90.1s) - 623 tests, 11 skipped, lint clean`. `PASS v1 pack verify - all hashes match` after the run. Judge rerun by the orchestrator: V1 to V8 all PASS.
+> - Frames looked at, against the real forest oaks in [[Oak Crown Reference]] (`.runs/v1/set2/sheet_side.png`, `sheet_rows.png`). **Works:** V1, V2, V5 and V6 read as young forest oaks, an oval crown on a clear stem with limbs rising and spreading. The grown row shows eight distinct trees, where the pack row repeats A to D. **Not yet:** V3 and V4 are thin, and V7 and V8 are see-through columns, bounds W/H 0.24 to 0.27 against about 0.37 for a real oak with a 40 cm trunk.
+> - **The pattern:** at fixed cycles, a longer target length makes a narrower tree, where real oaks get relatively wider as they grow. Trunks are equal inside each cycle group (28.6 cm at 50, 40.5 at 70), since girth follows cycles only.
+> - **Next, not run:** grow the wide young forms (V1 is 0.46) and reach height with the graph's Scale node, which keeps the proportions and thickens the trunk with the height. Check each scaled tree against Bechtold's width for its trunk.
+> - Costs: 3a first sweep opus, high, 132k tokens, 21 minutes. Second sweep sonnet, medium, 83k, 31 minutes. 3b sonnet, medium, 121k, 42 minutes. Research sonnet, medium, 134k, 6 minutes.
