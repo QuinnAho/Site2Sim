@@ -149,11 +149,13 @@ One oak each, from the rewired copy under `/Game/Sites/_grown/`, exported as in 
 | G2 | G0 with gravity 2.5 |
 | GP | G0 with every field of the pack's preset `PVE_Preset_English_Oak_Forest_01` copied onto the Grower |
 | GI | the authored oak fed to the Grower's `In` pin (loader to `In`, `Out` to the reroute), 3 cycles, so it grows on from the authored skeleton |
+| GH | GI with the authored points held still: `GravityParams.InputReinforcement` 1, `GravityParams.TrunkReinforcement` 1, `AgeSenescence.bResetOnResumeGrowth` false, gravity 3.6, `PlantTargetLength` 1.1 times the authored height, `IncrementalRadius` 0.002, 5 cycles ([[PVE Craft]], recipe line 4) |
+| GR | no regrowth: the authored oak through Rotate Branches (`Randomness` 0.4, `StartGeneration` 2, `RandomSeed` 1), Remove Branches (basis Length, `Threshold` 0.15) and Scale 1.0, then the pack's mesh and foliage path. Three seeds, 1 to 3 ([[PVE Craft]], recipe line 5) |
 
 ### Steps
 
-1. Read every gravity and direction field of the Grower and of the preset with `get_object_properties` and record them before any change. The field path for gravity is likely `GrowerParams.GravityParams.GravitationalForce`, read first and never guessed.
-2. Run the cases. If GI's wiring fails twice, skip it and say so.
+1. Read every field of the Grower and of the preset with `get_object_properties` and record them before any change, and set them beside the Quixel rows in [[PVE Craft]]: the preset may hold Quixel's oak row. The field path for gravity is likely `GrowerParams.GravityParams.GravitationalForce`, read first and never guessed.
+2. Run the cases. If GI's wiring fails twice, skip GI and GH and say so. If a Rotate Branches or Remove Branches node cannot be added by `add_node` (type names from `list_node_types`), skip GR and say so.
 3. For each case: a skeleton dump of the exported tree's bones in the `s2s-tree-skeleton/1` format of [[tf tree form]] (the orchestrator's function: `dump_skeleton` in the main checkout's `.runs/fab-trees/inv_engine.py`, copy it), height, bones, trunk at 1.3 m, export seconds.
 4. A level `/Game/Sites/_grown/diag`: the six trees in a row 25 m apart on part 1's plane and light, and a camera `S2S_View_Diag` along the row.
 5. Two frames per case from fixed poses: side on at a distance of twice the tree's height, and the same turned 90 degrees. Frames go to `.runs/v1/diag/frames/`, dumps to `.runs/v1/diag/skeletons/`.
@@ -166,4 +168,4 @@ One oak each, from the rewired copy under `/Game/Sites/_grown/`, exported as in 
 
 ### Stop clause
 
-Time box 120 minutes. Stop and report if a pack file changes, one export passes 5 minutes, video memory passes 7,500 MiB, the warm start fails twice, or an Unreal process appears that the builder did not start.
+Time box 150 minutes, for eight cases. Stop and report if a pack file changes, one export passes 5 minutes, video memory passes 7,500 MiB, the warm start fails twice, or an Unreal process appears that the builder did not start.
