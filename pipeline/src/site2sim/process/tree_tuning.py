@@ -64,6 +64,8 @@ STREAM_SPECIES = 2
 # the placement rules of lane 2e (process/tree_place.py). a stream of its own, so the fill and the species
 # draw what they always did
 STREAM_PLACE = 3
+# the species picker of lane n2 (process/species_landform.py)
+STREAM_LANDFORM = 4
 # a tree asset is scaled inside this band if any variant allows it. the top is wider than the bottom: the
 # owner wants more variety and is fine with thicker trunks, so a tall tree can take a smaller variant
 SCALE_MIN = 0.75

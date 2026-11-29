@@ -3,7 +3,7 @@ updated: 2026-11-29
 lane: n2
 branch: nature-species
 worktree: .wt/n2
-status: dispatched 2026-11-29. no Unreal
+status: built 2026-11-29, pipeline half, switch off. no Unreal
 ---
 # Lane n2: species follow the landform (rule N2)
 
@@ -60,4 +60,16 @@ Time box 120 minutes. Stop and report if: the LANDFIRE order check comes out rev
 
 ## Result
 
-Not run yet.
+Built, switch `NATURE_SPECIES_ON` off by default. Turn it on for one run with `S2S_NATURE_SPECIES=1` in the environment (process builds the `moisture` layer and runs picker 2), or `species_rule=True` on `tree_table`. Validate reads the package, not the environment.
+
+- **Files:** new `process/moisture.py`, `process/species_landform.py`, `tests/package/test_nature_species.py`. Changed `process/__init__.py` (layer registered, built only with the switch on), `nature_tuning.py` (N2 block), `tree_tuning.py` (`STREAM_LANDFORM = 4`), `trees.py`, `package/manifest.py` (the tuning snapshot skips the N2 and stream-4 keys while the switch is off, so site.json stays byte-identical), `validate/tree_checks.py`, `validate/complete_check.py` (the moisture layer is due only when the package says rule n2 ran), `tests/package/test_golden.py` and `test_site_checks.py` (the new check id, no result while the rule is off). No schema bump: the layer and the two parquet columns (`imi`, `species_rule`) exist only with the switch on, the csv is unchanged.
+- **Switch off:** the real site's `trees.csv`, `trees.parquet`, `build.json` and `site.json` are byte-identical to a build of main at 49c1094.
+- **LANDFIRE order (median index):** 7317 dry oak 19.4, 7303 dry-mesic oak 33.9, 7321 mesophytic 35.1, 9224 riparian 37.5. Oak types are drier, as Peters found. The gap 7303 to 7321 is small (1.2).
+- **Species counts per group before and after:** equal in every group (100, 160, 400, 500, 700, 800). 32,739 of 47,497 trees changed species ("ruled").
+- **Oak share of oak-group trees, xeric / intermediate / mesic:** 71 / 13 / 1 percent. The order and the 20-point gap hold, but the fall is much steeper than the field's 87 / 71 / 51 percent of basal area. `N2_LAMBDA` 0.7 is probably too high. Needs frames and the owner's eye before a merge.
+- **Hemlock on ridges:** 0.0 percent (565 trees). A first run with hemlock by gorge flag and index alone gave 18.6 percent, so hemlock now also avoids the ridge flag (ridge set to 3 cells and 6 m over its surroundings, about 17 percent of trees). **Sycamore in the buffer:** 100 percent, but only 15 trees (the site has little riparian group).
+- **Spearman per group:** 100 0.67, 160 0.64, 400 0.85, 500 0.87, 700 0.73, 800 0.85. Floor `N2_SPEARMAN_FLOOR` 0.5, a margin of 0.14 under the lowest.
+- **Layer time:** the moisture analysis takes 0.6 to 1.5 s on the 2017 x 2017 site (under the 60 s stop). Process total 62 to 65 s with the layer on, 53 s off.
+- **Check `trees.species`** is stage `measured`, not gating: a gating check needs a fault on the golden package, which is built with the rule off. Promote it when a golden build with the switch on exists. One true PASS on the real build, and in `tests/package/test_nature_species.py` three true FAILs: reversed optimum table (rank agreement negative), random redraw (counts move), one tree nudged 1 m (measured columns differ).
+- **Validate on the real site, switch on:** PASS, 42 checks, 38 passed, the four others the registration checks that were already weak.
+- **Honest gaps:** species optima are placeholders. Every species still draws as the oak in Unreal. The edge of the flow grid is a rim (an edge cell drains in only).

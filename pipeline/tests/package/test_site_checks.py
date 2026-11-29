@@ -50,7 +50,7 @@ def test_the_ids_of_steps_1_to_4(results):
         # step 3
         "ground.weights_sum", "ground.surfaces_present", "unreal.paint_layers", "ground.shares",
         "trees.placement", "trees.heights", "trees.filled_clear", "trees.density", "unreal.trees_csv",
-        "trees.seeded", "trees.stand", "trees.cliffs",
+        "trees.seeded", "trees.stand", "trees.cliffs", "trees.species",
         # step 4, rung v1
         "terrain.v1_bias", "terrain.v1_rmse", "terrain.v1_shift",
         # step 4, rung v2

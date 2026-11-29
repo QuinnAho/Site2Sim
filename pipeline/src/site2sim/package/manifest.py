@@ -156,7 +156,7 @@ def reference_entry(rec: dict, file: str, sha256: str, record: str) -> dict:
     }
 
 
-def tuning_snapshot(module) -> dict:
+def tuning_snapshot(module, skip=()) -> dict:
     """every upper-case number or table of a tuning module, as plain json, so the manifest says what ran."""
     def plain(v):
         if isinstance(v, dict):
@@ -166,7 +166,7 @@ def tuning_snapshot(module) -> dict:
         if isinstance(v, list | tuple):
             return [plain(x) for x in v]
         return v
-    return {k: plain(v) for k, v in vars(module).items() if k.isupper()}
+    return {k: plain(v) for k, v in vars(module).items() if k.isupper() and k not in skip}
 
 
 def ground_block(g) -> dict:
@@ -242,11 +242,15 @@ def trees_block(t, seed: int) -> dict:
         "height_m": {"detected": dist(tab.height[tab.origin == 0]),
                      "filled": dist(tab.height[tab.origin == 1])},
         "species": list(tree_tuning.SPECIES),
-        "parameters": tuning_snapshot(tree_tuning),
+        "parameters": tuning_snapshot(tree_tuning, () if tab.landform else ("STREAM_LANDFORM",)),
         # the cliff rules n1 and n5: what they changed, per tree in the rule column, counted here
         "nature": {"module": nature_cliffs.NAME, "module_version": nature_cliffs.VERSION,
                    "source": nature_cliffs.SOURCE, **tab.cliffs,
-                   "parameters": tuning_snapshot(nature_tuning)},
+                   "parameters": tuning_snapshot(nature_tuning, () if tab.landform else tuple(
+                       k for k in vars(nature_tuning) if k.startswith("N2_") or k == "NATURE_SPECIES_ON")),
+                   # rule n2 is in the block only when it ran, so a package with it off is as it was
+                   **({"species": {**tab.landform, "source": "docs/03 Species by Landform"}}
+                      if tab.landform else {})},
     }
 
 
