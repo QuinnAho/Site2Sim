@@ -1,5 +1,5 @@
 ---
-updated: 2026-11-27
+updated: 2026-11-29
 ---
 # Research Index
 
@@ -39,6 +39,11 @@ Research passes on 2026-11-27: eleven notes at kickoff, two more that morning, e
 | [[Geo Plugin Prior Art]] | How Landscaping System, Cesium, TopoFetch and Real World Terrain do it, three ideas to take, and what Fab's license says about free Quixel in a paid plugin | No. Read only, the full Fab EULA was not fetched |
 | [[NWIRO Prior Art]] | An editor AI agent with a real-elevation landscape tool. No source, resolution or checks named. Trees are scattered from the user's meshes by prompt. Take the place-name prompt and a user heightmap input | No. Read only, vendor claims |
 | [[Nanite Displacement and Tessellation]] | 5.9 has no world-space option: displacement runs in local space, so walls of the 100/100/25 landscape get 4x. Mask by slope, turn fade on, keep gravel at 4 cm, others at 0. `r.Nanite.AllowTessellation` is not in the 5.9 source. Epic still calls it experimental | No, nothing run |
+| [[PVE Growth Data]] | The engine's sample trees are plain JSON grown in Houdini, with their settings kept: gravity 2.5 to 4.3 against the Grower's 9.8. Python cannot read a growth data asset, so packs are read through their trees' bones | Yes: the gravity values, from the files |
+| [[Tree Form Rules]] | T1 to T8, rules a real tree's skeleton follows. Only the pipe model has field numbers, so the Quixel trees set the bands | Yes: read through, one slip fixed in T1 |
+| [[Species by Landform]] | Iverson's moisture index, built in southeast Ohio, sorts oak against yellow poplar by landform. Sort species inside each forest group by it. No per-species curves found | Yes: the weights checked against its table |
+| [[Forest Structure Rules]] | S1 to S10 for stands: 378 trees per hectare in Ohio, snags, logs, talus under cliffs, gaps. Build the talus apron, snags and the sub-canopy first | Yes: the density checked against the code's 130 |
+| [[Gorge Walls and Recess Caves]] | Leave the landscape as measured, dress walls with Quixel rock placed along wall lines and held within 0.5 m by a ray check, and cut named caves only, marked inferred | Read through. Nothing run |
 
 ## What changes the spec
 
