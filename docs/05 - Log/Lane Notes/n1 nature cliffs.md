@@ -3,7 +3,7 @@ updated: 2026-11-29
 lane: n1
 branch: nature-cliffs
 worktree: .wt/n1
-status: dispatched 2026-11-29, the pipeline half
+status: pipeline half built 2026-11-29, gate green, waits on merge. the unreal half is queued
 ---
 # Lane n1: nature rules N1 and N5, trees on cliffs
 
@@ -59,3 +59,18 @@ Time box 120 minutes. Stop and report if: moved plus dropped is over 1,500 or un
 ## The build the owner will play
 
 None yet. The lean shows in the level only after the Unreal half.
+
+## Result
+
+Run 2026-11-29 in `.wt/n1`, branch `nature-cliffs`.
+
+- **Built:** `process/nature_cliffs.py` (n5 then n1, pure, `SOURCE` says no field or forestry source was opened) and `process/nature_tuning.py` (45 and 60 degree limits, the 25 degree lean cap, a switch `NATURE_CLIFFS_ON`, on). The footprint's slope is the steepest slope layer cell under the trunk circle, read at its centre and 8 points round it. Candidates are cell centres, nearest first. A moved filled tree must also land where the fill allows it: canopy over 3 m, off ribbons, water and buildings, its height within the fill's drop of the canopy there, 2 m from every top.
+- **Package:** `rule`, trunk and lean columns in `trees.parquet`, six columns appended to `trees.csv` (`trunk_x_cm, trunk_y_cm, trunk_base_z_cm, lean_deg, lean_toward_deg, rule`), `build.json` 0.7.0. The manifest's trees block gains a `nature` block with the counts. `site.json` stays 0.7.0: the trees block already took new fields.
+- **Check:** `trees.cliffs`, gating. True PASS on the real package and the golden one. True FAIL from the fault `cliff_trunks_left_on_face` (each leaning trunk written back under its crown top). `trees.density` now adds the cliff drops back before comparing with the target, since the drop is checked against the rules-off rebuild.
+- **Real site** (`examples/hocking_hills.json`, raw copied into the worktree): 47,497 trees (15,963 detected, 31,534 filled). Moved 684 (379 detected, they lean), unmoved 69 (detected, no stable ground in reach), dropped 373 (315 by n5, 58 by n1). Moved plus dropped 1,057. Largest move 4.47 m, largest lean 11.31 degrees, median lean 5.19 degrees. No detected crown top moved.
+- **Validate on the real site:** `PASS validate hocking_hills - 40 checks, 36 passed, over their starting value (not gating): registration.roads_imagery, no result: registration.canopy_ndvi, registration.water_terrain, registration.streams_terrain`. `trees.cliffs`: closest trunks 2.0 m, leans exact.
+- **Golden fixture:** 15 moved, 9 dropped, 201 trees. Expected files regenerated as `baae443` did, fixture 960 KB.
+- The counts differ from the 2026-11-28 measure (408 over 60) because that read the slope at the tree's point, and this reads the steepest cell under the trunk circle.
+
+**Not verified:** the Unreal step on the new package (today's step reads columns by name and should ignore the new ones, not run). No frame of a leaning tree yet.
+

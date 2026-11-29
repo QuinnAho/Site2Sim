@@ -165,7 +165,7 @@ def engine_extra(pkg: SitePackage) -> dict:
     from site2sim.process.checkpoint_tuning import CHECKPOINTS_FILE
     from site2sim.process.ground import paint_file
     from site2sim.process.ground_tuning import SURFACES
-    from site2sim.process.trees import CSV_COLUMNS, OLD_COLUMNS, TREES_CSV
+    from site2sim.process.trees import TREES_CSV, columns_for
 
     m = pkg.manifest
     paint = []
@@ -179,11 +179,11 @@ def engine_extra(pkg: SitePackage) -> dict:
                           **{k: v for k, v in given.get(s["name"], {}).items() if k == "surface"}})
     trees = None
     if "trees" in m:
-        # a 0.5.0 build file lists the eight old columns. assets and bounds are judged by unreal.trees, so
-        # here they are taken as build.json gives them
+        # a 0.5.0 build file lists the eight old columns, a 0.6.0 one twelve. assets and bounds are judged by
+        # unreal.trees, so here they are taken as build.json gives them
         given_trees = pkg.build.get("trees", {})
         trees = {"file": TREES_CSV, "sha256": file_sha256(pkg.path(TREES_CSV)), "count": m["trees"]["count"],
-                 "columns": list(CSV_COLUMNS if "assets" in given_trees else OLD_COLUMNS),
+                 "columns": list(columns_for(pkg.build)),
                  **{k: given_trees[k] for k in ("assets", "bounds") if k in given_trees}}
     cps = None
     if pkg.path(CHECKPOINTS_FILE).exists():
