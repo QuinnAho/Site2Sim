@@ -325,3 +325,10 @@ Append-only. Read the tail, never the whole note.
 - **What happened:** the owner said yes to trees next, to grass on by default with more Fab assets, and to the merge setting in the project's config (D-038). The setting is in `ue/Config/DefaultEngine.ini` under `[SystemSettingsEditor]`, which only the editor reads, so a paint stroke by hand merges the way the build does and a packaged game is unchanged.
 - **Evidence:** run by the orchestrator. The new `test_merge_config` failed before the line went in (`['r.RDG.TransientAllocator=0']` missing) and passed five times after. Gate on the commit below.
 - **Not verified:** that a fresh editor reads 0 from the file, a paint stroke by hand, and the video memory cost. The owner's editor was open, so no Unreal run.
+
+### 10:37 PM, Nov 28  Lane 2e: the pipeline half of the trees
+
+- **What happened:** lane 2e's note was written and its pipeline half built on branch `trees`. Python now picks each tree's oak variant, yaw, scale and base height and writes them into `trees.csv` as four new columns. `build.json` is 0.6.0 with the tree assets and bounds, and `site.json` 0.7.0 records the oak pack's source, date and license. A package check `unreal.trees`, a fault and a five-rule judge come with it ([[2e trees]]).
+- **Why it matters:** the Unreal step for trees can now only place. What goes where stays in Python (the project's first rule).
+- **Evidence:** the orchestrator's gate on `baae443`: `PASS gate all (80.7s) - 523 tests, lint clean`. On the real package: `ok unreal.trees [gating]: 0 problems 47870 trees on 4 variants`. The old eight columns of `trees.csv` are byte-identical, checked by hash. Variants: A 36,819, B 6,366, C 2,853, D 1,832. 25.5% of trees are scaled past 1.25, up to 1.85.
+- **Not verified:** anything in Unreal. The owner's editor was open, so the Unreal half and the editor setting proof wait.

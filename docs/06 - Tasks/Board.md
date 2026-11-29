@@ -52,7 +52,8 @@ Standing unless the owner objects: "the owner" as the public wording, and the ki
 
 ## In progress
 
-- **Lane 2e, the trees** ([[2e trees]]). The pipeline half is with a builder in `.wt/2e` on branch `trees`, started 2026-11-28. The Unreal half, and the editor setting proof with it, wait for the owner's editor to close: it was open from 10:06 PM, before the setting went in.
+- **Lane 2e, the trees** ([[2e trees]]), branch `trees` in `.wt/2e`, pushed. The pipeline half is done and gated by the orchestrator: `PASS gate all (80.7s) - 523 tests, lint clean` at `baae443`. Not on main: the lane merges whole, after the owner flies it. The Unreal half, and the editor setting proof with it, wait for the owner's editor to close: it was open from 10:06 PM, before the setting went in.
+- **Two picks for the owner on 2e,** taken as recommended until a word changes them: the scale band stays 0.75 to 1.25, which makes 77% of trees oak A (0.67 to 1.5 gives A 53%, B 30%, C 14%, with 53% of trees scaled past 1.25). And 11 cliff-edge trees have their base held 2.9 m under the centre's ground, so their downhill edge shows a gap.
 
 ## Next, not started
 
