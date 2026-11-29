@@ -318,12 +318,15 @@ def _csv(d: dict, north_sign: float = -1.0) -> str:
     # row's own ground, so a fault in the old columns leaves the placement a true one
     pl = place.place(d["height_m"], d["species"], d["east_m"], d["north_m"], seed=1,
                      ground_at=lambda e, n: np.asarray(d["ground_m"], np.float64))
+    # the trunk columns are the table's own, the trunk's base the placement's on that flat ground
     lines = [",".join(CSV_COLUMNS)]
     rows = zip(d["origin"], d["east_m"], d["north_m"], d["ground_m"], d["height_m"], d["crown_radius_m"],
-               d["species"], pl.variant, pl.yaw_deg, pl.scale, pl.base_m, strict=True)
-    for i, (o, e, n, g, h, cr, sp, v, yaw, sc, base) in enumerate(rows):
+               d["species"], pl.variant, pl.yaw_deg, pl.scale, pl.base_m, d["trunk_east_m"],
+               d["trunk_north_m"], d["lean_deg"], d["lean_toward_deg"], d["rule"], strict=True)
+    for i, (o, e, n, g, h, cr, sp, v, yaw, sc, base, te, tn, lean, tow, rule) in enumerate(rows):
         lines.append(f"{i},{o},{e * 100:.1f},{north_sign * n * 100:.1f},{g * 100:.1f},{h * 100:.1f},"
-                     f"{cr * 100:.1f},{sp},{v},{yaw:.3f},{sc:.6f},{base * 100:.1f}")
+                     f"{cr * 100:.1f},{sp},{v},{yaw:.3f},{sc:.6f},{base * 100:.1f},{te * 100:.1f},"
+                     f"{north_sign * tn * 100:.1f},{base * 100:.1f},{lean:.4f},{tow:.3f},{rule}")
     return "\n".join(lines) + "\n"
 
 
@@ -413,6 +416,17 @@ def trees_csv_north_as_y(folder: Path) -> None:
 def tree_species_reshuffled(folder: Path) -> None:
     # species drawn without the seed, as an unseeded random pick gives
     _change_trees(folder, lambda d: d.__setitem__("species", d["species"][1:] + d["species"][:1]))
+
+
+def cliff_trunks_left_on_face(folder: Path) -> None:
+    # every leaning tree's trunk written at its crown top again, as a writer that took the trunk from the old
+    # x and y gives. the rule column still says moved and the lean agrees with the trunk, so the slope sees it
+    def back(d):
+        for i, (r, o) in enumerate(zip(d["rule"], d["origin"], strict=True)):
+            if r == "n1_moved" and o == "detected":
+                d["trunk_east_m"][i], d["trunk_north_m"][i] = d["east_m"][i], d["north_m"][i]
+                d["lean_deg"][i], d["lean_toward_deg"][i] = 0.0, 0.0
+    _change_trees(folder, back)
 
 
 def _change_raw_elevation(folder: Path, change, move=None) -> None:
@@ -594,6 +608,8 @@ FAULTS = [
           trees_csv_north_as_y),
     Fault("tree_species_reshuffled", "species not drawn from the seed", ("trees.seeded",),
           tree_species_reshuffled),
+    Fault("cliff_trunks_left_on_face", "trunks the cliff rule moved written back on the cliff face",
+          ("trees.cliffs",), cliff_trunks_left_on_face),
     Fault("checkpoint_height_off", "a checkpoint height that is not the image's", ("unreal.checkpoints",),
           checkpoint_height_off),
     Fault("start_at_origin", "a player start under the ground", ("unreal.build_matches",), start_at_origin),

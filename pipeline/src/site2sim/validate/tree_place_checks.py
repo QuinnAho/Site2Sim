@@ -15,7 +15,7 @@ from site2sim.process import tree_assets as A
 from site2sim.process import tree_place as place
 from site2sim.process import tree_tuning as T
 from site2sim.process.site_grid import site_grid
-from site2sim.process.trees import CSV_COLUMNS, TREES_CSV
+from site2sim.process.trees import TREES_CSV, columns_for
 from site2sim.validate.package_checks import REGISTRY, _first
 from site2sim.validate.subject import SitePackage
 
@@ -94,8 +94,9 @@ def trees(pkg: SitePackage) -> Outcome:
         return no_result("no result: build.json has no tree assets, before schema 0.6.0 or no tree table")
     problems = asset_problems(block["assets"], block.get("bounds"), pkg.manifest.get("tree_assets"))
     rows = list(csv.reader(io.StringIO(pkg.path(TREES_CSV).read_text(encoding="utf-8"))))
-    if not rows or tuple(rows[0]) != CSV_COLUMNS:
-        problems.append(f"the csv header is {rows[0] if rows else None}, want {list(CSV_COLUMNS)}")
+    want_cols = columns_for(pkg.build)
+    if not rows or tuple(rows[0]) != want_cols:
+        problems.append(f"the csv header is {rows[0] if rows else None}, want {list(want_cols)}")
         return Outcome(False, len(problems), _first(problems, ""), TREES_CSV)
     body = rows[1:]
     if body:

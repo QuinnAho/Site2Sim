@@ -214,7 +214,7 @@ def tree_assets_block(trees: dict) -> list[dict]:
 
 
 def trees_block(t, seed: int) -> dict:
-    from site2sim.process import species, tree_fill, tree_tops, tree_tuning
+    from site2sim.process import nature_cliffs, nature_tuning, species, tree_fill, tree_tops, tree_tuning
     from site2sim.process import trees as step
 
     tab = t.table
@@ -243,6 +243,10 @@ def trees_block(t, seed: int) -> dict:
                      "filled": dist(tab.height[tab.origin == 1])},
         "species": list(tree_tuning.SPECIES),
         "parameters": tuning_snapshot(tree_tuning),
+        # the cliff rules n1 and n5: what they changed, per tree in the rule column, counted here
+        "nature": {"module": nature_cliffs.NAME, "module_version": nature_cliffs.VERSION,
+                   "source": nature_cliffs.SOURCE, **tab.cliffs,
+                   "parameters": tuning_snapshot(nature_tuning)},
     }
 
 

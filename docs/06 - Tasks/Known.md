@@ -35,6 +35,8 @@ What is known, and what is not verified yet. It was a section of the [[Board]] u
 - The mapped streams and the lake outline come from the older national hydrography lines and sit tens of metres off the lidar terrain in places.
 - The Overture release is pinned at 2026-11-18.0 in the fetch tuning. Its files are public for about 60 days, and the schema breaks on 2026-12-16, so the pin needs a new look before mid January 2027.
 - The aerial imagery service refuses exports near its own stated limit, so the imagery comes in 16 chunks and takes a minute.
+- A world anchor (lane g1) is proven offline on the golden fixture and by tests, not on a real anchored site, which needs a fresh fetch: raw windows are tied to the anchor by their site hash. The scatter patch (`scatter_tuning.PATCHES`) is in engine centimetres per site, so it does not follow a site that names an anchor.
+- The tree csv from lane n1 keeps its old columns as they were, so today's Unreal step places a moved detected tree at its crown spot, upright. The trunk and lean columns wait for n1's Unreal half. No frame of a leaning tree exists yet.
 - The terrain's grid is NAD83 and the site frame is WGS84. The default shift between them is good to about a metre. Lane 1c records what was applied, and rung V2 measures it.
 - Acceptance data for [[Validation]] has no protected home yet. A worktree only hides it from a builder.
 - The Zurich contact sheet and track plot were made by a one-off script outside the repo.
