@@ -401,3 +401,31 @@ Level: `PASS v1 p3 level`, 13 trees read back once each, camera `S2S_View_P3`. T
 - Video memory stayed under 6,100 MiB with a restart every three exports.
 
 **Not verified:** any look at the trees or the frames, and any verdict on natural form. Why B90's limbs droop was not looked into. The level was built, but not opened by eye.
+
+> [!note] Orchestrator review of part 3a, 2026-11-29
+> - Gate on `fa3c807`: `PASS gate all (93.2s) - 622 tests, 11 skipped, lint clean`. Judge rerun by the orchestrator, same lines as the builder's.
+> - Frames looked at (`.runs/v1/p3/frames/`). **P25 is the pick.** Its limbs spread from mid-trunk at about 45 to 50 degrees, the crown is a broader, less even oval, bounds W/H 0.34, inside the real 0.32 to 0.40, and it passes the judge. X05 looks like G0. B90 and SPREAD grow flat tiers of limbs like a spruce, and the judge fails them on T1 (order 1 limbs at 8 and 3 degrees). C70 is a thin column, 0.22 against about 0.37 for a real oak with a 40 cm trunk.
+> - What still differs from a real forest oak: branching stops at order 2 (the authored oak reaches 4), so the foliage sits in clumps, and the tall tree loses its spread.
+
+## Part 3b: the variety set at the picked settings
+
+All from the pack graph at the preset with `Phototropism.Apical` 0.25 and `IncrementalRadius` 0.0033. Exports to `/Game/Sites/_grown/set2/<case>`.
+
+1. **Two probes for the tall trees:** T25 (seed 7023, `GrowthCycles` 70, `PlantTargetLength` 25, `Apical` 0.25) and T15 (the same with `Apical` 0.15). The tall trees in step 2 use the probe that passes the judge with bounds W/H closer to 0.37. If neither passes, use 0.25 and say so.
+2. **The set,** eight trees:
+
+| Tree | Seed | GrowthCycles | PlantTargetLength m | Apical |
+|---|---|---|---|---|
+| V1 | 101 | 50 | 12 | 0.25 |
+| V2 | 202 | 50 | 14 | 0.25 |
+| V3 | 303 | 50 | 16 | 0.25 |
+| V4 | 404 | 50 | 18 | 0.25 |
+| V5 | 505 | 70 | 20 | from step 1 |
+| V6 | 606 | 70 | 22 | from step 1 |
+| V7 | 707 | 70 | 25 | from step 1 |
+| V8 | 808 | 70 | 28 | from step 1 |
+
+3. Each tree: dump, height, trunk at 1.3 m, bones, skeleton and bounds W/H, judge line, export seconds, two frames.
+4. **The level to fly:** `/Game/Sites/_grown/variety2` on part 1's plane and light. A row of V1 to V8 and a row of the pack oaks A, B, C, D, A, B, C, D, 15 m apart, with the rows 30 m apart, and a camera `S2S_View_Variety2` looking along both rows at eye height. One frame of each row from one fixed pose, the other row hidden, as part 1's `frames` verb did.
+
+Stop clause as part 3a. The editor restarts after every three exports.
