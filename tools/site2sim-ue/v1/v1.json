@@ -514,5 +514,136 @@
         }
       }
     }
+  },
+  "real_tree": {
+    "note": "northern red oak, the Oak Crown Reference note. crown width: Bechtold (2003) equation 4, LCW ft = cw_b0 + cw_b1 * DBH in. height: FVS Northeast (Wykoff) HT ft = 4.5 + exp(ht_b0 + ht_b1 / (DBH in + 1)). dbh is the mesh trunk width at 1.3 m",
+    "cw_b0_ft": 6.2141,
+    "cw_b1_ft_per_in": 1.4026,
+    "ht_b0": 4.5202,
+    "ht_b1": -4.8896,
+    "base_ft": 4.5,
+    "ft_per_m": 3.28084,
+    "cm_per_in": 2.54,
+    "scale_base": 0.95,
+    "scale_base_length_m": 12.0,
+    "low_limb_floor_deg": 45.0,
+    "limb_order": 1
+  },
+  "set3": {
+    "note": "part 4. the wide young form of V1 (50 cycles, length 12, Apical 0.25) reached in height by the export path's Scale node only (Scale_0, read back). Scale_0 = 0.95 x target height / 12. V1, V2, V5 and V6 in variety3 are part 3b's meshes, borrowed",
+    "folder": "/Game/Sites/_grown/set3",
+    "level": "/Game/Sites/_grown/set3/trees",
+    "camera_label": "S2S_View_Set3",
+    "variety_level": "/Game/Sites/_grown/variety3",
+    "variety_camera": "S2S_View_Variety3",
+    "variety_cases": [
+      "V1",
+      "V2",
+      "S3",
+      "S4",
+      "V5",
+      "V6",
+      "S7",
+      "S8"
+    ],
+    "borrowed": {
+      "V1": "/Game/Sites/_grown/set2/V1",
+      "V2": "/Game/Sites/_grown/set2/V2",
+      "V5": "/Game/Sites/_grown/set2/V5",
+      "V6": "/Game/Sites/_grown/set2/V6"
+    },
+    "grown_cases": {},
+    "s1_height_band_m": [
+      22.4,
+      25.2
+    ],
+    "s1_trunk_band_cm": [
+      54.0,
+      61.0
+    ],
+    "s1_leaf_ratio_stop": 1.2,
+    "other_scales": [
+      "ProceduralVegetationScale_1",
+      "ProceduralVegetationScale_2"
+    ],
+    "targets_m": {
+      "S1": 24.0,
+      "S3": 16.0,
+      "S4": 18.0,
+      "S7": 25.0,
+      "S8": 28.0
+    },
+    "cases": {
+      "S1": {
+        "wiring": "grower",
+        "sets": {
+          "grower": {
+            "GrowerParams.RandomSeed": 101,
+            "GrowerParams.GrowthCycles": 50,
+            "GrowerParams.TrunkGrowth.PlantTargetLength": 12.0,
+            "GrowerParams.Phototropism.Apical": 0.25
+          },
+          "scale": {
+            "Scale": 1.9
+          }
+        }
+      },
+      "S3": {
+        "wiring": "grower",
+        "sets": {
+          "grower": {
+            "GrowerParams.RandomSeed": 303,
+            "GrowerParams.GrowthCycles": 50,
+            "GrowerParams.TrunkGrowth.PlantTargetLength": 12.0,
+            "GrowerParams.Phototropism.Apical": 0.25
+          },
+          "scale": {
+            "Scale": 1.267
+          }
+        }
+      },
+      "S4": {
+        "wiring": "grower",
+        "sets": {
+          "grower": {
+            "GrowerParams.RandomSeed": 404,
+            "GrowerParams.GrowthCycles": 50,
+            "GrowerParams.TrunkGrowth.PlantTargetLength": 12.0,
+            "GrowerParams.Phototropism.Apical": 0.25
+          },
+          "scale": {
+            "Scale": 1.425
+          }
+        }
+      },
+      "S7": {
+        "wiring": "grower",
+        "sets": {
+          "grower": {
+            "GrowerParams.RandomSeed": 707,
+            "GrowerParams.GrowthCycles": 50,
+            "GrowerParams.TrunkGrowth.PlantTargetLength": 12.0,
+            "GrowerParams.Phototropism.Apical": 0.25
+          },
+          "scale": {
+            "Scale": 1.979
+          }
+        }
+      },
+      "S8": {
+        "wiring": "grower",
+        "sets": {
+          "grower": {
+            "GrowerParams.RandomSeed": 808,
+            "GrowerParams.GrowthCycles": 50,
+            "GrowerParams.TrunkGrowth.PlantTargetLength": 12.0,
+            "GrowerParams.Phototropism.Apical": 0.25
+          },
+          "scale": {
+            "Scale": 2.217
+          }
+        }
+      }
+    }
   }
 }

@@ -321,3 +321,62 @@ def set_columns(grower_sets):
     return [cell("GrowerParams.RandomSeed", "d"), cell("GrowerParams.GrowthCycles", "d"),
             cell("GrowerParams.TrunkGrowth.PlantTargetLength", ".1f"),
             cell("GrowerParams.Phototropism.Apical", ".2f")]
+
+
+# part 4, the tall trees through the Scale node
+
+
+def scale_for_height(target_m, rt):
+    """Scale_0 for a tree of target height: the base scale 0.95 times the target over the V1 length of 12 m,
+    to three places. rt is the real_tree section."""
+    return round(rt["scale_base"] * target_m / rt["scale_base_length_m"], 3)
+
+
+def bechtold_cw_m(dbh_cm, rt):
+    """crown width in metres of a northern red oak of that trunk width, Bechtold (2003) equation 4."""
+    d_in = dbh_cm / rt["cm_per_in"]
+    return (rt["cw_b0_ft"] + rt["cw_b1_ft_per_in"] * d_in) / rt["ft_per_m"]
+
+
+def fvs_height_m(dbh_cm, rt):
+    """height in metres of a northern red oak of that trunk width, FVS Northeast (Wykoff)."""
+    d_in = dbh_cm / rt["cm_per_in"]
+    return (rt["base_ft"] + math.exp(rt["ht_b0"] + rt["ht_b1"] / (d_in + 1.0))) / rt["ft_per_m"]
+
+
+def low_limb_share(elevations_deg, floor_deg):
+    """the share of limbs whose chord rises less than floor_deg above the horizontal. None for no limbs."""
+    if not elevations_deg:
+        return None
+    return sum(e < floor_deg for e in elevations_deg) / len(elevations_deg)
+
+
+def ratio(a, b):
+    """a over b, None when either is missing or b is zero."""
+    return None if a is None or b in (None, 0) else a / b
+
+
+def set3_row(case, sets, mesh, export_sec, judged, low, frames):
+    """one row of part 4's table: case, seed, Scale_0, height m, trunk cm, bones, skeleton W/H, bounds W/H,
+    bounds width m, Bechtold width m, width ratio, FVS height m, height ratio, low limb share, judge line,
+    export s, frames. mesh is the measure record, judged {"line", "width_ratio"}, low a share, frames a
+    list of paths. every number is real or the word none."""
+    rt = sets["rt"]
+
+    def f(v, fmt):
+        return "none" if v is None else format(v, fmt)
+
+    h = None if mesh.get("height_cm") is None else mesh["height_cm"] / 100.0
+    trunk = mesh.get("trunk_width_cm")
+    wx, wy = mesh.get("width_x_cm"), mesh.get("width_y_cm")
+    bw = None if wx is None or wy is None else (wx + wy) / 200.0
+    cw = None if trunk is None else bechtold_cw_m(trunk, rt)
+    fh = None if trunk is None else fvs_height_m(trunk, rt)
+    j = judged or {}
+    g = sets.get("grower", {})
+    return [case, f(g.get("GrowerParams.RandomSeed"), "d"), f((sets.get("scale") or {}).get("Scale"), ".3f"),
+            f(h, ".2f"), f(trunk, ".1f"), f(mesh.get("bones"), ","), f(j.get("width_ratio"), ".2f"),
+            f(bounds_width_ratio(mesh), ".2f"), f(bw, ".2f"), f(cw, ".2f"), f(ratio(bw, cw), ".2f"),
+            f(fh, ".2f"), f(ratio(h, fh), ".2f"), f(low, ".2f"),
+            f"`{j['line']}`" if j.get("line") else "none", f(export_sec, ".1f"),
+            ", ".join(frames) or "not taken"]
