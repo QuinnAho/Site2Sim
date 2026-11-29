@@ -89,7 +89,9 @@ def test_cluster_numbers():
 
 def test_rates_slope_seeds_cull_collision():
     assert R.slope_floor(60.0) == pytest.approx(0.5)
-    assert R.class_seed(0, 100) != R.class_seed(1, 100)
+    # by name, so the same class keeps its seed whatever else is in the table
+    assert R.class_seed("fern", 100) != R.class_seed("stone", 100)
+    assert R.class_seed("fern", 100) == R.class_seed("fern", 100)
     assert R.cull_cm((64.0, 128.0), 0.5) == (3200, 6400)
     assert R.cull_cm((64.0, 128.0), 1.0) == (6400, 12800)
     # a 60 cm boulder at 1.4 times is 84 cm, under 1 m: no collision. at 2.0 times it is 120 cm
@@ -98,7 +100,7 @@ def test_rates_slope_seeds_cull_collision():
 
 
 def test_class_plan_has_every_number_a_chain_needs():
-    p = R.class_plan(row("a"), 0, {"CullScale": 0.5}, ["m1", "m2"], 30.0,
+    p = R.class_plan(row("a"), {"CullScale": 0.5}, ["m1", "m2"], 30.0,
                      {"cluster_radius_m": 5.5, "cluster_seed": 1, "sampler_seed": 2,
                       "collision_min_cm": 100.0})
     print(p)
@@ -128,3 +130,15 @@ def test_s2sue_generates_only_after_a_build_that_made_the_scatter():
     assert s2sue.wants_generate(with_block, "step_scatter") is True
     assert s2sue.wants_generate(with_block, "step_terrain,step_light") is False
     assert s2sue.wants_generate(without, None) is False
+
+
+def test_grass_varieties_split_the_density_in_the_engines_unit():
+    sc = {"classes": [row("clumps", branch="grass", layers=("grass",), density=3.0, cull=(50.0, 100.0)),
+                      row("tall", branch="grass", layers=("grass",), density=1.0), row("fern")]}
+    got = R.grass_classes(sc)
+    print({k: [c["class"] for c in v] for k, v in got.items()})
+    assert list(got) == ["grass"] and [c["class"] for c in got["grass"]] == ["clumps", "tall"]
+    # 3 per m2 is 300 per 10 x 10 m, over 3 meshes 100 each, at GrassDensity 0.5 50 each
+    v = R.grass_varieties(got["grass"][0], 3, {"GrassDensity": 0.5, "CullScale": 1.0})
+    print(v)
+    assert v == {"density_per_100m2": 50.0, "cull_cm": (5000, 10000), "scale": (0.5, 1.0)}

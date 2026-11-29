@@ -7,6 +7,7 @@ branches only gather inputs, call these and build nodes.
 
 import math
 import random
+import zlib
 
 CM_PER_M = 100.0
 GRASS = "grass"
@@ -113,9 +114,10 @@ def slope_floor(slope_max_deg):
     return math.cos(math.radians(slope_max_deg))
 
 
-def class_seed(index, base):
-    """a sampler seed per class, so two classes at one rate do not land on the same points."""
-    return base + 7919 * (index + 1)
+def class_seed(name, base):
+    """a seed per class from its name, so two classes at one rate do not land on the same points, and
+    adding or dropping another class or branch leaves this one's points where they were."""
+    return base + zlib.crc32(name.encode("utf-8")) % 1_000_000
 
 
 def cull_cm(cull_m, cull_scale):
@@ -169,7 +171,7 @@ def counts_by_layer(class_counts, classes):
     return out
 
 
-def class_plan(c, index, params, meshes, mesh_height_cm, numbers):
+def class_plan(c, params, meshes, mesh_height_cm, numbers):
     """everything the graph's nodes need for one class, as plain numbers. numbers holds the engine-side
     tuning: cluster_radius_m, cluster_seed, sampler_seed, collision_min_cm. the graph makes the class's
     density and its knob keeps that share of it, so a knob runs from 0 to 1 (a point's density stops at 1)."""
@@ -177,8 +179,9 @@ def class_plan(c, index, params, meshes, mesh_height_cm, numbers):
         "class": c["class"], "layers": list(c["layers"]), "weight": tuple(c["weight"]),
         "param": c["density_param"], "rate": c["density_per_m2"],
         "cluster": cluster_offsets(cluster_size(c["density_per_m2"], numbers["cluster_radius_m"]),
-                                   numbers["cluster_radius_m"] * CM_PER_M, numbers["cluster_seed"] + index),
-        "seed": class_seed(index, numbers["sampler_seed"]), "slope_floor": slope_floor(c["slope_max_deg"]),
+                                   numbers["cluster_radius_m"] * CM_PER_M,
+                                   class_seed(c["class"], numbers["cluster_seed"])),
+        "seed": class_seed(c["class"], numbers["sampler_seed"]), "slope_floor": slope_floor(c["slope_max_deg"]),
         "scale": tuple(c["scale"]), "sink_cm": c["sink_cm"], "meshes": list(meshes),
         "cull": cull_cm(c["cull_m"], params["CullScale"]),
         "collision": wants_collision(mesh_height_cm, c["scale"][1], numbers["collision_min_cm"]),
@@ -188,3 +191,21 @@ def class_plan(c, index, params, meshes, mesh_height_cm, numbers):
 def param_types(params):
     """the graph parameter type per name: the seed is a whole number, every knob a real one."""
     return {k: ("int" if k == "Seed" else "double") for k in params}
+
+
+def grass_classes(scatter):
+    """the classes the engine's grass system draws, by the paint layer that feeds them."""
+    out = {}
+    for c in scatter["classes"]:
+        if c["branch"] == GRASS:
+            for layer in c["layers"]:
+                out.setdefault(layer, []).append(c)
+    return out
+
+
+def grass_varieties(c, n_meshes, params):
+    """one grass variety per mesh of a grass class: the class's density split evenly over its meshes, in the
+    engine's unit (instances per 10 x 10 m), scaled by GrassDensity, with its cull distances and scale."""
+    per_100m2 = c["density_per_m2"] * 100.0 * params["GrassDensity"] / n_meshes
+    start, end = cull_cm(c["cull_m"], params["CullScale"])
+    return {"density_per_100m2": per_100m2, "cull_cm": (start, end), "scale": tuple(c["scale"])}

@@ -31,17 +31,22 @@ def main():
         out["build_schema_version"] = ctx.build.get("schema_version")
         out["level_was"] = common.open_level(ctx)
         mods = [importlib.import_module(f"site2sim_build.{s}") for s in steps]
-        # clear every step first and save at once: deleting an asset folder collects garbage, which
-        # drops deleted actors' pending packages, so a later save would leave their files on disk
+        # clear every step's actors first and save, then delete the asset folders: deleting a folder
+        # collects garbage, which drops deleted actors' pending packages, so a save after it would leave
+        # their files on disk (two steps that clear, step_scatter's volume and step_ground_material's
+        # folder, did that, lane 2d)
         for s in reversed(steps):
             mod = mods[steps.index(s)]
-            out[f"cleared:{s}"] = common.clear(ctx, s, getattr(mod, "CLEAR_FOLDER", False))
+            out[f"cleared:{s}"] = common.clear(ctx, s, False)
             # a module that takes another's place in its slot clears what that one made too
             for other in getattr(mod, "REPLACES", ()):
                 out[f"cleared:{other}"] = common.clear(ctx, other, False)
-        if any(c["actors"] or c["folder_deleted"] for k, c in out.items() if k.startswith("cleared:")):
+        if any(c["actors"] for k, c in out.items() if k.startswith("cleared:")):
             common.save(ctx)
             out["saved_after_clear"] = dict(ctx.out)
+        for s, mod in zip(steps, mods):
+            if getattr(mod, "CLEAR_FOLDER", False):
+                out[f"cleared_folder:{s}"] = common.clear(ctx, s, True)["folder_deleted"]
         for s, mod in zip(steps, mods):
             ctx.timed(s, mod.run, ctx)
         common.save(ctx)

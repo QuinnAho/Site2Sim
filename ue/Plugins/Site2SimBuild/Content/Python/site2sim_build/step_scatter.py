@@ -20,9 +20,8 @@ from site2sim_build import scatter_rules as R
 from site2sim_build import tuning as T
 
 NAME = "step_scatter"
-# the graph is made fresh each run, but its folder goes in run(), after the runner saved the clear: deleting
-# a folder collects garbage, which would drop the cleared volume's pending delete and leave its file on disk
-CLEAR_FOLDER = False
+# the graph is made fresh each run, so its folder goes on a clear
+CLEAR_FOLDER = True
 # input name -> the file that makes it. a branch says which inputs it reads
 INPUTS = {"ground": "scatter_input_paint_weights", "trees": "scatter_input_trees_table"}
 TYPES = {"int": unreal.PCGMetadataTypes.INTEGER32, "double": unreal.PCGMetadataTypes.DOUBLE}
@@ -42,7 +41,7 @@ def plans(ctx, scatter):
     numbers = {"cluster_radius_m": T.SCATTER_CLUSTER_RADIUS_M,
                "cluster_seed": T.SCATTER_CLUSTER_SEED, "sampler_seed": T.SCATTER_SAMPLER_SEED,
                "collision_min_cm": T.SCATTER_COLLISION_MIN_CM}
-    out, missing, index = {}, [], 0
+    out, missing = {}, []
     for branch, classes in R.by_branch(scatter).items():
         out[branch] = []
         for c in classes:
@@ -53,8 +52,7 @@ def plans(ctx, scatter):
             meshes = [unreal.EditorAssetLibrary.load_asset(p) for p in paths]
             box = meshes[0].get_bounding_box()
             height = box.max.z - box.min.z
-            out[branch].append(R.class_plan(c, index, scatter["parameters"], meshes, height, numbers))
-            index += 1
+            out[branch].append(R.class_plan(c, scatter["parameters"], meshes, height, numbers))
     if missing:
         ctx.out["missing_meshes"] = missing
         raise RuntimeError("; ".join(missing))
@@ -62,10 +60,7 @@ def plans(ctx, scatter):
 
 
 def build_graph(ctx, scatter, by_branch):
-    folder = ctx.folder(NAME)
-    if unreal.EditorAssetLibrary.does_directory_exist(folder):
-        ctx.out["scatter_folder_deleted"] = unreal.EditorAssetLibrary.delete_directory(folder)
-    pcg = G.tool("CreateGraph", T.SCATTER_GRAPH_NAME, folder)
+    pcg = G.tool("CreateGraph", T.SCATTER_GRAPH_NAME, ctx.folder(NAME))
     if pcg is None:
         raise RuntimeError("could not create the scatter graph")
     params = scatter["parameters"]
