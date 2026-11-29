@@ -139,17 +139,18 @@ Trunk width is measured on the mesh. GeometryScript copies the skeletal mesh to 
 
 ### Cases
 
+Revised by D-048 after the first run: G1, G2 and GP are dropped, since the Grower already runs at gravity 1.0 and equals its preset. Gz and O1 to O8 are added.
+
 One oak each, from the rewired copy under `/Game/Sites/_grown/`, exported as in part 1 (save off, then save only the dirty packages under `/Game/Sites/_grown`).
 
 | Case | What |
 |---|---|
 | P | pack oak A, as it is. Not exported |
 | G0 | the Grower at the graph's own values (seed 7023, 50 cycles, 15 m, 0.0033 m), part 1's `seed_a` |
-| G1 | G0 with gravity 3.6 |
-| G2 | G0 with gravity 2.5 |
-| GP | G0 with every field of the pack's preset `PVE_Preset_English_Oak_Forest_01` copied onto the Grower |
+| Gz | G0 with gravity 0, a probe: if limbs still point down with no gravity, gravity is not the cause (D-048) |
 | GI | the authored oak fed to the Grower's `In` pin (loader to `In`, `Out` to the reroute), 3 cycles, so it grows on from the authored skeleton |
-| GH | GI with the authored points held still: `GravityParams.InputReinforcement` 1, `GravityParams.TrunkReinforcement` 1, `AgeSenescence.bResetOnResumeGrowth` false, gravity 3.6, `PlantTargetLength` 1.1 times the authored height, `IncrementalRadius` 0.002, 5 cycles ([[PVE Craft]], recipe line 4) |
+| GH | GI with the authored points held still: `GravityParams.InputReinforcement` 1, `GravityParams.TrunkReinforcement` 1, `AgeSenescence.bResetOnResumeGrowth` false, gravity left at the preset's 1.0 (D-048), `PlantTargetLength` 1.1 times the authored height, `IncrementalRadius` 0.002, 5 cycles ([[PVE Craft]], recipe line 4) |
+| O1 to O8 | part 1's eight grown oaks in `/Game/Sites/_grown/english_oak/`, dumped and judged with no new export: the trees the owner flew (D-048) |
 | GR | no regrowth: the authored oak through Rotate Branches (`Randomness` 0.4, `StartGeneration` 2, `RandomSeed` 1), Remove Branches (basis Length, `Threshold` 0.15) and Scale 1.0, then the pack's mesh and foliage path. Three seeds, 1 to 3 ([[PVE Craft]], recipe line 5) |
 
 ### Steps
@@ -157,7 +158,7 @@ One oak each, from the rewired copy under `/Game/Sites/_grown/`, exported as in 
 1. Read every field of the Grower and of the preset with `get_object_properties` and record them before any change, and set them beside the Quixel rows in [[PVE Craft]]: the preset may hold Quixel's oak row. The field path for gravity is likely `GrowerParams.GravityParams.GravitationalForce`, read first and never guessed.
 2. Run the cases. If GI's wiring fails twice, skip GI and GH and say so. If a Rotate Branches or Remove Branches node cannot be added by `add_node` (type names from `list_node_types`), skip GR and say so.
 3. For each case: a skeleton dump of the exported tree's bones in the `s2s-tree-skeleton/1` format of [[tf tree form]] (the orchestrator's function: `dump_skeleton` in the main checkout's `.runs/fab-trees/inv_engine.py`, copy it), height, bones, trunk at 1.3 m, export seconds.
-4. A level `/Game/Sites/_grown/diag`: the six trees in a row 25 m apart on part 1's plane and light, and a camera `S2S_View_Diag` along the row.
+4. A level `/Game/Sites/_grown/diag`: every exported case and P in a row (O1 to O8 stay in part 1's level) 25 m apart on part 1's plane and light, and a camera `S2S_View_Diag` along the row.
 5. Two frames per case from fixed poses: side on at a distance of twice the tree's height, and the same turned 90 degrees. Frames go to `.runs/v1/diag/frames/`, dumps to `.runs/v1/diag/skeletons/`.
 
 ### Checks
