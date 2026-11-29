@@ -13,14 +13,15 @@ Read this, then the tables below.
 
 **In flight:**
 - Lane 2c, the light: both rounds are back on branch `light` at `b4869ed`. The orchestrator re-ran the gate there: `PASS gate all (80.1s) - 433 tests, 8 skipped, lint clean`. It waits for the owner's eyes on the frames, then merges.
-- Lane 2d, the scatter: the half with no Unreal in it is built on branch `scatter` at `80fe43c`, in `.wt/2d`, cut from `light`. The orchestrator re-ran the gate there: `PASS gate all (73.3s) - 462 tests, 8 skipped, lint clean`, and `unreal.scatter` passes on the real package. At merge, the lane note is added on both sides: take the branch's copy.
-- Lane 2d's Unreal half is with a builder in `.wt/2d` since about 18:40, and holds the Unreal slot. The owner closed the editor first. Do not open Unreal while it runs.
+- Lane 2d, the scatter: both halves are built on branch `scatter` at `69e88ba`, in `.wt/2d`, cut from `light`. The orchestrator re-ran the gate there: `PASS gate all (74.7s) - 472 tests, 8 skipped, lint clean`. It waits for the owner to fly it. At merge, the lane note is added on both sides: take the branch's copy. Merge `light` first.
+- The Unreal slot is free. No Unreal process is running.
+- **Found by 2d:** the landscape's merged paint weights differ from the package's masks at 412 of 28.5 million layer vertices, in small patches where two columns swap. The stored edit layer matches exactly. The read-back's 20 weight points miss it. It is the terrain step's merge, not the scatter, and it makes 2d's scatter line fail on the level as left: pebbles 98.9% against 99%. Judged against the engine's own weights, the same dump passes. Needs its own lane and the owner's go.
 - The owner judges a level by flying around it in the editor, not by frames. A lane hands over the project and level to open and how to find the work. Frames stay as the builder's own evidence.
 - Left over: branch `pve-wind` with worktree `.wt/x4`, and four remote branches that are fully on main.
 
 **The next steps:**
-1. **The owner's word on 2c's light: merge or fix.** The lit level is in `.wt/2c/ue/Site2Sim.uproject`, and 2d's level carries the same light.
-2. **2d's Unreal half, running:** the fixture's four proofs first, then the step, the checks and a few frames ([[2d scatter]], steps 1 and 4 to 10). It hands over a level to fly.
+1. **The owner flies 2d's level, which carries 2c's light too, then says merge or fix for each.** Open `.wt/2d/ue/Site2Sim.uproject`, the level `/Game/Sites/hocking_hills/hocking_hills`, select `S2S_Scatter` in the Outliner and press F.
+2. **The merged weights: a go or later** on a small lane to find why 412 vertices swap columns, and to read back every weight, not 20.
 3. **Waiting on the owner:** whether a tree build step comes before the scatter, and a go or later on three follow-ups for the ground's look (D-034): a material blending pass, displaced geometry tuned, and geometry detail added by hand, which starts with an approaches note.
 
 **Traps:**
@@ -55,7 +56,7 @@ Standing unless the owner objects: "the owner" as the public wording, and the ki
 | Lane | What | Unreal | State |
 |---|---|---|---|
 | 2c | The lighting step and a frame capture that can show it ([[2c lighting]], D-035) | done | built on branch `light` at `b4869ed`. Frames now go through the editor's main view, so the shade gets the sky's fill: `eye_grass` went from 20.8% pure black to 0.14%. Four fixture proofs pass with their true FAILs, the check passes with lane 2b's heights and weights, EV100 12.5. `gorge_floor`, a 9 m slot, is still too dark to judge rock. Frames are slower: 223 s for 16 against 170 s. Waits for the owner's eyes |
-| 2d | The scatter step, approach B, on a 256 m patch ([[2d scatter]], D-035) | yes, holds the slot | the pipeline half is built on branch `scatter` at `80fe43c`: a table of 13 classes, `build.json` 0.5.0 and `site.json` 0.6.0, the check `unreal.scatter` with its fault, the patch picker, and a judge with four rules. The patch sits 4 m from the car parks pose, holds 6 of 7 layers and 381 trees, and budgets about 18,250 stored instances. The water bed is 0.0% of it, so reeds get almost nothing. The Unreal half is with a builder and holds the slot |
+| 2d | The scatter step, approach B, on a 256 m patch ([[2d scatter]], D-035) | done | built on branch `scatter` at `69e88ba`. Our own PCG graph of 122 nodes, built by script, places 16,965 instances in 11 classes on the 256 m patch by the car parks. Fixture proofs pass with their true FAIL, the knobs and the branch seam hold by the counts, the read-back is unchanged, peak video memory 5.2 GB. A full build takes 95 to 105 s against 68 s, a scatter-only rerun 51 to 54 s. Grass is behind its switch, off, and did not show in a capture. The scatter line fails on the level as left, from the merged weights above. Waits for the owner to fly it |
 
 ## Next, not started
 
