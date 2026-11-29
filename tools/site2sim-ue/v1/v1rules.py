@@ -201,3 +201,57 @@ def diag_poses(cx, cy, height_cm, f):
         {"name": "turned", "location": {"x": cx - d, "y": cy, "z": z},
          "rotation": {"pitch": 0.0, "yaw": 0.0, "roll": 0.0}, **base},
     ]
+
+
+def diag_mesh(case, d, pack_folder, set_folder):
+    """the mesh a diag case is measured on: P is the pack oak, O<n> one of part 1's grown oaks, any other
+    case its own export in the diag folder."""
+    if case == "P":
+        return f"{pack_folder}/{d['pack_tree']}"
+    if case in d["grown_cases"]:
+        return f"{set_folder}/{d['grown_cases'][case]}"
+    if case in d["cases"]:
+        return f"{d['folder']}/{case}"
+    raise KeyError(f"no diag case {case}")
+
+
+def values_off(want, got, tol):
+    """the keys whose read back value is not the one set: numbers within tol of the larger of 1 and the
+    value, text without case (an enum reads back as its name), anything else equal."""
+    off = {}
+    for k, w in want.items():
+        g = got.get(k)
+        if isinstance(w, bool) or isinstance(g, bool):
+            # False == 0 in python, so a bool only matches a bool
+            same = isinstance(w, bool) and isinstance(g, bool) and w == g
+        elif isinstance(w, (int, float)) and isinstance(g, (int, float)):
+            same = abs(w - g) <= tol * max(1.0, abs(w))
+        elif isinstance(w, str) and isinstance(g, str):
+            same = w.lower() == g.lower()
+        else:
+            same = w == g
+        if not same:
+            off[k] = [w, g]
+    return off
+
+
+def rel_path(path, root):
+    """path with forward slashes, relative to root when under it, so a public note names no local folder."""
+    p, r = path.replace("\\", "/"), root.replace("\\", "/").rstrip("/") + "/"
+    return p[len(r):] if p.lower().startswith(r.lower()) else p
+
+
+def result_row(case, run, frames, root):
+    """one row of the result table: case, height m, bones, trunk cm, export s, dump path, frame paths.
+    run is the case's run record, frames its rows from a frames record or None, paths relative to root."""
+    m = (run or {}).get("mesh") or {}
+
+    def num(v, fmt):
+        return "none" if v is None else format(v, fmt)
+
+    dump = ((run or {}).get("dump") or {}).get("path")
+    shots = [r["tries"][-1]["frame"].get("path") for r in frames or []]
+    height = None if m.get("height_cm") is None else m["height_cm"] / 100.0
+    return [case, num(height, ".2f"), num(m.get("bones"), ","), num(m.get("trunk_width_cm"), ".1f"),
+            num((run or {}).get("export_sec"), ".1f"), rel_path(dump, root) if dump else "none",
+            ", ".join(rel_path(p, root) for p in shots if p) or "not taken"]

@@ -1,21 +1,23 @@
 #!/usr/bin/env python3
-"""v1 part 2: the diagnosis of the grown oaks (D-044, D-045). eight cases, one oak each, measured and framed.
+"""v1 part 2: the diagnosis of the grown oaks (D-044, D-045), cases revised by D-048. one oak per case,
+measured, dumped and framed.
 
-python tools/site2sim-ue/v1/v1_diag.py fields|make|run|pack|level|frames <case...>, with an editor the kit
-started. cases and their settings are in v1.json under "diag".
+python tools/site2sim-ue/v1/v1_diag.py fields|make|run|level|frames|table <case...>, with an editor the kit
+started (table needs none). cases and their settings are in v1.json under "diag".
 - fields: every field of the Grower (a fresh copy of the pack's graph) and of the pack's grower preset,
   read with get_object_properties before any change, to .runs/v1/diag/fields.json. also the graph's
   wiring, the loader's pins and the Scale node's settings.
 - make <case>: its own copy of the pack graph, /Game/Sites/_grown/diag/PVE_diag_<case>, wired for the
   case (grower: the Grower feeds the export path, grow_on: the loader feeds the Grower's In pin, nodes:
   Rotate and Remove Branches between the loader and the export path), its values set and read back.
-- run <case>: run and export the case's graph with save off, save only our own dirty packages, measure the
-  mesh, dump its bones as s2s-tree-skeleton/1, hash the pack. P (the pack oak) is measured and dumped only.
-- pack: measure and dump the pack oak (case P).
+- run <case>: run and export the case's graph with save off, save only dirty packages under the diag
+  folder, measure the mesh, dump its bones as s2s-tree-skeleton/1, hash the pack. P (the pack oak) and
+  O1 to O8 (part 1's grown oaks) are measured and dumped only, never exported.
 - level [case...]: /Game/Sites/_grown/diag, the cases' trees in a row 25 m apart on part 1's plane and light,
   a camera S2S_View_Diag along the row.
 - frames [case...]: two frames per tree, side on at twice its height and the same turned 90 degrees, the
   other trees hidden. each pose is captured twice, the first only streams textures in.
+- table [case...]: the result table from the run and frames records, to .runs/v1/diag/table.md.
 writes .runs/v1/diag/<verb>[_<case>].json and prints one PASS or FAIL line.
 """
 import json
@@ -210,8 +212,8 @@ def _read(settings, dotted):
     return v1_grow._pick(_props(settings, [top]), dotted)
 
 
-def engine_make(src_path, folder, name, case, reroute_name, loader_class, loader_pin, preset_path):
-    """the case's own graph copy, wired for the case and its values set, then saved."""
+def engine_make(src_path, folder, name, case, reroute_name, loader_class, loader_pin):
+    """the case's own graph copy, wired for the case and its values set and read back, then saved."""
     import unreal
     import v1_grow
 
@@ -246,18 +248,9 @@ def engine_make(src_path, folder, name, case, reroute_name, loader_class, loader
         st = targets[key].get_settings()
         ok = bool(unreal.ToolsetLibrary.set_object_properties(st, json.dumps(values))) if values else True
         sets[key] = {"ok": ok, "want": values, "read": {k: _read(st, k) for k in values}}
-    preset_diff = None
-    if case.get("preset_copy"):
-        gs = grower.get_settings()
-        pp = _props(unreal.load_asset(preset_path), ["GrowthParams"])["growthParams"]
-        before = R.field_diff(_props(gs, ["GrowerParams"])["growerParams"], pp)
-        ok = bool(unreal.ToolsetLibrary.set_object_properties(gs, json.dumps({"GrowerParams": pp})))
-        after = R.field_diff(_props(gs, ["GrowerParams"])["growerParams"], pp)
-        preset_diff = {"set_ok": ok, "before": len(before), "after": len(after),
-                       "after_paths": list(after)[:40]}
     unreal.EditorAssetLibrary.save_loaded_asset(graph.get_outer(), False)
     w = v1_grow.engine_wiring(f"{folder}/{name}")
-    return {"made": made, "reroute_was": was, "sets": sets, "preset_copy": preset_diff,
+    return {"made": made, "reroute_was": was, "sets": sets,
             "export_node": w["export_node"], "chain": [n for n, _ in w["upstream"]],
             "grower_upstream": w["grower_upstream"], "feeds": w["feeds"]}
 
@@ -369,10 +362,24 @@ def fields(s, t):
 
 
 def _mesh(t, case):
+    return R.diag_mesh(case, diag(), t["oak_folder"], t["set_folder"])
+
+
+def engine_dirty(prefixes):
+    """{prefix: dirty package names under it}. reads only."""
+    import v1_grow
+
+    return {p: v1_grow._dirty_under(p) for p in prefixes}
+
+
+def _dirty_elsewhere(s, t):
+    """dirty packages in the pack, and under the grown root but outside the diag folder (part 1's oaks
+    and level). nothing here saves them: they are only reported."""
     d = diag()
-    if case == "P":
-        return f"{t['oak_folder']}/{d['pack_tree']}"
-    return f"{d['folder']}/{case}"
+    r = C.call_engine(s, "v1_diag", "engine_dirty", ["/Game/Megaplant_Library/", t["grown_root"] + "/"])
+    ours = d["folder"] + "/"
+    grown = [p for p in r[t["grown_root"] + "/"] if not p.startswith(ours) and p != d["level"]]
+    return {"pack": r["/Game/Megaplant_Library/"], "grown_outside_diag": grown}
 
 
 def _dump(s, t, case):
@@ -405,11 +412,12 @@ def make(s, t, case):
                                                                    c["length_of_authored"])
     src = f"{t['oak_folder']}/{t['pve_asset']}"
     r = C.call_engine(s, "v1_diag", "engine_make", src, d["folder"], f"PVE_diag_{case}", c, d["reroute"],
-                      t["loader_class"], d["loader_pin"], d["preset"])
+                      t["loader_class"], d["loader_pin"])
     r["case"] = c
-    sets_ok = all(v["ok"] for v in r["sets"].values())
-    if r["preset_copy"]:
-        sets_ok = sets_ok and r["preset_copy"]["set_ok"] and r["preset_copy"]["after"] == 0
+    # a setter that says True but reads back another value counts as failed
+    for v in r["sets"].values():
+        v["off"] = R.values_off(v["want"], v["read"], d["set_tol"])
+    sets_ok = all(v["ok"] and not v["off"] for v in r["sets"].values())
     w = d["wiring_check"][c["wiring"]]
     chain_ok = all(n in r["chain"] for n in w["on_path"]) and not any(n in r["chain"] for n in w["off_path"])
     r["ok"] = sets_ok and chain_ok
@@ -417,14 +425,17 @@ def make(s, t, case):
 
 
 def run(s, t, case):
-    """make, run and export one case (P is the pack oak: measured only), measure, dump, hash the pack."""
+    """make, run and export one case, measure, dump, hash the pack. P (the pack oak) and O1 to O8 (part 1's
+    grown oaks) are measured and dumped only."""
     import v1_grow as G
 
     d = diag()
     rec = {"case": case}
-    if case == "P":
+    if case not in d["cases"]:
         rec["mesh"] = _measure(s, t, case)
         rec["export_sec"] = None
+        if not rec["mesh"].get("loaded"):
+            rec["stop"] = [f"no mesh at {_mesh(t, case)}"]
     else:
         rec["make"] = make(s, t, case)
         if not rec["make"]["ok"]:
@@ -432,9 +443,10 @@ def run(s, t, case):
             return rec
         wind = f"{t['oak_folder']}/{t['wind_settings']}"
         p = t["proof"]
+        # saves only under the diag folder, so part 1's oaks and level are never written even if dirty
         with C.VramSampler() as vs:
             r = C.call_engine(s, "v1_grow", "engine_case", f"{d['folder']}/PVE_diag_{case}", {}, d["folder"],
-                              case, wind, t["limits"], t["grown_root"], p["breast_height_m"] * 100.0,
+                              case, wind, t["limits"], d["folder"], p["breast_height_m"] * 100.0,
                               p["slice_half_cm"])
         r["vram_peak_mb"] = vs.peak
         r["pack_unchanged"], r["pack_diff"] = C.pack_unchanged()
@@ -446,6 +458,13 @@ def run(s, t, case):
             rec["stop"] = why
     if rec["mesh"].get("loaded"):
         rec["dump"] = _dump(s, t, case)
+    rec["dirty"] = _dirty_elsewhere(s, t)
+    rec["pack_unchanged"], rec["pack_diff"] = C.pack_unchanged()
+    stops = rec.setdefault("stop", [])
+    if not rec["pack_unchanged"] and not any(w.startswith("pack changed") for w in stops):
+        stops.append(f"pack changed: {rec['pack_diff'][:5]}")
+    if not stops:
+        del rec["stop"]
     write(f"run_{case}.json", rec)
     return rec
 
@@ -516,14 +535,40 @@ def _row_line(case, r):
     return (f"{case}: height {m.get('height_cm')} cm, bones {m.get('bones')}, "
             f"trunk {m.get('trunk_width_cm')} cm, "
             f"export {r.get('export_sec')} s, vram {r.get('vram_peak_mb')} MB, "
-            f"pack ok {r.get('pack_unchanged', 'n/a')}, dump {(r.get('dump') or {}).get('loaded_points')}"
+            f"pack ok {r.get('pack_unchanged', 'n/a')}, dump {(r.get('dump') or {}).get('loaded_points')}, "
+            f"dirty {r.get('dirty')}"
             + (f", stop {r['stop']}" if r.get("stop") else ""))
+
+
+def table(cases):
+    """the result table over the cases, from their run records and the newest frames record holding each."""
+    rows = []
+    frame_recs = sorted(diag_dir().glob("frames_*.json"), key=lambda p: p.stat().st_mtime)
+    for case in cases:
+        rp = diag_dir() / f"run_{case}.json"
+        run = json.loads(rp.read_text(encoding="utf-8")) if rp.exists() else None
+        fr = None
+        for p in frame_recs:
+            fr = json.loads(p.read_text(encoding="utf-8")).get(case, fr)
+        rows.append(R.result_row(case, run, fr, str(C.ROOT)))
+    head = ["Case", "Height m", "Bones", "Trunk at 1.3 m cm", "Export s", "Dump", "Frames"]
+    lines = ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
+    lines += ["| " + " | ".join(r) + " |" for r in rows]
+    return rows, "\n".join(lines)
 
 
 def main():
     verb = sys.argv[1] if len(sys.argv) > 1 else ""
     cases = sys.argv[2:]
     t = C.tuning()
+    if verb == "table":
+        # reads the run and frames records only, no editor
+        rows, text = table(cases)
+        (diag_dir() / "table.md").write_text(text + "\n", encoding="utf-8")
+        print(text)
+        ok = bool(rows) and all(r[1] != "none" for r in rows)
+        print(f"{'PASS' if ok else 'FAIL'} v1 diag table - {len(rows)} rows to {diag_dir() / 'table.md'}")
+        return 0 if ok else 1
     with C.session() as s:
         if verb == "fields":
             r = fields(s, t)

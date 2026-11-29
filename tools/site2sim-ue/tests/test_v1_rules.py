@@ -156,3 +156,46 @@ def test_diag_poses_stand_twice_the_height_off():
     assert turned["location"] == {"x": 2500.0 - 3000.0, "y": 10.0, "z": 750.0}
     assert turned["rotation"]["yaw"] == 0.0
     assert side["width"] == 1600 and turned["fov"] == 60.0
+
+
+DIAG = {"pack_tree": "Tree_A", "grown_cases": {"O1": "oak_01", "O8": "oak_08"}, "folder": "/Game/g/diag",
+        "cases": {"G0": {}, "GR1": {}}}
+
+
+def test_diag_mesh_names_each_kind_of_case():
+    assert R.diag_mesh("P", DIAG, "/Game/pack", "/Game/g/oak") == "/Game/pack/Tree_A"
+    assert R.diag_mesh("O8", DIAG, "/Game/pack", "/Game/g/oak") == "/Game/g/oak/oak_08"
+    assert R.diag_mesh("GR1", DIAG, "/Game/pack", "/Game/g/oak") == "/Game/g/diag/GR1"
+    with pytest.raises(KeyError):
+        R.diag_mesh("G1", DIAG, "/Game/pack", "/Game/g/oak")
+
+
+def test_values_off_reads_floats_enums_and_bools():
+    want = {"a": 0.0, "b": 0.002, "c": "Length", "d": False, "e": 3}
+    # 0.002 read back as a float32 is 0.0020000000949949026, an enum by its name in any case
+    got = {"a": 0.0, "b": 0.0020000000949949026, "c": "length", "d": False, "e": 3}
+    print(R.values_off(want, got, 1e-4))
+    assert R.values_off(want, got, 1e-4) == {}
+    bad = {"a": 1.0, "b": 0.002, "c": "Radius", "d": 0, "e": None}
+    off = R.values_off(want, bad, 1e-4)
+    print(off)
+    # False against 0 counts as off: a bool must read back as a bool
+    assert off == {"a": [0.0, 1.0], "c": ["Length", "Radius"], "d": [False, 0], "e": [3, None]}
+
+
+def test_result_row_formats_and_fills_gaps():
+    run = {"mesh": {"height_cm": 1778.5, "bones": 1154, "trunk_width_cm": 24.755}, "export_sec": 61.94,
+           "dump": {"path": "s/G0.json"}}
+    frames = [{"tries": [{"frame": {"path": "f/G0_side.png"}}]},
+              {"tries": [{"frame": {}}, {"frame": {"path": "f/G0_turned.png"}}]}]
+    row = R.result_row("G0", run, frames, "D:/w")
+    print(row)
+    assert row == ["G0", "17.79", "1,154", "24.8", "61.9", "s/G0.json", "f/G0_side.png, f/G0_turned.png"]
+    assert R.result_row("O1", {"mesh": {}}, None, "D:/w") == ["O1", "none", "none", "none", "none", "none",
+                                                              "not taken"]
+
+
+def test_rel_path_drops_the_root_in_either_slash():
+    assert R.rel_path(r"D:\w\.runs\v1\P.json", "D:\\w") == ".runs/v1/P.json"
+    assert R.rel_path("d:/w/.runs/P.json", "D:/w/") == ".runs/P.json"
+    assert R.rel_path("E:/x/P.json", "D:/w") == "E:/x/P.json"
