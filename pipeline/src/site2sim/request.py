@@ -9,7 +9,7 @@ import hashlib
 import json
 import math
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import numpy as np
@@ -22,8 +22,8 @@ from site2sim.frames.site_frame import SiteFrame, geo_to_site, site_to_geo
 from site2sim.frames.tuning import ANCHOR_MAX_DISTANCE_M
 
 SITE_ID = re.compile(r"^[a-z0-9_]{1,64}$")
-KEYS = {"site_id", "centre", "radius_m", "pitch_m", "seed", "fetch_margin_m", "modules", "anchor"}
-OPTIONAL = {"fetch_margin_m", "anchor"}
+KEYS = {"site_id", "centre", "radius_m", "pitch_m", "seed", "fetch_margin_m", "modules", "anchor", "rules"}
+OPTIONAL = {"fetch_margin_m", "anchor", "rules"}
 
 
 class RequestError(ValueError):
@@ -42,6 +42,14 @@ class Request:
     modules: dict[str, str]  # slot -> module name
     # (lat, lon) of a world anchor: the frame is centred there and the grid sits on its lattice
     anchor: tuple[float, float] | None = None
+    rules: str | None = None  # land-use rules file, as written in the request, relative to it
+    rules_base: Path | None = field(default=None, compare=False)  # the request file's folder
+
+    @property
+    def rules_path(self) -> Path | None:
+        if self.rules is None:
+            return None
+        return (self.rules_base or Path.cwd()) / self.rules
 
     @property
     def frame(self) -> SiteFrame:
@@ -91,6 +99,7 @@ class Request:
             "seed": self.seed,
             "fetch_margin_m": self.fetch_margin_m,
             "modules": dict(sorted(self.modules.items())),
+            **({"rules": self.rules} if self.rules is not None else {}),
         }
         # no key at all without an anchor, so the request's hashes stay what they were
         if self.anchor is not None:
@@ -107,7 +116,7 @@ def _number(d: dict, key: str, positive: bool = True) -> float:
     return float(v)
 
 
-def parse_request(d: dict) -> Request:
+def parse_request(d: dict, base: Path | None = None) -> Request:
     if not isinstance(d, dict):
         raise RequestError("a request is a json object")
     unknown = set(d) - KEYS
@@ -145,6 +154,10 @@ def parse_request(d: dict) -> Request:
     ):
         raise RequestError("modules must map each slot name to one module name")
 
+    rules = d.get("rules")
+    if "rules" in d and (not isinstance(rules, str) or not rules):
+        raise RequestError(f"rules must be a path to a land-use rules file, got {rules!r}")
+
     req = Request(
         site_id=site_id,
         lat=lat,
@@ -154,6 +167,8 @@ def parse_request(d: dict) -> Request:
         seed=seed,
         fetch_margin_m=margin,
         modules=dict(modules),
+        rules=rules,
+        rules_base=base,
         anchor=anchor,
     )
     try:
@@ -177,7 +192,7 @@ def load_request(path: Path) -> Request:
         d = json.loads(Path(path).read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as e:
         raise RequestError(f"cannot read request {path}: {e}") from e
-    return parse_request(d)
+    return parse_request(d, Path(path).resolve().parent)
 
 
 def request_hash(req: Request) -> str:

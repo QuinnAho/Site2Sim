@@ -10,6 +10,7 @@ layer and swaps the outputs in only when everything worked.
 from __future__ import annotations
 
 import importlib
+import shutil
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -25,6 +26,7 @@ from site2sim.package import (
     LAYERS_DIR,
     MANIFEST,
     RAW_DIR,
+    RULES_COPY,
     VECTORS_DIR,
     read_json,
     staged,
@@ -37,6 +39,7 @@ from site2sim.process import checkpoint_tuning, ground_tuning, scatter_tuning, s
 from site2sim.process import ground as ground_step
 from site2sim.process import trees as tree_step
 from site2sim.process.checkpoints import pick_checkpoints, start_block
+from site2sim.process.land_use_rules import RulesError, load_rules, use_rules
 from site2sim.process.site_grid import (
     DerivedRule,
     GridLayer,
@@ -312,7 +315,18 @@ class ProcessResult:
 
 
 def run_process(req: Request, root: Path | None = None) -> ProcessResult:
-    """build the package for req from its raw/ folder. all or nothing."""
+    """build the package for req from its raw/ folder. all or nothing. a request's own land-use rules
+    file is applied for the build and the default put back after."""
+    path = req.rules_path
+    try:
+        rules = load_rules(path) if path else None
+    except RulesError as e:
+        raise ProcessError(str(e)) from e
+    with use_rules(rules):
+        return _run_process(req, root, path)
+
+
+def _run_process(req: Request, root: Path | None, rules_file: Path | None) -> ProcessResult:
     site = site_folder(req, root)
     if not (site / RAW_DIR).is_dir():
         raise ProcessError(f"{site} has no {RAW_DIR}/ folder, run fetch first")
@@ -347,8 +361,11 @@ def run_process(req: Request, root: Path | None = None) -> ProcessResult:
                                    ground.weights if ground is not None else None)
         credits = [(lay.rule.layer, lay.record["source"]) for lay in layers]
         credits += [(v.vf.id, v.record["source"]) for v in vectors]
+        if rules_file is not None:
+            shutil.copyfile(rules_file, stage / RULES_COPY)
         (stage / ATTRIBUTION).write_bytes(attribution_md(credits).encode("utf-8"))
         attribution_sha = file_sha256(stage / ATTRIBUTION)
         write_json(stage / MANIFEST, manifest(req, layers, vectors, engine, tool_versions(), attribution_sha,
-                                              ground, trees, reference_entries(site, req)))
+                                              ground, trees, reference_entries(site, req),
+                                              rules_file))
     return ProcessResult(site, layers, vectors, engine, ground, trees)

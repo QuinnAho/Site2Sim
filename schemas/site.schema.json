@@ -1,13 +1,13 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "site package manifest (site.json)",
-  "description": "version 0.8.0. adding a field is a minor bump, renaming or removing one is a major bump. 0.2.0 added the optional vectors and attribution blocks, and the optional layer fields bands, classes, derived_from and method. 0.3.0 added the optional ground and trees blocks. 0.4.0 added the optional references block: data the checks compare with, which the build never reads. 0.5.0 added the optional ground_materials block: the source, date and license of the surface each paint layer shows. 0.6.0 added the optional scatter_assets block: the source, date and license of each ground scatter class. 0.7.0 added the optional tree_assets block: the source, date and license of each tree pack, with its variants. 0.8.0 added the optional request.anchor and frame.anchor: a world anchor the frame is centred on, and the grid's offset from it.",
+  "description": "version 0.9.0. adding a field is a minor bump, renaming or removing one is a major bump. 0.2.0 added the optional vectors and attribution blocks, and the optional layer fields bands, classes, derived_from and method. 0.3.0 added the optional ground and trees blocks. 0.4.0 added the optional references block: data the checks compare with, which the build never reads. 0.5.0 added the optional ground_materials block: the source, date and license of the surface each paint layer shows. 0.6.0 added the optional scatter_assets block: the source, date and license of each ground scatter class. 0.7.0 added the optional tree_assets block: the source, date and license of each tree pack, with its variants. 0.8.0 added the optional request.anchor and frame.anchor: a world anchor the frame is centred on, and the grid's offset from it. 0.9.0 added the optional request.rules and the optional land_use_rules block: a land-use rules file a request named, copied into the package as land_use_rules.json, with its sha256, so validate judges the package by the rules it was built with.",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema_version", "site_id", "request_sha256", "request", "frame", "layers", "classes",
                "provenance", "determinism", "checks"],
   "properties": {
-    "schema_version": {"type": "string", "pattern": "^0\\.[12345678]\\.[0-9]+$"},
+    "schema_version": {"type": "string", "pattern": "^0\\.[123456789]\\.[0-9]+$"},
     "site_id": {"type": "string", "pattern": "^[a-z0-9_]{1,64}$"},
     "request_sha256": {"$ref": "#/$defs/sha256"},
     "request": {
@@ -30,6 +30,7 @@
         "seed": {"type": "integer"},
         "fetch_margin_m": {"type": "number", "minimum": 0},
         "modules": {"type": "object", "minProperties": 1, "additionalProperties": {"type": "string"}},
+        "rules": {"type": "string", "minLength": 1},
         "anchor": {
           "type": "object",
           "additionalProperties": false,
@@ -40,6 +41,12 @@
           }
         }
       }
+    },
+    "land_use_rules": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "sha256"],
+      "properties": {"path": {"type": "string", "minLength": 1}, "sha256": {"$ref": "#/$defs/sha256"}}
     },
     "frame": {
       "type": "object",
@@ -447,7 +454,7 @@
       "additionalProperties": false,
       "required": ["file", "sha256"],
       "properties": {
-        "file": {"anyOf": [{"$ref": "#/$defs/relpath"}, {"const": "ATTRIBUTION.md"}]},
+        "file": {"anyOf": [{"$ref": "#/$defs/relpath"}, {"const": "ATTRIBUTION.md"}, {"const": "land_use_rules.json"}]},
         "sha256": {"$ref": "#/$defs/sha256"}
       }
     },

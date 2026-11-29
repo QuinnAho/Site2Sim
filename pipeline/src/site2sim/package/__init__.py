@@ -11,7 +11,8 @@ import json
 import shutil
 from pathlib import Path
 
-SCHEMA_VERSION = "0.8.0"
+SCHEMA_VERSION = "0.9.0"
+RULES_COPY = "land_use_rules.json"
 
 MANIFEST = "site.json"
 RAW_DIR = "raw"
@@ -25,7 +26,7 @@ REPORT = "validation/report.json"
 ATTRIBUTION = "ATTRIBUTION.md"
 
 # what process owns inside a site folder. raw/ belongs to fetch and is never touched here
-OWNED = (LAYERS_DIR, UNREAL_DIR, VALIDATION_DIR, MANIFEST, ATTRIBUTION)
+OWNED = (LAYERS_DIR, UNREAL_DIR, VALIDATION_DIR, MANIFEST, ATTRIBUTION, RULES_COPY)
 
 STAGE = ".package.partial"
 OLD = ".package.old"

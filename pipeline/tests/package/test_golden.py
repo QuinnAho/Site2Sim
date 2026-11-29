@@ -146,7 +146,7 @@ def test_build_and_manifest_match_the_stored_ones(golden):
 
 
 def test_older_manifests_and_build_files_still_fit(golden):
-    # site 0.3.0 to 0.7.0 and build 0.2.0 to 0.6.0 only add optional blocks, so a 0.2.0 manifest and a 0.1.0
+    # site 0.3.0 to 0.9.0 and build 0.2.0 to 0.6.0 only add optional blocks, so a 0.2.0 manifest and a 0.1.0
     # build file without them still fit, with every older field in its place
     from site2sim.package.schema import BUILD_SCHEMA, SITE_SCHEMA, schema_errors
 
