@@ -298,7 +298,7 @@ Append-only. Read the tail, never the whole note.
 - **The patch:** 4 m from the car parks pose, 6 of 7 layers at 1% or more, 381 trees, about 18,250 stored instances at the starting densities. The water bed is 0.0% of it.
 - **Not verified:** anything in Unreal. The densities, scales and slope limits are starting guesses. The judge samples weights bilinearly, and the engine may differ at layer edges.
 
-### 8:35 PM, Nov 28  Lane 2d, the Unreal half: our scatter graph runs on the patch
+### 7:30 PM, Nov 28  Lane 2d, the Unreal half: our scatter graph runs on the patch
 
 - **What happened:** the scatter step builds our own PCG graph by script, 122 nodes for 11 classes, one file per branch and per input, and a separate editor run generates it, because a commandlet does not tick a graph. It places 16,965 instances on the 256 m patch by the car parks: ferns, branches, leaf piles and stones on the forest floor, rubble along the asphalt, a few rocks. The level is left built with the scatter on, for the owner to fly.
 - **Evidence:** run by the orchestrator on `69e88ba`: `PASS gate all (74.7s) - 472 tests, 8 skipped, lint clean`, exit 0. The orchestrator looked at `scatter_eye_forest_floor__scatter`: plants on the leaf litter, none on the gravel strip. By the builder: four fixture proofs and a true FAIL, the scatter line with a true PASS and a true FAIL, `ClutterDensity` from 1.0 to 0.1 taking the ferns from 3,213 to 337 with every other class unchanged, and the `rocks` branch dropped with every other count unchanged. The read-back is unchanged. Peak video memory 5.2 GB of 8.
