@@ -142,3 +142,34 @@ def test_grass_varieties_split_the_density_in_the_engines_unit():
     v = R.grass_varieties(got["grass"][0], 3, {"GrassDensity": 0.5, "CullScale": 1.0})
     print(v)
     assert v == {"density_per_100m2": 50.0, "cull_cm": (5000, 10000), "scale": (0.5, 1.0)}
+
+
+def tree(i, x, y, z):
+    return {"id": str(i), "x_cm": str(x), "y_cm": str(y), "z_cm": str(z)}
+
+
+def test_view_spot_takes_the_densest_then_flattest_tree_inside_the_inset():
+    box = (0.0, 10000.0, 0.0, 10000.0)
+    rows = [tree(1, 5000, 5000, 0), tree(2, 5400, 5000, 300),   # near the middle, on a slope
+            tree(3, 2500, 2500, 100), tree(4, 2600, 2500, 100),  # flat pair, further out
+            tree(5, 100, 100, 0), tree(6, 150, 100, 0)]          # flat, but outside the 2000 inset
+    got = R.view_spot(rows, box, 2000.0, 1000.0)
+    print(got)
+    # trees 3 and 4 tie on count and flatness, 4 is nearer the middle
+    assert got[:3] == (2600.0, 2500.0, 100.0)
+    # looking from (2600, 2500) at the middle (5000, 5000): atan2(2500, 2400) = 46.17 degrees
+    assert got[3] == pytest.approx(math.degrees(math.atan2(2500, 2400)))
+
+
+def test_view_spot_none_when_no_tree_fits():
+    assert R.view_spot([tree(1, 50, 50, 0)], (0.0, 10000.0, 0.0, 10000.0), 2000.0, 1000.0) is None
+    assert R.view_spot([], (0.0, 10000.0, 0.0, 10000.0), 2000.0, 1000.0) is None
+
+
+def test_view_spot_prefers_a_crowd_of_trees_over_a_lone_flat_one():
+    box = (0.0, 10000.0, 0.0, 10000.0)
+    rows = [tree(1, 5000, 5000, 0),
+            tree(2, 3000, 3000, 0), tree(3, 3200, 3000, 50), tree(4, 3000, 3200, 80)]
+    got = R.view_spot(rows, box, 2000.0, 1000.0)
+    print(got)
+    assert got[:2] == (3200.0, 3000.0)  # the crowd of three wins, ties go to the lower id

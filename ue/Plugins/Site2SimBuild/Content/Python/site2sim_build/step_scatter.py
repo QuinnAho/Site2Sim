@@ -9,6 +9,7 @@ the eight parameters are graph parameters, set on the volume from build.json, an
 hand. CullScale is the exception: the step bakes it into each class's cull distances.
 """
 
+import csv
 import importlib
 import json
 
@@ -100,6 +101,37 @@ def place_volume(ctx, scatter, pcg):
     comp.set_graph(pcg)
     G.tool("SetGraphInstanceParams", vol, json.dumps(scatter["parameters"]))
     ctx.out["scatter_volume"] = {"label": T.SCATTER_ACTOR_LABEL, "centre_cm": list(centre), "scale": list(scale)}
+    return centre, scale
+
+
+def place_view(ctx, scatter, centre, scale):
+    """the owner's way in. a location volume over the patch, so Load in its Details loads the ground and the
+    plants there, and a camera at eye height among the trees, not spatially loaded, so it is always there
+    to Pilot."""
+    eas = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
+    area = eas.spawn_actor_from_class(unreal.LocationVolume, unreal.Vector(*centre))
+    if area is None:
+        raise RuntimeError("could not spawn the scatter area volume")
+    area.set_actor_scale3d(unreal.Vector(*scale))
+    area.set_actor_label(T.SCATTER_AREA_LABEL)
+    common.mark(area, NAME)
+    trees = ctx.build.get("trees")
+    with open(ctx.file(trees["file"]), encoding="utf-8", newline="") as f:
+        rows = list(csv.DictReader(f))
+    spot = R.view_spot(rows, R.patch_box(ctx.build), T.SCATTER_VIEW_INSET_CM, T.SCATTER_VIEW_NEAR_CM)
+    if spot is None:
+        raise RuntimeError("no tree inside the patch to put the view camera at")
+    x, y, z, yaw = spot
+    cam = eas.spawn_actor_from_class(unreal.CameraActor, unreal.Vector(x, y, z + T.SCATTER_VIEW_EYE_CM))
+    if cam is None:
+        raise RuntimeError("could not spawn the view camera")
+    cam.set_actor_rotation(unreal.Rotator(roll=0.0, pitch=T.SCATTER_VIEW_PITCH_DEG, yaw=yaw), False)
+    cam.set_actor_label(T.SCATTER_VIEW_LABEL)
+    cam.set_editor_property("is_spatially_loaded", False)
+    cam.get_component_by_class(unreal.CameraComponent).set_editor_property("field_of_view", T.SCATTER_VIEW_FOV_DEG)
+    common.mark(cam, NAME)
+    ctx.out["scatter_view"] = {"area": T.SCATTER_AREA_LABEL, "camera": T.SCATTER_VIEW_LABEL,
+                               "eye_cm": [x, y, z + T.SCATTER_VIEW_EYE_CM], "yaw_deg": round(yaw, 2)}
 
 
 def run(ctx):
@@ -112,4 +144,5 @@ def run(ctx):
         raise RuntimeError(f"build.json names scatter branches with no file: {missing}")
     by_branch = ctx.timed("scatter_plans", plans, ctx, scatter)
     pcg = ctx.timed("scatter_graph", build_graph, ctx, scatter, by_branch)
-    ctx.timed("scatter_volume", place_volume, ctx, scatter, pcg)
+    centre, scale = ctx.timed("scatter_volume", place_volume, ctx, scatter, pcg)
+    ctx.timed("scatter_view", place_view, ctx, scatter, centre, scale)

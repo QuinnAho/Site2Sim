@@ -92,6 +92,29 @@ def trees_near(rows, box, reach_cm):
     return out
 
 
+def view_spot(rows, box, inset_cm, near_cm):
+    """where the owner's camera stands: the tree inside the patch (kept inset_cm from its edge) with the most
+    trees within near_cm (that is forest, not a car park), then the flattest ground round it (least spread of
+    tree ground height), then the one nearest the patch middle. a tree's z is the ground under it, and the clusters of plants
+    are round the trees, so the view has plants close by. returns (x, y, ground_z, yaw_deg) with the yaw
+    toward the patch middle, or None when no tree fits. rows are trees.csv rows as dicts of strings."""
+    x0, x1, y0, y1 = box
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    pts = [(float(r["x_cm"]), float(r["y_cm"]), float(r["z_cm"]), int(r["id"])) for r in rows]
+    inside = [p for p in pts if x0 + inset_cm <= p[0] <= x1 - inset_cm and y0 + inset_cm <= p[1] <= y1 - inset_cm]
+    best, best_key = None, None
+    for x, y, z, tid in inside:
+        zs = [q[2] for q in pts if math.hypot(q[0] - x, q[1] - y) <= near_cm]
+        key = (-len(zs), round(max(zs) - min(zs), 3), math.hypot(x - cx, y - cy), tid)
+        if best_key is None or key < best_key:
+            best, best_key = (x, y, z), key
+    if best is None:
+        return None
+    x, y, z = best
+    yaw = math.degrees(math.atan2(cy - y, cx - x)) if (x, y) != (cx, cy) else 0.0
+    return (x, y, z, yaw)
+
+
 def cluster_size(density_per_m2, radius_m):
     """points in one class's cluster around a tree: its density over the cluster's disc. at least one."""
     return max(1, round(density_per_m2 * math.pi * radius_m ** 2))

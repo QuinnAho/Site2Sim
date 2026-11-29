@@ -111,5 +111,20 @@ PCG_VOLUME_HALF_CM = 100.0
 # how long the generate run waits for the graph before it fails
 SCATTER_GENERATE_TIMEOUT_SEC = 600.0
 
+# what the owner sees on opening the level (the scatter lane's loading fix). the level is world partition, so
+# the ground and the plants load only where a region is loaded. the area volume covers the patch: select it
+# and press Load in Details. the view camera is not spatially loaded: right click it and Pilot.
+SCATTER_AREA_LABEL = "S2S_Scatter_Area"
+SCATTER_VIEW_LABEL = "S2S_View_Scatter"
+# the camera's eye height over the ground, a person standing
+SCATTER_VIEW_EYE_CM = 170.0
+# a little nose down, as the capture poses are
+SCATTER_VIEW_PITCH_DEG = -8.0
+SCATTER_VIEW_FOV_DEG = 70.0
+# the standing tree stays this far inside the patch edge
+SCATTER_VIEW_INSET_CM = 2500.0
+# the ground is judged flat by the trees this near it
+SCATTER_VIEW_NEAR_CM = 1000.0
+
 # grass through the engine's landscape grass types, its own step. off until the owner has seen it
 SCATTER_GRASS = False
