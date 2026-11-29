@@ -50,6 +50,7 @@ Unreal lanes, one at a time, in this order, with the owner's editor closed:
 
 ## Waiting on the owner
 
+0. **Three small ideas from [[NWIRO Prior Art]]: go or later, each.** A place name as the request, resolved to a box before the pipeline. A user's own heightmap or photo as a terrain module, marked user-supplied in the manifest. A thin chat route that runs the pipeline from a prompt.
 0. **For a paid plugin (D-040):** bundling Quixel files is likely not allowed, and each user fetching their own copy fits the license text but is unconfirmed. Asking Epic in writing is the owner's call.
 0. **Three follow-ups from the look at the ground (D-034): go or later, each.** Tuning the displaced geometry, a material blending pass, and geometry detail added by hand. They are in the experiments table below.
 0. **Grass and the parameter names** were taken as recommended in [[Scatter Step - Approaches]], not confirmed. A word changes either.
@@ -71,7 +72,6 @@ Running 2026-11-29. g1, n1 and r1 are merged (main `91dc180`, `PASS gate all (94
 | Lane | What | Branch, worktree | Agent |
 |---|---|---|---|
 | v1 | Tree variety grown with PVE, the one Unreal lane ([[v1 pve variety]]) | `pve-variety`, `.wt/v1` | engineer, opus, high |
-| research | NWIRO as prior art: what it does with landscapes, where we keep our edge, what to take (the owner's ask, 2026-11-29) | main, docs only | researcher, sonnet, medium |
 
 Lane D (OSM trees and footprints) is parked (D-043). The displacement tuning is part of the blending pass (D-043). The owner moved PVE variety ahead of the Fab installs on 2026-11-29: the installs need a Fab sign-in in the editor, so they run when the owner is at it. The rest of the Unreal queue keeps its order. The owner's site package is still the one built before n1 and g1: re-process it before the Unreal half of n1.
 

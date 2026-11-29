@@ -362,3 +362,9 @@ Append-only. Read the tail, never the whole note.
 - **What happened:** the class to layer and layer to asset tables (surfaces, road classes, car parks, water, the ground material per layer, the scatter rows) live in `pipeline/src/site2sim/rules/land_use.json`, checked by its own schema ([[r1 land use rules]]). A request's optional `rules` key points at a copy, which goes into the package, and validate judges the package by it. site.json is 0.9.0.
 - **Evidence:** the orchestrator's runs. r1 merged with main: `PASS gate all (103.9s) - 559 tests, 10 skipped, lint clean`. The real site rebuilt with main's code and with r1's: 39 files, one differs, site.json, and only in the version string. Main after the merge: `PASS gate all (94.8s) - 569 tests, lint clean`. The builder's run of the real site with four road classes doubled validates.
 - **Not verified:** the Unreal step on a package built from a custom rule file.
+
+### Nov 29  Research: NWIRO as prior art
+
+- **What happened:** a research pass on NWIRO, an AI agent plugin for the Unreal editor on Fab ([[NWIRO Prior Art]]). Its landscape tool builds a Landscape from "real elevation at true 1:1" but names no source, resolution or accuracy. Its trees are scattered from the user's own meshes by prompt words. It shows no checks. Three small ideas to take are on the [[Board]].
+- **Evidence:** read only, from the vendor's site, docs, changelog and Fab listings through a summarising fetch. Every claim is the vendor's.
+- **Not verified:** their elevation provider and resolution, how their photo to terrain works, and the Fab license text.

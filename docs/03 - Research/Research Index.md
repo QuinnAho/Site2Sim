@@ -37,6 +37,7 @@ Research passes on 2026-11-27: eleven notes at kickoff, two more that morning, e
 | [[Sensors and Labels]] | Scene captures for camera and depth, a stencil value per scatter class, ground classes from a raster lookup, ranges by line trace. The engine has no fisheye lens | No |
 | [[Sun Sky and Weather]] | The sun position is a pure function for the pipeline. Five sky actors, manual exposure, and keyless hourly airport weather for a past date | Yes: the worked sun position and the light rotation, by hand |
 | [[Geo Plugin Prior Art]] | How Landscaping System, Cesium, TopoFetch and Real World Terrain do it, three ideas to take, and what Fab's license says about free Quixel in a paid plugin | No. Read only, the full Fab EULA was not fetched |
+| [[NWIRO Prior Art]] | An editor AI agent with a real-elevation landscape tool. No source, resolution or checks named. Trees are scattered from the user's meshes by prompt. Take the place-name prompt and a user heightmap input | No. Read only, vendor claims |
 | [[Nanite Displacement and Tessellation]] | 5.9 has no world-space option: displacement runs in local space, so walls of the 100/100/25 landscape get 4x. Mask by slope, turn fade on, keep gravel at 4 cm, others at 0. `r.Nanite.AllowTessellation` is not in the 5.9 source. Epic still calls it experimental | No, nothing run |
 
 ## What changes the spec
