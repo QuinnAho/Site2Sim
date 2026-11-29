@@ -430,3 +430,9 @@ Append-only. Read the tail, never the whole note.
 - **What happened:** the second sweep of part 3a found the knob: `Phototropism.Apical` 0.25 (the oak runs 0.45) gives a leafy crown width over height of 0.34, inside the real 0.32 to 0.40, and passes the judge. Shadow avoidance (`ApicalBias` 0.9) widens more but lays the limbs flat in tiers, and fails T1. Part 3b grew eight oaks at that setting (the four tallest at 0.15, from two probes) and the level `variety2` beside the pack oaks. All eight pass the judge. By eye against the reference photos, four read as young forest oaks and the two tallest are thin columns. Lane v1 merged.
 - **Evidence:** run by the orchestrator. `ce012ba`: `PASS gate all (90.1s) - 623 tests, 11 skipped, lint clean`. Main after the merge at `fa78589`: `PASS gate all (97.0s) - 631 tests, 3 skipped, lint clean`. `PASS v1 pack verify - all hashes match`. Judge reruns match the builders'. Restarting the editor every three exports kept video memory under 6,100 MiB.
 - **Not verified:** the owner's flight of `variety2`, the Scale step for the tall trees, and any grown tree in the site build.
+
+### 6:05 PM, Nov 29  Lumen's cached lighting no longer clips the real sun
+
+- **What happened:** the owner saw the editor warn that cached lighting in Lumen and the real-time sky capture would be clipped. The engine source says `r.EyeAdaptation.CachedLightingPreExposure` defaults to 4, which covers exposure up to 12, and lane 2c's sun runs at EV100 12.5. The owner said yes to 8 in the project config (D-050).
+- **Evidence:** a probe in a fresh editor read 8, `LastSetBy: ProjectSetting`, on main (`PASS uekit run (26.3s)`), and 4 on `.wt/v1` before it took the line (`FAIL uekit run (22.1s)`). `PASS gate all (90.2s) - 631 tests, 3 skipped, lint clean`. `.wt/v1` was fast-forwarded to main.
+- **Not verified:** that the warning is gone on screen. The probe was a scratch script and is not in the repo.
