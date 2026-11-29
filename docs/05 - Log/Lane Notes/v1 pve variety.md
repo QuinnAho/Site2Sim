@@ -312,4 +312,35 @@ As part 2. Time box 90 minutes for 3a from the editor start.
 
 ### Part 3a result
 
-In progress. P and G0 measured again, R1, R2 and A50 exported under `/Game/Sites/_grown/p3`, the pack clean after each (`PASS v1 pack verify - all hashes match`). The table follows when all nine are done.
+Run 2026-11-29 in `.wt/v1`. Before the start: `PASS v1 pack verify - all hashes match`, restore file `RestoreEnabled false` with no packages, no Unreal process. Editor started by `x4_start.py editor` (`PASS uekit editor (24.8s)`), stopped by `uekit.py editor --stop` (`PASS uekit editor (6.5s) - stopped editor pid ... (quit)`) after about 12 minutes, and its PID was gone after the quit. **Stopped by the stop clause after A65: video memory reached 7,883 MiB** (the run's sampler, over the 7,500 limit). Four of nine cases done: R1, R2, A50, A65. Not run: P25, A50P25, A65P25, C35, C70, the row level `/Game/Sites/_grown/p3`, every frame.
+
+Script: `v1_diag.py --part p3`, the `p3` section of `v1.json` laid over `diag`. Outputs in `.runs/v1/p3/`. New pure rules in `v1rules.py` with tests: `crown_width_ratio` (0.169 on P, 0.216 on G0), `bounds_width_ratio`, `judge_line`, `p3_row`. A `judge` verb runs lane tf's judge once per case against the broadleaf band.
+
+| Step | Line |
+|---|---|
+| P, G0, measured and dumped again, no export | `PASS v1 p3 run`, nothing dirty in the pack or under `_grown` outside `p3` |
+| R1, R2, A50 | `PASS v1 p3 run`, then `PASS v1 pack verify - all hashes match` |
+| A65 | `FAIL v1 p3 run`, stop `video memory 7883 MB`. The export itself finished and saved, then `PASS v1 pack verify - all hashes match` |
+| judge | `PASS v1 p3 judge` on all six dumps |
+| pack after the editor quit | `PASS v1 pack verify - all hashes match`, restore file empty |
+
+Every value a case set was read back and matched (`v1rules.values_off`). Saves were only `/Game/Sites/_grown/p3/<case>` and `<case>_Skeleton`. Video memory peak per export: R1 5,178, R2 5,463, A50 6,153, A65 7,883 MiB (`.runs/v1/p3/vram.log`, 1 s samples, peak 7,820 there).
+
+Width/height is the skeleton's (twice the 97th percentile of the points' horizontal distance from the root, over the height). Bounds W/H is the mesh bounds with foliage: the mean of the x and y widths over the bounds height. Heights are bounds with foliage. Paths are under `.runs/v1/p3/`, dumps in `skeletons/<case>.json`.
+
+| Case | Height m | Trunk at 1.3 m cm | Bones | Width/height | Bounds W/H | Judge | Export s | Frames |
+|---|---|---|---|---|---|---|---|---|
+| P | 17.79 | 24.8 | 1,154 | 0.17 | 0.24 | `PASS` 14 measures inside their bands | none | not taken |
+| G0 | 14.89 | 28.7 | 1,600 | 0.22 | 0.29 | `PASS` 14 measures inside their bands | none (part 2's 65.2) | not taken |
+| R1 | 15.10 | 12.3 | 1,452 | 0.24 | 0.34 | `FAIL` T1 t1_down_o1=0.834 outside 0..0.205; t1_down_o2=0.921 outside 0..0.315; t1_chord_down_o1=0.941 outside 0..0.214; t1_chord_down_o2=0.941 outside 0..0.295; t1_elev_o1=-39.3 outside 13.4..72.9; t1_elev_o2=-38.5 outside 5.77..72.8 | 70.5 | not taken |
+| R2 | 11.52 | 28.7 | 1,613 | 0.34 | 0.44 | `PASS` 14 measures inside their bands | 86.0 | not taken |
+| A50 | 14.73 | 28.7 | 1,485 | 0.22 | 0.30 | `PASS` 14 measures inside their bands | 69.9 | not taken |
+| A65 | 15.15 | 28.7 | 1,400 | 0.21 | 0.27 | `PASS` 14 measures inside their bands | 100.0 | not taken |
+
+**What the numbers say (measured, no verdict on form):**
+- R1, the preset at radius 0.00138 and seed 7023, fails T1 with order 1 limbs pointing down (0.834 of their length, mean elevation -39 degrees), close to O2's 0.825, and its trunk is 12.3 cm, O2's to the tenth. R2, O2's seed and length at the preset radius 0.0033, passes.
+- R2 at 11.5 m keeps G0's 28.7 cm trunk: same 50 cycles, same radius.
+- Axil angle 50 and 65 do not widen the skeleton (0.22 and 0.21 against G0's 0.22), and the bounds narrow (0.30 and 0.27 against 0.29). A65 has 200 fewer bones than G0.
+- Video memory rose about 700 to 1,700 MiB per export in this run, more than part 2's 100.
+
+**Not verified:** cases P25, A50P25, A65P25, C35 and C70, the row level and camera `S2S_View_P3`, every frame of part 3, and any look at the trees. Why video memory climbed faster than in part 2 was not looked into. Any verdict on natural form is the orchestrator's.
