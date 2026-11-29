@@ -37,6 +37,7 @@ Written at the end of a long session. Read this, then the tables below.
 
 ## Waiting on the owner
 
+0. **Trees (D-039): go or later, each.** A PVE variety experiment: prove the setter on one grower (seed 7023 against 11), then grow 8 to 12 oaks with different seeds, heights and thicker trunks. Installing free Fab packs that fit the site: Norway maple, European beech and spruce (no hemlock, hickory or tulip poplar on Fab). The picks in [[Nature Rules - Approaches]].
 0. **Three follow-ups from the look at the ground (D-034): go or later, each.** Tuning the displaced geometry, a material blending pass, and geometry detail added by hand. They are in the experiments table below.
 0. **Grass and the parameter names** were taken as recommended in [[Scatter Step - Approaches]], not confirmed. A word changes either.
 1. **Experiment x4, a second pass: go or later.** For the frame cost on the 8 GB card and a clean wind proof.
@@ -53,7 +54,7 @@ Standing unless the owner objects: "the owner" as the public wording, and the ki
 ## In progress
 
 - **Lane 2e, the trees** ([[2e trees]]), branch `trees` in `.wt/2e`, pushed. The pipeline half is done and gated by the orchestrator: `PASS gate all (80.7s) - 523 tests, lint clean` at `baae443`. Not on main: the lane merges whole, after the owner flies it. The Unreal half, with the editor setting proof first, is with a builder in `.wt/2e` since the owner closed the editor at about 10:45 PM. The owner's project is untouched until the merge.
-- **The owner's word on trees (D-039):** the scale band is now 0.75 to 1.6, sent to the 2e builder. PVE variety and more species are being researched ([[PVE Tree Variety]], researcher running, no Unreal). The rules of nature as a layer: picks open in [[Nature Rules - Approaches]], cliffs first.
+- **The owner's word on trees (D-039):** the scale band is now 0.75 to 1.6, sent to the 2e builder. PVE variety and more species are researched ([[PVE Tree Variety]]): a JSON property setter looks like it reaches the grower's seed, height and girth, read from source and not run. The rules of nature as a layer: picks open in [[Nature Rules - Approaches]], cliffs first.
 
 ## Next, not started
 
