@@ -344,3 +344,9 @@ Append-only. Read the tail, never the whole note.
 
 - **What happened:** the owner flew lane 2e's level and said merge. `trees` merged to main at `d02b493`, the package was re-processed at 0.6.0 on main (byte-identical to the lane's), and the level was rebuilt in the owner's project. The owner's direction since (D-040): free Quixel assets only, a paid plugin in view, prior art studied, and research running beside the builds. Two research passes started.
 - **Evidence:** `PASS gate all (78.9s) - 531 tests, lint clean` on main. In the owner's project: `PASS s2sue build (106.4s)` and `PASS s2sue check (62.5s) - PASS trees: 47870 instances in 4 variants, count ok, place ok, height ok, ground ok, repeat ok, PASS scatter: 16968 ...`, heights and weights as before. No file in the oak pack changed.
+
+### Nov 29  Research: Nanite displacement and tessellation (D-042)
+
+- **What happened:** a research pass read the 5.9 source, Epic's page and two forum threads ([[Nanite Displacement and Tessellation]]). Displacement runs in the landscape's local space with no world-space option, which is the measured 4 times on the gorge walls. Recipe: fade on, a slope mask, gravel at 4 cm, every surface with no real height map at 0, `r.Nanite.DicingRate` 3 on the 8 GB card.
+- **Evidence:** read only. The orchestrator checked two claims in the engine source: `NANITE_TESSELLATION_NORMALIZE` is hard-set to 0 (`NaniteTessellation.ush:8`), and no C++ file defines `r.Nanite.AllowTessellation`.
+- **Not verified:** nothing run. The cost on the 8 GB card, whether the material can read the normal at the displacement stage, and whether a depth capture sees the relief.
