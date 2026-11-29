@@ -13,7 +13,7 @@ All on D-045, the owner's pick of 2026-11-29: diagnose the grown oaks against na
 
 **Handoff, 2026-11-29 10:30 AM, end of a night run.** Done and on main, pushed: all 48 Quixel listings installed and every tree's bones dumped ([[Quixel Tree Library]]), lane tf merged (`04866cd`, bands from all 216 authored trees, conifers split by habit), lane n2 merged off by default (`01b55a1`, D-047), the research note [[PVE Craft]], and a cleanup of the Board. Main: `PASS gate all (95.1s) - 604 tests, 1 skipped, lint clean`.
 
-**Running:** lane v1 part 3a in `.wt/v1` (opus, high): the radius proof, a sweep of axil angle and phototropism for crown width, and an age probe ([[v1 pve variety]], part 3, D-049). Beside it, research on real oak crowns and reference photos (sonnet, medium), to `docs/03 - Research/Oak Crown Reference.md` and `.runs/ref-trees/`.
+**Running:** lane v1 part 3a's second sweep in `.wt/v1` (sonnet, medium): phototropism cases and two age probes, with the editor restarted every three exports, then frames of all 13 trees ([[v1 pve variety]]). The first sweep proved the radius cause and showed axil angle does not widen the crown. Real oaks: [[Oak Crown Reference]].
 
 **Next:** pick 3a's settings by the judge, the real-tree width and the frames, then part 3b grows the variety set. Gate, look, compare, then merge `pve-variety` to main (D-049). Then the Unreal queue under Next: re-process the owner's site package, then 2f, the blending pass and n1's Unreal half.
 
