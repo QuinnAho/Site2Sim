@@ -210,3 +210,9 @@ Defaults are from [[PVE Craft]]. The full read is `.runs/v1/diag/fields.json`.
 Peak video memory 3,382 MiB (`.runs/v1/diag/vram.log`).
 
 **Not verified:** cases G0 to GR3, the diag level, and every frame, so the frame route is still unproven in this worktree. Rotate and Remove Branches are in `list_node_types` and their field paths were read from their class defaults, but no node was added or wired. `engine_make`, `engine_level`, `engine_show` and the `make|level|frames` verbs have never run.
+
+#### Second run (D-048), in progress
+
+Run 2026-11-29 in `.wt/v1` after the pack was restored (`PASS v1 pack verify - all hashes match`, restore file empty). Editor started by `x4_start.py editor` in 22.8 s. Video memory logged once a second to `.runs/v1/diag/vram2.log`.
+
+Done so far: O1 to O8 dumped and measured with no export (`PASS v1 diag run`), the diag level with P only and P's two frames (`PASS v1 diag frames`, main_view route, spread 26.6 and 27.4, first try), and G0, Gz, GI and GH exported, each followed by `PASS v1 pack verify - all hashes match`. GI's wiring passed on the first try. GR1 to GR3, the full row and its frames are next.
