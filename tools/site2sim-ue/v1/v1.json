@@ -331,6 +331,41 @@
             "GrowerParams.TrunkGrowth.PlantTargetLength": 25.0
           }
         }
+      },
+      "B90": {
+        "wiring": "grower",
+        "sets": {
+          "grower": {
+            "GrowerParams.Phototropism.ApicalBias": 0.9
+          }
+        }
+      },
+      "X05": {
+        "wiring": "grower",
+        "sets": {
+          "grower": {
+            "GrowerParams.Phototropism.Axillary": 0.05
+          }
+        }
+      },
+      "P25B90": {
+        "wiring": "grower",
+        "sets": {
+          "grower": {
+            "GrowerParams.Phototropism.Apical": 0.25,
+            "GrowerParams.Phototropism.ApicalBias": 0.9
+          }
+        }
+      },
+      "SPREAD": {
+        "wiring": "grower",
+        "sets": {
+          "grower": {
+            "GrowerParams.Phototropism.Apical": 0.25,
+            "GrowerParams.Phototropism.ApicalBias": 0.9,
+            "GrowerParams.Phototropism.Axillary": 0.05
+          }
+        }
       }
     },
     "width_quantile": 0.97,
