@@ -118,3 +118,41 @@ def test_distinct_groups_by_overlap():
 def test_empty_mask():
     assert R.mask_box([[0, 0], [0, 0]]) is None
     assert R.overlap(R.normalise([[0, 0], [0, 0]], 4), R.normalise([[0]], 4)) == 1.0
+
+
+# part 2, the diagnosis
+
+
+def test_flatten_gives_dotted_paths():
+    d = {"a": {"b": 1, "c": [2, {"d": 3}]}, "e": None}
+    f = R.flatten(d)
+    print(f)
+    assert f == {"a.b": 1, "a.c[0]": 2, "a.c[1].d": 3, "e": None}
+
+
+def test_field_diff_lists_only_what_differs():
+    a = {"g": {"force": 1.0, "cycles": 50}}
+    b = {"g": {"force": 9.8, "cycles": 50, "extra": True}}
+    d = R.field_diff(a, b)
+    print(d)
+    assert d == {"g.extra": [None, True], "g.force": [1.0, 9.8]}
+    assert R.field_diff(a, a) == {}
+
+
+def test_grow_on_length_undoes_the_scale_node():
+    # pack tree 19.0 m after a 0.95 scale is 20 m authored, times 1.1 is 22 m
+    got = R.grow_on_length_m(1900.0, 0.95, 1.1)
+    print("length", got)
+    assert got == pytest.approx(22.0, abs=1e-3)
+
+
+def test_diag_poses_stand_twice_the_height_off():
+    f = {"distance_per_height": 2.0, "z_share": 0.5, "fov": 60.0, "width": 1600, "height": 900}
+    side, turned = R.diag_poses(2500.0, 10.0, 1500.0, f)
+    print(side, turned)
+    # 15 m tree: 30 m back, 7.5 m up
+    assert side["location"] == {"x": 2500.0, "y": 10.0 - 3000.0, "z": 750.0}
+    assert side["rotation"]["yaw"] == 90.0
+    assert turned["location"] == {"x": 2500.0 - 3000.0, "y": 10.0, "z": 750.0}
+    assert turned["rotation"]["yaw"] == 0.0
+    assert side["width"] == 1600 and turned["fov"] == 60.0

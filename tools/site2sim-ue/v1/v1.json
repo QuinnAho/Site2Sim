@@ -98,5 +98,150 @@
     "height": 640
   },
   "loader_class": "PVGrowthDataLoaderSettings",
-  "reroute_node": "Reroute_0"
+  "reroute_node": "Reroute_0",
+  "diag": {
+    "folder": "/Game/Sites/_grown/diag",
+    "level": "/Game/Sites/_grown/diag",
+    "camera_label": "S2S_View_Diag",
+    "fields_graph": "PVE_diag_G0",
+    "preset": "/Game/Megaplant_Library/Tree_English_Oak/Tree_English_Oak_Forest_01/PVE_Preset_English_Oak_Forest_01",
+    "pack_tree": "Tree_English_Oak_Forest_01_A",
+    "reroute": "Reroute_0",
+    "loader_pin": "Tree_English_Oak_Forest_01_A",
+    "scale_node": "ProceduralVegetationScale_0",
+    "length_key": "GrowerParams.TrunkGrowth.PlantTargetLength",
+    "wiring_check": {
+      "grower": {
+        "on_path": [
+          "ProceduralVegetationGrower_0"
+        ],
+        "off_path": [
+          "GrowthDataLoader_0"
+        ]
+      },
+      "grow_on": {
+        "on_path": [
+          "ProceduralVegetationGrower_0",
+          "GrowthDataLoader_0"
+        ],
+        "off_path": []
+      },
+      "nodes": {
+        "on_path": [
+          "diag_rotate",
+          "diag_remove",
+          "GrowthDataLoader_0"
+        ],
+        "off_path": [
+          "ProceduralVegetationGrower_0"
+        ]
+      }
+    },
+    "cases": {
+      "G0": {
+        "wiring": "grower",
+        "sets": {}
+      },
+      "G1": {
+        "wiring": "grower",
+        "sets": {
+          "grower": {
+            "GrowerParams.GravityParams.GravitationalForce": 3.6
+          }
+        }
+      },
+      "G2": {
+        "wiring": "grower",
+        "sets": {
+          "grower": {
+            "GrowerParams.GravityParams.GravitationalForce": 2.5
+          }
+        }
+      },
+      "GP": {
+        "wiring": "grower",
+        "sets": {},
+        "preset_copy": true
+      },
+      "GI": {
+        "wiring": "grow_on",
+        "sets": {
+          "grower": {
+            "GrowerParams.GrowthCycles": 3
+          }
+        }
+      },
+      "GH": {
+        "wiring": "grow_on",
+        "length_of_authored": 1.1,
+        "sets": {
+          "grower": {
+            "GrowerParams.GrowthCycles": 5,
+            "GrowerParams.GravityParams.GravitationalForce": 3.6,
+            "GrowerParams.GravityParams.InputReinforcement": 1.0,
+            "GrowerParams.GravityParams.TrunkReinforcement": 1.0,
+            "GrowerParams.AgeSenescence.bResetOnResumeGrowth": false,
+            "GrowerParams.TrunkGrowth.IncrementalRadius": 0.002
+          }
+        }
+      },
+      "GR1": {
+        "wiring": "nodes",
+        "sets": {
+          "rotate": {
+            "RotateBranchesParams.Randomness": 0.4,
+            "RotateBranchesParams.StartGeneration": 2,
+            "RotateBranchesParams.RandomSeed": 1
+          },
+          "remove": {
+            "BranchRemoveBasis": "Length",
+            "Threshold": 0.15
+          }
+        }
+      },
+      "GR2": {
+        "wiring": "nodes",
+        "sets": {
+          "rotate": {
+            "RotateBranchesParams.Randomness": 0.4,
+            "RotateBranchesParams.StartGeneration": 2,
+            "RotateBranchesParams.RandomSeed": 2
+          },
+          "remove": {
+            "BranchRemoveBasis": "Length",
+            "Threshold": 0.15
+          }
+        }
+      },
+      "GR3": {
+        "wiring": "nodes",
+        "sets": {
+          "rotate": {
+            "RotateBranchesParams.Randomness": 0.4,
+            "RotateBranchesParams.StartGeneration": 2,
+            "RotateBranchesParams.RandomSeed": 3
+          },
+          "remove": {
+            "BranchRemoveBasis": "Length",
+            "Threshold": 0.15
+          }
+        }
+      }
+    },
+    "spacing_cm": 2500.0,
+    "layout": {
+      "camera_back_cm": 2000.0,
+      "eye_cm": 170.0,
+      "ground_half_size_cm": 30000.0
+    },
+    "frames": {
+      "distance_per_height": 2.0,
+      "z_share": 0.5,
+      "fov": 60.0,
+      "width": 1600,
+      "height": 900
+    },
+    "frame_tries": 2,
+    "note": "the pack graph's Scale_0 (0.95) stays on every export path. GR adds no further Scale node: a scale of 1.0 is the identity"
+  }
 }

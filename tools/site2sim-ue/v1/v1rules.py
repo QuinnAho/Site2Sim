@@ -157,3 +157,47 @@ def distinct(masks, same_overlap):
             heads.append(m)
             groups.append(len(heads) - 1)
     return len(heads), groups
+
+
+# part 2, the diagnosis
+
+
+def flatten(d, pre=""):
+    """a nested JSON value as {dotted path: leaf}. list items get [i]."""
+    out = {}
+    if isinstance(d, dict):
+        for k, v in d.items():
+            out.update(flatten(v, f"{pre}.{k}" if pre else k))
+    elif isinstance(d, list):
+        for i, v in enumerate(d):
+            out.update(flatten(v, f"{pre}[{i}]"))
+    else:
+        out[pre] = d
+    return out
+
+
+def field_diff(a, b):
+    """the dotted paths where two nested values differ, with both sides. a missing path is None."""
+    fa, fb = flatten(a), flatten(b)
+    return {k: [fa.get(k), fb.get(k)] for k in sorted(set(fa) | set(fb)) if fa.get(k) != fb.get(k)}
+
+
+def grow_on_length_m(pack_height_cm, scale, factor):
+    """the Grower's target length for growing on from the authored oak. the pack's tree is the authored
+    skeleton after a Scale node, and the Grower runs before that node, so its own height is the pack
+    height over the scale."""
+    return round(pack_height_cm / 100.0 / scale * factor, 3)
+
+
+def diag_poses(cx, cy, height_cm, f):
+    """two poses on one tree: side on from -y looking +y, and the same turned 90 degrees, from -x looking
+    +x. both at f["distance_per_height"] times the height, at f["z_share"] of the height."""
+    d = height_cm * f["distance_per_height"]
+    z = height_cm * f["z_share"]
+    base = {"fov": f["fov"], "width": f["width"], "height": f["height"]}
+    return [
+        {"name": "side", "location": {"x": cx, "y": cy - d, "z": z},
+         "rotation": {"pitch": 0.0, "yaw": 90.0, "roll": 0.0}, **base},
+        {"name": "turned", "location": {"x": cx - d, "y": cy, "z": z},
+         "rotation": {"pitch": 0.0, "yaw": 0.0, "roll": 0.0}, **base},
+    ]

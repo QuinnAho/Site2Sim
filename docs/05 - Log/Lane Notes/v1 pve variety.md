@@ -169,3 +169,43 @@ One oak each, from the rewired copy under `/Game/Sites/_grown/`, exported as in 
 ### Stop clause
 
 Time box 150 minutes, for eight cases. Stop and report if a pack file changes, one export passes 5 minutes, video memory passes 7,500 MiB, the warm start fails twice, or an Unreal process appears that the builder did not start.
+
+### Result
+
+Run 2026-11-29 in `.wt/v1`, editor started by `x4_start.py editor` (warm in 32.8 s, cache already warm). **Stopped at step 3 by the stop clause: two pack files had changed.** Two cases done of eight (fields, P). Script `tools/site2sim-ue/v1/v1_diag.py`, config under `diag` in `v1.json`, pure helpers in `v1rules.py` with tests. Outputs in `.runs/v1/diag/`.
+
+**Why it stopped.** `v1_pack.py verify` gave `FAIL v1 pack verify - 2 changed: ['Tree_English_Oak/Instances/SKM_Twig_English_Oak_07.uasset', 'Tree_English_Oak/Instances/SK_Twig_English_Oak_07.uasset']` before any part 2 export. Both files were written at 08:14:43 UTC, before part 2 began. The editor log from that start (`ue/Saved/Logs/Site2Sim-backup-2026.11.29-08.31.09.log`, lines 2382-2385) shows a "Restore Packages" dialog, then "could not check out" for exactly those two packages. So an editor opened after part 1 restored the autosaved, rebuilt twig parts that part 1's exports had left dirty in memory, and wrote them into the pack. Part 2 did not export anything. Setting a new baseline was refused by the permission check, so the owner or the orchestrator decides: restore the two files from the main checkout's pack, or accept a new baseline.
+
+**Step 1, the fields (run).** `PASS v1 diag fields - grower ProceduralVegetationGrower_0 349 paths, preset 238 paths, 0 grower fields differ from the preset, scales [0.95, 0.75, 0.7]`. Every field of the Grower equals the preset `PVE_Preset_English_Oak_Forest_01` (312 leaves, 0 differ), so case GP would be G0 again. The gravity path is `GrowerParams.GravityParams.GravitationalForce` and **its value is 1.0, not the default 9.8**. The lead in this part (sag from 9.8) does not hold for this graph: G1 (3.6) and G2 (2.5) would raise gravity. `Scale_0` on the export path is 0.95.
+
+| Grower field | Default | English Oak preset |
+|---|---|---|
+| `GrowthCycles` | 1 | 50 |
+| `GravityParams.GravitationalForce` | 9.8 | 1.0 |
+| `TrunkGrowth.MaxGeneration` | 25 | 3 |
+| `TrunkGrowth.PlantTargetLength` m | 5 | 15 |
+| `TrunkGrowth.IncrementalRadius` m | 0.0033 | 0.0033 |
+| `GravityParams.TrunkReinforcement` | 0.5 | 0.5 |
+| `GravityParams.InputReinforcement` | 0.5 | 0.5 |
+| `GravityParams.CellDevelopmentTime` | 5 | 42.98 |
+| `GravityParams.BranchWeightBreakThreshold` | 0.33 | 0.129 |
+| `GravityParams.FoliageWeight` | 0.05 | 0.323 |
+| `AgeSenescence.SenescenceAge` | 20 | 50 |
+| `LightSenescence.SenescenceThreshold` | 0.33 | 0.276 |
+| T `Phototropism.Apical` | 0.25 | 0.451 |
+| T `Phototropism.Axillary` | 0.1 | 0.289 |
+| T `Phyllotaxy.Type` | Spiral | Spiral |
+| T `Phyllotaxy.AxilAngle` deg | 35 | 35 |
+| T `Directional.AxillaryRandomAngle` deg | 0 | 45 |
+
+Defaults are from [[PVE Craft]]. The full read is `.runs/v1/diag/fields.json`.
+
+**Case P (run).** `PASS v1 diag run - P: height 1778.5 cm, bones 1154, trunk 24.8 cm`. Not exported. Dump `.runs/v1/diag/skeletons/P.json`, 1154 points, loaded by `tree_form.load_dump`.
+
+| Case | Height m | Bones | Trunk at 1.3 m cm | Export s | Frames |
+|---|---|---|---|---|---|
+| P | 17.79 | 1,154 | 24.8 | none | not taken |
+
+Peak video memory 3,382 MiB (`.runs/v1/diag/vram.log`).
+
+**Not verified:** cases G0 to GR3, the diag level, and every frame, so the frame route is still unproven in this worktree. Rotate and Remove Branches are in `list_node_types` and their field paths were read from their class defaults, but no node was added or wired. `engine_make`, `engine_level`, `engine_show` and the `make|level|frames` verbs have never run.
