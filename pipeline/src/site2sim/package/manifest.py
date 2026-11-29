@@ -294,7 +294,7 @@ def provenance_block(layers, vectors, engine, tools: dict, attribution_sha: str,
 
 
 def manifest(req: Request, layers, vectors, engine, tools: dict, attribution_sha: str, ground=None,
-             trees=None, references=None) -> dict:
+             trees=None, references=None, rules_file=None) -> dict:
     from site2sim.process.ground_tuning import SURFACES
 
     height = layers[0]
@@ -311,6 +311,10 @@ def manifest(req: Request, layers, vectors, engine, tools: dict, attribution_sha
         extra["tree_assets"] = tree_assets_block(engine.build["trees"])
     if references:
         extra["references"] = list(references)
+    if rules_file is not None:
+        from site2sim.process.land_use_rules import rules_sha256
+
+        extra["land_use_rules"] = {"path": req.rules, "sha256": rules_sha256(rules_file)}
     m = {
         "schema_version": SCHEMA_VERSION,
         "site_id": req.site_id,

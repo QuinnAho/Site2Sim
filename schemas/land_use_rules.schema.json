@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "land-use rules (land_use.json)",
+  "description": "which paint layer each map class paints, which surface each paint layer shows, and which scatter assets sit on which layers. layer names are checked against surfaces.table by the loader.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["surfaces", "ground_material", "scatter"],
+  "properties": {
+    "_about": {"type": "string"},
+    "surfaces": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["table", "road_width_m", "road_width_default_m", "paved_classes", "paved_tags",
+                   "unpaved_tags", "skip_flags", "parking_classes", "water_files", "water_skip_classes",
+                   "building_file", "segment_file", "infrastructure_file"],
+      "properties": {
+        "table": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "name", "colour", "may_be_empty"],
+            "properties": {
+              "id": {"type": "integer", "minimum": 1, "maximum": 8},
+              "name": {"type": "string", "pattern": "^[a-z][a-z0-9_]{0,31}$"},
+              "colour": {"type": "string", "pattern": "^#[0-9a-f]{6}$"},
+              "may_be_empty": {"type": "boolean"}
+            }
+          }
+        },
+        "road_width_m": {"type": "object", "additionalProperties": {"type": "number", "exclusiveMinimum": 0}},
+        "road_width_default_m": {"type": "number", "exclusiveMinimum": 0},
+        "paved_classes": {"$ref": "#/$defs/names"},
+        "paved_tags": {"$ref": "#/$defs/names"},
+        "unpaved_tags": {"$ref": "#/$defs/names"},
+        "skip_flags": {"$ref": "#/$defs/names"},
+        "parking_classes": {"$ref": "#/$defs/names"},
+        "water_files": {"$ref": "#/$defs/names"},
+        "water_skip_classes": {"$ref": "#/$defs/names"},
+        "building_file": {"type": "string", "minLength": 1},
+        "segment_file": {"type": "string", "minLength": 1},
+        "infrastructure_file": {"type": "string", "minLength": 1}
+      }
+    },
+    "ground_material": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "license", "date", "layers"],
+      "properties": {
+        "source": {"type": "string", "minLength": 1},
+        "license": {"type": "string", "minLength": 1},
+        "date": {"$ref": "#/$defs/date"},
+        "layers": {
+          "type": "object",
+          "description": "paint layer name to its surface, or null for a layer with no pick",
+          "additionalProperties": {
+            "oneOf": [
+              {"type": "null"},
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["scan_id", "title", "scan_size_m", "projection", "listing", "published"],
+                "properties": {
+                  "scan_id": {"type": "string", "minLength": 1},
+                  "title": {"type": "string", "minLength": 1},
+                  "scan_size_m": {"type": "number", "exclusiveMinimum": 0},
+                  "projection": {"enum": ["top", "world_axes"]},
+                  "listing": {"type": "string", "minLength": 1},
+                  "published": {"$ref": "#/$defs/date"}
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "scatter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "license", "date", "classes"],
+      "properties": {
+        "source": {"type": "string", "minLength": 1},
+        "license": {"type": "string", "minLength": 1},
+        "date": {"$ref": "#/$defs/date"},
+        "classes": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["scan_id", "title", "listing", "published", "layers", "branch", "density_param",
+                         "density_per_m2", "scale", "slope_max_deg", "cull_m", "weight", "sink_cm"],
+            "properties": {
+              "scan_id": {"type": "string", "minLength": 1},
+              "title": {"type": "string", "minLength": 1},
+              "listing": {"type": "string", "minLength": 1},
+              "published": {"$ref": "#/$defs/date"},
+              "layers": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+              "branch": {"enum": ["clusters_on_trees", "rocks", "edges", "water_edge", "grass"]},
+              "density_param": {"type": "string", "pattern": "^[A-Za-z]+Density$"},
+              "density_per_m2": {"type": "number", "minimum": 0},
+              "scale": {"$ref": "#/$defs/range"},
+              "slope_max_deg": {"type": "number", "exclusiveMinimum": 0, "maximum": 90},
+              "cull_m": {"$ref": "#/$defs/range"},
+              "weight": {"$ref": "#/$defs/range"},
+              "sink_cm": {"type": "number", "minimum": 0}
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "names": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+    "date": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+    "range": {"type": "array", "items": {"type": "number", "minimum": 0}, "minItems": 2, "maxItems": 2}
+  }
+}

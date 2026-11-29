@@ -1,0 +1,524 @@
+{
+  "_about": "the land-use rules: which paint layer each map class paints, which surface each layer shows, and which scatter assets sit on which layers. point a request's rules key at a copy to change them. thresholds and ramps stay in code.",
+  "surfaces": {
+    "table": [
+      {
+        "id": 1,
+        "name": "forest_floor",
+        "colour": "#3b5a2a",
+        "may_be_empty": false
+      },
+      {
+        "id": 2,
+        "name": "grass",
+        "colour": "#8fbf4a",
+        "may_be_empty": true
+      },
+      {
+        "id": 3,
+        "name": "bare_soil",
+        "colour": "#a0805a",
+        "may_be_empty": true
+      },
+      {
+        "id": 4,
+        "name": "rock",
+        "colour": "#8c8c8c",
+        "may_be_empty": true
+      },
+      {
+        "id": 5,
+        "name": "gravel",
+        "colour": "#c8b98c",
+        "may_be_empty": true
+      },
+      {
+        "id": 6,
+        "name": "asphalt",
+        "colour": "#303030",
+        "may_be_empty": true
+      },
+      {
+        "id": 7,
+        "name": "water_bed",
+        "colour": "#2f5f8f",
+        "may_be_empty": true
+      }
+    ],
+    "road_width_m": {
+      "motorway": 12.0,
+      "trunk": 10.0,
+      "primary": 8.0,
+      "secondary": 7.0,
+      "tertiary": 6.5,
+      "residential": 5.5,
+      "unclassified": 5.0,
+      "living_street": 5.0,
+      "service": 4.0,
+      "track": 3.0,
+      "cycleway": 2.0,
+      "bridleway": 2.0,
+      "path": 1.5,
+      "footway": 1.5,
+      "steps": 1.5,
+      "pedestrian": 3.0
+    },
+    "road_width_default_m": 3.0,
+    "paved_classes": [
+      "living_street",
+      "motorway",
+      "primary",
+      "residential",
+      "secondary",
+      "tertiary",
+      "trunk",
+      "unclassified"
+    ],
+    "paved_tags": [
+      "asphalt",
+      "concrete",
+      "metal",
+      "paved",
+      "paving_stones"
+    ],
+    "unpaved_tags": [
+      "compacted",
+      "dirt",
+      "fine_gravel",
+      "gravel",
+      "ground",
+      "sand",
+      "unpaved"
+    ],
+    "skip_flags": [
+      "is_bridge",
+      "is_tunnel"
+    ],
+    "parking_classes": [
+      "parking"
+    ],
+    "water_files": [
+      "waterbodies",
+      "water"
+    ],
+    "water_skip_classes": [
+      "swimming_pool"
+    ],
+    "building_file": "building",
+    "segment_file": "segment",
+    "infrastructure_file": "infrastructure"
+  },
+  "ground_material": {
+    "source": "Fab, Quixel Megascans",
+    "license": "Fab Professional license, free listing",
+    "date": "2026-11-27",
+    "layers": {
+      "forest_floor": {
+        "scan_id": "ulzoadon",
+        "title": "Fallen Oak Leaves",
+        "scan_size_m": 4.0,
+        "projection": "top",
+        "listing": "https://www.fab.com/listings/ef487f44-ccdf-4fa0-a2a2-b0a02e0ac9bc",
+        "published": "2026-11-07"
+      },
+      "grass": {
+        "scan_id": "oilpq0",
+        "title": "Uncut Grass",
+        "scan_size_m": 1.0,
+        "projection": "top",
+        "listing": "https://www.fab.com/listings/22dd0fcd-ee19-4da3-a546-8aca1b227484",
+        "published": "2026-11-06"
+      },
+      "bare_soil": {
+        "scan_id": "sgekddoa",
+        "title": "Soil Mud",
+        "scan_size_m": 2.0,
+        "projection": "top",
+        "listing": "https://www.fab.com/listings/01a37c9a-d12d-4ec4-8add-2a2c244efabd",
+        "published": "2026-11-05"
+      },
+      "rock": {
+        "scan_id": "wgoradh",
+        "title": "Rock Cliff",
+        "scan_size_m": 2.0,
+        "projection": "world_axes",
+        "listing": "https://www.fab.com/listings/6ae4a321-fb8c-4f67-b223-f540c5974b36",
+        "published": "2026-11-06"
+      },
+      "gravel": {
+        "scan_id": "tkbhfjyaw",
+        "title": "Gravel Floor",
+        "scan_size_m": 2.0,
+        "projection": "top",
+        "listing": "https://www.fab.com/listings/537dfa49-6fd1-4f55-8026-b485676b075f",
+        "published": "2026-11-06"
+      },
+      "asphalt": {
+        "scan_id": "tkjlddjcw",
+        "title": "Fine Asphalt",
+        "scan_size_m": 2.0,
+        "projection": "top",
+        "listing": "https://www.fab.com/listings/ac4e926c-aea5-4595-9e4c-1f9c609cd999",
+        "published": "2026-11-06"
+      },
+      "water_bed": {
+        "scan_id": "peDhI20",
+        "title": "Soil Mud",
+        "scan_size_m": 2.0,
+        "projection": "top",
+        "listing": "https://www.fab.com/listings/594f71d6-43c3-4b09-ba18-325a92f323ff",
+        "published": "2026-11-06"
+      }
+    }
+  },
+  "scatter": {
+    "source": "Fab, Quixel Megascans",
+    "license": "Fab Professional license, free listing",
+    "date": "2026-11-27",
+    "classes": {
+      "lady_fern": {
+        "scan_id": "wdvlditia",
+        "title": "Lady Fern",
+        "listing": "https://www.fab.com/listings/3eead001-af7f-4b65-afcc-89c368f089bc",
+        "published": "2026-11-06",
+        "layers": [
+          "forest_floor"
+        ],
+        "branch": "clusters_on_trees",
+        "density_param": "ClutterDensity",
+        "density_per_m2": 0.1,
+        "scale": [
+          0.5,
+          0.9
+        ],
+        "slope_max_deg": 35.0,
+        "cull_m": [
+          100.0,
+          200.0
+        ],
+        "weight": [
+          0.5,
+          1.0
+        ],
+        "sink_cm": 0.0
+      },
+      "bracken_fern": {
+        "scan_id": "seEoW",
+        "title": "Bracken Fern",
+        "listing": "https://www.fab.com/listings/b4bf4ef7-f341-48ee-b851-c3297909485d",
+        "published": "2026-11-06",
+        "layers": [
+          "forest_floor"
+        ],
+        "branch": "clusters_on_trees",
+        "density_param": "ClutterDensity",
+        "density_per_m2": 0.1,
+        "scale": [
+          0.6,
+          1.0
+        ],
+        "slope_max_deg": 35.0,
+        "cull_m": [
+          100.0,
+          200.0
+        ],
+        "weight": [
+          0.5,
+          1.0
+        ],
+        "sink_cm": 0.0
+      },
+      "oak_branch": {
+        "scan_id": "wd0pcgibw",
+        "title": "Oak Tree Branch",
+        "listing": "https://www.fab.com/listings/953581bd-9d41-4769-9f73-ecc010ca135e",
+        "published": "2026-11-06",
+        "layers": [
+          "forest_floor"
+        ],
+        "branch": "clusters_on_trees",
+        "density_param": "DebrisDensity",
+        "density_per_m2": 0.05,
+        "scale": [
+          0.5,
+          1.0
+        ],
+        "slope_max_deg": 40.0,
+        "cull_m": [
+          100.0,
+          200.0
+        ],
+        "weight": [
+          0.5,
+          1.0
+        ],
+        "sink_cm": 0.0
+      },
+      "leaf_pile": {
+        "scan_id": "rbtpO",
+        "title": "Dead Leaves",
+        "listing": "https://www.fab.com/listings/1b8a6ba2-0883-468c-8bdf-b46b93babe59",
+        "published": "2026-11-05",
+        "layers": [
+          "forest_floor"
+        ],
+        "branch": "clusters_on_trees",
+        "density_param": "DebrisDensity",
+        "density_per_m2": 0.15,
+        "scale": [
+          0.5,
+          1.0
+        ],
+        "slope_max_deg": 35.0,
+        "cull_m": [
+          64.0,
+          128.0
+        ],
+        "weight": [
+          0.5,
+          1.0
+        ],
+        "sink_cm": 0.0
+      },
+      "mossy_stones": {
+        "scan_id": "tliiadmva",
+        "title": "Mossy Stones Pack",
+        "listing": "https://www.fab.com/listings/f6c02c9f-fed3-4e77-b71c-9124a8981e93",
+        "published": "2026-11-07",
+        "layers": [
+          "forest_floor"
+        ],
+        "branch": "clusters_on_trees",
+        "density_param": "DebrisDensity",
+        "density_per_m2": 0.1,
+        "scale": [
+          0.7,
+          1.3
+        ],
+        "slope_max_deg": 45.0,
+        "cull_m": [
+          200.0,
+          400.0
+        ],
+        "weight": [
+          0.5,
+          1.0
+        ],
+        "sink_cm": 3.0
+      },
+      "sandstone_boulder": {
+        "scan_id": "vd3ffgp",
+        "title": "Sandstone Boulder",
+        "listing": "https://www.fab.com/listings/87b23d7e-5250-441f-aea7-d94dda164d19",
+        "published": "2026-11-06",
+        "layers": [
+          "rock",
+          "bare_soil"
+        ],
+        "branch": "rocks",
+        "density_param": "RockDensity",
+        "density_per_m2": 0.0005,
+        "scale": [
+          0.8,
+          1.4
+        ],
+        "slope_max_deg": 60.0,
+        "cull_m": [
+          200.0,
+          400.0
+        ],
+        "weight": [
+          0.5,
+          1.0
+        ],
+        "sink_cm": 20.0
+      },
+      "small_sandstone": {
+        "scan_id": "vmiibgl",
+        "title": "Small Sandstone",
+        "listing": "https://www.fab.com/listings/5928d71d-32d6-4b4d-bd97-daffbcbd404a",
+        "published": "2026-11-06",
+        "layers": [
+          "rock",
+          "bare_soil"
+        ],
+        "branch": "rocks",
+        "density_param": "RockDensity",
+        "density_per_m2": 0.003,
+        "scale": [
+          0.7,
+          1.5
+        ],
+        "slope_max_deg": 55.0,
+        "cull_m": [
+          200.0,
+          400.0
+        ],
+        "weight": [
+          0.5,
+          1.0
+        ],
+        "sink_cm": 5.0
+      },
+      "pebbles": {
+        "scan_id": "vdkjab2iw",
+        "title": "Small Stones Pack",
+        "listing": "https://www.fab.com/listings/40e4d6ab-ea19-4f41-a981-cd1e7d8c67ec",
+        "published": "2026-11-06",
+        "layers": [
+          "rock",
+          "bare_soil"
+        ],
+        "branch": "rocks",
+        "density_param": "RockDensity",
+        "density_per_m2": 0.05,
+        "scale": [
+          0.8,
+          1.5
+        ],
+        "slope_max_deg": 45.0,
+        "cull_m": [
+          64.0,
+          128.0
+        ],
+        "weight": [
+          0.5,
+          1.0
+        ],
+        "sink_cm": 0.0
+      },
+      "concrete_chips": {
+        "scan_id": "rhlxZ",
+        "title": "Concrete Rubble",
+        "listing": "https://www.fab.com/listings/b056e89c-d9dc-4ff6-bf04-45049a8bef52",
+        "published": "2026-11-06",
+        "layers": [
+          "gravel",
+          "asphalt"
+        ],
+        "branch": "edges",
+        "density_param": "RubbleDensity",
+        "density_per_m2": 0.2,
+        "scale": [
+          0.7,
+          1.4
+        ],
+        "slope_max_deg": 15.0,
+        "cull_m": [
+          64.0,
+          128.0
+        ],
+        "weight": [
+          0.2,
+          0.8
+        ],
+        "sink_cm": 0.0
+      },
+      "asphalt_chunk": {
+        "scan_id": "tlemci1hw",
+        "title": "Asphalt Rubble",
+        "listing": "https://www.fab.com/listings/42ef1f39-7c7b-4edc-bbfb-cb27895e912c",
+        "published": "2026-11-06",
+        "layers": [
+          "gravel",
+          "asphalt"
+        ],
+        "branch": "edges",
+        "density_param": "RubbleDensity",
+        "density_per_m2": 0.1,
+        "scale": [
+          0.7,
+          1.4
+        ],
+        "slope_max_deg": 15.0,
+        "cull_m": [
+          64.0,
+          128.0
+        ],
+        "weight": [
+          0.2,
+          0.8
+        ],
+        "sink_cm": 0.0
+      },
+      "reed_grass": {
+        "scan_id": "slBjG",
+        "title": "Reed Grass",
+        "listing": "https://www.fab.com/listings/7be376a0-f032-4e45-8c6b-9d3ee80b5fb6",
+        "published": "2026-11-06",
+        "layers": [
+          "water_bed"
+        ],
+        "branch": "water_edge",
+        "density_param": "WaterEdgeDensity",
+        "density_per_m2": 0.3,
+        "scale": [
+          0.7,
+          1.2
+        ],
+        "slope_max_deg": 10.0,
+        "cull_m": [
+          100.0,
+          200.0
+        ],
+        "weight": [
+          0.2,
+          0.8
+        ],
+        "sink_cm": 0.0
+      },
+      "grass_clumps": {
+        "scan_id": "rbdoo",
+        "title": "Grass Clumps",
+        "listing": "https://www.fab.com/listings/d22b2fc3-9389-4d39-894c-5369a7e49ddf",
+        "published": "2026-11-07",
+        "layers": [
+          "grass"
+        ],
+        "branch": "grass",
+        "density_param": "GrassDensity",
+        "density_per_m2": 3.0,
+        "scale": [
+          0.8,
+          1.2
+        ],
+        "slope_max_deg": 30.0,
+        "cull_m": [
+          50.0,
+          100.0
+        ],
+        "weight": [
+          0.5,
+          1.0
+        ],
+        "sink_cm": 0.0
+      },
+      "tall_grass": {
+        "scan_id": "rbEkI",
+        "title": "Tall Grass",
+        "listing": "https://www.fab.com/listings/d0e4e978-f881-4cc0-865e-faeb15ec70b9",
+        "published": "2026-11-07",
+        "layers": [
+          "grass"
+        ],
+        "branch": "grass",
+        "density_param": "GrassDensity",
+        "density_per_m2": 1.0,
+        "scale": [
+          0.8,
+          1.2
+        ],
+        "slope_max_deg": 30.0,
+        "cull_m": [
+          50.0,
+          100.0
+        ],
+        "weight": [
+          0.5,
+          1.0
+        ],
+        "sink_cm": 0.0
+      }
+    }
+  }
+}
