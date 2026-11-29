@@ -19,6 +19,8 @@ editor the kit started (judge and table need none). cases and their settings are
 - frames [case...]: two frames per tree, side on at twice its height and the same turned 90 degrees, the
   other trees hidden. each pose is captured twice, the first only streams textures in.
 - judge [case...]: lane tf's judge on each case's dump, and its crown width over height, to judge.json.
+- variety, rowframes (part set2 only, 3b): /Game/Sites/_grown/variety2, part 1's two row level with the set
+  in one row and the pack oaks in the other, and one frame of each row from one fixed pose.
 - table [case...]: the result table from the run and frames records (and judge.json when the part has a
   judge), to .runs/v1/<part>/table.md.
 writes .runs/v1/diag/<verb>[_<case>].json and prints one PASS or FAIL line.
@@ -346,7 +348,11 @@ def engine_show(level, case, cvars):
 
 def diag():
     t = C.tuning()
-    return t["diag"] if PART == "diag" else {**t["diag"], **t[PART]}
+    if PART == "diag":
+        return t["diag"]
+    # part 3b (set2) lays its keys over p3's, which lay over diag's
+    base = {**t["diag"], **t["p3"]} if PART == "set2" else t["diag"]
+    return {**base, **t[PART]}
 
 
 def diag_dir():
@@ -539,6 +545,40 @@ def frames(s, t, cases):
     return out
 
 
+def variety_level(s, t):
+    """part 3b: /Game/Sites/_grown/variety2, part 1's two row level (v1_level.engine_build) with the set's
+    trees in the grown row and the pack oaks A to D twice in the other."""
+    d = diag()
+    g = [_mesh(t, c) for c in d["variety_cases"]]
+    p = [f"{t['oak_folder']}/{t['pack_trees'][i % len(t['pack_trees'])]}" for i in range(len(g))]
+    r = C.call_engine(s, "v1_level", "engine_build", d["variety_level"], g, p, t["level_layout"],
+                      d["variety_camera"], t["grown_root"])
+    r["ok"] = r["read_back"] == {"grown": len(g), "pack": len(p)} and d["variety_camera"] in r["cameras"]
+    return r
+
+
+def variety_frames(s, t):
+    """one Lit frame of each row of variety2 from one fixed pose, the other row hidden. as v1_level.frames."""
+    d = diag()
+    lay, fr_cfg = t["level_layout"], t["frames"]
+    folder = diag_dir() / "frames"
+    mid = (len(d["variety_cases"]) - 1) * lay["spacing_cm"] / 2
+    out = {}
+    for row, y, yaw in (("grown", 0.0, 90.0), ("pack", lay["row_gap_cm"], -90.0)):
+        C.call_engine(s, "v1_level", "engine_row_visible", d["variety_level"],
+                      {"grown": row == "grown", "pack": row == "pack"})
+        back = fr_cfg["distance_cm"] * (-1 if yaw > 0 else 1)
+        pose = {"location": {"x": mid, "y": y + back, "z": fr_cfg["z_cm"]},
+                "rotation": {"pitch": 0.0, "yaw": yaw, "roll": 0.0}, "fov": fr_cfg["fov"],
+                "width": fr_cfg["width"], "height": fr_cfg["height"]}
+        # the first capture only streams textures in
+        C.capture(s, pose, folder / "warmup", f"row_{row}")
+        r = C.capture(s, pose, folder, f"row_{row}")
+        out[row] = {"pose": pose, "frame": json.loads(r) if isinstance(r, str) else r}
+    C.call_engine(s, "v1_level", "engine_row_visible", d["variety_level"], {"grown": True, "pack": True})
+    return out
+
+
 def _row_line(case, r):
     m = r.get("mesh") or {}
     return (f"{case}: height {m.get('height_cm')} cm, bones {m.get('bones')}, "
@@ -583,13 +623,18 @@ def table(cases):
         for p in frame_recs:
             fr = json.loads(p.read_text(encoding="utf-8")).get(case, fr)
         if "judge" in d:
-            rows.append(R.p3_row(case, run, fr, judged.get(case), str(C.ROOT)))
+            row = R.p3_row(case, run, fr, judged.get(case), str(C.ROOT))
+            if PART == "set2":
+                row = [row[0], *R.set_columns(d["cases"][case]["sets"]["grower"]), *row[1:]]
+            rows.append(row)
         else:
             rows.append(R.result_row(case, run, fr, str(C.ROOT)))
     head = ["Case", "Height m", "Bones", "Trunk at 1.3 m cm", "Export s", "Dump", "Frames"]
     if "judge" in d:
         head = ["Case", "Height m", "Trunk at 1.3 m cm", "Bones", "Width/height", "bounds W/H", "Judge",
                 "Export s", "Frames"]
+        if PART == "set2":
+            head = [head[0], "Seed", "Cycles", "Length m", "Apical", *head[1:]]
     lines = ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
     lines += ["| " + " | ".join(r) + " |" for r in rows]
     return rows, "\n".join(lines)
@@ -650,6 +695,16 @@ def main():
             write("level.json", r)
             ok = r["read_back"] == {c: 1 for c in cases} and diag()["camera_label"] in r["cameras"]
             note = f"read back {r['read_back']}, cameras {r['cameras']}"
+        elif verb == "variety":
+            r = variety_level(s, t)
+            write("variety.json", r)
+            ok = r["ok"]
+            note = f"read back {r['read_back']}, cameras {r['cameras']}"
+        elif verb == "rowframes":
+            r = variety_frames(s, t)
+            write("rowframes.json", r)
+            ok = all(v["frame"].get("path") for v in r.values())
+            note = f"{[v['frame'].get('path') for v in r.values()]}"
         elif verb == "frames":
             r = frames(s, t, cases)
             write(f"frames_{'_'.join(cases)}.json", r)

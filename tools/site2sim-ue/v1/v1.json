@@ -382,5 +382,137 @@
         "broadleaf"
       ]
     }
+  },
+  "set2": {
+    "note": "part 3b. every key not here comes from p3 and diag. all from the pack graph at the preset with Apical 0.25 and IncrementalRadius 0.0033 (left at the preset). V5 to V8 take their Apical from the T25 and T15 probes. probes: T25 bounds W/H 0.28, T15 0.31, both pass the judge, so V5 to V8 use 0.15",
+    "folder": "/Game/Sites/_grown/set2",
+    "level": "/Game/Sites/_grown/set2/trees",
+    "camera_label": "S2S_View_Set2",
+    "variety_level": "/Game/Sites/_grown/variety2",
+    "variety_camera": "S2S_View_Variety2",
+    "variety_cases": [
+      "V1",
+      "V2",
+      "V3",
+      "V4",
+      "V5",
+      "V6",
+      "V7",
+      "V8"
+    ],
+    "borrowed": {},
+    "grown_cases": {},
+    "cases": {
+      "T25": {
+        "wiring": "grower",
+        "sets": {
+          "grower": {
+            "GrowerParams.RandomSeed": 7023,
+            "GrowerParams.GrowthCycles": 70,
+            "GrowerParams.TrunkGrowth.PlantTargetLength": 25.0,
+            "GrowerParams.Phototropism.Apical": 0.25
+          }
+        }
+      },
+      "T15": {
+        "wiring": "grower",
+        "sets": {
+          "grower": {
+            "GrowerParams.RandomSeed": 7023,
+            "GrowerParams.GrowthCycles": 70,
+            "GrowerParams.TrunkGrowth.PlantTargetLength": 25.0,
+            "GrowerParams.Phototropism.Apical": 0.15
+          }
+        }
+      },
+      "V1": {
+        "wiring": "grower",
+        "sets": {
+          "grower": {
+            "GrowerParams.RandomSeed": 101,
+            "GrowerParams.GrowthCycles": 50,
+            "GrowerParams.TrunkGrowth.PlantTargetLength": 12.0,
+            "GrowerParams.Phototropism.Apical": 0.25
+          }
+        }
+      },
+      "V2": {
+        "wiring": "grower",
+        "sets": {
+          "grower": {
+            "GrowerParams.RandomSeed": 202,
+            "GrowerParams.GrowthCycles": 50,
+            "GrowerParams.TrunkGrowth.PlantTargetLength": 14.0,
+            "GrowerParams.Phototropism.Apical": 0.25
+          }
+        }
+      },
+      "V3": {
+        "wiring": "grower",
+        "sets": {
+          "grower": {
+            "GrowerParams.RandomSeed": 303,
+            "GrowerParams.GrowthCycles": 50,
+            "GrowerParams.TrunkGrowth.PlantTargetLength": 16.0,
+            "GrowerParams.Phototropism.Apical": 0.25
+          }
+        }
+      },
+      "V4": {
+        "wiring": "grower",
+        "sets": {
+          "grower": {
+            "GrowerParams.RandomSeed": 404,
+            "GrowerParams.GrowthCycles": 50,
+            "GrowerParams.TrunkGrowth.PlantTargetLength": 18.0,
+            "GrowerParams.Phototropism.Apical": 0.25
+          }
+        }
+      },
+      "V5": {
+        "wiring": "grower",
+        "sets": {
+          "grower": {
+            "GrowerParams.RandomSeed": 505,
+            "GrowerParams.GrowthCycles": 70,
+            "GrowerParams.TrunkGrowth.PlantTargetLength": 20.0,
+            "GrowerParams.Phototropism.Apical": 0.15
+          }
+        }
+      },
+      "V6": {
+        "wiring": "grower",
+        "sets": {
+          "grower": {
+            "GrowerParams.RandomSeed": 606,
+            "GrowerParams.GrowthCycles": 70,
+            "GrowerParams.TrunkGrowth.PlantTargetLength": 22.0,
+            "GrowerParams.Phototropism.Apical": 0.15
+          }
+        }
+      },
+      "V7": {
+        "wiring": "grower",
+        "sets": {
+          "grower": {
+            "GrowerParams.RandomSeed": 707,
+            "GrowerParams.GrowthCycles": 70,
+            "GrowerParams.TrunkGrowth.PlantTargetLength": 25.0,
+            "GrowerParams.Phototropism.Apical": 0.15
+          }
+        }
+      },
+      "V8": {
+        "wiring": "grower",
+        "sets": {
+          "grower": {
+            "GrowerParams.RandomSeed": 808,
+            "GrowerParams.GrowthCycles": 70,
+            "GrowerParams.TrunkGrowth.PlantTargetLength": 28.0,
+            "GrowerParams.Phototropism.Apical": 0.15
+          }
+        }
+      }
+    }
   }
 }

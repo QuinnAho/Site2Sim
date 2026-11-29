@@ -310,3 +310,14 @@ def p3_row(case, run, frames, judged, root):
     return [base[0], base[1], base[3], base[2], "none" if w is None else f"{w:.2f}",
             "none" if b is None else f"{b:.2f}", f"`{j['line']}`" if j.get("line") else "none", base[4],
             base[6]]
+
+
+def set_columns(grower_sets):
+    """seed, cycles, target length m and apical of a set2 case, as table cells, from its grower sets."""
+    def cell(key, fmt):
+        v = grower_sets.get(key)
+        return "none" if v is None else format(v, fmt)
+
+    return [cell("GrowerParams.RandomSeed", "d"), cell("GrowerParams.GrowthCycles", "d"),
+            cell("GrowerParams.TrunkGrowth.PlantTargetLength", ".1f"),
+            cell("GrowerParams.Phototropism.Apical", ".2f")]

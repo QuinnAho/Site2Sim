@@ -272,3 +272,10 @@ def test_p3_row_puts_the_width_and_judge_in():
     assert row == ["R1", "10.00", "28.7", "1,600", "0.22", "0.35", "`PASS R1: 9`", "65.2", "f/R1_side.png"]
     assert R.p3_row("P", None, None, None, "D:/w") == ["P", "none", "none", "none", "none", "none", "none",
                                                        "none", "not taken"]
+
+
+def test_set_columns_reads_a_set2_case():
+    sets = {"GrowerParams.RandomSeed": 505, "GrowerParams.GrowthCycles": 70,
+            "GrowerParams.TrunkGrowth.PlantTargetLength": 20.0, "GrowerParams.Phototropism.Apical": 0.25}
+    assert R.set_columns(sets) == ["505", "70", "20.0", "0.25"]
+    assert R.set_columns({}) == ["none"] * 4
