@@ -3,7 +3,7 @@ updated: 2026-11-28
 lane: 2e
 branch: trees
 worktree: .wt/2e
-status: lane note written 2026-11-28. the pipeline half can run now. the unreal half waits for the owner's editor to close
+status: both halves built on branch trees 2026-11-29. waits on the owner flying the level
 ---
 # Lane 2e: the trees on the real terrain
 
@@ -156,3 +156,78 @@ Built and run on 2026-11-28, no Unreal. Steps 1 to 6 of the lane are done. Steps
 - The judge on a real engine dump. Its dump format is only fixed on paper.
 - The look of a tree scaled to 1.85.
 - The 11 clamped cliff trees by eye.
+
+## Result: the Unreal half
+
+Run 2026-11-29 in `.wt/2e`, UE 5.9.0, D3D12 on the dev PC's 8 GB card, never `-nullrhi`, one Unreal process at a time. About 60 minutes of the 180. Assets are real copies of the owner's `Content/Fab` and `Content/Megaplant_Library`. The oak pack's 57 files hash the same before and after every run.
+
+**One owner change first.** The scale band now runs 0.75 to 1.6 (`tree_tuning.SCALE_MAX`). Whole table: A 20,847, B 15,789, C 8,733, D 2,501. Median scale 1.293. Over 1.6: 0.64%. Over 1.25: 56.0%. Under 0.75: 1.52%. The patch: A 122, B 115, C 84, D 60.
+
+**Step 7, the editor setting.** Probe `tools/ue-kit/probes/editor_setting_probe.py`, run with `uekit.py run --form editor`. It reads the value, and the source the engine prints after a FLUSHLOG. No kit change was needed: `--ue-arg` already passes engine switches.
+- True PASS: `PASS editor setting: r.RDG.TransientAllocator = 0 set by SystemSettingsIni`
+- True FAIL, with `-ini:Engine:[SystemSettingsEditor]:r.RDG.TransientAllocator=1`: `FAIL editor setting: r.RDG.TransientAllocator = 1 set by SystemSettingsIni; ... reads 1, want 0`
+
+**Step 8, the fixture.** 20 trees on the x3 fixture landscape (`make_trees_fixture.py`), placed by `step_trees.py` in the build commandlet, saved, then read back by a second process (`trees_fixture_dump.py`): 20 of 20 within 1 cm (worst 0.000 cm), all bases 9.9 to 10.0 cm under the traced ground. The commandlet can fill and save skinned instances, so the step stays in the build. Two engine facts that cost a round:
+- A level loaded in the commandlet hands out no valid instance ids. `get_instance_transform` returns None and `set_custom_data_value` writes nothing. So the step writes each tree's row id into the `instance_custom_data` array in add order, and the dump reads `instance_data` and the component's transform.
+- The first load of the oak's Nanite meshes in a fresh worktree built derived data for 184 s. After that, 1.5 s.
+
+**The step.** `step_trees.py` sits after the ground material and before the scatter. It reads only `build.json` and `trees.csv`, does nothing without a trees block with `assets`, and fails on a variant that is missing or whose bounds height is off by more than 1%. Bounds read in the engine: A 17.785, B 15.006, C 13.091, D 8.453 m. Trees go into 256 m tile actors labelled `S2S_Trees_<col>_<row>` in the outliner folder `S2S_Trees`, spatially loaded, one skinned instance component per variant per tile, tagged `s2s.trees.<variant>`, no collision, on one `DynamicWindData` provider. Rules are in `tree_rules.py` (7 tests). `common.save` now refuses to save if anything under `/Game/Megaplant_Library/` is dirty. It never fired.
+
+**Step 9, the patch.**
+
+| Run | Line |
+|---|---|
+| true PASS | `PASS trees: 381 instances in 4 variants, count ok, place ok, height ok, ground ok, repeat ok, PASS scatter: 16968 instances in 11 classes, weights ok, ground ok, counts ok, repeat ok, PASS full weights: 4068289 vertices x 7 layers within 2 of 255 (worst 0), ..., merged 100/100 heights within 2 steps (worst 0.000 cm, 0.00 steps), trace 100/100 heights within 2 steps (worst 0.082 cm, 0.42 steps), 140 weights within 2 of 255 (worst 0.00)` |
+| true FAIL, bases raised 5 m in a scratch package | `FAIL trees: 381 instances in 4 variants, count ok, place ok, height ok, ground FAIL, 381 of 381 have their base above the traced ground, worst 4.90 m, repeat FAIL, places differ by up to 500.0 cm between the two builds` |
+| before the step, no trees | `FAIL trees: 0 instances in 0 variants, count FAIL, english_oak_a: 0 instances, the table has 122 rows inside the bounds` |
+
+The scatter count is unchanged at 16,968, and the read-back holds 2d's numbers. Each repeat is a second build of the same package.
+
+**Step 10, the site.** The first site build failed the ground rule: `FAIL trees: 47870 instances in 4 variants, ... ground FAIL, 3 of 47870 are sunk more than 3 m under the traced ground, worst 3.25 m`. All three stand on cliffs.
+- Cause, measured: the pipeline read the ground bilinearly, but the landscape draws each cell as two flat triangles split from its north-west corner to its south-east one. At all 47,870 trees, the traced ground matched that triangle surface to 0.11 cm. Bilinear was off by up to 35 cm, the other diagonal by up to 1 m.
+- Fix: `tree_place.triangles_clamped` replaces `bilinear_clamped` in the placement and in the `unreal.trees` check. The 290 cm clamp is unchanged. It only moves bases, not counts, variants or places. The golden fixture follows.
+- Then: `PASS trees: 47870 instances in 4 variants, count ok, place ok, height ok, ground ok, repeat ok`, with the same scatter, weights and heights line as the patch. 64 tiles, 256 components. All 47,870 traces hit the landscape.
+- Video memory stayed under the line, so `tree_tuning.TREES_WHOLE_SITE = True` is now the default (bounds null). Set it to False to go back to the patch. `process` 32 s, then `validate`: `PASS validate hocking_hills - 39 checks, 35 passed`, `ok unreal.trees [gating]: 0 problems 47870 trees on 4 variants`.
+
+**Step 11, frames** in `.runs/2e/frames/`, 1280 x 720, main view route. `__before` has no trees, `__trees` is the site build, `__patch` is the patch build. Poses are in `tools/site2sim-ue/poses/hocking_hills_trees.json`.
+
+| Frame | Verdict |
+|---|---|
+| `scatter_eye_forest_floor` | Works. Trunks stand on the leaf litter among the ferns, with their shadows on the ground. |
+| `scatter_eye_rock_soil` | Works. The forest edge stands along the far side of the grass and asphalt. |
+| `scatter_eye_car_park_edge` | Works. Trees line the far edge, none on the asphalt in view. |
+| `scatter_above_30m` | Works. Trees stand on the strips between the car park rows, where the table puts them. |
+| `terrain_car_parks` | Works. The forest covers the rim and slopes. Some trees stand on the car park islands, from the table. |
+| `forest_above_120m` | Works. The forest follows the slope and the gorge edge. The crowns are thin and much alike. |
+| `forest_above_300m` | Works. The forest is continuous over the site. Seen from far, it reads as one oak repeated. |
+
+**Step 12, measured.** Video memory is from `nvidia-smi` once a second, with about 1,024 MiB in use before Unreal. Every peak is under 7.8 GB, and no out-of-memory line appeared.
+
+| | Before | Patch | Site |
+|---|---|---|---|
+| peak, build | 4,285 MiB | 4,378 | 4,588 to 4,715 |
+| peak, check | 1,444 | 1,493 | 1,535 |
+| peak, frames | 5,752 | 6,096 | 6,111 |
+| full build | 99.2 s | 108.4 s | 101.9 to 102.7 s (155.2 s the first time, generate 83 s) |
+| tree step alone | none | 1.7 s (bounds 1.5, place 0.25) | 1.5 s (place 1.47) |
+| check | 56.1 s | 55.4 to 56.2 s | 61.1 to 62.2 s (trees dump 4.2 s) |
+| frames, 7 poses | 112.6 s | 114.4 s | 114.1 s |
+| level on disk | 42.6 MB | 42.6 MB | 45.5 MB |
+
+The editor setting probe peaked at 3,040 MiB. The loading proof's editor peaked at 5,768.
+
+**How the owner opens and flies it.** Open `.wt/2e/ue/Site2Sim.uproject`, then `/Game/Sites/hocking_hills/hocking_hills`. It is the site build with every default step.
+- In the Outliner, click `S2S_Scatter_Area`, then press Load in Details. This loads the patch's ground, the scatter and the four tree tiles over it (2,300 trees, all 381 of the patch).
+- Right-click `S2S_View_Scatter` and pick Pilot. The camera now stands 2 m in front of its tree, because the tree now stands where it used to be (`tuning.SCATTER_VIEW_TRUNK_CLEAR_CM`).
+- For more of the site, load a region in the World Partition window. Every tile holds its own trees.
+- Proof in `.runs/2e/loading/`: opened fresh, no tree tile is loaded. After Load, 4 tiles, 2,300 trees and 16,968 scatter instances are loaded. The camera is 2.0 m from the nearest trunk and 1.93 m over the ground, and its frame `frames/scatter_view_pose.png` shows the trees.
+
+**Not verified:**
+- Anything in the owner's project. All of it ran in the worktree.
+- The frame cost in a play session, and wind. The kit's editor does not draw its viewport.
+- Tall oaks scaled to 1.85 by eye up close, and the cliff trees held by the clamp (their count after the sampler change was not recounted).
+- Whether a tree on a car park island is a real tree. The step places what the table says.
+- A missing pack's message names the asset path, not the listing link, because the step reads only `build.json`, and `build.json` carries no listing.
+- The fixture probe level `/Game/Sites/_probe/t2e_fixture` is still on disk in the worktree (ignored by git).
+
+Run records: the editor setting `.runs/20261129T041259Z-uekit-run` (PASS) and `.runs/20261129T041350Z-uekit-run` (FAIL); the fixture `.runs/2e/fixture/`; the checks `.runs/2e/check_*.txt` with their run folders; video memory `.runs/2e/vram_*.csv`; sizes `.runs/2e/size_*.txt`; the surface measurement `.runs/2e/tri_probe.py`.
