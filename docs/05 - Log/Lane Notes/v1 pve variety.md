@@ -362,3 +362,42 @@ Width/height is the skeleton's (twice the 97th percentile of the points' horizon
 | C70 | `GrowthCycles` 70, `PlantTargetLength` 25 |
 
 A50P25 and A65P25 are dropped, since axil angle did nothing. The row level `/Game/Sites/_grown/p3` holds P, G0, R1, R2, A50, A65 and the seven cases above, with frames of every tree.
+
+### Part 3a, second sweep result
+
+Run 2026-11-29 in `.wt/v1`, four editor sessions, each started by `x4_start.py editor` after `PASS v1 pack verify - all hashes match` and a restore file with `RestoreEnabled false` and no packages (nothing to move). Each stopped by `uekit.py editor --stop`, PID gone after. Cases added to the `p3` section of `v1.json`, no code changed. Every value a case set was read back and matched. After every session `PASS v1 pack verify - all hashes match`.
+
+| Session | Work | Peak video memory MiB |
+|---|---|---|
+| 1 | P25, B90, X05 exports | 5,873 (sampler, 2 s), 5,928 in the run's own reading |
+| 2 | P25B90, SPREAD, C35 exports | 5,846 (sampler), 6,049 in the run |
+| 3 | C70 export | 5,818 in the run |
+| 4 | level `/Game/Sites/_grown/p3` and 26 frames | about 5,039 (sampler) |
+
+Level: `PASS v1 p3 level`, 13 trees read back once each, camera `S2S_View_P3`. The first level call timed out at the MCP while the editor built the new meshes; the second passed. Frames: `PASS v1 p3 frames`, one try each, none blank. Sampler log `.runs/v1/p3/vram2.log`, run output `.runs/v1/p3/run_s2.txt` and `frames_out.txt`. Longest export 100.0 s (A65, first sweep), under 300.
+
+| Case | Height m | Trunk at 1.3 m cm | Bones | Width/height | Bounds W/H | Judge | Export s | Frames (in .runs/v1/p3/frames/) |
+|---|---|---|---|---|---|---|---|---|
+| P | 17.79 | 24.8 | 1,154 | 0.17 | 0.24 | `PASS 14 measures inside their bands` | none | P_side.png, P_turned.png |
+| G0 | 14.89 | 28.7 | 1,600 | 0.22 | 0.29 | `PASS G0: 14 measures inside their bands` | none | G0_side.png, G0_turned.png |
+| R1 | 15.10 | 12.3 | 1,452 | 0.24 | 0.34 | `FAIL R1: T1 t1_down_o1=0.834 outside 0..0.205; T1 t1_down_o2=0.921 outside 0..0.315; T1 t1_chord_down_o1=0.941 outside 0..0.214; T1 t1_chord_down_o2=0.941 outside 0..0.295; T1 t1_elev_o1=-39.3 outside 13.4..72.9; T1 t1_elev_o2=-38.5 outside 5.77..72.8` | 70.5 | R1_side.png, R1_turned.png |
+| R2 | 11.52 | 28.7 | 1,613 | 0.34 | 0.44 | `PASS R2: 14 measures inside their bands` | 86.0 | R2_side.png, R2_turned.png |
+| A50 | 14.73 | 28.7 | 1,485 | 0.22 | 0.30 | `PASS A50: 14 measures inside their bands` | 69.9 | A50_side.png, A50_turned.png |
+| A65 | 15.15 | 28.7 | 1,400 | 0.21 | 0.27 | `PASS A65: 14 measures inside their bands` | 100.0 | A65_side.png, A65_turned.png |
+| P25 | 15.12 | 28.6 | 1,850 | 0.25 | 0.34 | `PASS P25: 14 measures inside their bands` | 86.0 | P25_side.png, P25_turned.png |
+| B90 | 15.14 | 28.6 | 1,157 | 0.31 | 0.37 | `FAIL B90: T1 t1_down_o1=0.356 outside 0..0.205; T1 t1_down_o2=0.397 outside 0..0.315; T1 t1_chord_down_o1=0.375 outside 0..0.214; T1 t1_chord_down_o2=0.375 outside 0..0.295; T1 t1_elev_o1=8.34 outside 13.4..72.9` | 49.4 | B90_side.png, B90_turned.png |
+| X05 | 15.16 | 28.7 | 1,674 | 0.23 | 0.30 | `PASS X05: 14 measures inside their bands` | 82.5 | X05_side.png, X05_turned.png |
+| P25B90 | 15.21 | 28.6 | 2,025 | 0.33 | 0.43 | `FAIL P25B90: T1 t1_down_o1=0.491 outside 0..0.205; T1 t1_down_o2=0.408 outside 0..0.315; T1 t1_chord_down_o1=0.381 outside 0..0.214; T1 t1_chord_down_o2=0.346 outside 0..0.295; T1 t1_elev_o1=1.24 outside 13.4..72.9` | 84.5 | P25B90_side.png, P25B90_turned.png |
+| SPREAD | 15.15 | 28.6 | 2,205 | 0.33 | 0.43 | `FAIL SPREAD: T1 t1_down_o1=0.411 outside 0..0.205; T1 t1_down_o2=0.505 outside 0..0.315; T1 t1_chord_down_o1=0.318 outside 0..0.214; T1 t1_chord_down_o2=0.576 outside 0..0.295; T1 t1_elev_o1=3.22 outside 13.4..72.9; T1 t1_elev_o2=3.79 outside 5.77..72.8; T6 t6_widest_h=0.291 outside 0.291..0.814` | 69.5 | SPREAD_side.png, SPREAD_turned.png |
+| C35 | 11.10 | 20.0 | 567 | 0.23 | 0.33 | `FAIL C35: T5 t5_ratio_o2=0.132 outside 0.158..0.581` | 34.2 | C35_side.png, C35_turned.png |
+| C70 | 24.38 | 40.7 | 2,806 | 0.16 | 0.22 | `PASS C70: 14 measures inside their bands` | 78.7 | C70_side.png, C70_turned.png |
+
+**What the numbers say (measured, no verdict on looks):**
+- Width/height of the skeleton and bounds W/H with foliage, against G0's 0.22 and 0.29: P25 0.25 and 0.34, B90 0.31 and 0.37, X05 0.23 and 0.30, P25B90 0.33 and 0.43, SPREAD 0.33 and 0.43. The target is 0.32 to 0.40.
+- `ApicalBias` 0.9 is what widens: B90, P25B90 and SPREAD. `Axillary` 0.05 alone does little, and on top of P25B90 it adds bones (2,205 against 2,025) but no width.
+- The judge fails B90, P25B90 and SPREAD on T1 (order 1 limbs pointing down 0.36 to 0.51 of their length, elevation 1 to 8 degrees against a band of 13.4 and up), and SPREAD also on T6 `t6_widest_h` 0.291 at the edge of 0.291..0.814. P25 and X05 pass, and widen little.
+- Height stays 15.1 to 15.2 m and trunk 28.6 cm for all of P25, B90, X05, P25B90 and SPREAD.
+- C35 (11.1 m, 20.0 cm, 567 bones) fails T5 `t5_ratio_o2` 0.132 against 0.158. C70 (24.4 m, 40.7 cm, 2,806 bones) passes the judge and is the narrowest tree at 0.16 and 0.22.
+- Video memory stayed under 6,100 MiB with a restart every three exports.
+
+**Not verified:** any look at the trees or the frames, and any verdict on natural form. Why B90's limbs droop was not looked into. The level was built, but not opened by eye.
