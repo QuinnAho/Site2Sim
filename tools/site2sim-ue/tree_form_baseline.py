@@ -68,17 +68,25 @@ def main() -> int:
     ap.add_argument("--dumps", type=Path)
     ap.add_argument("--samples", type=Path)
     ap.add_argument("--bands", type=Path, default=BANDS_FILE)
+    ap.add_argument("--source-check", action="store_true", help="compare bones and growth json per species")
     a = ap.parse_args()
     cfg = json.loads(a.bands.read_text(encoding="utf-8"))
     rows, unmapped, failed = read_all(a.dumps, a.samples, cfg)
     cfg["bands"] = make_bands(rows, cfg)
     cfg["trees"] = [{**{k: r[k] for k in KEEP},
                      **{k: (None if r[k] is None else round(r[k], 4)) for k in T.UNITS}} for r in rows]
-    cfg["baseline"] = {"trees_read": len(rows), "unmapped": unmapped, "failed": failed}
+    per_group = {g: sum(1 for r in rows if r["group"] == g) for g in sorted({r["group"] for r in rows})}
+    cfg["baseline"] = {"trees_read": len(rows), "unmapped": unmapped, "failed": failed,
+                       "per_group": per_group}
+    if a.source_check and "source_check" in cfg:
+        cfg["source_check_result"] = T.source_check(rows, cfg["bands"], cfg["source_check"])
     a.bands.write_text(json.dumps(cfg, indent=1) + "\n", encoding="utf-8")
     print(f"read {len(rows)} trees, unmapped {len(unmapped)}, failed {len(failed)}")
     for g, b in cfg["bands"].items():
         print(f"  {g}: {sum(1 for r in rows if r['group'] == g)} trees, {len(b)} bands")
+    sc = cfg.get("source_check_result")
+    if sc:
+        print("  source check, mixable:", {k: v for k, v in sc["mixable"].items()})
     for line in failed + [f"unmapped {u}" for u in unmapped]:
         print("  " + line)
     return 0

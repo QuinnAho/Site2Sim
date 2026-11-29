@@ -53,3 +53,11 @@ Built 2026-11-29. `tree_form.py` reads both inputs, orders the branches and meas
 - **Baseline coverage.** 17 sample growth files and 53 bone dumps were read, 0 failed. No tree dump existed after about 15 minutes, only plants and shrubs. So the broadleaf band is 12 engine sample trees, the shrub band is 5 hazel files plus 11 shrub dumps, and there is no conifer band yet. Rerun `tree_form_baseline.py` when the tree dumps land.
 - **T2.** Sample broadleaf S median runs 1.32 to 1.73, above the field 1.0 to 1.45. Bone dumps have no radius, so T2, T3 and the T5 exponent are judged on the sample trees only.
 - **Reuse check.** numpy only. No new dependency.
+
+### Second pass (2026-11-29, 78 dumps in)
+
+- **Group map fixed.** `group_map` is now an ordered list, first match wins, `/tree_` last. Cypress and cedar go to conifer. Bamboo goes to `grass` and dead trees to `dead`, both excluded. Saplings get their own `sapling` group, banded when it has `min_trees_per_band` trees. Ginkgo stays broadleaf on purpose. One test per fix.
+- **Source check.** `source_check()` compares the bones median and the growth JSON median of each measure for hazel, aspen, beech and maple, as a share of the group's band width. Mixable means under 0.25 for every species that has both. Radius measures (T2, T3, T5 exponent) are `no_radius`, never mixable, since bones have none. Species missing a side are `pending`. Result is in `tree_form_bands.json` under `source_check_result`.
+- **Result of this run.** 95 trees read, 0 failed, 0 unmapped. Per group: broadleaf 18 (12 samples plus alder and poplar), conifer 8 (Aleppo and Baltic pine), sapling 4, shrub 23, plant 42 (excluded). Conifer band: order 1 down share top 0.40, elevation 3 to 62 deg, first branch height 0.25 to 0.61, widest crown 0.57 to 0.91. Source check is all pending: no hazel, aspen, beech or maple pack dump has landed yet, so no measure is proven mixable. Highest sample order 1 down share is 0.30, under the 0.33 stop.
+- **Rerun when the dump finishes**, from the worktree `pipeline/` folder:
+  `uv run --locked python ../tools/site2sim-ue/tree_form_baseline.py --dumps D:/repos/Site2Sim/.runs/fab-trees/skeletons --samples "D:/UnrealVersions/UE_5.9/Engine/Plugins/Experimental/ProceduralVegetationEditor/Content/SampleAssets" --source-check`

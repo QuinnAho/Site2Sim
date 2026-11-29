@@ -251,6 +251,64 @@ def test_group_of_first_match_and_unmapped():
     assert T.group_of("bracken", cfg) is None
 
 
+REAL_CFG = json.loads(B.BANDS_FILE.read_text(encoding="utf-8"))
+GP = "/Game/Megaplant_Library/%s/x"
+
+
+def test_group_map_cypress_and_cedar_are_conifer_not_broadleaf():
+    for n in ("Tree_Japanese_Cypress", "Tree_Himalayan_Cedar", "Tree_Norway_Spruce", "Tree_Aleppo_Pine"):
+        assert T.group_of(GP % n, REAL_CFG) == "conifer", n
+
+
+def test_group_map_bamboo_is_an_excluded_grass():
+    g = T.group_of(GP % "Tree_Giant_Bamboo", REAL_CFG)
+    assert g == "grass" and g in REAL_CFG["excluded_groups"]
+
+
+def test_group_map_dead_pine_is_dead_not_conifer():
+    g = T.group_of(GP % "Tree_Dead_Pine", REAL_CFG)
+    assert g == "dead" and g in REAL_CFG["excluded_groups"]
+
+
+def test_group_map_sapling_wins_over_species_and_is_banded_with_enough_trees():
+    assert T.group_of(GP % "Tree_Baltic_Pine_Saplings_01", REAL_CFG) == "sapling"
+    assert T.group_of(GP % "Tree_Baltic_Pine_01", REAL_CFG) == "conifer"
+    assert "sapling" not in REAL_CFG["excluded_groups"]
+    cfg = dict(CFG, params=dict(PARAMS, min_trees_per_band=3))
+    assert "t1_down_o1" in B.make_bands(rows_of("sapling", [0.1, 0.2, 0.3]), cfg)["sapling"]
+    assert "t1_down_o1" not in B.make_bands(rows_of("sapling", [0.1, 0.2]), cfg)["sapling"]
+
+
+def test_group_map_order_specific_beats_tree_catch_all_and_ginkgo_stays_broadleaf():
+    cfg = {"group_map": [["pine", "conifer"], ["/tree_", "broadleaf"]]}
+    assert T.group_of("/x/Tree_Pine_A", cfg) == "conifer"          # specific first
+    assert T.group_of("/x/Tree_Oak_A", cfg) == "broadleaf"
+    assert T.group_of(GP % "Tree_Ginkgo", REAL_CFG) == "broadleaf"
+
+
+SC = {"max_share_of_band": 0.25,
+      "species": {"a": {"samples": "sa", "packs": "pa"}, "b": {"samples": "sb", "packs": "pb"}}}
+SBANDS = {"g": {"t1_down_o1": {"lo": 0.0, "hi": 1.0}, "t2_s_median": {"lo": 1.0, "hi": 2.0}}}
+
+
+def srow(name, source, **m):
+    return {"name": name, "source": source, "group": "g", **m}
+
+
+def test_source_check_ok_fail_pending_and_no_radius():
+    rows = [srow("pa_1", "bones", t1_down_o1=0.10), srow("sa_1", "growth_json", t1_down_o1=0.20,
+                                                         t2_s_median=1.5),
+            srow("sb_1", "growth_json", t1_down_o1=0.5)]            # b has no bones yet
+    r = T.source_check(rows, SBANDS, SC)
+    assert r["species"]["a"]["measures"]["t1_down_o1"]["diff_share"] == pytest.approx(0.10)
+    assert r["mixable"]["t1_down_o1"] is True                      # b is pending, not failed
+    assert r["species"]["b"]["measures"]["t1_down_o1"]["status"] == "pending"
+    assert r["mixable"]["t2_s_median"] is False                    # bones lack radius
+    assert r["mixable"]["t8_resultant"] is None                    # nothing measured anywhere
+    rows[0]["t1_down_o1"] = 0.60                                   # gap 0.4 of the band, over 0.25
+    assert T.source_check(rows, SBANDS, SC)["mixable"]["t1_down_o1"] is False
+
+
 CFG = {"params": PARAMS, "margin": {"rel_of_span": 0.1, "floor": {"share": 0.02, "deg": 3.0, "ratio": 0.05}},
        "excluded_groups": ["plant"]}
 

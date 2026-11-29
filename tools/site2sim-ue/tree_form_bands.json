@@ -16,56 +16,120 @@
    "ratio": 0.05
   }
  },
- "group_map": {
-  "/plant_": "plant",
-  "fern": "plant",
-  "/shrub_": "shrub",
-  "hazel": "shrub",
-  "pine": "conifer",
-  "spruce": "conifer",
-  "hemlock": "conifer",
-  "fir_": "conifer",
-  "cedar": "conifer",
-  "larch": "conifer",
-  "beech": "broadleaf",
-  "maple": "broadleaf",
-  "aspen": "broadleaf",
-  "/tree_": "broadleaf"
- },
+ "group_map": [
+  [
+   "/plant_",
+   "plant"
+  ],
+  [
+   "fern",
+   "plant"
+  ],
+  [
+   "bamboo",
+   "grass"
+  ],
+  [
+   "dead",
+   "dead"
+  ],
+  [
+   "sapling",
+   "sapling"
+  ],
+  [
+   "/shrub_",
+   "shrub"
+  ],
+  [
+   "hazel",
+   "shrub"
+  ],
+  [
+   "pine",
+   "conifer"
+  ],
+  [
+   "spruce",
+   "conifer"
+  ],
+  [
+   "hemlock",
+   "conifer"
+  ],
+  [
+   "fir_",
+   "conifer"
+  ],
+  [
+   "cedar",
+   "conifer"
+  ],
+  [
+   "cypress",
+   "conifer"
+  ],
+  [
+   "larch",
+   "conifer"
+  ],
+  [
+   "ginkgo",
+   "broadleaf"
+  ],
+  [
+   "beech",
+   "broadleaf"
+  ],
+  [
+   "maple",
+   "broadleaf"
+  ],
+  [
+   "aspen",
+   "broadleaf"
+  ],
+  [
+   "/tree_",
+   "broadleaf"
+  ]
+ ],
  "excluded_groups": [
-  "plant"
+  "plant",
+  "grass",
+  "dead"
  ],
  "bands": {
   "broadleaf": {
    "t1_down_o1": {
     "lo": 0.0,
-    "hi": 0.3305,
-    "n": 12
+    "hi": 0.3295,
+    "n": 18
    },
    "t1_down_o2": {
     "lo": 0.0,
-    "hi": 0.3006,
-    "n": 12
+    "hi": 0.2815,
+    "n": 18
    },
    "t1_chord_down_o1": {
     "lo": 0.0,
-    "hi": 0.2461,
-    "n": 12
+    "hi": 0.2392,
+    "n": 18
    },
    "t1_chord_down_o2": {
     "lo": 0.0,
-    "hi": 0.2718,
-    "n": 11
+    "hi": 0.2637,
+    "n": 17
    },
    "t1_elev_o1": {
-    "lo": 7.0921,
-    "hi": 67.2432,
-    "n": 12
+    "lo": 7.0162,
+    "hi": 72.814,
+    "n": 18
    },
    "t1_elev_o2": {
-    "lo": 10.3461,
-    "hi": 59.3801,
-    "n": 12
+    "lo": 5.8083,
+    "hi": 73.7283,
+    "n": 18
    },
    "t2_s_median": {
     "lo": 1.3217,
@@ -88,29 +152,29 @@
     "n": 12
    },
    "t4_mean_o1": {
-    "lo": 18.7045,
-    "hi": 64.4696,
-    "n": 12
+    "lo": 16.1653,
+    "hi": 62.4974,
+    "n": 18
    },
    "t4_std_o1": {
-    "lo": 5.0621,
-    "hi": 21.6752,
-    "n": 12
+    "lo": 4.5408,
+    "hi": 22.5294,
+    "n": 18
    },
    "t4_mean_o2": {
-    "lo": 22.685,
-    "hi": 56.2767,
-    "n": 12
+    "lo": 8.6354,
+    "hi": 56.7863,
+    "n": 18
    },
    "t5_ratio_o1": {
-    "lo": 0.0591,
-    "hi": 0.2515,
-    "n": 12
+    "lo": 0.0535,
+    "hi": 0.2655,
+    "n": 18
    },
    "t5_ratio_o2": {
-    "lo": 0.1364,
-    "hi": 0.4983,
-    "n": 12
+    "lo": 0.1381,
+    "hi": 0.4977,
+    "n": 18
    },
    "t5_a": {
     "lo": 1.3221,
@@ -118,51 +182,195 @@
     "n": 12
    },
    "t6_first_branch": {
-    "lo": 0.1205,
-    "hi": 0.4304,
-    "n": 12
+    "lo": 0.0,
+    "hi": 0.4282,
+    "n": 18
    },
    "t6_widest_h": {
-    "lo": 0.3877,
-    "hi": 0.7635,
-    "n": 12
+    "lo": 0.3235,
+    "hi": 0.7441,
+    "n": 18
    },
    "t8_resultant": {
     "lo": 0.0,
-    "hi": 0.4052,
-    "n": 12
+    "hi": 0.3774,
+    "n": 18
+   }
+  },
+  "conifer": {
+   "t1_down_o1": {
+    "lo": 0.0,
+    "hi": 0.3973,
+    "n": 8
+   },
+   "t1_down_o2": {
+    "lo": 0.0,
+    "hi": 0.4188,
+    "n": 8
+   },
+   "t1_chord_down_o1": {
+    "lo": 0.0,
+    "hi": 0.3125,
+    "n": 8
+   },
+   "t1_chord_down_o2": {
+    "lo": 0.0,
+    "hi": 0.4461,
+    "n": 8
+   },
+   "t1_elev_o1": {
+    "lo": 3.0986,
+    "hi": 61.7919,
+    "n": 8
+   },
+   "t1_elev_o2": {
+    "lo": 0.4732,
+    "hi": 56.7385,
+    "n": 8
+   },
+   "t4_mean_o1": {
+    "lo": 25.0679,
+    "hi": 78.3621,
+    "n": 8
+   },
+   "t4_std_o1": {
+    "lo": 7.5362,
+    "hi": 58.5474,
+    "n": 8
+   },
+   "t4_mean_o2": {
+    "lo": 31.7166,
+    "hi": 57.2545,
+    "n": 8
+   },
+   "t5_ratio_o1": {
+    "lo": 0.0356,
+    "hi": 0.3877,
+    "n": 8
+   },
+   "t5_ratio_o2": {
+    "lo": 0.2262,
+    "hi": 0.4288,
+    "n": 8
+   },
+   "t6_first_branch": {
+    "lo": 0.2492,
+    "hi": 0.6131,
+    "n": 8
+   },
+   "t6_widest_h": {
+    "lo": 0.5723,
+    "hi": 0.9144,
+    "n": 8
+   },
+   "t8_resultant": {
+    "lo": 0.0208,
+    "hi": 0.2968,
+    "n": 8
+   }
+  },
+  "sapling": {
+   "t1_down_o1": {
+    "lo": 0.0,
+    "hi": 0.5032,
+    "n": 4
+   },
+   "t1_down_o2": {
+    "lo": 0.0199,
+    "hi": 0.3945,
+    "n": 4
+   },
+   "t1_chord_down_o1": {
+    "lo": 0.0,
+    "hi": 0.4675,
+    "n": 4
+   },
+   "t1_chord_down_o2": {
+    "lo": 0.0156,
+    "hi": 0.3388,
+    "n": 4
+   },
+   "t1_elev_o1": {
+    "lo": 1.2811,
+    "hi": 25.1322,
+    "n": 4
+   },
+   "t1_elev_o2": {
+    "lo": 2.1553,
+    "hi": 26.5025,
+    "n": 4
+   },
+   "t4_mean_o1": {
+    "lo": 57.7568,
+    "hi": 93.4552,
+    "n": 4
+   },
+   "t4_std_o1": {
+    "lo": 14.1704,
+    "hi": 30.3206,
+    "n": 4
+   },
+   "t4_mean_o2": {
+    "lo": 41.2681,
+    "hi": 55.0781,
+    "n": 4
+   },
+   "t5_ratio_o1": {
+    "lo": 0.1073,
+    "hi": 0.2554,
+    "n": 4
+   },
+   "t5_ratio_o2": {
+    "lo": 0.1595,
+    "hi": 0.3736,
+    "n": 4
+   },
+   "t6_first_branch": {
+    "lo": 0.2125,
+    "hi": 0.3934,
+    "n": 4
+   },
+   "t6_widest_h": {
+    "lo": 0.2317,
+    "hi": 0.6405,
+    "n": 4
+   },
+   "t8_resultant": {
+    "lo": 0.0179,
+    "hi": 0.1798,
+    "n": 4
    }
   },
   "shrub": {
    "t1_down_o1": {
     "lo": 0.0,
-    "hi": 0.0888,
-    "n": 16
+    "hi": 0.2179,
+    "n": 23
    },
    "t1_down_o2": {
     "lo": 0.0,
-    "hi": 0.1123,
-    "n": 16
+    "hi": 0.2592,
+    "n": 23
    },
    "t1_chord_down_o1": {
     "lo": 0.0,
-    "hi": 0.0539,
-    "n": 16
+    "hi": 0.2638,
+    "n": 23
    },
    "t1_chord_down_o2": {
     "lo": 0.0,
-    "hi": 0.1117,
-    "n": 16
+    "hi": 0.327,
+    "n": 23
    },
    "t1_elev_o1": {
-    "lo": 30.8173,
-    "hi": 60.1023,
-    "n": 16
+    "lo": 19.252,
+    "hi": 57.9135,
+    "n": 23
    },
    "t1_elev_o2": {
-    "lo": 23.8959,
-    "hi": 60.6337,
-    "n": 16
+    "lo": 5.6179,
+    "hi": 58.6422,
+    "n": 23
    },
    "t2_s_median": {
     "lo": 1.2504,
@@ -185,29 +393,29 @@
     "n": 5
    },
    "t4_mean_o1": {
-    "lo": 9.037,
-    "hi": 136.9494,
-    "n": 16
+    "lo": 11.5081,
+    "hi": 115.4242,
+    "n": 23
    },
    "t4_std_o1": {
     "lo": 0.0,
-    "hi": 88.9434,
-    "n": 16
+    "hi": 84.7718,
+    "n": 23
    },
    "t4_mean_o2": {
-    "lo": 7.6727,
-    "hi": 60.0562,
-    "n": 16
+    "lo": 9.5074,
+    "hi": 59.5993,
+    "n": 23
    },
    "t5_ratio_o1": {
-    "lo": 0.1538,
-    "hi": 0.6839,
-    "n": 16
+    "lo": 0.1644,
+    "hi": 0.6946,
+    "n": 23
    },
    "t5_ratio_o2": {
-    "lo": 0.2507,
-    "hi": 0.6854,
-    "n": 16
+    "lo": 0.2337,
+    "hi": 0.6739,
+    "n": 23
    },
    "t5_a": {
     "lo": 0.3603,
@@ -216,18 +424,18 @@
    },
    "t6_first_branch": {
     "lo": 0.0,
-    "hi": 0.4213,
-    "n": 16
+    "hi": 0.4063,
+    "n": 23
    },
    "t6_widest_h": {
-    "lo": 0.2157,
-    "hi": 1.0126,
-    "n": 16
+    "lo": 0.1766,
+    "hi": 0.9928,
+    "n": 23
    },
    "t8_resultant": {
     "lo": 0.0,
-    "hi": 0.6861,
-    "n": 16
+    "hi": 0.6159,
+    "n": 23
    }
   }
  },
@@ -1683,6 +1891,35 @@
    "t8_resultant": 0.0091
   },
   {
+   "name": "/Game/Megaplant_Library/Shrub_Greasewood/Shrub_Greasewood_01/Shrub_Greasewood_01_A",
+   "group": "shrub",
+   "source": "bones",
+   "points": 1644,
+   "branches": 368,
+   "max_order": 5,
+   "height_m": 1.5212,
+   "has_radius": false,
+   "t1_down_o1": 0.0422,
+   "t1_down_o2": 0.0013,
+   "t1_chord_down_o1": 0.1481,
+   "t1_chord_down_o2": 0.0,
+   "t1_elev_o1": 43.5979,
+   "t1_elev_o2": 52.2727,
+   "t2_s_median": null,
+   "t2_s_p90": null,
+   "t3_taper_viol": null,
+   "t3_child_thicker": null,
+   "t4_mean_o1": 30.6528,
+   "t4_std_o1": 8.8278,
+   "t4_mean_o2": 25.8027,
+   "t5_ratio_o1": 0.7066,
+   "t5_ratio_o2": 0.5279,
+   "t5_a": null,
+   "t6_first_branch": 0.0,
+   "t6_widest_h": 0.2495,
+   "t8_resultant": 0.1315
+  },
+  {
    "name": "/Game/Megaplant_Library/Shrub_Greasewood/Shrub_Greasewood_01/Shrub_Greasewood_01_B",
    "group": "shrub",
    "source": "bones",
@@ -1768,6 +2005,702 @@
    "t6_first_branch": 0.0,
    "t6_widest_h": 0.3235,
    "t8_resultant": 0.4544
+  },
+  {
+   "name": "/Game/Megaplant_Library/Shrub_Heather/Shrub_Heather_01/Shrub_Heather_01_A",
+   "group": "shrub",
+   "source": "bones",
+   "points": 104,
+   "branches": 53,
+   "max_order": 4,
+   "height_m": 0.3244,
+   "has_radius": false,
+   "t1_down_o1": 0.0762,
+   "t1_down_o2": 0.0722,
+   "t1_chord_down_o1": 0.0,
+   "t1_chord_down_o2": 0.0909,
+   "t1_elev_o1": 34.4822,
+   "t1_elev_o2": 36.1493,
+   "t2_s_median": null,
+   "t2_s_p90": null,
+   "t3_taper_viol": null,
+   "t3_child_thicker": null,
+   "t4_mean_o1": 38.7938,
+   "t4_std_o1": 15.8859,
+   "t4_mean_o2": 38.1352,
+   "t5_ratio_o1": 0.4771,
+   "t5_ratio_o2": 0.3532,
+   "t5_a": null,
+   "t6_first_branch": 0.037,
+   "t6_widest_h": 0.3511,
+   "t8_resultant": 0.4306
+  },
+  {
+   "name": "/Game/Megaplant_Library/Shrub_Heather/Shrub_Heather_01/Shrub_Heather_01_B",
+   "group": "shrub",
+   "source": "bones",
+   "points": 250,
+   "branches": 134,
+   "max_order": 5,
+   "height_m": 0.2835,
+   "has_radius": false,
+   "t1_down_o1": 0.193,
+   "t1_down_o2": 0.0424,
+   "t1_chord_down_o1": 0.4,
+   "t1_chord_down_o2": 0.1,
+   "t1_elev_o1": 27.7951,
+   "t1_elev_o2": 35.8158,
+   "t2_s_median": null,
+   "t2_s_p90": null,
+   "t3_taper_viol": null,
+   "t3_child_thicker": null,
+   "t4_mean_o1": 40.9105,
+   "t4_std_o1": 25.3055,
+   "t4_mean_o2": 40.5401,
+   "t5_ratio_o1": 0.4487,
+   "t5_ratio_o2": 0.3462,
+   "t5_a": null,
+   "t6_first_branch": -0.0018,
+   "t6_widest_h": 0.2441,
+   "t8_resultant": 0.2564
+  },
+  {
+   "name": "/Game/Megaplant_Library/Shrub_Heather/Shrub_Heather_01/Shrub_Heather_01_C",
+   "group": "shrub",
+   "source": "bones",
+   "points": 113,
+   "branches": 59,
+   "max_order": 4,
+   "height_m": 0.2015,
+   "has_radius": false,
+   "t1_down_o1": 0.1041,
+   "t1_down_o2": 0.1597,
+   "t1_chord_down_o1": 0.1,
+   "t1_chord_down_o2": 0.16,
+   "t1_elev_o1": 31.9857,
+   "t1_elev_o2": 27.7045,
+   "t2_s_median": null,
+   "t2_s_p90": null,
+   "t3_taper_viol": null,
+   "t3_child_thicker": null,
+   "t4_mean_o1": 39.3917,
+   "t4_std_o1": 14.1042,
+   "t4_mean_o2": 39.0817,
+   "t5_ratio_o1": 0.4468,
+   "t5_ratio_o2": 0.2983,
+   "t5_a": null,
+   "t6_first_branch": 0.0789,
+   "t6_widest_h": 0.67,
+   "t8_resultant": 0.5175
+  },
+  {
+   "name": "/Game/Megaplant_Library/Shrub_Heather/Shrub_Heather_01/Shrub_Heather_01_D",
+   "group": "shrub",
+   "source": "bones",
+   "points": 38,
+   "branches": 21,
+   "max_order": 3,
+   "height_m": 0.0935,
+   "has_radius": false,
+   "t1_down_o1": 0.1985,
+   "t1_down_o2": 0.741,
+   "t1_chord_down_o1": 0.125,
+   "t1_chord_down_o2": 0.7273,
+   "t1_elev_o1": 29.0763,
+   "t1_elev_o2": 2.342,
+   "t2_s_median": null,
+   "t2_s_p90": null,
+   "t3_taper_viol": null,
+   "t3_child_thicker": null,
+   "t4_mean_o1": 54.2097,
+   "t4_std_o1": 34.7204,
+   "t4_mean_o2": 47.3235,
+   "t5_ratio_o1": 0.4429,
+   "t5_ratio_o2": 0.2371,
+   "t5_a": null,
+   "t6_first_branch": 0.0,
+   "t6_widest_h": 0.3176,
+   "t8_resultant": 0.3214
+  },
+  {
+   "name": "/Game/Megaplant_Library/Shrub_Heather/Shrub_Heather_01/Shrub_Heather_01_E",
+   "group": "shrub",
+   "source": "bones",
+   "points": 113,
+   "branches": 59,
+   "max_order": 4,
+   "height_m": 0.2015,
+   "has_radius": false,
+   "t1_down_o1": 0.1044,
+   "t1_down_o2": 0.1593,
+   "t1_chord_down_o1": 0.1,
+   "t1_chord_down_o2": 0.16,
+   "t1_elev_o1": 31.9123,
+   "t1_elev_o2": 27.5865,
+   "t2_s_median": null,
+   "t2_s_p90": null,
+   "t3_taper_viol": null,
+   "t3_child_thicker": null,
+   "t4_mean_o1": 40.0111,
+   "t4_std_o1": 14.1633,
+   "t4_mean_o2": 39.3561,
+   "t5_ratio_o1": 0.4431,
+   "t5_ratio_o2": 0.2983,
+   "t5_a": null,
+   "t6_first_branch": 0.0789,
+   "t6_widest_h": 0.67,
+   "t8_resultant": 0.5129
+  },
+  {
+   "name": "/Game/Megaplant_Library/Shrub_Heather/Shrub_Heather_01/Shrub_Heather_01_F",
+   "group": "shrub",
+   "source": "bones",
+   "points": 55,
+   "branches": 30,
+   "max_order": 3,
+   "height_m": 0.1239,
+   "has_radius": false,
+   "t1_down_o1": 0.3043,
+   "t1_down_o2": 0.2423,
+   "t1_chord_down_o1": 0.25,
+   "t1_chord_down_o2": 0.3125,
+   "t1_elev_o1": 21.8826,
+   "t1_elev_o2": 19.8258,
+   "t2_s_median": null,
+   "t2_s_p90": null,
+   "t3_taper_viol": null,
+   "t3_child_thicker": null,
+   "t4_mean_o1": 40.3661,
+   "t4_std_o1": 13.1033,
+   "t4_mean_o2": 40.4678,
+   "t5_ratio_o1": 0.428,
+   "t5_ratio_o2": 0.2993,
+   "t5_a": null,
+   "t6_first_branch": 0.1864,
+   "t6_widest_h": 0.6957,
+   "t8_resultant": 0.5283
+  },
+  {
+   "name": "/Game/Megaplant_Library/Tree_Aleppo_Pine/Tree_Aleppo_Pine_01/Tree_Aleppo_Pine_01_A",
+   "group": "conifer",
+   "source": "bones",
+   "points": 2688,
+   "branches": 364,
+   "max_order": 5,
+   "height_m": 12.9395,
+   "has_radius": false,
+   "t1_down_o1": 0.017,
+   "t1_down_o2": 0.0218,
+   "t1_chord_down_o1": 0.0,
+   "t1_chord_down_o2": 0.0,
+   "t1_elev_o1": 53.3267,
+   "t1_elev_o2": 46.7961,
+   "t2_s_median": null,
+   "t2_s_p90": null,
+   "t3_taper_viol": null,
+   "t3_child_thicker": null,
+   "t4_mean_o1": 56.4766,
+   "t4_std_o1": 45.8124,
+   "t4_mean_o2": 44.9557,
+   "t5_ratio_o1": 0.3608,
+   "t5_ratio_o2": 0.3213,
+   "t5_a": null,
+   "t6_first_branch": 0.234,
+   "t6_widest_h": 0.7043,
+   "t8_resultant": 0.0895
+  },
+  {
+   "name": "/Game/Megaplant_Library/Tree_Aleppo_Pine/Tree_Aleppo_Pine_01/Tree_Aleppo_Pine_01_B",
+   "group": "conifer",
+   "source": "bones",
+   "points": 560,
+   "branches": 70,
+   "max_order": 4,
+   "height_m": 12.3204,
+   "has_radius": false,
+   "t1_down_o1": 0.0,
+   "t1_down_o2": 0.0063,
+   "t1_chord_down_o1": 0.0,
+   "t1_chord_down_o2": 0.0,
+   "t1_elev_o1": 56.3128,
+   "t1_elev_o2": 52.5226,
+   "t2_s_median": null,
+   "t2_s_p90": null,
+   "t3_taper_viol": null,
+   "t3_child_thicker": null,
+   "t4_mean_o1": 28.8763,
+   "t4_std_o1": 13.1936,
+   "t4_mean_o2": 34.4384,
+   "t5_ratio_o1": 0.2532,
+   "t5_ratio_o2": 0.3336,
+   "t5_a": null,
+   "t6_first_branch": 0.5219,
+   "t6_widest_h": 0.8936,
+   "t8_resultant": 0.2332
+  },
+  {
+   "name": "/Game/Megaplant_Library/Tree_Aleppo_Pine/Tree_Aleppo_Pine_01/Tree_Aleppo_Pine_01_C",
+   "group": "conifer",
+   "source": "bones",
+   "points": 556,
+   "branches": 79,
+   "max_order": 5,
+   "height_m": 9.3511,
+   "has_radius": false,
+   "t1_down_o1": 0.0,
+   "t1_down_o2": 0.0068,
+   "t1_chord_down_o1": 0.0,
+   "t1_chord_down_o2": 0.0,
+   "t1_elev_o1": 53.1304,
+   "t1_elev_o2": 46.959,
+   "t2_s_median": null,
+   "t2_s_p90": null,
+   "t3_taper_viol": null,
+   "t3_child_thicker": null,
+   "t4_mean_o1": 30.6843,
+   "t4_std_o1": 14.4092,
+   "t4_mean_o2": 35.2333,
+   "t5_ratio_o1": 0.2752,
+   "t5_ratio_o2": 0.2936,
+   "t5_a": null,
+   "t6_first_branch": 0.4596,
+   "t6_widest_h": 0.8103,
+   "t8_resultant": 0.2416
+  },
+  {
+   "name": "/Game/Megaplant_Library/Tree_Aleppo_Pine/Tree_Aleppo_Pine_01/Tree_Aleppo_Pine_01_D",
+   "group": "conifer",
+   "source": "bones",
+   "points": 490,
+   "branches": 65,
+   "max_order": 3,
+   "height_m": 6.9976,
+   "has_radius": false,
+   "t1_down_o1": 0.0,
+   "t1_down_o2": 0.0,
+   "t1_chord_down_o1": 0.0,
+   "t1_chord_down_o2": 0.0,
+   "t1_elev_o1": 57.2174,
+   "t1_elev_o2": 51.1716,
+   "t2_s_median": null,
+   "t2_s_p90": null,
+   "t3_taper_viol": null,
+   "t3_child_thicker": null,
+   "t4_mean_o1": 35.1446,
+   "t4_std_o1": 11.0298,
+   "t4_mean_o2": 37.0883,
+   "t5_ratio_o1": 0.2946,
+   "t5_ratio_o2": 0.2836,
+   "t5_a": null,
+   "t6_first_branch": 0.4224,
+   "t6_widest_h": 0.7557,
+   "t8_resultant": 0.2496
+  },
+  {
+   "name": "/Game/Megaplant_Library/Tree_Baltic_Pine/Tree_Baltic_Pine_01/Tree_Baltic_Pine_01_A",
+   "group": "conifer",
+   "source": "bones",
+   "points": 789,
+   "branches": 194,
+   "max_order": 4,
+   "height_m": 25.6833,
+   "has_radius": false,
+   "t1_down_o1": 0.3654,
+   "t1_down_o2": 0.4042,
+   "t1_chord_down_o1": 0.3103,
+   "t1_chord_down_o2": 0.4444,
+   "t1_elev_o1": 6.2314,
+   "t1_elev_o2": 3.7915,
+   "t2_s_median": null,
+   "t2_s_p90": null,
+   "t3_taper_viol": null,
+   "t3_child_thicker": null,
+   "t4_mean_o1": 67.545,
+   "t4_std_o1": 23.4712,
+   "t4_mean_o2": 37.7109,
+   "t5_ratio_o1": 0.1326,
+   "t5_ratio_o2": 0.3073,
+   "t5_a": null,
+   "t6_first_branch": 0.4677,
+   "t6_widest_h": 0.7524,
+   "t8_resultant": 0.1059
+  },
+  {
+   "name": "/Game/Megaplant_Library/Tree_Baltic_Pine/Tree_Baltic_Pine_01/Tree_Baltic_Pine_01_B",
+   "group": "conifer",
+   "source": "bones",
+   "points": 673,
+   "branches": 114,
+   "max_order": 2,
+   "height_m": 28.6762,
+   "has_radius": false,
+   "t1_down_o1": 0.2736,
+   "t1_down_o2": 0.2109,
+   "t1_chord_down_o1": 0.1,
+   "t1_chord_down_o2": 0.1429,
+   "t1_elev_o1": 12.8219,
+   "t1_elev_o2": 11.8955,
+   "t2_s_median": null,
+   "t2_s_p90": null,
+   "t3_taper_viol": null,
+   "t3_child_thicker": null,
+   "t4_mean_o1": 59.7664,
+   "t4_std_o1": 27.4594,
+   "t4_mean_o2": 51.1548,
+   "t5_ratio_o1": 0.0967,
+   "t5_ratio_o2": 0.2723,
+   "t5_a": null,
+   "t6_first_branch": 0.5852,
+   "t6_widest_h": 0.6593,
+   "t8_resultant": 0.1658
+  },
+  {
+   "name": "/Game/Megaplant_Library/Tree_Baltic_Pine/Tree_Baltic_Pine_01/Tree_Baltic_Pine_01_C",
+   "group": "conifer",
+   "source": "bones",
+   "points": 2035,
+   "branches": 135,
+   "max_order": 2,
+   "height_m": 13.3216,
+   "has_radius": false,
+   "t1_down_o1": 0.236,
+   "t1_down_o2": 0.3251,
+   "t1_chord_down_o1": 0.0769,
+   "t1_chord_down_o2": 0.1333,
+   "t1_elev_o1": 12.5212,
+   "t1_elev_o2": 7.7072,
+   "t2_s_median": null,
+   "t2_s_p90": null,
+   "t3_taper_viol": null,
+   "t3_child_thicker": null,
+   "t4_mean_o1": 58.6619,
+   "t4_std_o1": 27.9058,
+   "t4_mean_o2": 39.8289,
+   "t5_ratio_o1": 0.082,
+   "t5_ratio_o2": 0.4032,
+   "t5_a": null,
+   "t6_first_branch": 0.5026,
+   "t6_widest_h": 0.654,
+   "t8_resultant": 0.0607
+  },
+  {
+   "name": "/Game/Megaplant_Library/Tree_Baltic_Pine/Tree_Baltic_Pine_01/Tree_Baltic_Pine_01_D",
+   "group": "conifer",
+   "source": "bones",
+   "points": 854,
+   "branches": 125,
+   "max_order": 3,
+   "height_m": 11.3836,
+   "has_radius": false,
+   "t1_down_o1": 0.3534,
+   "t1_down_o2": 0.3376,
+   "t1_chord_down_o1": 0.2353,
+   "t1_chord_down_o2": 0.3333,
+   "t1_elev_o1": 11.2552,
+   "t1_elev_o2": 8.9076,
+   "t2_s_median": null,
+   "t2_s_p90": null,
+   "t3_taper_viol": null,
+   "t3_child_thicker": null,
+   "t4_mean_o1": 77.3541,
+   "t4_std_o1": 58.8648,
+   "t4_mean_o2": 55.9236,
+   "t5_ratio_o1": 0.0925,
+   "t5_ratio_o2": 0.3119,
+   "t5_a": null,
+   "t6_first_branch": 0.4204,
+   "t6_widest_h": 0.6052,
+   "t8_resultant": 0.188
+  },
+  {
+   "name": "/Game/Megaplant_Library/Tree_Baltic_Pine/Tree_Baltic_Pine_Saplings_01/Tree_Baltic_Pine_Sapling_01_A",
+   "group": "sapling",
+   "source": "bones",
+   "points": 983,
+   "branches": 174,
+   "max_order": 4,
+   "height_m": 5.0598,
+   "has_radius": false,
+   "t1_down_o1": 0.0493,
+   "t1_down_o2": 0.0491,
+   "t1_chord_down_o1": 0.0,
+   "t1_chord_down_o2": 0.0417,
+   "t1_elev_o1": 20.9229,
+   "t1_elev_o2": 21.0874,
+   "t2_s_median": null,
+   "t2_s_p90": null,
+   "t3_taper_viol": null,
+   "t3_child_thicker": null,
+   "t4_mean_o1": 59.6,
+   "t4_std_o1": 19.7404,
+   "t4_mean_o2": 44.0311,
+   "t5_ratio_o1": 0.1677,
+   "t5_ratio_o2": 0.2361,
+   "t5_a": null,
+   "t6_first_branch": 0.2582,
+   "t6_widest_h": 0.5071,
+   "t8_resultant": 0.1116
+  },
+  {
+   "name": "/Game/Megaplant_Library/Tree_Baltic_Pine/Tree_Baltic_Pine_Saplings_01/Tree_Baltic_Pine_Sapling_01_B",
+   "group": "sapling",
+   "source": "bones",
+   "points": 825,
+   "branches": 96,
+   "max_order": 3,
+   "height_m": 4.7175,
+   "has_radius": false,
+   "t1_down_o1": 0.0211,
+   "t1_down_o2": 0.0628,
+   "t1_chord_down_o1": 0.0,
+   "t1_chord_down_o2": 0.0476,
+   "t1_elev_o1": 22.3456,
+   "t1_elev_o2": 23.9287,
+   "t2_s_median": null,
+   "t2_s_p90": null,
+   "t3_taper_viol": null,
+   "t3_child_thicker": null,
+   "t4_mean_o1": 67.3117,
+   "t4_std_o1": 16.9947,
+   "t4_mean_o2": 46.1853,
+   "t5_ratio_o1": 0.1556,
+   "t5_ratio_o2": 0.2853,
+   "t5_a": null,
+   "t6_first_branch": 0.287,
+   "t6_widest_h": 0.6,
+   "t8_resultant": 0.133
+  },
+  {
+   "name": "/Game/Megaplant_Library/Tree_Baltic_Pine/Tree_Baltic_Pine_Saplings_01/Tree_Baltic_Pine_Sapling_01_C",
+   "group": "sapling",
+   "source": "bones",
+   "points": 122,
+   "branches": 39,
+   "max_order": 2,
+   "height_m": 1.9803,
+   "has_radius": false,
+   "t1_down_o1": 0.1625,
+   "t1_down_o2": 0.1521,
+   "t1_chord_down_o1": 0.0,
+   "t1_chord_down_o2": 0.1905,
+   "t1_elev_o1": 15.9291,
+   "t1_elev_o2": 13.2603,
+   "t2_s_median": null,
+   "t2_s_p90": null,
+   "t3_taper_viol": null,
+   "t3_child_thicker": null,
+   "t4_mean_o1": 71.8003,
+   "t4_std_o1": 18.1659,
+   "t4_mean_o2": 45.6108,
+   "t5_ratio_o1": 0.212,
+   "t5_ratio_o2": 0.3303,
+   "t5_a": null,
+   "t6_first_branch": 0.3482,
+   "t6_widest_h": 0.5367,
+   "t8_resultant": 0.0973
+  },
+  {
+   "name": "/Game/Megaplant_Library/Tree_Baltic_Pine/Tree_Baltic_Pine_Saplings_01/Tree_Baltic_Pine_Sapling_01_D",
+   "group": "sapling",
+   "source": "bones",
+   "points": 88,
+   "branches": 28,
+   "max_order": 2,
+   "height_m": 0.8852,
+   "has_radius": false,
+   "t1_down_o1": 0.5122,
+   "t1_down_o2": 0.4006,
+   "t1_chord_down_o1": 0.5,
+   "t1_chord_down_o2": 0.3333,
+   "t1_elev_o1": 2.2255,
+   "t1_elev_o2": 3.725,
+   "t2_s_median": null,
+   "t2_s_p90": null,
+   "t3_taper_viol": null,
+   "t3_child_thicker": null,
+   "t4_mean_o1": 93.7473,
+   "t4_std_o1": 28.6583,
+   "t4_mean_o2": 53.118,
+   "t5_ratio_o1": 0.1671,
+   "t5_ratio_o2": 0.2048,
+   "t5_a": null,
+   "t6_first_branch": 0.3163,
+   "t6_widest_h": 0.242,
+   "t8_resultant": 0.0627
+  },
+  {
+   "name": "/Game/Megaplant_Library/Tree_Black_Alder/Tree_Black_Alder_01/Tree_Black_Alder_01_A",
+   "group": "broadleaf",
+   "source": "bones",
+   "points": 3726,
+   "branches": 563,
+   "max_order": 5,
+   "height_m": 15.6032,
+   "has_radius": false,
+   "t1_down_o1": 0.0877,
+   "t1_down_o2": 0.2368,
+   "t1_chord_down_o1": 0.0323,
+   "t1_chord_down_o2": 0.2028,
+   "t1_elev_o1": 37.6767,
+   "t1_elev_o2": 14.8676,
+   "t2_s_median": null,
+   "t2_s_p90": null,
+   "t3_taper_viol": null,
+   "t3_child_thicker": null,
+   "t4_mean_o1": 54.2822,
+   "t4_std_o1": 23.3167,
+   "t4_mean_o2": 50.9343,
+   "t5_ratio_o1": 0.183,
+   "t5_ratio_o2": 0.3411,
+   "t5_a": null,
+   "t6_first_branch": 0.0,
+   "t6_widest_h": 0.1716,
+   "t8_resultant": 0.1514
+  },
+  {
+   "name": "/Game/Megaplant_Library/Tree_Black_Alder/Tree_Black_Alder_01/Tree_Black_Alder_01_B",
+   "group": "broadleaf",
+   "source": "bones",
+   "points": 1181,
+   "branches": 194,
+   "max_order": 4,
+   "height_m": 10.8382,
+   "has_radius": false,
+   "t1_down_o1": 0.0286,
+   "t1_down_o2": 0.1556,
+   "t1_chord_down_o1": 0.0,
+   "t1_chord_down_o2": 0.0976,
+   "t1_elev_o1": 33.0992,
+   "t1_elev_o2": 14.6386,
+   "t2_s_median": null,
+   "t2_s_p90": null,
+   "t3_taper_viol": null,
+   "t3_child_thicker": null,
+   "t4_mean_o1": 57.6243,
+   "t4_std_o1": 13.6139,
+   "t4_mean_o2": 43.335,
+   "t5_ratio_o1": 0.1913,
+   "t5_ratio_o2": 0.3918,
+   "t5_a": null,
+   "t6_first_branch": 0.0,
+   "t6_widest_h": 0.5885,
+   "t8_resultant": 0.0442
+  },
+  {
+   "name": "/Game/Megaplant_Library/Tree_Black_Alder/Tree_Black_Alder_01/Tree_Black_Alder_01_C",
+   "group": "broadleaf",
+   "source": "bones",
+   "points": 720,
+   "branches": 107,
+   "max_order": 3,
+   "height_m": 14.598,
+   "has_radius": false,
+   "t1_down_o1": 0.0817,
+   "t1_down_o2": 0.2094,
+   "t1_chord_down_o1": 0.0,
+   "t1_chord_down_o2": 0.1739,
+   "t1_elev_o1": 34.507,
+   "t1_elev_o2": 14.8813,
+   "t2_s_median": null,
+   "t2_s_p90": null,
+   "t3_taper_viol": null,
+   "t3_child_thicker": null,
+   "t4_mean_o1": 45.4486,
+   "t4_std_o1": 16.3736,
+   "t4_mean_o2": 48.0095,
+   "t5_ratio_o1": 0.1066,
+   "t5_ratio_o2": 0.3426,
+   "t5_a": null,
+   "t6_first_branch": 0.2888,
+   "t6_widest_h": 0.647,
+   "t8_resultant": 0.0756
+  },
+  {
+   "name": "/Game/Megaplant_Library/Tree_Black_Alder/Tree_Black_Alder_01/Tree_Black_Alder_01_D",
+   "group": "broadleaf",
+   "source": "bones",
+   "points": 2156,
+   "branches": 322,
+   "max_order": 3,
+   "height_m": 16.6868,
+   "has_radius": false,
+   "t1_down_o1": 0.0708,
+   "t1_down_o2": 0.2175,
+   "t1_chord_down_o1": 0.0,
+   "t1_chord_down_o2": 0.2345,
+   "t1_elev_o1": 24.005,
+   "t1_elev_o2": 11.5117,
+   "t2_s_median": null,
+   "t2_s_p90": null,
+   "t3_taper_viol": null,
+   "t3_child_thicker": null,
+   "t4_mean_o1": 57.0984,
+   "t4_std_o1": 16.5972,
+   "t4_mean_o2": 46.9193,
+   "t5_ratio_o1": 0.1904,
+   "t5_ratio_o2": 0.4193,
+   "t5_a": null,
+   "t6_first_branch": 0.1935,
+   "t6_widest_h": 0.541,
+   "t8_resultant": 0.053
+  },
+  {
+   "name": "/Game/Megaplant_Library/Tree_Black_Poplar/Tree_Black_Poplar_01/Tree_Black_Poplar_01_C",
+   "group": "broadleaf",
+   "source": "bones",
+   "points": 2324,
+   "branches": 298,
+   "max_order": 5,
+   "height_m": 20.3952,
+   "has_radius": false,
+   "t1_down_o1": 0.0021,
+   "t1_down_o2": 0.0011,
+   "t1_chord_down_o1": 0.0,
+   "t1_chord_down_o2": 0.0,
+   "t1_elev_o1": 69.1143,
+   "t1_elev_o2": 69.4619,
+   "t2_s_median": null,
+   "t2_s_p90": null,
+   "t3_taper_viol": null,
+   "t3_child_thicker": null,
+   "t4_mean_o1": 20.1296,
+   "t4_std_o1": 15.596,
+   "t4_mean_o2": 7.5655,
+   "t5_ratio_o1": 0.2123,
+   "t5_ratio_o2": 0.364,
+   "t5_a": null,
+   "t6_first_branch": 0.0,
+   "t6_widest_h": 0.4635,
+   "t8_resultant": 0.0967
+  },
+  {
+   "name": "/Game/Megaplant_Library/Tree_Black_Poplar/Tree_Black_Poplar_01/Tree_Black_Poplar_01_D",
+   "group": "broadleaf",
+   "source": "bones",
+   "points": 1687,
+   "branches": 228,
+   "max_order": 4,
+   "height_m": 17.5909,
+   "has_radius": false,
+   "t1_down_o1": 0.0,
+   "t1_down_o2": 0.0,
+   "t1_chord_down_o1": 0.0,
+   "t1_chord_down_o2": 0.0,
+   "t1_elev_o1": 67.0161,
+   "t1_elev_o2": 67.8224,
+   "t2_s_median": null,
+   "t2_s_p90": null,
+   "t3_taper_viol": null,
+   "t3_child_thicker": null,
+   "t4_mean_o1": 19.441,
+   "t4_std_o1": 4.9549,
+   "t4_mean_o2": 13.5449,
+   "t5_ratio_o1": 0.1856,
+   "t5_ratio_o2": 0.3287,
+   "t5_a": null,
+   "t6_first_branch": 0.091,
+   "t6_widest_h": 0.4185,
+   "t8_resultant": 0.1043
   },
   {
    "name": "Broadleaf_Hazel_01",
@@ -2264,8 +3197,467 @@
   }
  ],
  "baseline": {
-  "trees_read": 70,
+  "trees_read": 95,
   "unmapped": [],
-  "failed": []
+  "failed": [],
+  "per_group": {
+   "broadleaf": 18,
+   "conifer": 8,
+   "plant": 42,
+   "sapling": 4,
+   "shrub": 23
+  }
+ },
+ "group_map_note": "ordered, first match wins, the generic /tree_ catch-all is last. ginkgo is a broadleaf by form (a deciduous conifer by lineage) and stays here on purpose. bamboo is a grass, dead trees are not a living form, both are excluded. saplings get their own group.",
+ "source_check": {
+  "max_share_of_band": 0.25,
+  "species": {
+   "hazel": {
+    "samples": "hazel",
+    "packs": "common_hazel"
+   },
+   "aspen": {
+    "samples": "quakingaspen",
+    "packs": "european_aspen"
+   },
+   "beech": {
+    "samples": "beech_0",
+    "packs": "european_beech"
+   },
+   "maple": {
+    "samples": "norwaymaple",
+    "packs": "norway_maple"
+   }
+  }
+ },
+ "source_check_result": {
+  "max_share_of_band": 0.25,
+  "species": {
+   "hazel": {
+    "trees_bones": 0,
+    "trees_json": 5,
+    "measures": {
+     "t1_down_o1": {
+      "status": "pending",
+      "bones": null,
+      "json": 0.01666916527583825
+     },
+     "t1_down_o2": {
+      "status": "pending",
+      "bones": null,
+      "json": 0.013973158589962224
+     },
+     "t1_chord_down_o1": {
+      "status": "pending",
+      "bones": null,
+      "json": 0.0
+     },
+     "t1_chord_down_o2": {
+      "status": "pending",
+      "bones": null,
+      "json": 0.0
+     },
+     "t1_elev_o1": {
+      "status": "pending",
+      "bones": null,
+      "json": 44.40539236910329
+     },
+     "t1_elev_o2": {
+      "status": "pending",
+      "bones": null,
+      "json": 40.673151628975994
+     },
+     "t2_s_median": {
+      "status": "pending",
+      "bones": null,
+      "json": 1.4874240237941023
+     },
+     "t2_s_p90": {
+      "status": "pending",
+      "bones": null,
+      "json": 1.8214127591894682
+     },
+     "t3_taper_viol": {
+      "status": "pending",
+      "bones": null,
+      "json": 0.0
+     },
+     "t3_child_thicker": {
+      "status": "pending",
+      "bones": null,
+      "json": 0.0
+     },
+     "t4_mean_o1": {
+      "status": "pending",
+      "bones": null,
+      "json": 28.568077520690135
+     },
+     "t4_std_o1": {
+      "status": "pending",
+      "bones": null,
+      "json": 15.37080926502436
+     },
+     "t4_mean_o2": {
+      "status": "pending",
+      "bones": null,
+      "json": 30.340417969738308
+     },
+     "t5_ratio_o1": {
+      "status": "pending",
+      "bones": null,
+      "json": 0.24030099750201583
+     },
+     "t5_ratio_o2": {
+      "status": "pending",
+      "bones": null,
+      "json": 0.44287913759538844
+     },
+     "t5_a": {
+      "status": "pending",
+      "bones": null,
+      "json": 1.0963718234545465
+     },
+     "t6_first_branch": {
+      "status": "pending",
+      "bones": null,
+      "json": 0.20803198008386534
+     },
+     "t6_widest_h": {
+      "status": "pending",
+      "bones": null,
+      "json": 0.5237019173568416
+     },
+     "t8_resultant": {
+      "status": "pending",
+      "bones": null,
+      "json": 0.08510547336326597
+     }
+    }
+   },
+   "aspen": {
+    "trees_bones": 0,
+    "trees_json": 4,
+    "measures": {
+     "t1_down_o1": {
+      "status": "pending",
+      "bones": null,
+      "json": 0.0
+     },
+     "t1_down_o2": {
+      "status": "pending",
+      "bones": null,
+      "json": 0.010796720165191205
+     },
+     "t1_chord_down_o1": {
+      "status": "pending",
+      "bones": null,
+      "json": 0.0
+     },
+     "t1_chord_down_o2": {
+      "status": "pending",
+      "bones": null,
+      "json": 0.0
+     },
+     "t1_elev_o1": {
+      "status": "pending",
+      "bones": null,
+      "json": 56.60977191643947
+     },
+     "t1_elev_o2": {
+      "status": "pending",
+      "bones": null,
+      "json": 48.869781392016044
+     },
+     "t2_s_median": {
+      "status": "pending",
+      "bones": null,
+      "json": 1.570895736994121
+     },
+     "t2_s_p90": {
+      "status": "pending",
+      "bones": null,
+      "json": 1.942043677212404
+     },
+     "t3_taper_viol": {
+      "status": "pending",
+      "bones": null,
+      "json": 0.0
+     },
+     "t3_child_thicker": {
+      "status": "pending",
+      "bones": null,
+      "json": 0.0
+     },
+     "t4_mean_o1": {
+      "status": "pending",
+      "bones": null,
+      "json": 42.60085417010279
+     },
+     "t4_std_o1": {
+      "status": "pending",
+      "bones": null,
+      "json": 16.494777322338123
+     },
+     "t4_mean_o2": {
+      "status": "pending",
+      "bones": null,
+      "json": 34.835648705126374
+     },
+     "t5_ratio_o1": {
+      "status": "pending",
+      "bones": null,
+      "json": 0.1430336548936056
+     },
+     "t5_ratio_o2": {
+      "status": "pending",
+      "bones": null,
+      "json": 0.420429527528885
+     },
+     "t5_a": {
+      "status": "pending",
+      "bones": null,
+      "json": 1.6873716709427091
+     },
+     "t6_first_branch": {
+      "status": "pending",
+      "bones": null,
+      "json": 0.2437381461965511
+     },
+     "t6_widest_h": {
+      "status": "pending",
+      "bones": null,
+      "json": 0.6532806284293111
+     },
+     "t8_resultant": {
+      "status": "pending",
+      "bones": null,
+      "json": 0.09889058392913117
+     }
+    }
+   },
+   "beech": {
+    "trees_bones": 0,
+    "trees_json": 4,
+    "measures": {
+     "t1_down_o1": {
+      "status": "pending",
+      "bones": null,
+      "json": 0.17810922039154725
+     },
+     "t1_down_o2": {
+      "status": "pending",
+      "bones": null,
+      "json": 0.20927973766596658
+     },
+     "t1_chord_down_o1": {
+      "status": "pending",
+      "bones": null,
+      "json": 0.11032388663967611
+     },
+     "t1_chord_down_o2": {
+      "status": "pending",
+      "bones": null,
+      "json": 0.22891156462585033
+     },
+     "t1_elev_o1": {
+      "status": "pending",
+      "bones": null,
+      "json": 27.792622096078478
+     },
+     "t1_elev_o2": {
+      "status": "pending",
+      "bones": null,
+      "json": 22.763401455970232
+     },
+     "t2_s_median": {
+      "status": "pending",
+      "bones": null,
+      "json": 1.4297777112884114
+     },
+     "t2_s_p90": {
+      "status": "pending",
+      "bones": null,
+      "json": 1.6872614227181946
+     },
+     "t3_taper_viol": {
+      "status": "pending",
+      "bones": null,
+      "json": 0.0
+     },
+     "t3_child_thicker": {
+      "status": "pending",
+      "bones": null,
+      "json": 0.0
+     },
+     "t4_mean_o1": {
+      "status": "pending",
+      "bones": null,
+      "json": 44.57265816699484
+     },
+     "t4_std_o1": {
+      "status": "pending",
+      "bones": null,
+      "json": 13.782198872313458
+     },
+     "t4_mean_o2": {
+      "status": "pending",
+      "bones": null,
+      "json": 35.012731428188005
+     },
+     "t5_ratio_o1": {
+      "status": "pending",
+      "bones": null,
+      "json": 0.16284679221306056
+     },
+     "t5_ratio_o2": {
+      "status": "pending",
+      "bones": null,
+      "json": 0.35807683911120713
+     },
+     "t5_a": {
+      "status": "pending",
+      "bones": null,
+      "json": 1.608813625692727
+     },
+     "t6_first_branch": {
+      "status": "pending",
+      "bones": null,
+      "json": 0.3114918198646053
+     },
+     "t6_widest_h": {
+      "status": "pending",
+      "bones": null,
+      "json": 0.47501949168822394
+     },
+     "t8_resultant": {
+      "status": "pending",
+      "bones": null,
+      "json": 0.1719436895391943
+     }
+    }
+   },
+   "maple": {
+    "trees_bones": 0,
+    "trees_json": 4,
+    "measures": {
+     "t1_down_o1": {
+      "status": "pending",
+      "bones": null,
+      "json": 0.0
+     },
+     "t1_down_o2": {
+      "status": "pending",
+      "bones": null,
+      "json": 0.060858846835120446
+     },
+     "t1_chord_down_o1": {
+      "status": "pending",
+      "bones": null,
+      "json": 0.0
+     },
+     "t1_chord_down_o2": {
+      "status": "pending",
+      "bones": null,
+      "json": 0.0
+     },
+     "t1_elev_o1": {
+      "status": "pending",
+      "bones": null,
+      "json": 51.95735387321109
+     },
+     "t1_elev_o2": {
+      "status": "pending",
+      "bones": null,
+      "json": 28.65334844023443
+     },
+     "t2_s_median": {
+      "status": "pending",
+      "bones": null,
+      "json": 1.4935278933548846
+     },
+     "t2_s_p90": {
+      "status": "pending",
+      "bones": null,
+      "json": 1.763028472866277
+     },
+     "t3_taper_viol": {
+      "status": "pending",
+      "bones": null,
+      "json": 0.0
+     },
+     "t3_child_thicker": {
+      "status": "pending",
+      "bones": null,
+      "json": 0.0
+     },
+     "t4_mean_o1": {
+      "status": "pending",
+      "bones": null,
+      "json": 26.724639460658416
+     },
+     "t4_std_o1": {
+      "status": "pending",
+      "bones": null,
+      "json": 11.053809654984535
+     },
+     "t4_mean_o2": {
+      "status": "pending",
+      "bones": null,
+      "json": 35.034233391407945
+     },
+     "t5_ratio_o1": {
+      "status": "pending",
+      "bones": null,
+      "json": 0.14151484457619037
+     },
+     "t5_ratio_o2": {
+      "status": "pending",
+      "bones": null,
+      "json": 0.22553612122833167
+     },
+     "t5_a": {
+      "status": "pending",
+      "bones": null,
+      "json": 1.7377104948031186
+     },
+     "t6_first_branch": {
+      "status": "pending",
+      "bones": null,
+      "json": 0.2788503593407718
+     },
+     "t6_widest_h": {
+      "status": "pending",
+      "bones": null,
+      "json": 0.6704905862158869
+     },
+     "t8_resultant": {
+      "status": "pending",
+      "bones": null,
+      "json": 0.09353165192128818
+     }
+    }
+   }
+  },
+  "mixable": {
+   "t1_down_o1": null,
+   "t1_down_o2": null,
+   "t1_chord_down_o1": null,
+   "t1_chord_down_o2": null,
+   "t1_elev_o1": null,
+   "t1_elev_o2": null,
+   "t2_s_median": null,
+   "t2_s_p90": null,
+   "t3_taper_viol": null,
+   "t3_child_thicker": null,
+   "t4_mean_o1": null,
+   "t4_std_o1": null,
+   "t4_mean_o2": null,
+   "t5_ratio_o1": null,
+   "t5_ratio_o2": null,
+   "t5_a": null,
+   "t6_first_branch": null,
+   "t6_widest_h": null,
+   "t8_resultant": null
+  }
  }
 }

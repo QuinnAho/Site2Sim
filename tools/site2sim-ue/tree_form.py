@@ -360,12 +360,67 @@ def measure_tree(tree: Tree, params: dict) -> dict:
 # ---------------------------------------------------------------- judge
 
 def group_of(name: str, bands: dict) -> str | None:
-    """the species group of a tree name, first matching substring in the bands file's group_map."""
+    """the species group of a tree name. group_map is an ordered list of [key, group]: the first key found in
+    the lowercased name wins, so a specific key (sapling, dead, cypress) sits above the generic /tree_.
+    a plain dict is read in its own order."""
     low = name.lower()
-    for key, group in bands["group_map"].items():
+    rules = bands["group_map"]
+    for key, group in (rules.items() if isinstance(rules, dict) else rules):
         if key in low:
             return group
     return None
+
+
+def _median(rows: list, key: str):
+    v = [r[key] for r in rows if r.get(key) is not None and not math.isnan(r[key])]
+    return (float(np.median(v)), len(v)) if v else (None, 0)
+
+
+def source_check(rows: list, bands: dict, cfg: dict) -> dict:
+    """do bones and growth json measure a species alike. pure.
+    rows: measure dicts with name, source ("bones" or "growth_json"), group. bands: group -> measure -> lo/hi.
+    cfg: {"max_share_of_band", "species": {label: {"samples": key, "packs": key}}}, keys are lowercase
+    substrings of the tree name.
+    per measure and species: the median from each source and the gap as a share of the group's band width.
+    status is ok, no_radius (bones have none), no_band, or pending (a side has no tree yet).
+    a measure is mixable when every ok species is under the limit and at least one is ok.
+    pending is not a fail."""
+    limit = cfg["max_share_of_band"]
+    out: dict = {"max_share_of_band": limit, "species": {}, "mixable": {}}
+    for label, keys in cfg["species"].items():
+        bones = [r for r in rows if r["source"] == "bones" and keys["packs"] in r["name"].lower()]
+        js = [r for r in rows if r["source"] != "bones" and keys["samples"] in r["name"].lower()]
+        per = {"trees_bones": len(bones), "trees_json": len(js), "measures": {}}
+        group = (js or bones or [{}])[0].get("group")
+        for key in UNITS:
+            mb, nb = _median(bones, key)
+            mj, nj = _median(js, key)
+            band = bands.get(group, {}).get(key)
+            if not bones or not js:
+                st = "pending"
+            elif mj is not None and mb is None:
+                st = "no_radius"
+            elif mb is None or mj is None:
+                st = "pending"
+            elif band is None or band["hi"] <= band["lo"]:
+                st = "no_band"
+            else:
+                st = "ok"
+            e = {"status": st, "bones": mb, "json": mj}
+            if st == "ok":
+                e["diff_share"] = abs(mb - mj) / (band["hi"] - band["lo"])
+            per["measures"][key] = e
+        out["species"][label] = per
+    for key in UNITS:
+        es = [p["measures"][key] for p in out["species"].values()]
+        ok = [e for e in es if e["status"] == "ok"]
+        if ok:
+            out["mixable"][key] = all(e["diff_share"] < limit for e in ok)
+        elif any(e["status"] == "no_radius" for e in es):
+            out["mixable"][key] = False
+        else:
+            out["mixable"][key] = None
+    return out
 
 
 def judge(name: str, m: dict, band: dict) -> tuple[bool, str]:
