@@ -16,7 +16,7 @@ This vault is the project's memory. Every session reads this note and [[Board]] 
 | Latest report | [[2026-11-27 Stage 1]]: the data side built for the first site, with pictures. Before it: [[2026-11-27 Night Loop]] |
 | Example data | Two public flights in `data/` (not in git): `data/README.md` |
 | Direction | Generation only for now, no flight stack (D-016). Landscape first: natural terrain before anything urban (D-007). Trees from PVE, other assets from Megascans through the Fab library (D-008, D-016) |
-| Next | D-045: every free Quixel tree goes into the owner's project (33 of 48 in), lane tf's tree form judge sets bands from the authored trees, and lane v1 part 2 diagnoses the grown oaks. The lead is gravity: 9.8 against Quixel's 2.5 to 4.3. Then the Fab installs for 2f, lane 2f, the blending pass, and the Unreal half of n1. The handoff is on the [[Board]] |
+| Next | D-045, the tree diagnosis: every free Quixel tree in, lane tf's judge sets bands from the authored trees, lane v1 part 2 tests the grown oaks against them. Steps on the [[Board]] |
 | Unreal project | Blueprint-only, committed as a baseline. The real-size landscape builds from the package by one command ([[2a terrain level]]). The PVE and wind plugins and Nanite foliage are on (D-028). C++ returns as a plugin when the sim slice needs it (D-009) |
 | Repo | Public. Push is allowed. Unreal project in `ue/`, vault in `docs/`, pipeline in `pipeline/` |
 | Engine | UE 5.9.0 (CL 60738873), launcher build |
@@ -30,7 +30,7 @@ This vault is the project's memory. Every session reads this note and [[Board]] 
 - **03 - Research**: one recipe note per topic. Start at [[Research Index]].
 - **04 - Workflow**: [[How We Work]], the desk and loop modes, lanes and the gate.
 - **05 - Log**: [[Decision Log]], [[Devlog]], lane notes, and reports for the owner under `Reports`.
-- **06 - Tasks**: [[Board]], and [[Known]] for what is known and not verified.
+- **06 - Tasks**: [[Board]], [[Experiments]] for the queued experiments, and [[Known]] for traps and what is not verified.
 
 ## Rules for whoever writes here
 

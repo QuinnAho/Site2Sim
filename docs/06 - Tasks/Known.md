@@ -1,5 +1,5 @@
 ---
-updated: 2026-11-27
+updated: 2026-11-29
 ---
 # Known
 
@@ -10,7 +10,7 @@ What is known, and what is not verified yet. It was a section of the [[Board]] u
 - The project file now names the kit's folder as a plugin folder and turns on the VerifyKit plugin, editor only. The owner's project was opened through the kit after the merge and lists the toolset.
 - A fresh editor refuses tool calls for about 7 seconds after its port answers. The kit waits for it. A tool call takes about 1 s, of which the engine needs under 0.1 s: the rest is not explained yet.
 - A level build runs as the commandlet with `-AllowCommandletRendering`. The plain commandlet saves the data but leaves the terrain flat, and opening the level later does not repair it.
-- The first landscape build on a cold shader cache can sit silent for 5 minutes. Give that run `--no-progress-sec 900`.
+- The first landscape build on a cold shader cache can sit silent for 5 minutes. Give that run `--no-progress-sec 900`. A warm start on a cold cache once sat over 15 minutes with idle workers and was stopped, and the second try passed. A frame capture can block on a shader compile the same way.
 - The real-size terrain (2017 vertices) is built and read back in the owner's project ([[2a terrain level]]). A material from library surfaces is built and read back there too ([[2b ground material]]). A Nanite landscape with displacement is proven in a worktree only, behind its switch.
 - A Megascans surface's 2K size has no height map. The 4K size has one, as its own texture. The build wants the 4K size and fails with the listing's link when it is missing.
 - Landscape displacement runs in the landscape's own space, so its size is divided by the Z scale. On walls it still runs about 4 times too large.
@@ -19,7 +19,7 @@ What is known, and what is not verified yet. It was a section of the [[Board]] u
 - The gate covers the Python side only, and CI runs it on every push. Tests that need downloaded data skip when it is absent, and the verdict line says how many skipped. CI has no data, so it always skips those.
 - Nothing Unreal runs in CI. The kit's checks run on the dev PC only.
 - Every Python name in the material, grass and water notes is inferred from its C++ name. The PVE and wind names were run in experiment x4, and its note says which exist ([[x4 pve trees and wind]]).
-- From x4: the pack's trees need Nanite foliage, a project setting that is on since D-028, with the two plugins. The kit's editor is started detached and its level viewport does not draw, so a frame cost cannot be read in it. Python in 5.9 has no getter for a world subsystem. A saved PVE export rewrites foliage meshes inside the pack it came from.
+- From x4: the pack's trees need Nanite foliage, a project setting that is on since D-028, with the two plugins. The kit's editor is started detached and its level viewport does not draw, so a frame cost cannot be read in it. Python in 5.9 has no getter for a world subsystem. A saved PVE export rewrites foliage meshes inside the pack it came from. The fix that worked in v1: hash the pack before and after, export with save off, and save only the dirty packages under `/Game/Sites/_grown`.
 - The engine's local shader cache lives on the system drive. It refused writes during x4, when that drive was nearly full (D-025). The drive has room again since 2026-11-27 (D-026), and whether launches now keep their shaders is not checked.
 - The local pre-push hook finds its term list from a worktree since 2026-11-27. Before that it blocked every push from one.
 - Each fetch module's terms were read by its builder and are in its record ([[Third Party]]). No terms page was found for LANDFIRE: its product metadata says no constraints. The Fab license text that could be read says nothing on machine learning (D-008).
@@ -47,5 +47,10 @@ What is known, and what is not verified yet. It was a section of the [[Board]] u
 - Slice 2, the closer layer, is being researched for the first time (D-022). Before that only the Mesh Terrain seam idea existed.
 - The first terrain frames colour the ground by mask in flat colours. That is a debug view. The real ground material uses library surfaces chosen by mask, and the aerial image is never put on the ground (D-022).
 
-- The data drive's free number cannot be trusted: it reports more room than the drive really has. When the real room ran out on 2026-11-27, writes failed while plenty showed as free. Prove room with a real write of about 1 GB.
+- The data drive's free number cannot be trusted: it reports about 93 GB more room than the drive really has. When the real room ran out on 2026-11-27, writes failed while plenty showed as free. Prove room with a real write of about 1 GB.
 - An Unreal run that hits a full drive leaves truncated files behind: the generated level, the asset scanner's cache in `ue/Intermediate`, and the editor's own per-project settings in `ue/Saved`. The next start then crashes in the asset scanner. The repair that worked: delete the generated level and that cache, and build again.
+- Run one gate at a time while Unreal runs. With the CPU full, the kit step times out at 300 s and the gate fails. A rerun once the load drops passes.
+- The check's repeat rules need a dump from an earlier build: `s2sue check ... --trees-repeat <dir>/trees_dump.json --scatter-repeat <dir>/scatter_dump.json`.
+- The landscape is drawn as triangles, not as a bilinear surface. Anything placed on the ground reads it that way (`tree_place.py`).
+- The first load of a Megaplants tree builds its Nanite data: 60 to 145 s for small ones, 5 to 12 minutes for big trees inside a long script. Every editor tool waits meanwhile. Time one load before a loop over many trees. Whether the bones can be read from the `_Skeleton` asset alone, without loading the mesh, is not tried.
+- Fab installs and a long engine script cannot share the editor. An install call answers "running a slow task" until the script ends.
