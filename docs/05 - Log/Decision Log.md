@@ -484,3 +484,16 @@ Newest last. A changed decision gets a new entry, and the old one is marked supe
 - **Challenged:** the orchestrator handed the level over without looking at a frame. v1 had none, and the handover read as a result. A visual lane now needs a frame the orchestrator has looked at before the owner is asked to fly it.
 - **Left out on purpose:** any fix in the session that logged this. It was past its handoff.
 - **Fallback:** the four pack oaks stay the default, as they are on main.
+
+## D-045 Diagnose against nature's rules, learn from the packs, and install every free Quixel tree
+
+- **Status:** said by the owner, 2026-11-29, as the pick on D-044's tree route, with the owner at the editor and signed in to Fab.
+- **What was said:** diagnose it, and make sure the trees follow natural rules. Learning how the packs do it and bringing that into the workflow is welcome. There are a lot of Quixel trees, so use them all and get a full grasp of them.
+- **The reading:**
+  1. **Diagnose first.** The pack oak, the rewired Grower and the Grower with the pack's preset, each measured and framed, with frames the orchestrator looks at before the owner.
+  2. **Nature's rules for tree form.** A sourced set of measurable rules (T1, T2 ...) on a tree's branch skeleton: how much branch length points down, the pipe model at junctions, taper, branch angles, crown shape. The authored Quixel trees set the baseline, and any grown tree is checked against it. Research first: [[Tree Form Rules]] and [[PVE Growth Data]].
+  3. **Every free Quixel tree.** The catalogue was read through the Fab tool on 2026-11-29: 44 Megaplants listings, all free (trees, saplings, shrubs, ferns, ground plants), and 4 older Megascans tree packs built for 5.6 (Common Hazel, European Beech, European Black Alder, European Hornbeam). All of them go into the owner's project under ignored folders, installed one at a time.
+- **Done in the session that logged this:** Norway maple, European beech and Norway spruce installed and on disk. No file of the oak pack changed (515 files hashed before, all matched after).
+- **Challenged:** the cost is disk, not money. Roughly 10 to 15 GB, ignored by git. Several species (desert, Japanese, bamboo) do not fit the Ohio site. They stay as a library for later sites. The 5.6 Megascans trees are likely not PVE assets, so they may lack Nanite foliage and wind.
+- **Left out on purpose:** placing any new species in the site build. That waits for the baseline, the diagnosis, and a species map.
+- **Fallback:** the four pack oaks stay the default.
