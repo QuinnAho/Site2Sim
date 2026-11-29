@@ -344,3 +344,21 @@ Width/height is the skeleton's (twice the 97th percentile of the points' horizon
 - Video memory rose about 700 to 1,700 MiB per export in this run, more than part 2's 100.
 
 **Not verified:** cases P25, A50P25, A65P25, C35 and C70, the row level and camera `S2S_View_P3`, every frame of part 3, and any look at the trees. Why video memory climbed faster than in part 2 was not looked into. Any verdict on natural form is the orchestrator's.
+
+### Part 3a, second sweep (orchestrator, 2026-11-29)
+
+**Read from the first sweep:** the radius is the cause (R1 droops, R2 passes). Axil angle does not widen the crown (bounds W/H: G0 0.29, A50 0.30, A65 0.27). Real stand-grown oaks sit at 0.32 to 0.40 ([[Oak Crown Reference]]). Video memory climbs with every export in one editor session (5,178, 5,463, 6,153, 7,883 MiB), so the editor restarts after every three exports.
+
+**Read in the source** (`PVGrowerParams.h:273-312`, tooltips): `Phototropism.Apical` is "how strongly growing tips bend toward light", 0 to 0.5 typical, and the oak runs 0.45. `ApicalBias` toward 1 is shadow avoidance, which "tends to spread branches away from neighbors". `Axillary` tilts each new side branch toward light at birth, the oak runs 0.29 against a default of 0.1, and high values "override phyllotaxy aggressively". Auxin's `ApicalDominance` is already 0, so it is not a lever here.
+
+| Case | What, from G0 |
+|---|---|
+| P25 | `Phototropism.Apical` 0.25 |
+| B90 | `Phototropism.ApicalBias` 0.9 |
+| X05 | `Phototropism.Axillary` 0.05 |
+| P25B90 | `Apical` 0.25 and `ApicalBias` 0.9 |
+| SPREAD | `Apical` 0.25, `ApicalBias` 0.9 and `Axillary` 0.05 |
+| C35 | `GrowthCycles` 35, `PlantTargetLength` 11 |
+| C70 | `GrowthCycles` 70, `PlantTargetLength` 25 |
+
+A50P25 and A65P25 are dropped, since axil angle did nothing. The row level `/Game/Sites/_grown/p3` holds P, G0, R1, R2, A50, A65 and the seven cases above, with frames of every tree.
