@@ -412,3 +412,16 @@ Newest last. A changed decision gets a new entry, and the old one is marked supe
 - **Challenged:** one cost to watch. With the allocator off in the editor, video memory goes up by an amount nobody has measured, and trees add more on the 8 GB card. Lane 2e reports peak video memory with the setting on.
 - **Left out on purpose:** starting lane 2e in this session. A handoff was already written, so a fresh session starts it. The proof that a fresh editor reads the setting also waits: the owner's editor was open.
 - **Fallback:** take the config line out. The build sets the variable itself either way.
+
+## D-039 More tree variety, thicker trunks are fine, and the rules of nature as a layer
+
+- **Status:** said by the owner, 2026-11-28 night, while lane 2e's Unreal half was running, after the two picks on the trees. Told to continue.
+- **What was said:** the trees need more variety, from more assets or grown with PVE, which may be the way. Thicker trunks are fine, since the trees read thin and that may be wrong. On cliff edges: think about how nature does it. As a key part of generating, take the data, make deductions from it, then apply the rules of real nature as a layer on top.
+- **The reading:**
+  1. **The scale band widens to 0.75 to 1.6,** taken now. Thick trunks are fine and variety is wanted. Measured with a stand-in draw: oak A falls from 77% to about 43%, B 33%, C 18%, D 5%, median scale 1.29. 0.9 to 1.8 mixes more but puts leaves at up to 1.8 times their size. Sent to lane 2e's builder before its site build.
+  2. **Variety from PVE is the direction for trees.** What a script can reach in PVE is researched first ([[PVE Tree Variety]]), then a lane note with its own go. More species from Fab are in the same research.
+  3. **Nature's rules are a layer of the generation.** Data first, deductions from it second, nature's rules third. A rule is a module with its source named, it never moves measured data, and what it changed is recorded per item. The first rules are in [[Nature Rules - Approaches]], with cliff edges first.
+- **Measured for the cliff case:** 899 trees (1.9%) stand on ground over 45 degrees, 408 over 60. 11 of them would sink over 3 m into the uphill ground, and are held at 2.9 m for now.
+- **Challenged:** nothing. One cost to watch: upscaled oaks also have bigger leaves, which may read wrong up close. The owner judges it by flying the level.
+- **Left out on purpose:** starting a PVE lane or any nature rule before the owner's pick on the approaches note.
+- **Fallback:** the band back to 1.25 is one number.
