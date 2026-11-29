@@ -161,6 +161,12 @@ def test_view_spot_takes_the_densest_then_flattest_tree_inside_the_inset():
     assert got[3] == pytest.approx(math.degrees(math.atan2(2500, 2400)))
 
 
+def test_step_ahead_moves_along_the_yaw():
+    # yaw 0 is +x, yaw 90 is +y (south): 200 cm from (100, 100)
+    assert R.step_ahead(100.0, 100.0, 0.0, 200.0) == pytest.approx((300.0, 100.0))
+    assert R.step_ahead(100.0, 100.0, 90.0, 200.0) == pytest.approx((100.0, 300.0))
+
+
 def test_view_spot_none_when_no_tree_fits():
     assert R.view_spot([tree(1, 50, 50, 0)], (0.0, 10000.0, 0.0, 10000.0), 2000.0, 1000.0) is None
     assert R.view_spot([], (0.0, 10000.0, 0.0, 10000.0), 2000.0, 1000.0) is None

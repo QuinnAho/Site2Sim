@@ -132,6 +132,9 @@ SCATTER_VIEW_FOV_DEG = 70.0
 SCATTER_VIEW_INSET_CM = 2500.0
 # the ground is judged flat by the trees this near it
 SCATTER_VIEW_NEAR_CM = 1000.0
+# the camera stands this far in front of its tree, clear of the trunk (lane 2e: the widest trunk is about
+# 0.4 m times a scale of 1.85, 74 cm). on the flattest ground the step picks, the ground moves little in 2 m
+SCATTER_VIEW_TRUNK_CLEAR_CM = 200.0
 
 # grass through the engine's landscape grass types, its own step. off until the owner has seen it
 SCATTER_GRASS = False

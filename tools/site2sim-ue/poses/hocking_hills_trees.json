@@ -1,0 +1,168 @@
+{
+ "site_id": "hocking_hills",
+ "units": "engine cm and degrees, X east, Y south, Z up",
+ "how": "lane 2e: the scatter patch poses and terrain_car_parks as they were, and two poses over the forest at the patch's densest 50 m cell of trees, read off trees.csv",
+ "poses": [
+  {
+   "name": "scatter_eye_forest_floor",
+   "why": "1.7 m above the most even forest floor in the patch, looking 8 m ahead along the flattest way",
+   "target_cm": {
+    "x": 4500.0,
+    "y": -58000.0,
+    "z": 26874.5
+   },
+   "location": {
+    "x": 3700.0,
+    "y": -58000.0,
+    "z": 27023.6
+   },
+   "rotation": {
+    "pitch": -10.56,
+    "yaw": 0.0,
+    "roll": 0.0
+   },
+   "fov": 60,
+   "mode": "Lit",
+   "width": 1280,
+   "height": 720
+  },
+  {
+   "name": "scatter_eye_rock_soil",
+   "why": "1.7 m above the patch's densest rock and bare soil, looking 8 m ahead along the flattest way",
+   "target_cm": {
+    "x": -10200.0,
+    "y": -59200.0,
+    "z": 27011.0
+   },
+   "location": {
+    "x": -11000.0,
+    "y": -59200.0,
+    "z": 27169.3
+   },
+   "rotation": {
+    "pitch": -11.19,
+    "yaw": 0.0,
+    "roll": 0.0
+   },
+   "fov": 60,
+   "mode": "Lit",
+   "width": 1280,
+   "height": 720
+  },
+  {
+   "name": "scatter_eye_car_park_edge",
+   "why": "1.7 m above where the car park's asphalt meets the ground (weight near 0.5), looking 8 m ahead",
+   "target_cm": {
+    "x": -10200.0,
+    "y": -58400.0,
+    "z": 27028.4
+   },
+   "location": {
+    "x": -9400.0,
+    "y": -58400.0,
+    "z": 27197.4
+   },
+   "rotation": {
+    "pitch": -11.93,
+    "yaw": 180.0,
+    "roll": 0.0
+   },
+   "fov": 60,
+   "mode": "Lit",
+   "width": 1280,
+   "height": 720
+  },
+  {
+   "name": "scatter_above_30m",
+   "why": "30 m above the ground 60 m south of the patch centre, looking north at its middle",
+   "target_cm": {
+    "x": -2400.0,
+    "y": -66400.0,
+    "z": 27003.8
+   },
+   "location": {
+    "x": -2400.0,
+    "y": -60400.0,
+    "z": 29619.4
+   },
+   "rotation": {
+    "pitch": -23.55,
+    "yaw": -90.0,
+    "roll": 0.0
+   },
+   "fov": 60,
+   "mode": "Lit",
+   "width": 1280,
+   "height": 720
+  },
+  {
+   "name": "terrain_car_parks",
+   "why": "the car parks: the largest asphalt patch once road ribbons are eroded away, seen from the south-east",
+   "target_cm": {
+    "x": -2000,
+    "y": -66500,
+    "z": 27002.6
+   },
+   "location": {
+    "x": 14000,
+    "y": -44500,
+    "z": 40002.6
+   },
+   "rotation": {
+    "pitch": -25.54,
+    "yaw": -126.03,
+    "roll": 0.0
+   },
+   "fov": 50,
+   "mode": "Lit",
+   "width": 1280,
+   "height": 720
+  },
+  {
+   "name": "forest_above_120m",
+   "why": "120 m over the forest ground at the patch's densest trees, 150 m south of them, looking north at them",
+   "target_cm": {
+    "x": 4800.0,
+    "y": -59200.0,
+    "z": 26700.0
+   },
+   "location": {
+    "x": 4800.0,
+    "y": -44200.0,
+    "z": 38700.0
+   },
+   "rotation": {
+    "pitch": -38.66,
+    "yaw": -90.0,
+    "roll": 0.0
+   },
+   "fov": 60,
+   "mode": "Lit",
+   "width": 1280,
+   "height": 720
+  },
+  {
+   "name": "forest_above_300m",
+   "why": "300 m over the forest ground at the patch's densest trees, 300 m south of them, looking north at them",
+   "target_cm": {
+    "x": 4800.0,
+    "y": -59200.0,
+    "z": 26700.0
+   },
+   "location": {
+    "x": 4800.0,
+    "y": -29200.0,
+    "z": 56700.0
+   },
+   "rotation": {
+    "pitch": -45.0,
+    "yaw": -90.0,
+    "roll": 0.0
+   },
+   "fov": 60,
+   "mode": "Lit",
+   "width": 1280,
+   "height": 720
+  }
+ ]
+}
