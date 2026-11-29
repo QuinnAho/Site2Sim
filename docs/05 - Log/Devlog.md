@@ -313,7 +313,7 @@ Append-only. Read the tail, never the whole note.
 - **Not verified:** the two clicks by hand in the editor's interface. They were done by script.
 - **Next:** a builder is fixing the merged paint weights on `scatter`. Then 2c and 2d merge.
 
-### 10:15 PM, Nov 28  The weights fix, and 2c and 2d merged
+### 8:59 PM, Nov 28  The weights fix, and 2c and 2d merged
 
 - **What happened:** the landscape's merged paint weights were wrong at 300 vertices because of the engine's weightmap merge on this PC's GPU, not our import. Every final weightmap is packed in a transient render graph texture, and in tiles holding only two values its texels got shuffled. Turning off the transient allocator (`r.RDG.TransientAllocator 0`) for the build removes it. The read-back now holds every vertex of every layer to the masks. Then lanes 2c and 2d merged to main on the orchestrator's own proof (D-037), and the level was rebuilt in the owner's project.
 - **Evidence:** run by the orchestrator. On the branch: `PASS gate all (73.3s) - 480 tests`, and `PASS s2sue check (53.9s)` with the scatter line and `PASS full weights: 4068289 vertices x 7 layers within 2 of 255 (worst 0)`. On main at `c0a3ee1`: `PASS gate all (73.1s) - 488 tests, lint clean`, nothing skipped. In the owner's project, two builds from main: `PASS s2sue build (97.2s)`, then `PASS s2sue check (53.6s)` with `repeat ok` and the full weights line. The builder's true FAIL: the old import gave `FAIL full weights: 300 of 4068289 vertices`.
