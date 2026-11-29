@@ -1,5 +1,5 @@
 {
-  "schema_version": "0.5.0",
+  "schema_version": "0.6.0",
   "site_id": "hocking_hills_gorge",
   "request_sha256": "1857f17fd87eb5f26fb100359e753bc073d48f75d7805333995e4115bef3eed0",
   "request": {
@@ -1048,6 +1048,138 @@
       "published": "2026-11-06"
     }
   ],
+  "scatter_assets": [
+    {
+      "class": "lady_fern",
+      "scan_id": "wdvlditia",
+      "title": "Lady Fern",
+      "source": "Fab, Quixel Megascans",
+      "listing": "https://www.fab.com/listings/3eead001-af7f-4b65-afcc-89c368f089bc",
+      "license": "Fab Professional license, free listing",
+      "date": "2026-11-27",
+      "published": "2026-11-06"
+    },
+    {
+      "class": "bracken_fern",
+      "scan_id": "seEoW",
+      "title": "Bracken Fern",
+      "source": "Fab, Quixel Megascans",
+      "listing": "https://www.fab.com/listings/b4bf4ef7-f341-48ee-b851-c3297909485d",
+      "license": "Fab Professional license, free listing",
+      "date": "2026-11-27",
+      "published": "2026-11-06"
+    },
+    {
+      "class": "oak_branch",
+      "scan_id": "wd0pcgibw",
+      "title": "Oak Tree Branch",
+      "source": "Fab, Quixel Megascans",
+      "listing": "https://www.fab.com/listings/953581bd-9d41-4769-9f73-ecc010ca135e",
+      "license": "Fab Professional license, free listing",
+      "date": "2026-11-27",
+      "published": "2026-11-06"
+    },
+    {
+      "class": "leaf_pile",
+      "scan_id": "rbtpO",
+      "title": "Dead Leaves",
+      "source": "Fab, Quixel Megascans",
+      "listing": "https://www.fab.com/listings/1b8a6ba2-0883-468c-8bdf-b46b93babe59",
+      "license": "Fab Professional license, free listing",
+      "date": "2026-11-27",
+      "published": "2026-11-05"
+    },
+    {
+      "class": "mossy_stones",
+      "scan_id": "tliiadmva",
+      "title": "Mossy Stones Pack",
+      "source": "Fab, Quixel Megascans",
+      "listing": "https://www.fab.com/listings/f6c02c9f-fed3-4e77-b71c-9124a8981e93",
+      "license": "Fab Professional license, free listing",
+      "date": "2026-11-27",
+      "published": "2026-11-07"
+    },
+    {
+      "class": "sandstone_boulder",
+      "scan_id": "vd3ffgp",
+      "title": "Sandstone Boulder",
+      "source": "Fab, Quixel Megascans",
+      "listing": "https://www.fab.com/listings/87b23d7e-5250-441f-aea7-d94dda164d19",
+      "license": "Fab Professional license, free listing",
+      "date": "2026-11-27",
+      "published": "2026-11-06"
+    },
+    {
+      "class": "small_sandstone",
+      "scan_id": "vmiibgl",
+      "title": "Small Sandstone",
+      "source": "Fab, Quixel Megascans",
+      "listing": "https://www.fab.com/listings/5928d71d-32d6-4b4d-bd97-daffbcbd404a",
+      "license": "Fab Professional license, free listing",
+      "date": "2026-11-27",
+      "published": "2026-11-06"
+    },
+    {
+      "class": "pebbles",
+      "scan_id": "vdkjab2iw",
+      "title": "Small Stones Pack",
+      "source": "Fab, Quixel Megascans",
+      "listing": "https://www.fab.com/listings/40e4d6ab-ea19-4f41-a981-cd1e7d8c67ec",
+      "license": "Fab Professional license, free listing",
+      "date": "2026-11-27",
+      "published": "2026-11-06"
+    },
+    {
+      "class": "concrete_chips",
+      "scan_id": "rhlxZ",
+      "title": "Concrete Rubble",
+      "source": "Fab, Quixel Megascans",
+      "listing": "https://www.fab.com/listings/b056e89c-d9dc-4ff6-bf04-45049a8bef52",
+      "license": "Fab Professional license, free listing",
+      "date": "2026-11-27",
+      "published": "2026-11-06"
+    },
+    {
+      "class": "asphalt_chunk",
+      "scan_id": "tlemci1hw",
+      "title": "Asphalt Rubble",
+      "source": "Fab, Quixel Megascans",
+      "listing": "https://www.fab.com/listings/42ef1f39-7c7b-4edc-bbfb-cb27895e912c",
+      "license": "Fab Professional license, free listing",
+      "date": "2026-11-27",
+      "published": "2026-11-06"
+    },
+    {
+      "class": "reed_grass",
+      "scan_id": "slBjG",
+      "title": "Reed Grass",
+      "source": "Fab, Quixel Megascans",
+      "listing": "https://www.fab.com/listings/7be376a0-f032-4e45-8c6b-9d3ee80b5fb6",
+      "license": "Fab Professional license, free listing",
+      "date": "2026-11-27",
+      "published": "2026-11-06"
+    },
+    {
+      "class": "grass_clumps",
+      "scan_id": "rbdoo",
+      "title": "Grass Clumps",
+      "source": "Fab, Quixel Megascans",
+      "listing": "https://www.fab.com/listings/d22b2fc3-9389-4d39-894c-5369a7e49ddf",
+      "license": "Fab Professional license, free listing",
+      "date": "2026-11-27",
+      "published": "2026-11-07"
+    },
+    {
+      "class": "tall_grass",
+      "scan_id": "rbEkI",
+      "title": "Tall Grass",
+      "source": "Fab, Quixel Megascans",
+      "listing": "https://www.fab.com/listings/d0e4e978-f881-4cc0-865e-faeb15ec70b9",
+      "license": "Fab Professional license, free listing",
+      "date": "2026-11-27",
+      "published": "2026-11-07"
+    }
+  ],
   "trees": {
     "module": "canopy_maxima",
     "module_version": 1,
@@ -1476,7 +1608,7 @@
       },
       {
         "file": "unreal/build.json",
-        "sha256": "02c8ba4eb51c8b86b7a7bc92555051e2b938b63ed292948afa7092df51a1b88a"
+        "sha256": "43d2312413710f5ec485b4ddac870c856e7fc618c37c1ab11a1579c60b6df24a"
       },
       {
         "file": "ATTRIBUTION.md",

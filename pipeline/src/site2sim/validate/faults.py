@@ -22,7 +22,7 @@ from shapely import affinity
 
 from site2sim.fetch import RECORD_NAME, array_sha256, file_sha256
 from site2sim.package import ATTRIBUTION, BUILD_JSON, HEIGHT_PNG, MANIFEST, read_json, write_json
-from site2sim.package.manifest import ground_materials_block
+from site2sim.package.manifest import ground_materials_block, scatter_assets_block
 from site2sim.package.unreal import read_png8, read_png16, write_png8, write_png16
 from site2sim.process.ground import CLASS_FILE, paint_file, surface_file
 from site2sim.process.ground_tuning import SURFACES
@@ -488,6 +488,20 @@ def surface_on_wrong_layer(folder: Path) -> None:
     rehash(folder)
 
 
+def scatter_on_wrong_layer(folder: Path) -> None:
+    # the lady fern put on the water bed, as a writer that mixes up the layer names gives. build.json and
+    # site.json still agree with each other, only the scatter table says it is wrong
+    folder = Path(folder)
+
+    def move(b):
+        next(c for c in b["scatter"]["classes"] if c["class"] == "lady_fern")["layers"] = ["water_bed"]
+    _edit_json(folder, BUILD_JSON, move)
+    m = read_json(folder / MANIFEST)
+    m["scatter_assets"] = scatter_assets_block(read_json(folder / BUILD_JSON)["scatter"])
+    write_json(folder / MANIFEST, m)
+    rehash(folder)
+
+
 def layer_dropped(folder: Path) -> None:
     # a writer that forgot a whole layer: the file and every manifest line that names it are gone, so the
     # package agrees with itself and only the request says what is missing
@@ -557,6 +571,8 @@ FAULTS = [
     Fault("start_at_origin", "a player start under the ground", ("unreal.build_matches",), start_at_origin),
     Fault("surface_on_wrong_layer", "two layers' surfaces swapped, roads that look like grass",
           ("unreal.surfaces",), surface_on_wrong_layer),
+    Fault("scatter_on_wrong_layer", "ferns put on the water bed, a layer name mixed up",
+          ("unreal.scatter",), scatter_on_wrong_layer),
     Fault("layer_dropped", "a whole layer the request names left out of the package", ("layers.complete",),
           layer_dropped),
     Fault("heights_up_5m", "a wrong vertical reference", ("terrain.v1_bias",), heights_up_5m, "open_ground"),

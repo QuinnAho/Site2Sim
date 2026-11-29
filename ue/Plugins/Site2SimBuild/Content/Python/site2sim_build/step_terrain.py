@@ -19,8 +19,20 @@ def centre_cm(b):
     return unreal.Vector(loc["x"] + half * sc["x"], loc["y"] + half * sc["y"], loc["z"])
 
 
+def set_merge_cvars(ctx):
+    """the merge runs later, when something reads or saves the landscape, so the variables stay set for
+    the rest of the build process"""
+    for name, value in T.LANDSCAPE_MERGE_CVARS.items():
+        unreal.SystemLibrary.execute_console_command(None, f"{name} {value}")
+        got = unreal.SystemLibrary.get_console_variable_int_value(name)
+        if got != value:
+            raise RuntimeError(f"{name} is {got} after setting it to {value}")
+        ctx.out[f"cvar:{name}"] = got
+
+
 def run(ctx):
     b = ctx.build
+    set_merge_cvars(ctx)
     les = unreal.get_editor_subsystem(unreal.LandscapeEditorSubsystem)
     lay, hm, sc, rot = b["landscape"], b["heightmap"], b["scale_cm"], b["rotation_deg"]
     if hm["flip_x"] or hm["flip_y"]:

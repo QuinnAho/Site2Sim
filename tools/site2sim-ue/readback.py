@@ -1,7 +1,8 @@
 """the read-back, run inside unreal in its own process by `uekit.py run`: load a built level and read it at
 the package's checkpoints. it judges nothing, judge.py does that outside the engine.
 
-env: S2S_CHECKPOINTS (unreal/checkpoints.json), S2S_LEVEL, S2S_READBACK_OUT (where the readings go).
+env: S2S_CHECKPOINTS (unreal/checkpoints.json), S2S_LEVEL, S2S_READBACK_OUT (where the readings go),
+S2S_WEIGHTS_OUT (optional, a folder for every layer's merged weights, weights_judge.py's dump).
 reads per height point the merged height and the stored edit layer's height from the landscape's own
 data, and the height a straight-down trace hits. per weight point, each paint layer's merged weight.
 """
@@ -18,6 +19,7 @@ import unreal
 HERE = os.path.dirname(os.path.abspath(__file__))
 # the build plugin's tuning names the light step's tag and the variables to read
 sys.path.insert(0, os.path.join(HERE, "..", "..", "ue", "Plugins", "Site2SimBuild", "Content", "Python"))
+from site2sim_build import scatter_dump  # noqa: E402
 from site2sim_build import tuning as T  # noqa: E402
 
 EDIT_LAYER = "Layer"
@@ -47,6 +49,11 @@ def trace(world, x, y, top, bottom):
     if not p or not p[0]:
         return None, None
     return p[5].z, (p[9].get_name() if p[9] else None)
+
+
+def write_weights(path, data):
+    with open(path, "wb") as f:
+        f.write(bytes(int(round(v * 255)) for v in data))
 
 
 def material(ls, sec):
@@ -146,13 +153,25 @@ def read(cps, level, cfg, sec, out):
     sec["traces"] = round(time.perf_counter() - t, 3)
     out["heights"] = heights
     weights = [{"name": p["name"], "merged": {}} for p in cps["weights"]]
+    weights_out = os.environ.get("S2S_WEIGHTS_OUT")
     for layer in cps["paint_layers"]:
         data = timed(sec, f"get_weightmap_data:merged:{layer}", les.get_weightmap_data, ls, MERGED, layer)
         for w, p in zip(weights, cps["weights"], strict=True):
             w["merged"][layer] = data[p["row"] * res.x + p["col"]]
+        if weights_out:
+            # the engine hands out weight / 255 as floats, so rounding gives the stored byte back
+            path = os.path.join(weights_out, f"w_merged_{layer}.bin")
+            timed(sec, f"write_weights:{layer}", write_weights, path, data)
     out["weights"] = weights
     out["material"] = material(ls, sec)
     out["light"] = timed(sec, "light", light)
+    # the scatter: every instance's class and place for the judge, and one facts row per component
+    scatter_out = os.environ.get("S2S_SCATTER_OUT")
+    if scatter_out:
+        rows, facts = timed(sec, "scatter_dump", scatter_dump.read, scatter_dump.volumes())
+        with open(scatter_out, "w", encoding="utf-8") as f:
+            json.dump(rows, f)
+        out["scatter"] = {"instances": len(rows), "components": facts}
     # the player start: a straight-down trace from it must find the ground just below
     starts = [a for a in unreal.get_editor_subsystem(unreal.EditorActorSubsystem).get_all_level_actors()
               if isinstance(a, unreal.PlayerStart)]

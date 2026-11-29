@@ -186,7 +186,8 @@ def engine_extra(pkg: SitePackage) -> dict:
         doc = read_json(pkg.path(CHECKPOINTS_FILE))
         cps = {"file": CHECKPOINTS_FILE, "sha256": file_sha256(pkg.path(CHECKPOINTS_FILE)),
                "heights": len(doc.get("heights", [])), "weights": len(doc.get("weights", []))}
-    return ground_build_fields(paint, trees, cps)
+    # the scatter block is judged by unreal.scatter, so here it is taken as build.json gives it
+    return ground_build_fields(paint, trees, cps, pkg.build.get("scatter"))
 
 
 @REGISTRY.check(

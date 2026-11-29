@@ -8,6 +8,12 @@ EDIT_LAYER = "Layer"
 WORLD_PARTITION_GRID_SIZE = 2
 # the actor must land on build.json's corner to float noise, in cm
 LOCATION_TOL_CM = 0.01
+# console variables the terrain step sets before the edit layer merge. the merge packs each weightmap in a
+# render graph transient texture (LandscapeEditLayers.cpp, "PackedWeightmap") and its first draw loads
+# what was there. with the transient allocator on, the dev pc's 8 gb card on d3d12 hands back two-valued tiles with
+# texels swapped inside 8 x 4 blocks, 300 vertices on hocking_hills. off, the merge matches the masks
+# (lane 2d, the merged weights). a correctness fix, so no switch
+LANDSCAPE_MERGE_CVARS = {"r.RDG.TransientAllocator": 0}
 
 # a plain sun, so a lit frame shows the ground without a lighting build. low from the north-west.
 # a real date's sun is its own experiment
@@ -88,3 +94,43 @@ NO_SURFACE_ROUGHNESS = 0.8
 GROUND_DISPLACEMENT = False
 DISPLACEMENT_MAGNITUDE_CM = 4.0
 DISPLACEMENT_CENTER = 0.5
+
+# the ground scatter (lane 2d). a PCG graph built by script from build.json's scatter block, one volume over
+# the patch. the per-class numbers are the package's, these are the engine-side choices of how to place them
+SCATTER_GRAPH_NAME = "PCG_s2s_scatter"
+# the volume's name in the outliner, so selecting it and pressing F flies to the patch
+SCATTER_ACTOR_LABEL = "S2S_Scatter"
+# where fab installs megascans meshes. a scan's folder ends in _<scan id>
+FAB_MESH_ROOTS = ("/Game/Fab/Megascans/3D", "/Game/Fab/Megascans/Plants")
+# the cluster copied onto every tree: a disc this wide around the trunk (the Electric Dreams shape).
+# sized so the 381 trees of the example patch cover about its forest floor
+SCATTER_CLUSTER_RADIUS_M = 5.5
+SCATTER_CLUSTER_SEED = 2026
+# the base the per-class sampler seeds are made from
+SCATTER_SAMPLER_SEED = 4242
+# a class at least this tall at its largest scale gets collision, smaller ones none (the brief: under 1 m)
+SCATTER_COLLISION_MIN_CM = 100.0
+# the volume's z covers every height the landscape can hold, plus this
+SCATTER_VOLUME_Z_MARGIN_CM = 1000.0
+# a PCG volume's brush is a 200 cm cube at scale 1
+PCG_VOLUME_HALF_CM = 100.0
+# how long the generate run waits for the graph before it fails
+SCATTER_GENERATE_TIMEOUT_SEC = 600.0
+
+# what the owner sees on opening the level (the scatter lane's loading fix). the level is world partition, so
+# the ground and the plants load only where a region is loaded. the area volume covers the patch: select it
+# and press Load in Details. the view camera is not spatially loaded: right click it and Pilot.
+SCATTER_AREA_LABEL = "S2S_Scatter_Area"
+SCATTER_VIEW_LABEL = "S2S_View_Scatter"
+# the camera's eye height over the ground, a person standing
+SCATTER_VIEW_EYE_CM = 170.0
+# a little nose down, as the capture poses are
+SCATTER_VIEW_PITCH_DEG = -8.0
+SCATTER_VIEW_FOV_DEG = 70.0
+# the standing tree stays this far inside the patch edge
+SCATTER_VIEW_INSET_CM = 2500.0
+# the ground is judged flat by the trees this near it
+SCATTER_VIEW_NEAR_CM = 1000.0
+
+# grass through the engine's landscape grass types, its own step. off until the owner has seen it
+SCATTER_GRASS = False

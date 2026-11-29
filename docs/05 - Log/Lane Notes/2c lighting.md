@@ -3,7 +3,7 @@ updated: 2026-11-28
 lane: 2c
 branch: light
 worktree: .wt/2c
-status: built on branch light, waiting for the owner's eyes. fix round done, the frames now go through the main view and show the sky's fill in the shade. 4 fixture proofs pass, ev100 12.5, frames pass the clip rule. frames are slower, 223 s against 170 s
+status: merged to main on 2026-11-28 on the orchestrator's proof (D-037). frames go through the main view and the shade gets the sky's fill. ev100 12.5
 ---
 # Lane 2c: light the level with the engine's best
 

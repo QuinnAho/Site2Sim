@@ -58,6 +58,8 @@ def test_the_ids_of_steps_1_to_4(results):
         "unreal.checkpoints",
         # lane 2b, the surface each paint layer shows
         "unreal.surfaces",
+        # lane 2d, the ground scatter
+        "unreal.scatter",
     ]
 
 

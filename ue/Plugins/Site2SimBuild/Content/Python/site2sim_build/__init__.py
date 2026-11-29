@@ -7,7 +7,9 @@ redo that step alone.
 
 # every step a run may name, as module names in this package
 STEPS = ("step_terrain", "step_sun", "step_light", "step_start", "step_preview_material",
-         "step_ground_material")
+         "step_ground_material", "step_scatter", "step_grass")
 # the steps a run makes when it names none, in build order. the preview material is for frames only, and
 # step_sun is the plain fallback for step_light, so both run only by name. one sky module per build
-DEFAULT_STEPS = ("step_terrain", "step_light", "step_start", "step_ground_material")
+# the scatter step only builds the graph and its volume, `s2sue build` then runs the graph in an editor
+# step_grass does nothing while tuning.SCATTER_GRASS is off
+DEFAULT_STEPS = ("step_terrain", "step_light", "step_start", "step_ground_material", "step_scatter", "step_grass")
