@@ -9,16 +9,20 @@ Phase: stage 2, the level, on the first site: Hocking Hills, Ohio (D-016). Stage
 
 ## In progress
 
-All on D-045, the owner's pick of 2026-11-29: diagnose the grown oaks against nature's rules, learn from the packs, and install every free Quixel tree. Lane D is parked (D-043).
+On D-045 and D-049, the owner's picks of 2026-11-29: diagnose the grown oaks against nature's rules, learn from the packs, and install every free Quixel tree. Lane D is parked (D-043).
 
-**Handoff, 2026-11-29 10:30 AM, end of a night run.** Done and on main, pushed: all 48 Quixel listings installed and every tree's bones dumped ([[Quixel Tree Library]]), lane tf merged (`04866cd`, bands from all 216 authored trees, conifers split by habit), lane n2 merged off by default (`01b55a1`, D-047), the research note [[PVE Craft]], and a cleanup of the Board. Main: `PASS gate all (95.1s) - 604 tests, 1 skipped, lint clean`.
+**Handoff, 2026-11-29 5:30 PM.** Lane v1 is merged to main (`fa78589`, `PASS gate all (97.0s) - 631 tests, 3 skipped, lint clean`). The droop was part 1's radius setting. `Phototropism.Apical` 0.25 widens the crown to a real oak's proportions ([[v1 pve variety]], parts 2 and 3, [[Oak Crown Reference]]). Eight grown oaks sit in `/Game/Sites/_grown/variety2` in `.wt/v1`: V1, V2, V5 and V6 read as young forest oaks. V3 and V4 are thin, and V7 and V8 are see-through columns.
 
-**Running:** lane v1 part 3a's second sweep in `.wt/v1` (sonnet, medium): phototropism cases and two age probes, with the editor restarted every three exports, then frames of all 13 trees ([[v1 pve variety]]). The first sweep proved the radius cause and showed axil angle does not widen the crown. Real oaks: [[Oak Crown Reference]].
+**Running:** nothing. No Unreal process is open. A leftover memory logger from part 1's session (pids 8716 and 8772) still writes `.wt/v1/.runs/v1/vram_warm.log`. It is not this session's, so the owner stops it.
 
-**Next:** pick 3a's settings by the judge, the real-tree width and the frames, then part 3b grows the variety set. Gate, look, compare, then merge `pve-variety` to main (D-049). Then the Unreal queue under Next: re-process the owner's site package, then 2f, the blending pass and n1's Unreal half.
+**The next three steps:**
+1. The owner flies `variety2`: open `.wt/v1/ue/Site2Sim.uproject`, the level `/Game/Sites/_grown/variety2`, and pilot `S2S_View_Variety2`. One row of grown oaks, one row of the pack oaks A to D twice.
+2. Lane v1 part 4, the tall trees: grow wide young forms (cycles 50, a short target length, as V1 at 0.46) and reach height with the graph's Scale node, which keeps the proportions and thickens the trunk. Regrow V3, V4, V7 and V8 that way. Judge, look and compare each with Bechtold's width for its trunk. Restart the editor every three exports ([[Known]]).
+3. The Unreal queue under Next: re-process the owner's site package, then 2f, the blending pass and n1's Unreal half, each with its lane note.
 
 ## Waiting on the owner
 
+0. **Grown oaks in the site build: after the flight of `variety2`.** The four pack oaks stay the default until the owner says the grown ones go in (D-049).
 0. **A lane that fits Grower settings to Quixel's trees: go or later.** A script grows, dumps and scores each try with lane tf's judge, and searches the settings until a grown tree sits inside a species band. About 40 tries an hour. The route to hemlock, hickory, tulip poplar and sycamore, which have no Quixel stand-in ([[PVE Craft]], last section). Best after v1 part 2 shows which settings matter.
 0. **Open calls from the nature research.** Tree density: the fill targets 130 trees per hectare from an unsourced number, while Ohio field data says 378 at 10 cm and up, mostly the sub-canopy layer. Raise it and pay the frame cost on the 8 GB card, or later. What to build first among the new rules: the talus apron under cliffs (S8), standing dead trees (S6), the sub-canopy layer with gaps (S3, S10), or the gorge wall route. N2 already had its go and runs as lane n2 (D-047). Hemlock, hickory, tulip poplar and sycamore have no close Quixel stand-in, so growing them with PVE is the likely route once the diagnosis shows a Grower can make a natural tree.
 0. **Three small ideas from [[NWIRO Prior Art]]: go or later, each.** A place name as the request, resolved to a box before the pipeline. A user's own heightmap or photo as a terrain module, marked user-supplied in the manifest. A thin chat route that runs the pipeline from a prompt.
