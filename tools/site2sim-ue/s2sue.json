@@ -41,5 +41,12 @@
     "budget_slack_min": 3,
     "budget_subsamples": 4,
     "repeat_tol_cm": 1.0
+  },
+  "trees": {
+    "place_tol_cm": 1.0,
+    "yaw_tol_deg": 0.1,
+    "height_rel_tol": 0.01,
+    "ground_over_max_cm": 300.0,
+    "repeat_tol_cm": 1.0
   }
 }

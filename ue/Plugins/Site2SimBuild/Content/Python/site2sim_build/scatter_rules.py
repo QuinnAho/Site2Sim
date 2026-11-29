@@ -92,6 +92,13 @@ def trees_near(rows, box, reach_cm):
     return out
 
 
+def step_ahead(x, y, yaw_deg, cm):
+    """the point cm ahead of (x, y) along yaw_deg. the view camera stands this far in front of its tree, so it
+    is not inside the trunk once the tree step places real trees there (lane 2e)."""
+    a = math.radians(yaw_deg)
+    return x + cm * math.cos(a), y + cm * math.sin(a)
+
+
 def view_spot(rows, box, inset_cm, near_cm):
     """where the owner's camera stands: the tree inside the patch (kept inset_cm from its edge) with the most
     trees within near_cm (that is forest, not a car park), then the flattest ground round it (least spread of

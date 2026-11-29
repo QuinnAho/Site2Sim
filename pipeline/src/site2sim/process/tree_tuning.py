@@ -60,3 +60,28 @@ DEFAULT_GROUP = 500
 # random streams under the request's seed, one per use, so the fill and the species never share draws
 STREAM_FILL = 1
 STREAM_SPECIES = 2
+
+# the placement rules of lane 2e (process/tree_place.py). a stream of its own, so the fill and the species
+# draw what they always did
+STREAM_PLACE = 3
+# a tree asset is scaled inside this band if any variant allows it. the top is wider than the bottom: the
+# owner wants more variety and is fine with thicker trunks, so a tall tree can take a smaller variant
+SCALE_MIN = 0.75
+SCALE_MAX = 1.6
+# the trunk's footprint is a circle of this radius at scale 1. the base is the lowest ground under it,
+# read at the centre and at this many points round the circle
+TRUNK_RADIUS_M = 0.4
+CIRCLE_POINTS = 8
+# the tree is sunk this far under that lowest ground, so no root shows on the downhill side
+SINK_CM = 10.0
+# on a cliff edge the footprint's lowest ground can be metres under the centre. the base never goes further
+# under the centre's ground than this, so a trunk is not buried to its crown. a hair under the check's limit,
+# so the csv's rounding cannot cross it. the few trees this holds up stand with a lower edge in the air
+BASE_CLAMP_CM = 290.0
+# where the engine step places trees: the whole site, or only the scatter patch (scatter_tuning.PATCHES) when
+# False. the whole site measured on the dev pc's 8 gb card in lane 2e: 47,870 trees, build peak 4.6 gb
+TREES_WHOLE_SITE = True
+# unreal.trees: a base may be no more than this under the ground at its tree's centre, and a scale is the
+# row's height over the variant's bounds height to this share
+BASE_UNDER_MAX_CM = 300.0
+SCALE_REL_TOL = 0.001

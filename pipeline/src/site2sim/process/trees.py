@@ -19,6 +19,7 @@ from site2sim.frames.engine_coords import site_to_engine
 from site2sim.package import LAYERS_DIR, UNREAL_DIR
 from site2sim.process import species as sp
 from site2sim.process import tree_fill as fill
+from site2sim.process import tree_place as place
 from site2sim.process import tree_tops as tops
 from site2sim.process import tree_tuning as T
 from site2sim.process.site_grid import SiteGrid
@@ -27,7 +28,9 @@ from site2sim.process.vector_grid import VectorFile, write_geoparquet
 TREES_FILE = f"{LAYERS_DIR}/trees.parquet"
 TREES_CSV = f"{UNREAL_DIR}/trees.csv"
 ORIGINS = ("detected", "filled")
-CSV_COLUMNS = ("id", "origin", "x_cm", "y_cm", "z_cm", "height_cm", "crown_radius_cm", "species")
+# the first eight are the table's, the last four are lane 2e's placement (build.json 0.6.0)
+OLD_COLUMNS = ("id", "origin", "x_cm", "y_cm", "z_cm", "height_cm", "crown_radius_cm", "species")
+CSV_COLUMNS = (*OLD_COLUMNS, "variant", "yaw_deg", "scale", "base_z_cm")
 METHOD = (
     "detected: local maxima of the canopy smoothed with a gaussian, in a window that grows with height, "
     "flats collapsed to one top. filled: seeded blue noise inside canopy, off ribbons, water and buildings, "
@@ -47,6 +50,10 @@ class TreeTable:
     species: np.ndarray  # index into T.SPECIES
     group: np.ndarray  # forest type group code
     quotas: dict
+    variant: np.ndarray  # the variant name each tree is drawn as
+    yaw_deg: np.ndarray
+    scale: np.ndarray
+    base: np.ndarray  # metres: the lowest ground under the trunk less the sink
 
     def __len__(self) -> int:
         return len(self.origin)
@@ -81,10 +88,16 @@ def tree_table(canopy: np.ndarray, height: np.ndarray, forest_type: np.ndarray |
     cells = np.concatenate([det, filled])
     groups = group.ravel()[cells]
     kinds = np.concatenate([np.zeros(len(det), np.int8), np.ones(len(filled), np.int8)])
+    species = sp.draw(groups, np.random.default_rng([seed, T.STREAM_SPECIES]))
+    heights = np.concatenate([det_h, fill_h])
+    # the placement draws from its own stream, so nothing above moves
+    ground_at = lambda e, n: place.triangles_clamped(height, grid.transform, e, n)  # noqa: E731
+    pl = place.place(heights, [T.SPECIES[s] for s in species], xy[:, 0], xy[:, 1], seed, ground_at)
     return TreeTable(
         origin=kinds, cell=cells, east=xy[:, 0], north=xy[:, 1],
-        ground=height.ravel()[cells].astype(np.float64), height=np.concatenate([det_h, fill_h]), crown=crown,
-        species=sp.draw(groups, np.random.default_rng([seed, T.STREAM_SPECIES])), group=groups, quotas=q,
+        ground=height.ravel()[cells].astype(np.float64), height=heights, crown=crown,
+        species=species, group=groups, quotas=q,
+        variant=pl.variant, yaw_deg=pl.yaw_deg, scale=pl.scale, base=pl.base_m,
     )
 
 
@@ -102,13 +115,27 @@ def arrow_table(t: TreeTable) -> pa.Table:
 
 
 def csv_text(t: TreeTable) -> str:
-    """engine units: X east, Y south, Z up, centimetres. z is the ground under the tree."""
+    """engine units: X east, Y south, Z up, centimetres. z is the ground under the tree, base_z_cm is where
+    its trunk starts, the lowest ground under the trunk less the sink."""
     x, y, z = site_to_engine(t.east, t.north, t.ground)
+    base = t.base * 100
     lines = [",".join(CSV_COLUMNS)]
     for i in range(len(t)):
         lines.append(f"{i},{ORIGINS[t.origin[i]]},{x[i]:.1f},{y[i]:.1f},{z[i]:.1f},{t.height[i] * 100:.1f},"
-                     f"{t.crown[i] * 100:.1f},{T.SPECIES[t.species[i]]}")
+                     f"{t.crown[i] * 100:.1f},{T.SPECIES[t.species[i]]},{t.variant[i]},{t.yaw_deg[i]:.3f},"
+                     f"{t.scale[i]:.6f},{base[i]:.1f}")
     return "\n".join(lines) + "\n"
+
+
+def trees_assets_fields(site_id: str | None, whole_site: bool | None = None) -> dict:
+    """the build.json trees block's 0.6.0 fields: the variants with their engine paths and bounds heights, and
+    the box the engine step places in (the scatter patch, in engine cm), or None for the whole site.
+    whole_site defaults to tree_tuning.TREES_WHOLE_SITE."""
+    from site2sim.process import scatter_tuning, tree_assets
+
+    whole = T.TREES_WHOLE_SITE if whole_site is None else whole_site
+    bounds = None if whole else scatter_tuning.PATCHES.get(site_id)
+    return {"assets": tree_assets.assets_block(), "bounds": bounds}
 
 
 @dataclass

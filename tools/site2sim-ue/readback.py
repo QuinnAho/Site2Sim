@@ -2,7 +2,8 @@
 the package's checkpoints. it judges nothing, judge.py does that outside the engine.
 
 env: S2S_CHECKPOINTS (unreal/checkpoints.json), S2S_LEVEL, S2S_READBACK_OUT (where the readings go),
-S2S_WEIGHTS_OUT (optional, a folder for every layer's merged weights, weights_judge.py's dump).
+S2S_WEIGHTS_OUT (optional, a folder for every layer's merged weights, weights_judge.py's dump),
+S2S_TREES_OUT and S2S_TREES_VARIANTS (optional, trees_judge.py's dump and a JSON object of variant to path).
 reads per height point the merged height and the stored edit layer's height from the landscape's own
 data, and the height a straight-down trace hits. per weight point, each paint layer's merged weight.
 """
@@ -19,7 +20,7 @@ import unreal
 HERE = os.path.dirname(os.path.abspath(__file__))
 # the build plugin's tuning names the light step's tag and the variables to read
 sys.path.insert(0, os.path.join(HERE, "..", "..", "ue", "Plugins", "Site2SimBuild", "Content", "Python"))
-from site2sim_build import scatter_dump  # noqa: E402
+from site2sim_build import scatter_dump, trees_dump  # noqa: E402
 from site2sim_build import tuning as T  # noqa: E402
 
 EDIT_LAYER = "Layer"
@@ -172,6 +173,17 @@ def read(cps, level, cfg, sec, out):
         with open(scatter_out, "w", encoding="utf-8") as f:
             json.dump(rows, f)
         out["scatter"] = {"instances": len(rows), "components": facts}
+    # the trees: every instance's row id, place, yaw, scale and the ground traced under it, for the judge
+    trees_out = os.environ.get("S2S_TREES_OUT")
+    if trees_out:
+        top, bottom = cfg["trace_top_cm"], cfg["trace_bottom_cm"]
+        inst, facts, hits = timed(sec, "trees_dump", trees_dump.read, top, bottom)
+        variants = json.loads(os.environ["S2S_TREES_VARIANTS"])
+        dump = {"bounds_m": trees_dump.bounds_m(variants), "instances": inst}
+        with open(trees_out, "w", encoding="utf-8") as f:
+            json.dump(dump, f)
+        out["trees"] = {"instances": len(inst), "components": len(facts), "trace_hits": hits,
+                        "bounds_m": dump["bounds_m"], "facts": facts[:8]}
     # the player start: a straight-down trace from it must find the ground just below
     starts = [a for a in unreal.get_editor_subsystem(unreal.EditorActorSubsystem).get_all_level_actors()
               if isinstance(a, unreal.PlayerStart)]

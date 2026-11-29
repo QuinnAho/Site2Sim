@@ -60,6 +60,8 @@ def test_the_ids_of_steps_1_to_4(results):
         "unreal.surfaces",
         # lane 2d, the ground scatter
         "unreal.scatter",
+        # lane 2e, where each tree stands and how big
+        "unreal.trees",
     ]
 
 

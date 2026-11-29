@@ -122,6 +122,7 @@ def place_view(ctx, scatter, centre, scale):
     if spot is None:
         raise RuntimeError("no tree inside the patch to put the view camera at")
     x, y, z, yaw = spot
+    x, y = R.step_ahead(x, y, yaw, T.SCATTER_VIEW_TRUNK_CLEAR_CM)
     cam = eas.spawn_actor_from_class(unreal.CameraActor, unreal.Vector(x, y, z + T.SCATTER_VIEW_EYE_CM))
     if cam is None:
         raise RuntimeError("could not spawn the view camera")
