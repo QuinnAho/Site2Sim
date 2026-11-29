@@ -526,3 +526,16 @@ Newest last. A changed decision gets a new entry, and the old one is marked supe
 - **Challenged:** nothing. The orchestrator recommended both picks.
 - **Left out on purpose:** a Grower settings search against the judge. It is still the new lane waiting on the [[Board]].
 - **Fallback:** the four pack oaks stay the default.
+
+## D-049 Grown trees get the judge and a look against real trees, then lane v1 merges
+
+- **Status:** said by the owner, 2026-11-29, after flying lane v1 part 2's diag level.
+- **What was said:** it looks a lot better, and one tree looks a little strange. The deterministic pass is liked, but every tree is also looked at and compared with real trees, and tweaked as needed. Carry on with the next steps, then merge to main.
+- **The reading:**
+  1. The strange tree is read as GI, whose foliage hugs the trunk in lumps. The label GI reads like G1, and no G1 was grown in that run.
+  2. A grown tree is accepted on three checks: lane tf's judge, a look at its frames by the orchestrator, and a comparison with real trees, in numbers and in photos ([[Oak Crown Reference]]).
+  3. The first gap found that way: the grown oaks are upright but narrow, crown width over height 0.17 to 0.22. Part 3 of [[v1 pve variety]] proves the radius cause, sweeps axil angle and phototropism for width, then grows a set at the picked settings.
+  4. `pve-variety` merges to main once part 3 is judged, looked at and gated. The site build keeps the four pack oaks until the owner flies the new set.
+- **Challenged:** nothing.
+- **Left out on purpose:** putting grown oaks in the site build.
+- **Fallback:** the four pack oaks stay the default.
