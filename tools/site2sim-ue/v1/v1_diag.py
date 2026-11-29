@@ -561,9 +561,12 @@ def variety_frames(s, t):
     """one Lit frame of each row of variety2 from one fixed pose, the other row hidden. as v1_level.frames."""
     d = diag()
     lay, fr_cfg = t["level_layout"], t["frames"]
+    cfg = json.loads((C.HERE.parent / "s2sue.json").read_text(encoding="utf-8"))
     folder = diag_dir() / "frames"
     mid = (len(d["variety_cases"]) - 1) * lay["spacing_cm"] / 2
     out = {}
+    # the frame cvars (as the tree frames) and the level loaded, before any row is hidden
+    C.call_engine(s, "v1_diag", "engine_show", d["variety_level"], None, cfg["frame_cvars"])
     for row, y, yaw in (("grown", 0.0, 90.0), ("pack", lay["row_gap_cm"], -90.0)):
         C.call_engine(s, "v1_level", "engine_row_visible", d["variety_level"],
                       {"grown": row == "grown", "pack": row == "pack"})
@@ -571,10 +574,17 @@ def variety_frames(s, t):
         pose = {"location": {"x": mid, "y": y + back, "z": fr_cfg["z_cm"]},
                 "rotation": {"pitch": 0.0, "yaw": yaw, "roll": 0.0}, "fov": fr_cfg["fov"],
                 "width": fr_cfg["width"], "height": fr_cfg["height"]}
-        # the first capture only streams textures in
-        C.capture(s, pose, folder / "warmup", f"row_{row}")
-        r = C.capture(s, pose, folder, f"row_{row}")
-        out[row] = {"pose": pose, "frame": json.loads(r) if isinstance(r, str) else r}
+        # the first capture only streams textures in. a frame the blank rule fails is taken once more
+        name = f"row_{row}"
+        _shot(s, pose, folder / "warmup", name, cfg)
+        tries = []
+        for _ in range(d["frame_tries"]):
+            fr = _shot(s, pose, folder, name, cfg)
+            fails = _blank({"name": name}, fr, cfg)
+            tries.append({"frame": fr, "fails": fails})
+            if not fails:
+                break
+        out[row] = {"pose": pose, "frame": tries[-1]["frame"], "tries": tries, "ok": not tries[-1]["fails"]}
     C.call_engine(s, "v1_level", "engine_row_visible", d["variety_level"], {"grown": True, "pack": True})
     return out
 
@@ -703,8 +713,8 @@ def main():
         elif verb == "rowframes":
             r = variety_frames(s, t)
             write("rowframes.json", r)
-            ok = all(v["frame"].get("path") for v in r.values())
-            note = f"{[v['frame'].get('path') for v in r.values()]}"
+            ok = all(v["ok"] for v in r.values())
+            note = f"{[(v['frame'].get('path'), len(v['tries'])) for v in r.values()]}"
         elif verb == "frames":
             r = frames(s, t, cases)
             write(f"frames_{'_'.join(cases)}.json", r)

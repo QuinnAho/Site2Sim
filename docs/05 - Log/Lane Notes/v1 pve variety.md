@@ -429,3 +429,41 @@ All from the pack graph at the preset with `Phototropism.Apical` 0.25 and `Incre
 4. **The level to fly:** `/Game/Sites/_grown/variety2` on part 1's plane and light. A row of V1 to V8 and a row of the pack oaks A, B, C, D, A, B, C, D, 15 m apart, with the rows 30 m apart, and a camera `S2S_View_Variety2` looking along both rows at eye height. One frame of each row from one fixed pose, the other row hidden, as part 1's `frames` verb did.
 
 Stop clause as part 3a. The editor restarts after every three exports.
+
+
+### Part 3b result
+
+Run 2026-11-29 in `.wt/v1`, five editor sessions, each started by `x4_start.py editor` after `PASS v1 pack verify - all hashes match` and a restore file with `RestoreEnabled false` and no packages (nothing to move). Each stopped by `uekit.py editor --stop`, PID gone after, and the pack verified again after each (`PASS`, all hashes match). Code: a `set2` part in `v1_diag.py` (its keys laid over `p3` and `diag`), new verbs `variety` and `rowframes`, the pure `set_columns` rule with a test, and the `set2` section of `v1.json`. Every value a case set was read back and matched. Saves were only under `/Game/Sites/_grown/set2` and `/Game/Sites/_grown/variety2`. Outputs in `.runs/v1/set2/` (`skeletons/`, `frames/`, `run_*.json`, `judge.json`, `table.md`). The twig meshes `SKM_Twig_English_Oak_07` and `SK_Twig_English_Oak_07` show dirty in memory after each export, as before, and the pack hashes did not change.
+
+**Probe pick: Apical 0.15 for V5 to V8.** T25 (70 cycles, 25 m, Apical 0.25): 23.60 m, 3,204 bones, skeleton W/H 0.21, bounds W/H 0.28, judge PASS. T15 (same, Apical 0.15): 24.41 m, 3,952 bones, skeleton 0.25, bounds 0.31, judge PASS. Both pass, and T15's bounds W/H is closer to 0.37, so by the rule V5 to V8 use 0.15.
+
+Heights are bounds with foliage. The Judge column is lane tf's judge on the dump against the broadleaf band.
+
+| Case | Seed | Cycles | Length m | Apical | Height m | Trunk at 1.3 m cm | Bones | Width/height | bounds W/H | Judge | Export s |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T25 | 7023 | 70 | 25.0 | 0.25 | 23.60 | 40.5 | 3,204 | 0.21 | 0.28 | `PASS T25: 14 measures inside their bands` | 95.2 |
+| T15 | 7023 | 70 | 25.0 | 0.15 | 24.41 | 40.7 | 3,952 | 0.25 | 0.31 | `PASS T15: 14 measures inside their bands` | 110.5 |
+| V1 | 101 | 50 | 12.0 | 0.25 | 11.91 | 28.7 | 1,709 | 0.35 | 0.46 | `PASS V1: 14 measures inside their bands` | 76.0 |
+| V2 | 202 | 50 | 14.0 | 0.25 | 13.92 | 28.6 | 1,455 | 0.27 | 0.34 | `PASS V2: 14 measures inside their bands` | 63.7 |
+| V3 | 303 | 50 | 16.0 | 0.25 | 15.93 | 28.6 | 1,544 | 0.25 | 0.30 | `PASS V3: 14 measures inside their bands` | 64.5 |
+| V4 | 404 | 50 | 18.0 | 0.25 | 17.55 | 28.6 | 1,530 | 0.20 | 0.27 | `PASS V4: 14 measures inside their bands` | 64.4 |
+| V5 | 505 | 70 | 20.0 | 0.15 | 19.56 | 40.1 | 3,022 | 0.30 | 0.37 | `PASS V5: 14 measures inside their bands` | 96.3 |
+| V6 | 606 | 70 | 22.0 | 0.15 | 21.59 | 40.4 | 3,676 | 0.26 | 0.33 | `PASS V6: 14 measures inside their bands` | 107.7 |
+| V7 | 707 | 70 | 25.0 | 0.15 | 24.41 | 40.5 | 3,430 | 0.19 | 0.27 | `PASS V7: 14 measures inside their bands` | 103.7 |
+| V8 | 808 | 70 | 28.0 | 0.15 | 26.43 | 40.5 | 3,317 | 0.20 | 0.24 | `PASS V8: 14 measures inside their bands` | 91.9 |
+
+| Session | Work | Peak video memory MiB |
+|---|---|---|
+| 1 | T25, T15, V1 exports | 5,826 (run's own reading) |
+| 2 | V2, V3, V4 exports | 5,269 |
+| 3 | V5, V6, V7 exports | 5,852 |
+| 4 | V8 export | 5,024 |
+| 5 | tree level, 16 frames, `variety2`, 2 row frames | 5,705 (3 s sampler, `vram5.log`) |
+
+**Steps:**
+- Judge: `PASS v1 set2 judge - 8 cases, 8 pass the band` for V1 to V8, and 3 of 3 for the probes.
+- Tree level `/Game/Sites/_grown/set2/trees` (a row of V1 to V8 at 15 m, camera `S2S_View_Set2`): `PASS v1 set2 level`, 8 trees read back once each. The first level call timed out at the MCP while the editor built meshes, and the second passed. Frames: `PASS v1 set2 frames`, 16 frames, one try each, none blank, in `.runs/v1/set2/frames/` as `V<n>_side.png` and `V<n>_turned.png`.
+- `/Game/Sites/_grown/variety2` (part 1's layout: V1 to V8 in one row, pack oaks A, B, C, D, A, B, C, D in the other, 15 m apart, rows 30 m apart, camera `S2S_View_Variety2`): `PASS v1 set2 variety`, read back grown 8, pack 8. Part 1's `variety` was not touched.
+- Row frames `row_grown.png` and `row_pack.png`: `PASS v1 set2 rowframes`. The first try used part 1's plain capture and both frames came out white (22,963 bytes each). The verb now sets the frame cvars and uses the tree frames' capture route with a blank check, and the second run passed in one try each. Longest export 110.5 s (T15), under 300.
+
+**Not verified:** any look at the trees or the frames beyond that the row frames are not blank, and any verdict on natural form or on how the set compares with the pack oaks. The level was built, not flown. The twig dirty flag in memory was not looked into.
