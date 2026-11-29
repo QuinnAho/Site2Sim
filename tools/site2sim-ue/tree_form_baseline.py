@@ -26,14 +26,16 @@ BANDS_FILE = Path(__file__).resolve().parent / "tree_form_bands.json"
 KEEP = ("name", "group", "source", "points", "branches", "max_order", "height_m", "has_radius")
 
 
-def make_bands(rows: list[dict], cfg: dict) -> dict:
-    """a band per group and measure from rows (measure dicts with a "group"). pure."""
+def make_bands(rows: list[dict], cfg: dict, bones_only: tuple | list = ()) -> dict:
+    """a band per group and measure from rows (measure dicts with a "group"). a measure in bones_only takes
+    only rows whose source is bones. pure."""
     out: dict = {}
     for group in sorted({r["group"] for r in rows} - set(cfg["excluded_groups"])):
         mine = [r for r in rows if r["group"] == group]
         band = {}
         for key, unit in T.UNITS.items():
-            v = [r[key] for r in mine if r.get(key) is not None]
+            v = [r[key] for r in mine if r.get(key) is not None and (key not in bones_only
+                                                                     or r.get("source") == "bones")]
             if len(v) < cfg["params"]["min_trees_per_band"]:
                 continue
             lo, hi = (float(x) for x in np.percentile(v, [5, 95]))
@@ -80,6 +82,10 @@ def main() -> int:
                        "per_group": per_group}
     if a.source_check and "source_check" in cfg:
         cfg["source_check_result"] = T.source_check(rows, cfg["bands"], cfg["source_check"])
+        # where the two sources disagree, the band follows the bones, which is what a grown tree is judged by
+        cfg["bands_bones_only"] = T.bones_only(cfg["source_check_result"])
+        if cfg["bands_bones_only"]:
+            cfg["bands"] = make_bands(rows, cfg, cfg["bands_bones_only"])
     a.bands.write_text(json.dumps(cfg, indent=1) + "\n", encoding="utf-8")
     print(f"read {len(rows)} trees, unmapped {len(unmapped)}, failed {len(failed)}")
     for g, b in cfg["bands"].items():
@@ -87,6 +93,7 @@ def main() -> int:
     sc = cfg.get("source_check_result")
     if sc:
         print("  source check, mixable:", {k: v for k, v in sc["mixable"].items()})
+        print("  banded from bones only:", cfg.get("bands_bones_only"))
     for line in failed + [f"unmapped {u}" for u in unmapped]:
         print("  " + line)
     return 0

@@ -256,7 +256,7 @@ GP = "/Game/Megaplant_Library/%s/x"
 
 
 def test_group_map_cypress_and_cedar_are_conifer_not_broadleaf():
-    for n in ("Tree_Japanese_Cypress", "Tree_Himalayan_Cedar", "Tree_Norway_Spruce", "Tree_Aleppo_Pine"):
+    for n in ("Tree_Japanese_Cypress", "Tree_Atlas_Cedar", "Tree_Norway_Spruce", "Tree_Aleppo_Pine"):
         assert T.group_of(GP % n, REAL_CFG) == "conifer", n
 
 
@@ -308,6 +308,17 @@ def test_source_check_ok_fail_pending_and_no_radius():
     rows[0]["t1_down_o1"] = 0.60                                   # gap 0.4 of the band, over 0.25
     assert T.source_check(rows, SBANDS, SC)["mixable"]["t1_down_o1"] is False
 
+
+
+def test_bones_only_takes_the_measured_disagreements_and_leaves_radius_to_json():
+    rows = [srow("pa_1", "bones", t1_down_o1=0.60), srow("sa_1", "growth_json", t1_down_o1=0.20,
+                                                         t2_s_median=1.5)]
+    r = T.source_check(rows, SBANDS, SC)
+    print("mixable", {k: v for k, v in r["mixable"].items() if v is not None})
+    # t1 differs by 0.4 of the band, over 0.25, so bones only. t2 is not mixable but bones cannot measure it
+    assert T.bones_only(r) == ["t1_down_o1"]
+    rows[0]["t1_down_o1"] = 0.25                                   # gap 0.05, mixable
+    assert T.bones_only(T.source_check(rows, SBANDS, SC)) == []
 
 CFG = {"params": PARAMS, "margin": {"rel_of_span": 0.1, "floor": {"share": 0.02, "deg": 3.0, "ratio": 0.05}},
        "excluded_groups": ["plant"]}
@@ -365,3 +376,23 @@ def test_real_beech_and_maple_read_sanely():
               "down o1", m["t1_down_o1"], "elev o1", m["t1_elev_o1"])
     assert 15 < mb["height_m"] < 35                          # a unit or axis error would show here
     assert mb["t1_down_o1"] < 0.2 and mm["t1_down_o1"] < 0.2  # the lane's stop clause: no axis wrong
+
+
+def test_make_bands_bones_only_drops_the_json_rows_for_that_measure():
+    # bones 0.0, 0.1, 0.2 and json 0.8, 0.9: mixed the top is near 0.9, bones only p95 = 0.19 plus margin 0.02
+    bones_rows = [{"group": "broadleaf", "name": f"b{i}", "source": "bones", "t1_down_o1": v}
+                  for i, v in enumerate([0.0, 0.1, 0.2])]
+    json_rows = [{"group": "broadleaf", "name": f"j{i}", "source": "growth_json", "t1_down_o1": v}
+                 for i, v in enumerate([0.8, 0.9])]
+    rows = bones_rows + json_rows
+    mixed = B.make_bands(rows, CFG)["broadleaf"]["t1_down_o1"]
+    bones = B.make_bands(rows, CFG, ["t1_down_o1"])["broadleaf"]["t1_down_o1"]
+    print("mixed", mixed, "bones only", bones)
+    assert mixed["hi"] > 0.8 and bones["n"] == 3 and bones["hi"] == pytest.approx(0.21)
+
+
+def test_himalayan_cedar_is_weeping_and_out_of_the_bands():
+    # its order 1 limbs point down for 60 to 92 percent of their length by nature (the 2026-11-29 dumps)
+    g = T.group_of(GP % "Tree_Himalayan_Cedar", REAL_CFG)
+    assert g == "weeping" and g in REAL_CFG["excluded_groups"]
+

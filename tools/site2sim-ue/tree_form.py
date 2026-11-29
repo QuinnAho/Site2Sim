@@ -477,3 +477,16 @@ def _is_growth(path) -> bool:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+def bones_only(check: dict) -> list[str]:
+    """the measures whose band must come from bones alone: bones and growth json both measured them and
+    disagree. grown trees are judged from their bones, so their band follows the bones. a measure bones
+    cannot take (no radius) keeps its growth json band. pure."""
+    out = []
+    for key, mixable in check["mixable"].items():
+        measured = any(p["measures"][key]["status"] == "ok" for p in check["species"].values())
+        if mixable is False and measured:
+            out.append(key)
+    return out
+

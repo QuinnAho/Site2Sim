@@ -61,3 +61,11 @@ Built 2026-11-29. `tree_form.py` reads both inputs, orders the branches and meas
 - **Result of this run.** 95 trees read, 0 failed, 0 unmapped. Per group: broadleaf 18 (12 samples plus alder and poplar), conifer 8 (Aleppo and Baltic pine), sapling 4, shrub 23, plant 42 (excluded). Conifer band: order 1 down share top 0.40, elevation 3 to 62 deg, first branch height 0.25 to 0.61, widest crown 0.57 to 0.91. Source check is all pending: no hazel, aspen, beech or maple pack dump has landed yet, so no measure is proven mixable. Highest sample order 1 down share is 0.30, under the 0.33 stop.
 - **Rerun when the dump finishes**, from the worktree `pipeline/` folder:
   `uv run --locked python ../tools/site2sim-ue/tree_form_baseline.py --dumps D:/repos/Site2Sim/.runs/fab-trees/skeletons --samples "D:/UnrealVersions/UE_5.9/Engine/Plugins/Experimental/ProceduralVegetationEditor/Content/SampleAssets" --source-check`
+
+### Orchestrator, 2026-11-29 morning, on 147 trees
+
+- **The source check has results** from hazel, aspen and beech (maple still dumping). The direction measures agree across sources within a quarter of their band: T1 down shares and rise, T4, T5 at order 1, T6's widest height, T8. Two do not: T5 at order 2 (hazel 0.23 from bones, 0.44 from growth files) and T6's first branch (hazel 0.0 from bones, its stems start at the ground, against 0.21).
+- **So those two are banded from bones only** (`bones_only` in `tree_form.py`, used by the baseline), since a grown tree is judged from its bones. The radius measures keep their growth file bands. Two tests, each run 5 of 5.
+- **Himalayan cedar is its own group, `weeping`, out of the bands.** 60 to 92 percent of its order 1 length points down, which fits the species, but mixed in it opened the conifer band for that measure to 0.97. The conifer band is now the eight pines, 0 to 0.40. Norway spruce and cypress join it when they dump.
+- **The broadleaf band for T1** is 0 to 0.21 of order 1 length pointing down, over 44 trees. That is nature's "under a fifth" read from Quixel's own trees.
+
