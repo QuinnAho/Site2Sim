@@ -66,11 +66,10 @@ Standing unless the owner objects: "the owner" as the public wording, and the ki
 
 ## In progress
 
-Running 2026-11-29. g1 and n1 are merged (main `cdc5185`, `PASS gate all (127.7s) - 557 tests, lint clean`).
+Running 2026-11-29. g1, n1 and r1 are merged (main `91dc180`, `PASS gate all (94.8s) - 569 tests, lint clean`).
 
 | Lane | What | Branch, worktree | Agent |
 |---|---|---|---|
-| r1 | The land-use rule file ([[r1 land use rules]]). Built and gated. A follow-up runs: validate judges a package by its own rule file, then a merge of main and site.json to 0.9.0 | `land-use-rules`, `.wt/r1` | engineer, sonnet, medium |
 | v1 | Tree variety grown with PVE, the one Unreal lane ([[v1 pve variety]]) | `pve-variety`, `.wt/v1` | engineer, opus, high |
 
 Lane D (OSM trees and footprints) is parked (D-043). The displacement tuning is part of the blending pass (D-043). The owner moved PVE variety ahead of the Fab installs on 2026-11-29: the installs need a Fab sign-in in the editor, so they run when the owner is at it. The rest of the Unreal queue keeps its order. The owner's site package is still the one built before n1 and g1: re-process it before the Unreal half of n1.
