@@ -305,3 +305,10 @@ Append-only. Read the tail, never the whole note.
 - **Found:** the landscape's merged paint weights differ from the package's masks at 412 vertices, where two columns swap. The stored edit layer matches. The 20-point read-back misses it, and it fails the scatter line on the level as left: pebbles at 98.9% against 99%.
 - **Speed:** a full build goes from 68 s to 95 to 105 s. A scatter-only rerun takes 51 to 54 s, of which 30 s is the editor run.
 - **Not verified:** a knob turned by hand on the actor, the grass in a frame, the frame cost in a play session, and why the merge swaps columns.
+
+### 8:05 PM, Nov 28  The scatter opens in the editor, and loop mode
+
+- **What happened:** the owner flew the scatter level in Play, found it does not load in the editor without Play, and found it a little artificial. The levels are World Partition: a fresh editor loads one landscape actor and nothing else, and Force Load on the scatter did not bring the ground under it. The level now has a location volume over the patch, `S2S_Scatter_Area`, and a camera at eye height among the trees, `S2S_View_Scatter`, that is always loaded. Load on the area, then Pilot on the camera. The owner then set loop mode and lets the orchestrator merge on its own proof (D-037).
+- **Evidence:** run by the orchestrator on `5833287`: `PASS gate all (77.1s) - 475 tests, 8 skipped, lint clean`, exit 0. By the builder, in a fresh editor: 1 landscape actor and no scatter before Load, 5 landscape actors and 16,965 instances after. The orchestrator looked at the frame from the pilot camera: ferns, branches and stones on the ground.
+- **Not verified:** the two clicks by hand in the editor's interface. They were done by script.
+- **Next:** a builder is fixing the merged paint weights on `scatter`. Then 2c and 2d merge.
