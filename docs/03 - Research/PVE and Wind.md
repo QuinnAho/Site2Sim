@@ -8,6 +8,7 @@ source: a research agent (sonnet, medium effort) on 2026-11-27, from the UE 5.9.
 > [!note] Orchestrator review, 2026-11-27
 > - Asked for after the owner's note of 2026-11-27 (D-013): the control that the PCG framework gives is liked, and so are new engine features that act on what it places, such as wind. A PVE graph is itself a PCG graph, so this note covers both.
 > - Not checked by the orchestrator. The finding that shapes the design: wind in 5.9 only moves skinned instances, so wind decides the tree route. Trees that sway are PVE skeletal meshes placed by PCG's Skinned Mesh Spawner. Static tree meshes get no wind from this system.
+> - Superseded on 2026-11-29: a script sets the Grower's seed, height and girth through `unreal.ToolsetLibrary.set_object_properties` ([[v1 pve variety]]), so section 3's Python problem and recipe line 3 no longer hold. How to grow natural trees: [[PVE Craft]].
 > - The biggest unknown is whether a script can set a tree's height or seed at all. The experiment in section 6 answers it and is queued on the [[Board]].
 
 

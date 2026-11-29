@@ -497,3 +497,12 @@ Newest last. A changed decision gets a new entry, and the old one is marked supe
 - **Challenged:** the cost is disk, not money. Roughly 10 to 15 GB, ignored by git. Several species (desert, Japanese, bamboo) do not fit the Ohio site. They stay as a library for later sites. The 5.6 Megascans trees are likely not PVE assets, so they may lack Nanite foliage and wind.
 - **Left out on purpose:** placing any new species in the site build. That waits for the baseline, the diagnosis, and a species map.
 - **Fallback:** the four pack oaks stay the default.
+
+## D-046 Two more cases for lane v1 part 2, from the PVE craft research
+
+- **Status:** taken in loop by the orchestrator, 2026-11-29, during a night run the owner started. Not yet seen by the owner.
+- **What was said:** the owner asked for more research on how to get truly great results from PVE, and to keep going while the editor was busy.
+- **The reading:** [[PVE Craft]] found two routes the diagnosis did not test. Lane v1 part 2 gets them as cases GH and GR: the authored oak grown on with its own points held still by the Grower's reinforcement settings, and the authored oak varied by Rotate Branches, Remove Branches and Scale with no regrowth. GR is the cheapest route to the variety of D-029. The time box goes from 120 to 150 minutes.
+- **Challenged:** nothing. Both cases fit the diagnosis' go (D-045) and the variety go (D-041), and neither changes the site build.
+- **Left out on purpose:** a search that fits Grower settings to Quixel's trees with lane tf's judge as the score. It is a new lane, so it waits for the owner's go on the [[Board]].
+- **Fallback:** drop either case with a word. The other six cases are unchanged.

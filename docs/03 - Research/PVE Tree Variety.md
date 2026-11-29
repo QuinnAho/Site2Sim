@@ -5,6 +5,9 @@ source: a research agent on 2026-11-28, from the UE 5.9.0 source on disk and the
 ---
 # PVE tree variety: seed, height, girth, species
 
+> [!note] Update, 2026-11-29
+> Lane v1 ran the recipe: the setter works, and the Megaplants oak graph holds a Grower that sits off the export path until it is rewired ([[v1 pve variety]]). Settings for natural form: [[PVE Craft]].
+
 Engine paths are `Engine/Plugins/...`. Builds on [[PVE and Wind]] and [[x4 pve trees and wind]].
 
 ## Recipe (try first)

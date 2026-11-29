@@ -7,6 +7,7 @@ source: a research agent read the 5.9.0 source on 2026-11-29. It ran one offline
 
 > [!note] Orchestrator review, 2026-11-29
 > - Asked for by D-045. Rechecked by the orchestrator: the sample files' `globalAttributes` give gravity 2.48 (hazel), 4.29 (beech), 3.61 (aspen), 3.60 (maple), with 15 to 40 cycles. The Grower's default is 9.8. That makes gravity droop the first thing to test.
+> - Follow-up, 2026-11-29: the load in Q6 is cubed (`PVGrower.cpp:2364`), so 9.8 against 3.6 bends about 20 times more, and Quixel's settings per species are mapped to Grower fields in [[PVE Craft]].
 > - Python cannot read a growth data asset, so the installed packs are measured through their exported trees' bones, and radius checks run on the sample JSON only, until a route to a grown tree's radii is found.
 
 Paths: `P` = `Engine/Plugins/Experimental/ProceduralVegetationEditor/Source/ProceduralVegetation/Private`, `E` = `.../Source/ProceduralVegetationEditor`. Builds on [[PVE Tree Variety]] and [[PVE and Wind]].
