@@ -71,6 +71,7 @@ Running 2026-11-29. g1, n1 and r1 are merged (main `91dc180`, `PASS gate all (94
 | Lane | What | Branch, worktree | Agent |
 |---|---|---|---|
 | v1 | Tree variety grown with PVE, the one Unreal lane ([[v1 pve variety]]) | `pve-variety`, `.wt/v1` | engineer, opus, high |
+| research | NWIRO as prior art: what it does with landscapes, where we keep our edge, what to take (the owner's ask, 2026-11-29) | main, docs only | researcher, sonnet, medium |
 
 Lane D (OSM trees and footprints) is parked (D-043). The displacement tuning is part of the blending pass (D-043). The owner moved PVE variety ahead of the Fab installs on 2026-11-29: the installs need a Fab sign-in in the editor, so they run when the owner is at it. The rest of the Unreal queue keeps its order. The owner's site package is still the one built before n1 and g1: re-process it before the Unreal half of n1.
 
