@@ -7,6 +7,8 @@ from site2sim_build import common
 from site2sim_build import tuning as T
 
 NAME = "step_sun"
+# the other module of the sky slot. a build has one
+REPLACES = ("step_light",)
 
 
 def run(ctx):

@@ -1,0 +1,26 @@
+{
+  "why": "the light fixture's three proofs for a capture that keeps a view state, each with its true FAIL. regions and margins fixed before the run (lane 2c)",
+  "route": "view_state",
+  "old_route": "toolset",
+  "width": 640,
+  "height": 360,
+  "fov": 60,
+  "shader_wait_sec": 20,
+  "poses": {
+    "lit": {"location": {"x": 150, "y": 0, "z": 150}, "rotation": {"pitch": -10, "yaw": 0, "roll": 0},
+            "why": "the red wall in full sun over a strip of sunlit grey floor"},
+    "shade": {"location": {"x": 450, "y": 0, "z": 150}, "rotation": {"pitch": -5, "yaw": 180, "roll": 0},
+              "why": "the white wall's face in its own shadow, reached only by bounce light"},
+    "fill": {"location": {"x": 557, "y": 0, "z": 1500}, "rotation": {"pitch": -89.9, "yaw": 0, "roll": 0},
+             "why": "the sky fixture from 15 m straight up: the panel's shadow in the middle, sunlit floor around it"}
+  },
+  "exposure": {"bright_ev100": 13, "dark_ev100": 15, "region": [0.1, 0.77, 0.9, 0.86],
+               "ratio": [2.5, 5.0], "white_limit": 0.02, "black_limit": 0.2},
+  "bounce": {"ev100": 10, "region": [0.3, 0.2, 0.7, 0.6], "min_gain": 4.0, "min_redder": 0.5,
+             "dark_floor": 0.0005},
+  "settle": {"ev100": 10, "limit": 0.01, "sweep": [1, 2, 4, 8, 16, 32, 64, 128], "fail_frames": 1},
+  "fill": {"why": "open shade lit by the sky sits 1.5 to 3.5 stops under sunlit ground: a clear sky gives 10 to 20 klx, the sun at 35 degrees 40 to 50 klx on flat ground (fix round, lane 2c)",
+           "fixture": "light_fixture_sky.py", "route": "main_view", "old_route": "view_state", "ev100": 14.5,
+           "shade_region": [0.45, 0.42, 0.55, 0.58], "sun_region": [0.75, 0.42, 0.9, 0.58],
+           "ratio": [0.0909, 0.3333], "white_limit": 0.02, "black_limit": 0.2}
+}

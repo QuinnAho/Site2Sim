@@ -21,6 +21,12 @@
     100.0,
     500.0
   ],
+  "frame_route": "main_view",
+  "frame_mode_route": "toolset",
+  "frame_settle_frames": 64,
+  "frame_ray_tracing": false,
+  "frame_white_limit": 0.02,
+  "frame_black_limit": 0.2,
   "ground_material": {
     "name": "M_s2s_ground",
     "size": "4K",

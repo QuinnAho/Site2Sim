@@ -4,8 +4,10 @@
 build <package> --level <path> [--steps a,b]: run the Site2SimBuild steps on a site package.
 check <package> --level <path>: read the built level back in a second process and judge it against
     the package's unreal/checkpoints.json.
-frames <package> --level <path> --poses <poses.json> --out <folder>: open an editor, load the level,
-    let its textures stream in, take each pose once to warm its view and once for real, and stop the editor.
+frames <package> --level <path> --poses <poses.json> --out <folder> [--route r] [--suffix s]
+    [--ray-tracing on|off]: open an editor, load the level, let its textures stream in, take each pose
+    once to warm it and once for real through a named capture route, and stop the editor. a frame fails
+    when it is blank or clips past s2sue.json's white and black limits.
 view <pose> --poses <poses.json>: move the perspective view of an editor already running with its MCP
     server to a named pose. unreal 5.9 keeps a level's saved view where python cannot set it, so this is
     how a person gets put above the site.
@@ -25,8 +27,11 @@ import judge as J
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT / "tools" / "ue-kit"))
+# the build plugin's pure parts: the light preset the light line is judged against
+sys.path.insert(0, str(ROOT / "ue" / "Plugins" / "Site2SimBuild" / "Content" / "Python"))
 import kitmcp  # noqa: E402
 import uekit  # noqa: E402
+from site2sim_build import light_rules, tuning  # noqa: E402
 
 # loads the level with every world partition actor, then sets the console variables. execute_python
 # returns the last expression and allows only top level imports
@@ -98,8 +103,13 @@ def do_check(args, cfg, run_dir, rec):
     paint = build.get("paint_layers", [])
     # build.json 0.4.0 names a surface per paint layer, and then the ground material is checked too
     ground = (paint, cfg["ground_material"]) if any(p.get("surface") for p in paint) else None
-    fails, facts, nums = J.judge(load(cps_path), load(out), build["landscape"]["vertices"],
-                                 cfg["height_tol_steps"], cfg["weight_tol_255"], drop, ground)
+    rb = load(out)
+    # the light line is judged when the level holds what the light step made
+    tagged = (rb.get("light") or {}).get("tagged")
+    light = light_rules.preset(tuning.LIGHT_PRESETS, tuning.LIGHT_PRESET) if tagged else None
+    fails, facts, nums = J.judge(load(cps_path), rb, build["landscape"]["vertices"],
+                                 cfg["height_tol_steps"], cfg["weight_tol_255"], drop, ground, light)
+    nums["light"] = rb.get("light")
     rec["metrics"] = nums
     if fails:
         raise Fail("; ".join(fails))
@@ -128,9 +138,15 @@ def do_view(args, cfg, run_dir, rec):
     return f"{said}: {args.pose} at {loc}, {rot}"
 
 
-def capture_args(pose, out_dir):
-    keys = ("location", "rotation", "fov", "mode", "width", "height", "name")
-    return {**{k: pose[k] for k in keys}, "out_dir": str(out_dir)}
+def capture_args(pose, out_dir, route, settle_frames, ray_tracing, suffix=""):
+    """capture_frame's arguments for a pose: the route by name, and what the view_state route needs."""
+    keys = ("location", "rotation", "fov", "mode", "width", "height")
+    return {**{k: pose[k] for k in keys}, "name": pose["name"] + suffix, "out_dir": str(out_dir),
+            "route": route, "settle_frames": settle_frames, "ray_tracing": ray_tracing}
+
+
+def route_used(frames):
+    return "+".join(sorted({(f or {}).get("route", "?") for f in frames}))
 
 
 def do_frames(args, cfg, run_dir, rec):
@@ -154,22 +170,34 @@ def do_frames(args, cfg, run_dir, rec):
             if not str(loaded).startswith("loaded"):
                 raise Fail(f"could not load {args.level}: {loaded}")
             time.sleep(cfg["frame_settle_sec"])
+            route = args.route or cfg["frame_route"]
+            rt = cfg["frame_ray_tracing"] if args.ray_tracing is None else args.ray_tracing == "on"
+
+            def shot(p, folder, suffix=""):
+                # a view mode other than lit (collision, depth) only the engine's own tool can render
+                r = route if p.get("mode", "Lit") == "Lit" else cfg["frame_mode_route"]
+                a = capture_args(p, folder, r, cfg["frame_settle_frames"], rt, suffix)
+                return kitmcp.tool(s, vk, "capture_frame", a, rec, time.monotonic)[1]
+
             # the first capture from a pose asks for its textures, the second sees them streamed in
             for p in poses:
-                kitmcp.tool(s, vk, "capture_pose", capture_args(p, run_dir / "warmup"), rec, time.monotonic)
+                shot(p, run_dir / "warmup")
             time.sleep(cfg["frame_settle_sec"])
             for p in poses:
-                _, fr = kitmcp.tool(s, vk, "capture_pose", capture_args(p, out), rec, time.monotonic)
-                frames.append(fr)
+                frames.append(shot(p, out, args.suffix))
     finally:
         uekit_call(cfg, ["editor", "--stop"], rec)
     rec["metrics"] = {"frames": frames, "editor": uekit_line}
-    blank = [p["name"] for p, f in zip(poses, frames, strict=True)
-             if (f or {}).get("spread", 0) < cfg["min_pixel_spread"]]
-    if blank:
-        raise Fail(f"frames look blank: {', '.join(blank)}")
-    return f"{len(frames)} frames in {out}: " + ", ".join(
-        f"{p['name']} spread {f['spread']:.1f}" for p, f in zip(poses, frames, strict=True))
+    # the clipping rule is for lit frames, a collision view is flat colour by design
+    fails = []
+    for p, f in zip(poses, frames, strict=True):
+        lit = p.get("mode", "Lit") == "Lit"
+        fails += J.frame_fails([p], [f], cfg["min_pixel_spread"], cfg["frame_white_limit"] if lit else 1.0,
+                               cfg["frame_black_limit"] if lit else 1.0)
+    if fails:
+        raise Fail("; ".join(fails))
+    return f"{len(frames)} frames in {out} by route {route_used(frames)}: " + ", ".join(
+        f"{p['name']} mean {f['mean']:.0f}" for p, f in zip(poses, frames, strict=True))
 
 
 def main(argv=None):
@@ -188,6 +216,10 @@ def main(argv=None):
         if v == "frames":
             p.add_argument("--poses", required=True)
             p.add_argument("--out", required=True)
+            p.add_argument("--route", help="capture route by name, default s2sue.json's frame_route")
+            p.add_argument("--suffix", default="", help="added to each frame's file name, e.g. __light")
+            p.add_argument("--ray-tracing", choices=["on", "off"],
+                           help="the capture's hardware ray tracing, default s2sue.json's frame_ray_tracing")
     args = ap.parse_args(argv)
     cfg = load(HERE / "s2sue.json")
     t0, started = time.monotonic(), datetime.now(UTC)

@@ -7,13 +7,19 @@ data, and the height a straight-down trace hits. per weight point, each paint la
 """
 
 import json
+import math
 import os
+import sys
 import time
 import traceback
 
 import unreal
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+# the build plugin's tuning names the light step's tag and the variables to read
+sys.path.insert(0, os.path.join(HERE, "..", "..", "ue", "Plugins", "Site2SimBuild", "Content", "Python"))
+from site2sim_build import tuning as T  # noqa: E402
+
 EDIT_LAYER = "Layer"
 MERGED = ""  # an empty edit layer name reads the merged result
 
@@ -67,6 +73,47 @@ def material(ls, sec):
             "nodes": mel.get_num_material_expressions(mat), "textures": sorted(textures)}
 
 
+def light():
+    """what the light step made, read off the actors carrying its tag, and the console variables that say
+    which lumen tracing, shadows and megalights the project runs. judged in judge.light_fails."""
+    tag = T.TAG_PREFIX + "step_light"
+    actors = [a for a in unreal.get_editor_subsystem(unreal.EditorActorSubsystem).get_all_level_actors()
+              if tag in [str(t) for t in a.get_editor_property("tags")]]
+    got = {"tagged": len(actors), "suns": [], "sky_lights": [], "fogs": [], "volumes": [], "clouds": 0}
+    for a in actors:
+        if isinstance(a, unreal.DirectionalLight):
+            c = a.light_component
+            got["suns"].append({"lux": c.get_editor_property("intensity"),
+                                "atmosphere_sun": c.get_editor_property("atmosphere_sun_light"),
+                                "disc_deg": c.get_editor_property("light_source_angle")})
+        elif isinstance(a, unreal.SkyLight):
+            c = a.get_editor_property("light_component")
+            got["sky_lights"].append({"real_time_capture": c.get_editor_property("real_time_capture")})
+        elif isinstance(a, unreal.ExponentialHeightFog):
+            c = a.get_component_by_class(unreal.ExponentialHeightFogComponent)
+            got["fogs"].append({"density": c.get_editor_property("fog_density"),
+                                "volumetric": c.get_editor_property("enable_volumetric_fog")})
+        elif isinstance(a, unreal.PostProcessVolume):
+            st = a.get_editor_property("settings")
+            method = st.get_editor_property("auto_exposure_method")
+            manual = (st.get_editor_property("override_auto_exposure_method")
+                      and method == unreal.AutoExposureMethod.AEM_MANUAL)
+            phys = bool(st.get_editor_property("override_auto_exposure_apply_physical_camera_exposure")
+                        and st.get_editor_property("auto_exposure_apply_physical_camera_exposure"))
+            f, sh, iso = (st.get_editor_property(k) for k in
+                          ("depth_of_field_fstop", "camera_shutter_speed", "camera_iso"))
+            got["volumes"].append({
+                "unbound": a.get_editor_property("unbound"), "method": "manual" if manual else str(method),
+                "physical_camera": phys, "ev100": math.log2(f * f * sh * 100.0 / max(1.0, iso)),
+                "gi": str(st.get_editor_property("dynamic_global_illumination_method")),
+                "reflections": str(st.get_editor_property("reflection_method"))})
+        elif isinstance(a, unreal.VolumetricCloud):
+            got["clouds"] += 1
+    got["cvars"] = {c: unreal.SystemLibrary.get_console_variable_int_value(c)
+                    for c in T.LIGHT_READBACK_CVARS}
+    return got
+
+
 def read(cps, level, cfg, sec, out):
     les = unreal.get_editor_subsystem(unreal.LandscapeEditorSubsystem)
     lvl = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
@@ -105,6 +152,7 @@ def read(cps, level, cfg, sec, out):
             w["merged"][layer] = data[p["row"] * res.x + p["col"]]
     out["weights"] = weights
     out["material"] = material(ls, sec)
+    out["light"] = timed(sec, "light", light)
     # the player start: a straight-down trace from it must find the ground just below
     starts = [a for a in unreal.get_editor_subsystem(unreal.EditorActorSubsystem).get_all_level_actors()
               if isinstance(a, unreal.PlayerStart)]

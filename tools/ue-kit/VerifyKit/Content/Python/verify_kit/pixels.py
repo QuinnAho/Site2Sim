@@ -81,17 +81,80 @@ def decode(png):
     return width, height, ctype, rows
 
 
+def _pure(line, bpp, colour, level):
+    """pixels in a row whose every colour channel is exactly level."""
+    chans = [line[c::bpp] for c in range(colour)]
+    if colour == 1:
+        return chans[0].count(level)
+    return sum(1 for px in zip(*chans, strict=True) if all(v == level for v in px))
+
+
 def stats(png):
-    """width, height, and the mean and spread (population std dev) of the colour values, 0..255."""
+    """width, height, the mean and spread (population std dev) of the colour values, 0..255, and the
+    share of pixels that are pure white (every channel 255) and pure black (every channel 0)."""
     width, height, ctype, rows = decode(png)
     bpp, colour = BYTES_PER_PIXEL[ctype], COLOUR_CHANNELS[ctype]
-    count = total = squares = 0
+    count = total = squares = white = black = 0
     for line in rows:
         for c in range(colour):
             vals = line[c::bpp]
             count += len(vals)
             total += sum(vals)
             squares += sum(map(SQUARES.__getitem__, vals))
+        white += _pure(line, bpp, colour, 255)
+        black += _pure(line, bpp, colour, 0)
     mean = total / count if count else 0.0
     spread = math.sqrt(max(squares / count - mean * mean, 0.0)) if count else 0.0
-    return {"width": width, "height": height, "mean": round(mean, 3), "spread": round(spread, 3)}
+    px = width * height or 1
+    return {"width": width, "height": height, "mean": round(mean, 3), "spread": round(spread, 3),
+            "white": round(white / px, 5), "black": round(black / px, 5)}
+
+
+# srgb transfer, 8-bit code to linear light 0..1
+LINEAR = [c / 255 / 12.92 if c <= 10 else ((c / 255 + 0.055) / 1.055) ** 2.4 for c in range(256)]
+
+
+def _box(width, height, box):
+    """pixel bounds of a box given as fractions of the image, (left, top, right, bottom)."""
+    x0, y0, x1, y1 = (round(f * n) for f, n in zip(box, (width, height, width, height), strict=True))
+    if not (0 <= x0 < x1 <= width and 0 <= y0 < y1 <= height):
+        raise ValueError(f"box {box} is empty or outside the image")
+    return x0, y0, x1, y1
+
+
+def region(png, box=(0.0, 0.0, 1.0, 1.0)):
+    """per colour channel in a box (fractions of the image), the mean 8-bit code and the mean in linear
+    light, plus the linear luminance (rec. 709 weights). rgb images only."""
+    width, height, ctype, rows = decode(png)
+    if COLOUR_CHANNELS[ctype] != 3:
+        raise ValueError("region wants an rgb image")
+    bpp = BYTES_PER_PIXEL[ctype]
+    x0, y0, x1, y1 = _box(width, height, box)
+    codes, lin, n = [0, 0, 0], [0.0, 0.0, 0.0], (x1 - x0) * (y1 - y0)
+    for line in rows[y0:y1]:
+        part = line[x0 * bpp:x1 * bpp]
+        for c in range(3):
+            vals = part[c::bpp]
+            codes[c] += sum(vals)
+            lin[c] += sum(map(LINEAR.__getitem__, vals))
+    code = [v / n for v in codes]
+    linear = [v / n for v in lin]
+    lum = 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+    return {"code": [round(v, 3) for v in code], "linear": [round(v, 6) for v in linear],
+            "luminance": round(lum, 6), "pixels": n}
+
+
+def mean_abs_diff(png_a, png_b):
+    """mean absolute difference of two same-size images over every colour value, as a share of 255."""
+    wa, ha, ca, ra = decode(png_a)
+    wb, hb, cb, rb = decode(png_b)
+    if (wa, ha, ca) != (wb, hb, cb):
+        raise ValueError(f"images differ in shape: {wa}x{ha} type {ca} and {wb}x{hb} type {cb}")
+    bpp, colour = BYTES_PER_PIXEL[ca], COLOUR_CHANNELS[ca]
+    total = count = 0
+    for la, lb in zip(ra, rb, strict=True):
+        for c in range(colour):
+            va, vb = la[c::bpp], lb[c::bpp]
+            total += sum(abs(x - y) for x, y in zip(va, vb, strict=True))
+            count += len(va)
+    return total / count / 255 if count else 0.0

@@ -1,15 +1,17 @@
-"""the VerifyKit toolset: three read-only tools on the level open in the editor.
+"""the VerifyKit toolset: read-only tools on the level open in the editor.
 
 engine units in and out: centimetres and degrees. every tool returns a JSON string.
+frames go through a capture route, one file each (route_<name>.py beside this one). a route is picked by
+name per call, and the kit's config (tools/ue-kit.json, capture_route) names the default.
 """
-import base64
+import importlib
 import json
 import os
 import time
+from pathlib import Path
 
 import toolset_registry
 import unreal
-from toolset_registry import execute_tool
 from toolset_registry.registration import Registration
 
 from verify_kit import pixels, rules
@@ -20,8 +22,31 @@ TRACE_BOTTOM_CM = -1_000_000.0
 MAX_TRACE_POINTS = 100_000
 DEFAULT_FOV = 50.0
 DEFAULT_WIDTH, DEFAULT_HEIGHT = 1280, 720
-SCREEN_PERCENTAGE = 1.0
-CAPTURE_TOOLSET = "SceneCaptureToolset.SceneCaptureToolset"
+KIT_CONFIG = Path(__file__).resolve().parents[5] / "ue-kit.json"
+
+
+def kit_config():
+    with open(KIT_CONFIG, encoding="utf-8") as f:
+        return json.load(f)
+
+
+async def _capture(route, location, rotation, out_dir, name, fov, width, height, opts):
+    """run a capture route by name, then add the frame's pixel stats."""
+    kit = kit_config()
+    mod = importlib.import_module(f"verify_kit.route_{rules.route_name(route or kit['capture_route'])}")
+    # the settle count is a config value: more frames settle the light further and cost time per frame
+    opts = {**opts, "settle_frames": opts.get("settle_frames") or kit["capture_settle_frames"]}
+    os.makedirs(out_dir, exist_ok=True)
+    t = time.perf_counter()
+    out = await mod.capture(_world(), location, rotation, out_dir, name, fov, width, height, opts)
+    out.update(route=mod.__name__.rsplit("route_", 1)[-1], seconds=round(time.perf_counter() - t, 3))
+    with open(out["path"], "rb") as f:
+        png = f.read()
+    out.update(pixels.stats(png))
+    if out.get("again"):
+        with open(out["again"], "rb") as f:
+            out["again_diff"] = round(pixels.mean_abs_diff(png, f.read()), 6)
+    return out
 
 
 def _world():
@@ -141,12 +166,12 @@ class VerifyKit(unreal.ToolsetDefinition):
     async def capture_pose(location: unreal.Vector, rotation: unreal.Rotator, out_dir: str,
                            fov: float = DEFAULT_FOV, mode: str = "Lit", width: int = DEFAULT_WIDTH,
                            height: int = DEFAULT_HEIGHT, name: str = "pose") -> str:
-        """Render a frame of the editor world from a pose and save it as a PNG.
+        """Render a frame of the editor world from a pose through the engine's capture tool, as a PNG.
 
         Args:
             location: Camera location in cm.
             rotation: Camera rotation in degrees.
-            out_dir: Folder the PNG is written to. Made if missing.
+            out_dir: Folder the PNG is written to, absolute. Made if missing.
             fov: Horizontal field of view in degrees.
             mode: View mode name as SceneCaptureToolset.ListModes gives it, e.g. Lit, Unlit, SceneDepth.
             width: Image width in pixels.
@@ -154,26 +179,53 @@ class VerifyKit(unreal.ToolsetDefinition):
             name: File name stem of the PNG.
 
         Returns:
-            JSON with the PNG path, its width and height, and the mean and spread
-            of its colour values (0 to 255) so a blank frame can be told apart.
+            JSON with the PNG path, its width and height, the mean and spread of its colour values
+            (0 to 255) so a blank frame can be told apart, and its pure white and black shares.
         """
-        worlds = (await execute_tool(CAPTURE_TOOLSET, "ListWorlds", {})).get("returnValue")
-        args = rules.capture_args(rules.editor_world(worlds), _xyz(location),
-                                  {"pitch": rotation.pitch, "yaw": rotation.yaw, "roll": rotation.roll},
-                                  fov, mode, width, height, SCREEN_PERCENTAGE)
-        answer = await execute_tool(CAPTURE_TOOLSET, "Capture", args)
-        image = rules.find_image(answer)
-        if not image or not image[1]:
-            raise RuntimeError("Capture answered with no image data")
-        png = base64.b64decode(image[1])
-        os.makedirs(out_dir, exist_ok=True)
-        path = os.path.normpath(os.path.join(out_dir, f"{rules.safe_name(name)}.png"))
-        with open(path, "wb") as f:
-            f.write(png)
-        rv = answer.get("returnValue") if isinstance(answer, dict) else None
-        warnings = rv.get("warnings", []) if isinstance(rv, dict) else []
-        return json.dumps({"path": path, "mode": mode, "mime": image[0], "warnings": warnings,
-                           **pixels.stats(png)})
+        return json.dumps(await _capture("toolset", location, rotation, out_dir, name, fov, width, height,
+                                         {"mode": mode}))
+
+    @toolset_registry.tool_call(mode=unreal.ToolAccessMode.READ)
+    @staticmethod
+    async def capture_frame(location: unreal.Vector, rotation: unreal.Rotator, out_dir: str,
+                            route: str = "", fov: float = DEFAULT_FOV, width: int = DEFAULT_WIDTH,
+                            height: int = DEFAULT_HEIGHT, name: str = "pose", mode: str = "Lit",
+                            settle_frames: int = 0, ev100: float = 0.0, global_illumination: bool = True,
+                            ray_tracing: bool = False, again: bool = False) -> str:
+        """Render a frame of the editor world from a pose through a named capture route, as a PNG.
+
+        Routes: "toolset" is the engine's capture tool, one view with no view state, any view mode.
+        "view_state" is a scene capture that keeps its view state and renders settle_frames times, so
+        Lumen's bounce light and a set exposure show. "main_view" is the level viewport's own render
+        through a piloted camera after settle_frames run-up frames, so the sky light's real-time
+        capture also lights the shade. Each route reads only the options it knows.
+
+        Args:
+            location: Camera location in cm.
+            rotation: Camera rotation in degrees.
+            out_dir: Folder the PNG is written to, absolute. Made if missing.
+            route: Capture route name. Empty takes the kit config's capture_route.
+            fov: Horizontal field of view in degrees.
+            width: Image width in pixels.
+            height: Image height in pixels.
+            name: File name stem of the PNG.
+            mode: View mode, toolset route only.
+            settle_frames: Renders before the frame counts, view_state and main_view. 0 takes the kit
+                config's.
+            ev100: A manual exposure for this frame, view_state and main_view. 0 keeps the level's own.
+            global_illumination: Lumen for global illumination and reflections, else none. view_state and
+                main_view.
+            ray_tracing: Let the capture use hardware ray tracing if the project has it on. view_state route.
+            again: Render once more and save <name>__again, to measure settling. view_state and main_view.
+
+        Returns:
+            JSON with the route, the PNG path, seconds, what the route used, and the mean, spread and
+            pure white and black shares of its pixels. With again, the second path and the mean
+            absolute difference of the two as a share of the range.
+        """
+        opts = {"mode": mode, "settle_frames": settle_frames, "ev100": ev100,
+                "global_illumination": global_illumination, "ray_tracing": ray_tracing, "again": again}
+        return json.dumps(await _capture(route, location, rotation, out_dir, name, fov, width, height, opts))
 
 
 REGISTRATION = Registration([VerifyKit])

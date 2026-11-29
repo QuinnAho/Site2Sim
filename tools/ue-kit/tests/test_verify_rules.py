@@ -88,11 +88,12 @@ def test_png_all_filters_decode():
 
 
 def test_png_stats_by_hand():
-    # 2x1 rgb: (0,0,0) and (255,255,255). mean 127.5, spread 127.5; alpha would be left out
+    # 2x1 rgb: (0,0,0) and (255,255,255). mean 127.5, spread 127.5, one pixel pure white and one
+    # pure black; alpha would be left out
     png = make_png([bytearray([0, 0, 0, 255, 255, 255])], 2, 2, [1])
     s = pixels.stats(png)
     print(s)
-    assert s == {"width": 2, "height": 1, "mean": 127.5, "spread": 127.5}
+    assert s == {"width": 2, "height": 1, "mean": 127.5, "spread": 127.5, "white": 0.5, "black": 0.5}
 
 
 def test_png_blank_frame_has_no_spread():
