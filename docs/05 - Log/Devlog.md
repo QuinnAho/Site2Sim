@@ -394,3 +394,9 @@ Append-only. Read the tail, never the whole note.
 - **Evidence:** the builder's run on `tree-form` at `ecc5d39`: `PASS gate all (495.2s) - 580 tests, 11 skipped, lint clean`, the new test file 5 of 5.
 - **Not verified:** whether bones and growth files can share a band. No hazel, aspen, beech or maple dump had landed yet.
 
+### 8:40 AM, Nov 29  Lane n2 merged: species follow the landform
+
+- **What happened:** a moisture index layer from the height map (Iverson's index, no soil term) and a second species picker that moves species inside each forest group by it, hemlock by gorge and off ridges, sycamore by streams ([[n2 nature species]]). Off by default (D-047). The builder's `lambda` 0.7 sorted oak almost entirely onto dry ground (71 / 13 / 1 percent by class). The orchestrator swept it on the real site and set 0.3, where the curve has the field's shape (1.30 / 0.96 / 0.74 of its mean, field 1.25 / 1.02 / 0.73).
+- **Evidence:** run by the orchestrator. Branch head `9aa8c15`: `PASS gate all (238.2s) - 572 tests, 8 skipped, lint clean`. Real site with the rule on: `ok trees.species [measured]: 0.2638 rho`, counts per group equal, hemlock on ridges 0, `PASS validate hocking_hills - 42 checks, 38 passed`. Main after the merge at `01b55a1`: `PASS gate all (233.8s) - 580 tests, lint clean`. With the rule off the real site's tree files are byte-identical to main's (the builder's run).
+- **Not verified:** stems against basal area, and the species optima, which are placeholders. Nothing shows on screen yet, since every species draws as the oak.
+

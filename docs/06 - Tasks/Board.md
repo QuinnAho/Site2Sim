@@ -14,7 +14,6 @@ All on D-045, the owner's pick of 2026-11-29: diagnose the grown oaks against na
 - **Skeleton dump, inside the editor.** The editor the last session started (pid 18588, `.runs/editor.pid.json`) dumps every whole tree of every pack, in alphabetical order, into `.runs/fab-trees/skeletons/`, in one long `execute_python` call. 78 of 163 at 06:46 on 2026-11-29. No client waits on it. The owner chose to let it finish.
 - **Quixel installs.** 33 of 48 in, ignored by git, the oak pack unchanged. The other 15 wait for the editor.
 - **Lane tf, the tree form judge** ([[tf tree form]]), branch `tree-form`, offline. Part 2 is on the branch at `ecc5d39`: species groups fixed, a conifer band from the two pines, and a check that bones and growth files agree before they share a band. That check waits for the hazel, aspen, beech and maple dumps.
-- **Lane n2, species by landform** ([[n2 nature species]]), branch `nature-species`, `.wt/n2`, offline. A moisture index layer and a second species picker behind a switch, off by default (D-047).
 - **Lane v1 part 2, the diagnosis** ([[v1 pve variety]], branch `pve-variety`, `.wt/v1`). Starts when the editor is free. The lead: the Grower's gravity default is 9.8, Quixel grew at 1.3 to 5.35, and sag goes with its cube ([[PVE Craft]]). Eight cases since D-046.
 
 **When the editor answers again** (a `1+1` through `execute_python` passes):
@@ -47,6 +46,7 @@ The Unreal queue after D-045, in order: 2f, the blending pass, then n1's Unreal 
 |---|---|---|---|
 | 2f | Grass on by default, and more Fab assets for variety, free Quixel only (D-038, D-040) | yes | its lane note. Go given |
 | blend | The blending pass with the displacement tuning, one lane (D-041, D-043). Recipes: [[Ground Blending State of the Art]], [[Nanite Displacement and Tessellation]] | yes | its lane note. Go given |
+| n2 on | Turn rule n2 on by default (merged off, D-047). It changes only the species column, so it shows once species other than oak have assets ([[n2 nature species]]) | no | the owner's word, best with the species map |
 | n1u | n1's Unreal half: each moved tree placed at its trunk with its lean, from build.json's trunk and lean columns ([[n1 nature cliffs]]) | yes | its lane note. Go given (D-041) |
 | 2 | The rest of milestone 2: the georeference, the level's own checks and frames | yes | a lane note and the owner's go |
 | x4 | A second pass of PVE trees and wind, for the frame cost and the wind proof ([[x4 pve trees and wind]]). HLOD and distance proxies are the lead for the cost ([[Geo Plugin Prior Art]], last section) | yes | the owner's go |
