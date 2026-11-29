@@ -449,3 +449,15 @@ Newest last. A changed decision gets a new entry, and the old one is marked supe
 - **Challenged:** two limits, said to the owner. Unreal work cannot run side by side, and the owner's editor being open blocks all of it. The Fab installs need the owner signed in to Fab in the editor. And the spend: about nine agents, likely 1.5 to 2.5 million tokens in all, by this session's measured runs of 85k to 300k per agent.
 - **Left out on purpose:** packaging a plugin, and asking Epic about the license.
 - **Fallback:** any lane can stop on its own stop clause and wait.
+
+## D-042 Look into Nanite displacement and tessellation, and PVE variety ahead of the Fab installs
+
+- **Status:** said by the owner, 2026-11-29, while the four D-041 lanes were running. Told to continue.
+- **What was said:** look into Nanite displacement and tessellation for this too. Earlier the same morning, as a pick: PVE variety first, since the Fab installs need a sign-in.
+- **The reading:**
+  1. A research pass on Nanite displacement and tessellation in 5.9, for the ground and the gorge walls, beside the builds (D-040). It builds on lane 2b's route C, which sits behind `GROUND_DISPLACEMENT`, off ([[2b ground material]]). The note is [[Nanite Displacement and Tessellation]].
+  2. Its recipe feeds two queued items: the tuned displaced geometry experiment (D-034) and the blending pass. Building either still waits its turn in the Unreal queue.
+  3. The Unreal queue now starts with lane v1, PVE variety. The Fab installs run when the owner is at the editor.
+- **Challenged:** nothing. The rule from D-022 and D-031 holds for any displacement: the measured surface and the collision a check reads do not move.
+- **Left out on purpose:** any Unreal run for this research, since lane v1 holds the one Unreal slot.
+- **Fallback:** none needed.

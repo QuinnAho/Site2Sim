@@ -75,6 +75,7 @@ Dispatched 2026-11-29, Python only, one worktree each. Merge order n1, r1, g1.
 | g1 | A shared world anchor ([[g1 world anchor]]) | `world-anchor`, `.wt/g1` | engineer, opus, high |
 
 | v1 | Tree variety grown with PVE, the one Unreal lane ([[v1 pve variety]]) | `pve-variety`, `.wt/v1` | engineer, opus, high |
+| research | Nanite displacement and tessellation in 5.9 (D-042), feeding the displaced geometry experiment and the blending pass | main, docs only | researcher, sonnet, medium |
 
 Lane D (OSM trees) waits for n1 to merge. The owner moved PVE variety ahead of the Fab installs on 2026-11-29: the installs need a Fab sign-in in the editor, so they run when the owner is at it. The rest of the Unreal queue keeps its order.
 
