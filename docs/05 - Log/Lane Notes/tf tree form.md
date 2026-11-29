@@ -1,0 +1,45 @@
+---
+updated: 2026-11-29
+lane: tf
+branch: tree-form
+worktree: .wt/tf
+status: dispatched 2026-11-29. no Unreal
+---
+# Lane tf: the tree form judge and the Quixel baseline
+
+**The ask:** the grown oaks look unnatural, with branches upside down (D-044). The owner wants every tree to follow nature's rules, and to learn from how the packs are made (D-045).
+
+**What it is:** an offline judge that reads a tree's branch skeleton and measures the rules in [[Tree Form Rules]] (T1 to T8). Then a baseline: the same measures on every authored Quixel tree, which sets the pass bands per species group. Any tree we grow later is held to those bands.
+
+## What exists
+
+- [[Tree Form Rules]]: the rules, formulas, and where each band comes from. Only T2 has field numbers (S about 1.0 to 1.45). The rest are banded from the baseline.
+- [[PVE Growth Data]]: the engine's sample growth files are plain JSON, positions in metres with Y up, radius in `pscale`. Parent links come from branch point order and `branchSourceBudNumber` (Q1, Q3). Sample files: `Engine/Plugins/Experimental/ProceduralVegetationEditor/Content/SampleAssets/*/Instances/*.json` under the engine root, 17 files over hazel, beech, aspen and maple, 4 to 52 MB each.
+- Skeleton dumps of every installed pack's whole trees, made by the orchestrator from the bones in the editor, in `.runs/fab-trees/skeletons/` in the main checkout. Bones give position and parent, no radius.
+- Offline judges with tests already live in `tools/site2sim-ue/` (`trees_judge.py`, `tests/test_trees_judge.py`). The gate's `ue` step runs `tools/site2sim-ue/tests`.
+
+## The contract: a skeleton dump
+
+One JSON object: `{"schema": "s2s-tree-skeleton/1", "tree": <name>, "source": "bones" | "growth_json", "units": "m", "up": "z", "points": [{"id": 0, "parent": -1, "p": [x, y, z], "r": <metres or null>}, ...]}`. The root has parent -1. Positions are relative to the tree's base. Renaming a field needs a Decision Log entry.
+
+## Scope
+
+1. `tools/site2sim-ue/tree_form.py`: load a dump, and read a PVE growth JSON into the same form (swap Y and Z, radius from `pscale`). Branch order: at a junction the child that continues keeps the parent's order (largest radius when radii exist, else the largest subtree length), the others get order + 1.
+2. The measures, one function each, and each returns numbers, never a verdict: T1 (down share of length by order, mean elevation by order, count of order 1 and 2 branches whose chord points down), T2 and T3 only when radii exist, T4, T5, T6 (first branch height over tree height, the height of the widest crown point over tree height), T8 (azimuth spread of order 1 branches). T7 is out, since the FVS curve already covers it.
+3. `judge(measures, bands)`: one PASS or FAIL line per tree, naming each rule outside its band.
+4. `tools/site2sim-ue/tree_form_baseline.py`: run over a folder of dumps and the sample JSON files, both passed as arguments. Write a per-tree table and per-group bands (5th to 95th percentile, then widened by a margin named in the file) to `tools/site2sim-ue/tree_form_bands.json`. A group map from species to group (broadleaf, conifer, shrub or small plant) sits in the same file. Plants and ferns are left out of the bands.
+5. The bands file holds derived numbers only. No dump, no point list and no Quixel file goes in git.
+
+## Checks
+
+- `python tools/gate.py` bare, from the worktree root. The new tests sit in `tools/site2sim-ue/tests/test_tree_form.py`, and each new test file runs five times before it is called green.
+- True PASS and true FAIL on made-up trees: an upright Y shape passes T1. The same tree with its limbs turned down fails T1. A branch that thickens toward its tip fails T3. A junction with S at 3 fails T2.
+- On real data: every sample JSON tree passes its own group's band (it set the band, so this proves the plumbing, not the band). Report the T1 numbers for the beech and the maple.
+
+## Not in this lane
+
+Any Unreal run. Changing the site build or `process/tree_assets.py`. Judging the grown oaks: the orchestrator does that with this judge after lane v1 part 2.
+
+## Stop clause
+
+Time box 90 minutes. Stop and report if the branch order cannot be built from the sample JSON's parent links, if fewer than 10 of the dumps load, or if a sample tree has more than 20% of its order 1 length pointing down (that would mean the reader has an axis wrong).
