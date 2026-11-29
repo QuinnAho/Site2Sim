@@ -13,12 +13,16 @@ All on D-045, the owner's pick of 2026-11-29: diagnose the grown oaks against na
 
 **Handoff, 2026-11-29 10:30 AM, end of a night run.** Done and on main, pushed: all 48 Quixel listings installed and every tree's bones dumped ([[Quixel Tree Library]]), lane tf merged (`04866cd`, bands from all 216 authored trees, conifers split by habit), lane n2 merged off by default (`01b55a1`, D-047), the research note [[PVE Craft]], and a cleanup of the Board. Main: `PASS gate all (95.1s) - 604 tests, 1 skipped, lint clean`.
 
-**Running:** lane v1 part 2, second run, in `.wt/v1` since 2026-11-29 (opus, high), on D-048's revised cases: P, G0, Gz, GI, GH, O1 to O8 and GR 1 to 3. The pack copy is restored (`PASS v1 pack verify - all hashes match`). The first run stopped at step 3 on two changed pack files, and its field read ruled out the gravity lead: the oak's Grower already runs at 1.0 and equals the pack's preset ([[v1 pve variety]], part 2 result).
+**Running:** nothing of ours. No Unreal process is open.
 
-**Next:** when it reports, gate it, judge every dump with lane tf's judge against the broadleaf band, and look at the frames before the owner flies anything. Then the Unreal queue under Next: re-process the owner's site package, then 2f, the blending pass and n1's Unreal half.
+**Lane v1 part 2 is done and gated:** `pve-variety` at `bbcdea8`, not merged. The droop came from part 1's radius setting, not the Grower: the Grower at its preset passes lane tf's judge ([[v1 pve variety]], part 2 review). The owner flies `/Game/Sites/_grown/diag` in `.wt/v1/ue/Site2Sim.uproject` before any merge.
+
+**Next:** the owner's picks at the top of Waiting, then the Unreal queue under Next: re-process the owner's site package, then 2f, the blending pass and n1's Unreal half.
 
 ## Waiting on the owner
 
+0. **v1 part 2: fly the diag level, then merge yes or no.** Open `.wt/v1/ue/Site2Sim.uproject`, the level `/Game/Sites/_grown/diag`, and pilot `S2S_View_Diag`. Merging brings the setter and diag scripts to main. The site build does not change.
+0. **v1's next step.** Recommended: one short Unreal run that proves the radius is the cause (seed 7023 at radius 0.00138) and tries a thick trunk with branches at the preset's radius. Then grow the variety set again at the preset radius, varying seed and length only.
 0. **A lane that fits Grower settings to Quixel's trees: go or later.** A script grows, dumps and scores each try with lane tf's judge, and searches the settings until a grown tree sits inside a species band. About 40 tries an hour. The route to hemlock, hickory, tulip poplar and sycamore, which have no Quixel stand-in ([[PVE Craft]], last section). Best after v1 part 2 shows which settings matter.
 0. **Open calls from the nature research.** Tree density: the fill targets 130 trees per hectare from an unsourced number, while Ohio field data says 378 at 10 cm and up, mostly the sub-canopy layer. Raise it and pay the frame cost on the 8 GB card, or later. What to build first among the new rules: the talus apron under cliffs (S8), standing dead trees (S6), the sub-canopy layer with gaps (S3, S10), or the gorge wall route. N2 already had its go and runs as lane n2 (D-047). Hemlock, hickory, tulip poplar and sycamore have no close Quixel stand-in, so growing them with PVE is the likely route once the diagnosis shows a Grower can make a natural tree.
 0. **Three small ideas from [[NWIRO Prior Art]]: go or later, each.** A place name as the request, resolved to a box before the pipeline. A user's own heightmap or photo as a terrain module, marked user-supplied in the manifest. A thin chat route that runs the pipeline from a prompt.
