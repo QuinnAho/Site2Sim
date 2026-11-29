@@ -53,8 +53,11 @@ N2_WEIGHTS = {"hillshade": 0.50, "flow": 0.35, "curvature": 0.15}
 # xeric under the first, intermediate to the second, mesic over it. the third splits the mesic (hydromesic)
 N2_CLASS_BREAKS = (35.0, 50.6, 70.0)
 # the species picker: 0 is picker 1's draw, 1 is the sorted order. the jitter is the share of a rank's
-# width a random push can move a tree, so the order is not a hard sort
-N2_LAMBDA = 0.7
+# width a random push can move a tree, so the order is not a hard sort. 0.3 is set by the shape of the oak
+# share over the moisture classes on the real site: divided by its mean it reads 1.30, 0.96, 0.74 against
+# iverson's field shares of 1.25, 1.02, 0.73 (87, 71, 51 percent). 0.7 made it 2.52, 0.45, 0.03. the
+# absolute shares cannot match, since the group mixes in tree_tuning hold less oak than those plots
+N2_LAMBDA = 0.3
 N2_JITTER = 0.1
 # (ridge set so about 17 percent of the trees stand on one, dyer and hutchinson's 18 percent of the area)
 # ridge: at most this many coarse cells drain through it and it stands this many metres over the mean of the
@@ -85,5 +88,6 @@ N2_OAK_GAP_POINTS = 20.0
 N2_HEMLOCK_RIDGE_MAX = 0.05
 N2_SYCAMORE_STREAM_MIN = 0.90
 # the floor of the rank agreement (spearman of a tree's index against its species' optimum, per group). set
-# from the real site run, which measured 0.64 at the lowest group (160), a margin of 0.14
-N2_SPEARMAN_FLOOR = 0.5
+# from the real site run at lambda 0.3, which measured 0.26 at the lowest group (800), a margin of 0.06. a
+# reversed optimum table goes negative, so it still fails
+N2_SPEARMAN_FLOOR = 0.2
