@@ -37,6 +37,7 @@ Written at the end of a long session. Read this, then the tables below.
 
 ## Waiting on the owner
 
+0. **Research landed (D-040): go or later, each.** From [[Geo Plugin Prior Art]]: the land-use to layer and asset mapping as a JSON rule file the user edits, a shared world anchor so sites tile, and OSM trees and building footprints as a fallback module. From [[Ground Blending State of the Art]]: the queued blending pass now has a recipe (macro variation, a noisy band inside the soft edges, stochastic sampling on grass and forest floor). And for a paid plugin: bundling Quixel files is likely not allowed, and each user fetching their own copy fits the license text but is unconfirmed. Asking Epic in writing is the owner's call.
 0. **Trees (D-039): go or later, each.** A PVE variety experiment: prove the setter on one grower (seed 7023 against 11), then grow 8 to 12 oaks with different seeds, heights and thicker trunks. Installing free Fab packs that fit the site: Norway maple, European beech and spruce (no hemlock, hickory or tulip poplar on Fab). The picks in [[Nature Rules - Approaches]].
 0. **Three follow-ups from the look at the ground (D-034): go or later, each.** Tuning the displaced geometry, a material blending pass, and geometry detail added by hand. They are in the experiments table below.
 0. **Grass and the parameter names** were taken as recommended in [[Scatter Step - Approaches]], not confirmed. A word changes either.
@@ -53,7 +54,7 @@ Standing unless the owner objects: "the owner" as the public wording, and the ki
 
 ## In progress
 
-- **Two research passes, no Unreal (D-040):** how other geo tools build a level and whether a paid plugin can stand on free Quixel ([[Geo Plugin Prior Art]]), and the state of the art in ground blending ([[Ground Blending State of the Art]]). Started 2026-11-29.
+Nothing in progress.
 
 ## Next, not started
 
