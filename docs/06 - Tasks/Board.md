@@ -7,20 +7,20 @@ Open work only. A finished item moves to the [[Devlog]] in the same turn. Rules:
 
 Phase: stage 2, the level, on the first site: Hocking Hills, Ohio (D-016). Stage 1, data in hand, is built. Generation only for now. The flight side is parked.
 
-## Handoff, 2026-11-28 late night, loop mode
+## Handoff, 2026-11-28 night
 
 Written at the end of a long session. Read this, then the tables below.
 
-**Done and on main, pushed at `c0a3ee1`:** lanes 2c (the light) and 2d (the scatter), merged on the orchestrator's own proof (D-037), with the editor loading fix and the merged weights fix. Proof on main: `PASS gate all (73.1s) - 488 tests, lint clean`, nothing skipped. In the owner's project, rebuilt from main twice: `PASS s2sue build (97.2s)` and `PASS s2sue check (53.6s)` with `PASS scatter: 16968 instances in 11 classes, weights ok, ground ok, counts ok, repeat ok` and `PASS full weights: 4068289 vertices x 7 layers within 2 of 255 (worst 0)`.
+**Done and on main:** lanes 2c (the light) and 2d (the scatter) at `c0a3ee1`, with the editor loading fix and the merged weights fix (D-037). Proof on main: `PASS gate all (73.1s) - 488 tests, lint clean`. In the owner's project: `PASS s2sue build (97.2s)` and `PASS s2sue check (53.6s)` with `PASS scatter: 16968 instances in 11 classes, weights ok, ground ok, counts ok, repeat ok` and `PASS full weights: 4068289 vertices x 7 layers within 2 of 255 (worst 0)`. Since then: the merge setting in `ue/Config/DefaultEngine.ini` (D-038).
 
 **To fly it in the owner's project:** open `ue/Site2Sim.uproject`, the level `/Game/Sites/hocking_hills/hocking_hills`. Select `S2S_Scatter_Area` in the Outliner and press Load in Details, then right-click `S2S_View_Scatter` and pick Pilot.
 
-**In flight:** nothing. No Unreal process is running. Worktrees `.wt/2c` and `.wt/2d` are kept for now, their branches are fully on main.
+**In flight:** nothing. The owner's editor was open at 10:12 PM, so no Unreal run since. Worktrees `.wt/2c` and `.wt/2d` are kept, their branches are fully on main.
 
-**The next steps, each waiting on the owner (loop is not a go for new lanes):**
-1. **Trees before the scatter goes site-wide** (recommended next, D-037). The forest floor clutter rings tree points with nothing on them.
-2. **Grass on by default, and more Fab assets for variety** (D-037).
-3. **The merge setting in the project's config** (below).
+**The next steps, each with the owner's go (D-038):**
+1. **With the editor closed, prove the setting:** a fresh editor reads `r.RDG.TransientAllocator` as 0, set by the editor ini. A small script through `uekit.py run`.
+2. **Lane 2e, the trees** on the real terrain, before the scatter goes site-wide. Lane note first: the tree asset (the oak pack, PVE from x4, D-029), placement from the package's tree points and heights, and peak video memory with the setting on.
+3. **Lane 2f, grass on by default and more Fab assets**, after 2e.
 
 **Traps:**
 - The data drive shows about 93 GB more free room than it has. Prove room with a real 1 GB write before a long Unreal run. The repair after a full drive is in [[Known]].
@@ -38,9 +38,6 @@ Written at the end of a long session. Read this, then the tables below.
 ## Waiting on the owner
 
 0. **Three follow-ups from the look at the ground (D-034): go or later, each.** Tuning the displaced geometry, a material blending pass, and geometry detail added by hand. They are in the experiments table below.
-0. **Trees before the scatter goes site-wide: yes or no** (D-035, D-037). A tree build step on the real terrain is a new lane, recommended next. Without it the forest floor clutter rings tree points with nothing on them.
-0. **Grass on by default, and more Fab assets for variety** (D-037). Grass is built behind a switch and did not show in a capture.
-0. **The landscape merge setting in `ue/Config`: yes or no.** The build turns off the render graph's transient allocator (`r.RDG.TransientAllocator 0`) while it merges paint weights, because on this PC's GPU it shuffled texels in 300 vertices ([[2d scatter]]). The owner's own editor does not have the setting, so a paint stroke by hand could merge wrong. Setting it in the project's config fixes that, at a video memory cost that is not measured.
 0. **Grass and the parameter names** were taken as recommended in [[Scatter Step - Approaches]], not confirmed. A word changes either.
 1. **Experiment x4, a second pass: go or later.** For the frame cost on the 8 GB card and a clean wind proof.
 2. **Tree variety from PVE: go or later** (D-029).
@@ -61,6 +58,8 @@ Nothing in progress.
 
 | Lane | What | Unreal | Blocked by |
 |---|---|---|---|
+| 2e | Trees on the real terrain, before the scatter goes site-wide (D-038) | yes | its lane note. Go given |
+| 2f | Grass on by default, and more Fab assets for variety (D-038) | yes | 2e, then its lane note. Go given |
 | 2 | The rest of milestone 2: the georeference, the level's own checks and frames | yes | a lane note and the owner's go |
 | x4 | A second pass of PVE trees and wind, for the frame cost and the wind proof ([[x4 pve trees and wind]]) | yes | the owner's go |
 | 1c | Rung V3 of [[Validation]]: the ground masks against points labelled by eye and kept away from the builder | no | who labels the points, the owner's call |

@@ -401,3 +401,14 @@ Newest last. A changed decision gets a new entry, and the old one is marked supe
 - **Challenged:** the orchestrator's read is that the scatter looks artificial mostly because there are no trees and no grass, more than because of the asset count. The forest floor clutter rings tree points with nothing on them, and the grass layer is bare.
 - **Left out on purpose:** a tree build step. It is a new lane and the owner has not said yes to it. It waits on the [[Board]], recommended next. The same goes for grass on by default and more Fab assets.
 - **Fallback:** the two lanes stay on their branches.
+
+## D-038 Trees next, then grass and more assets, and the merge setting in the project
+
+- **Status:** said by the owner, 2026-11-28 night, as the answer to the three calls in the loop's report.
+- **What was said:** yes on everything, and continue.
+- **The reading:** the three calls in that report. A go for a tree build step on the real terrain before the scatter goes site-wide. A go for grass on by default and more Fab assets for variety. A yes to the landscape merge setting in the project's config. "Everything" is read as those three, not the older calls on the [[Board]] (D-034's follow-ups, x4, tree variety, x7, the remote branches). That reading is the orchestrator's.
+- **Done in the session that logged this:** `r.RDG.TransientAllocator=0` is in `ue/Config/DefaultEngine.ini` under `[SystemSettingsEditor]`. Only the editor reads that section (`SystemSettings.cpp`, `GetSectionName`), so a packaged game keeps the engine's default and the video memory it saves. The engine reads the value per render graph (`RenderGraphBuilder.cpp`), so a value set at startup holds. A gate test keeps it equal to the value the terrain step sets.
+- **The order:** lane 2e, the trees, first, with its lane note before any build. Lane 2f, grass on by default and more assets, after it. One Unreal process at a time, so the two do not run side by side.
+- **Challenged:** one cost to watch. With the allocator off in the editor, video memory goes up by an amount nobody has measured, and trees add more on the 8 GB card. Lane 2e reports peak video memory with the setting on.
+- **Left out on purpose:** starting lane 2e in this session. A handoff was already written, so a fresh session starts it. The proof that a fresh editor reads the setting also waits: the owner's editor was open.
+- **Fallback:** take the config line out. The build sets the variable itself either way.

@@ -319,3 +319,9 @@ Append-only. Read the tail, never the whole note.
 - **Evidence:** run by the orchestrator. On the branch: `PASS gate all (73.3s) - 480 tests`, and `PASS s2sue check (53.9s)` with the scatter line and `PASS full weights: 4068289 vertices x 7 layers within 2 of 255 (worst 0)`. On main at `c0a3ee1`: `PASS gate all (73.1s) - 488 tests, lint clean`, nothing skipped. In the owner's project, two builds from main: `PASS s2sue build (97.2s)`, then `PASS s2sue check (53.6s)` with `repeat ok` and the full weights line. The builder's true FAIL: the old import gave `FAIL full weights: 300 of 4068289 vertices`.
 - **Found on the way:** the gate on main went red after the merge, because a test read main's real package before it was processed with a scatter block. The test now skips an older package, and the package was processed again, so it runs.
 - **Not verified:** the cause by a GPU capture, any other GPU, and a paint stroke by hand in the owner's editor, which does not have the setting. That is a call for the owner.
+
+### 10:12 PM, Nov 28  Three yeses, and the merge setting in the project's config
+
+- **What happened:** the owner said yes to trees next, to grass on by default with more Fab assets, and to the merge setting in the project's config (D-038). The setting is in `ue/Config/DefaultEngine.ini` under `[SystemSettingsEditor]`, which only the editor reads, so a paint stroke by hand merges the way the build does and a packaged game is unchanged.
+- **Evidence:** run by the orchestrator. The new `test_merge_config` failed before the line went in (`['r.RDG.TransientAllocator=0']` missing) and passed five times after. Gate on the commit below.
+- **Not verified:** that a fresh editor reads 0 from the file, a paint stroke by hand, and the video memory cost. The owner's editor was open, so no Unreal run.

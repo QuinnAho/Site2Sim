@@ -12,7 +12,8 @@ LOCATION_TOL_CM = 0.01
 # render graph transient texture (LandscapeEditLayers.cpp, "PackedWeightmap") and its first draw loads
 # what was there. with the transient allocator on, the dev pc's 8 gb card on d3d12 hands back two-valued tiles with
 # texels swapped inside 8 x 4 blocks, 300 vertices on hocking_hills. off, the merge matches the masks
-# (lane 2d, the merged weights). a correctness fix, so no switch
+# (lane 2d, the merged weights). a correctness fix, so no switch. ue/Config/DefaultEngine.ini holds the same
+# values under [SystemSettingsEditor] for paint strokes by hand (D-038), and test_merge_config keeps them equal
 LANDSCAPE_MERGE_CVARS = {"r.RDG.TransientAllocator": 0}
 
 # a plain sun, so a lit frame shows the ground without a lighting build. low from the north-west.

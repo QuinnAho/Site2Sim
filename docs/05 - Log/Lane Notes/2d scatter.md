@@ -3,7 +3,7 @@ updated: 2026-11-28
 lane: 2d
 branch: scatter
 worktree: .wt/2d
-status: merged to main on 2026-11-28 on the orchestrator's proof (D-037). trees and grass on by default wait for the owner
+status: merged to main on 2026-11-28 on the orchestrator's proof (D-037). trees go to lane 2e and grass on by default to 2f (D-038)
 ---
 # Lane 2d: the ground scatter, our own graph on a 256 m patch
 
