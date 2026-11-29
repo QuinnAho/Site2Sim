@@ -506,3 +506,12 @@ Newest last. A changed decision gets a new entry, and the old one is marked supe
 - **Challenged:** nothing. Both cases fit the diagnosis' go (D-045) and the variety go (D-041), and neither changes the site build.
 - **Left out on purpose:** a search that fits Grower settings to Quixel's trees with lane tf's judge as the score. It is a new lane, so it waits for the owner's go on the [[Board]].
 - **Fallback:** drop either case with a word. The other six cases are unchanged.
+
+## D-047 Lane n2, species by landform, starts on D-041's order
+
+- **Status:** taken in loop by the orchestrator, 2026-11-29, during the night run. Not yet seen by the owner.
+- **What was said:** D-041 gave a go on the nature rules as recommended, in the order N1 and N5, then N2, then N3 and N4 with PVE. N1 and N5 are merged.
+- **The reading:** N2's pipeline half runs now, as lane n2 ([[n2 nature species]]): a moisture index layer and a second species picker, with each forest group's counts kept, behind a switch that is off by default. Nothing changes on screen, since every species still draws as the oak.
+- **Challenged:** the last handoff listed N2 among the new rules for the owner to order. That list mixed N2, which already had its go, with the stand rules S1 to S10, which did not. Only N2 starts. The stand rules stay the owner's call.
+- **Left out on purpose:** the species to asset map, new species mixes, a soil layer, and anything in Unreal.
+- **Fallback:** the switch stays off, and picker 1 is today's behaviour.
