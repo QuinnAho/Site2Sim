@@ -15,8 +15,9 @@ import pyproj
 import rasterio
 
 from site2sim.fetch import REPO_ROOT
-from site2sim.package import ATTRIBUTION, BUILD_JSON, HEIGHT_PNG, REPORT, SCHEMA_VERSION
+from site2sim.package import ATTRIBUTION, BUILD_JSON, HEIGHT_PNG, REPORT, RULES_COPY, SCHEMA_VERSION
 from site2sim.package.unreal import layout_dict
+from site2sim.process.land_use_rules import rules_sha256
 from site2sim.request import Request, request_hash
 
 GEOID_REASON = (
@@ -46,7 +47,7 @@ def tool_versions() -> dict:
 
 
 def frame_block(req: Request, grid, vertical_datum: str | None) -> dict:
-    return {
+    d = {
         "crs": grid.crs,
         "origin": {"lat": req.frame.lat0, "lon": req.frame.lon0},
         "vertical_datum": vertical_datum,
@@ -62,6 +63,12 @@ def frame_block(req: Request, grid, vertical_datum: str | None) -> dict:
             "pixel_centres": "on the landscape vertices",
         },
     }
+    if req.anchor is not None:
+        # the frame is centred on the anchor, and the grid's middle sits this far from it
+        east, north = req.centre_m
+        d["anchor"] = {"lat": req.frame.lat0, "lon": req.frame.lon0,
+                       "offset_m": {"east": east, "north": north}}
+    return d
 
 
 def layer_stats(data: np.ndarray, bands: tuple[str, ...]) -> dict:
@@ -252,7 +259,8 @@ def ground_files(ground, trees) -> list[dict]:
     return outs
 
 
-def output_files(layers, vectors, engine, attribution_sha: str, ground=None, trees=None) -> list[dict]:
+def output_files(layers, vectors, engine, attribution_sha: str, ground=None, trees=None,
+                 rules_sha: str | None = None) -> list[dict]:
     outs = []
     for lay in layers:
         outs.append({"file": lay.file, "sha256": lay.sha256})
@@ -269,11 +277,13 @@ def output_files(layers, vectors, engine, attribution_sha: str, ground=None, tre
         from site2sim.process.checkpoint_tuning import CHECKPOINTS_FILE
 
         outs.insert(-2, {"file": CHECKPOINTS_FILE, "sha256": engine.checkpoints_sha256})
+    if rules_sha:
+        outs.append({"file": RULES_COPY, "sha256": rules_sha})
     return outs
 
 
 def provenance_block(layers, vectors, engine, tools: dict, attribution_sha: str, ground=None,
-                     trees=None) -> dict:
+                     trees=None, rules_sha: str | None = None) -> dict:
     inputs: dict[str, dict] = {}
     for item in [*[lay for lay in layers if not lay.derived_from], *vectors]:
         href = item.record["source"]["address"]
@@ -289,7 +299,7 @@ def provenance_block(layers, vectors, engine, tools: dict, attribution_sha: str,
             "height_encoding": {"z0_m": engine.encoding.z0_m, "scale_z": engine.encoding.scale_z},
         },
         "tools": tools,
-        "outputs": output_files(layers, vectors, engine, attribution_sha, ground, trees),
+        "outputs": output_files(layers, vectors, engine, attribution_sha, ground, trees, rules_sha),
     }
 
 
@@ -298,7 +308,9 @@ def manifest(req: Request, layers, vectors, engine, tools: dict, attribution_sha
     from site2sim.process.ground_tuning import SURFACES
 
     height = layers[0]
-    outs = [o["file"] for o in output_files(layers, vectors, engine, attribution_sha, ground, trees)]
+    rules_sha = rules_sha256(rules_file) if rules_file is not None else None
+    outs = [o["file"] for o in output_files(layers, vectors, engine, attribution_sha, ground, trees,
+                                             rules_sha)]
     extra = {}
     if ground:
         extra["ground"] = ground_block(ground)
@@ -312,9 +324,7 @@ def manifest(req: Request, layers, vectors, engine, tools: dict, attribution_sha
     if references:
         extra["references"] = list(references)
     if rules_file is not None:
-        from site2sim.process.land_use_rules import rules_sha256
-
-        extra["land_use_rules"] = {"path": req.rules, "sha256": rules_sha256(rules_file)}
+        extra["land_use_rules"] = {"path": RULES_COPY, "sha256": rules_sha}
     m = {
         "schema_version": SCHEMA_VERSION,
         "site_id": req.site_id,
@@ -326,7 +336,8 @@ def manifest(req: Request, layers, vectors, engine, tools: dict, attribution_sha
         "attribution": {"file": ATTRIBUTION, "sha256": attribution_sha},
         "classes": [{k: s[k] for k in ("id", "name", "colour")} for s in SURFACES] if ground else [],
         **extra,
-        "provenance": provenance_block(layers, vectors, engine, tools, attribution_sha, ground, trees),
+        "provenance": provenance_block(layers, vectors, engine, tools, attribution_sha, ground, trees,
+                                        rules_sha),
         "determinism": {
             "scope": "a rerun with the same request and raw data on the same machine",
             "bit_identical": [*outs, "site.json"],

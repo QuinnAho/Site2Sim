@@ -64,5 +64,5 @@ Built 2026-11-29. The default file `rules/land_use.json` gives the same package 
 - **Schema:** site schema 0.8.0 adds the optional request key `rules` and the optional `land_use_rules` block (path and sha256). One schema bumped. The golden expected `site.json` carries the new version string.
 - **Where it lives:** `process/land_use_rules.py` loads and checks the file. `ground_tuning`, `surface_tuning` and `scatter_tuning` fill their tables from it in place, so every importer is unchanged. `run_process` applies a request's file for the build and puts the default back.
 - **Tests:** `tests/package/test_land_use_rules.py`, 11 tests, five runs green. A widened road changes only the 4 and 5 m rows of the ribbon. A misspelt layer fails naming the file and the key.
-- **Not covered:** `validate` reads the package alone, so it checks a package built from a custom file against the default tables.
+- **Follow-up (validate):** a request that names a rules file gets a copy in the package as `land_use_rules.json`, listed in site.json's `provenance.outputs` with its sha256, and recorded in the `land_use_rules` block. `validate` applies that copy for its run, so a package is judged by the rules it was built with. An edited or missing copy fails `files.hashes` naming the file. Site schema is now 0.9.0 (after g1's 0.8.0).
 

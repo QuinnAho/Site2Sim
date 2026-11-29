@@ -10,6 +10,7 @@ layer and swaps the outputs in only when everything worked.
 from __future__ import annotations
 
 import importlib
+import shutil
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -25,6 +26,7 @@ from site2sim.package import (
     LAYERS_DIR,
     MANIFEST,
     RAW_DIR,
+    RULES_COPY,
     VECTORS_DIR,
     read_json,
     staged,
@@ -207,7 +209,8 @@ def make_vectors(site: Path, stage: Path, req: Request, source_id: str) -> list[
     for name in rule.files:
         raw = checked_file(site, rule.slot, rec, name)
         attrs, geoms = READERS[rule.reader](raw)
-        vf = site_vector(Path(name).stem, attrs, geoms, op["pipeline"], req.site_half_m, rule.order_by)
+        vf = site_vector(Path(name).stem, attrs, geoms, op["pipeline"], req.site_half_m, rule.order_by,
+                         req.centre_m)
         rel = f"{VECTORS_DIR}/{vf.id}.parquet"
         (stage / rel).parent.mkdir(parents=True, exist_ok=True)
         write_geoparquet(stage / rel, vf, grid.crs)
@@ -289,7 +292,7 @@ def make_engine_files(stage: Path, req: Request, height: LayerOut, extra: dict |
     write_png16(png, values)
     build = build_json(
         req.site_id, request_hash(req), req.layout, req.pitch_m, enc,
-        HEIGHT_PNG, file_sha256(png), height.record.get("vertical_datum"), extra,
+        HEIGHT_PNG, file_sha256(png), height.record.get("vertical_datum"), extra, req.first_vertex_m,
     )
     # the checkpoints are placed by build.json's own numbers, the ones the engine builds from
     doc = pick_checkpoints(values, weights, list(ground_tuning.NAMES), build, req.seed)
@@ -358,6 +361,8 @@ def _run_process(req: Request, root: Path | None, rules_file: Path | None) -> Pr
                                    ground.weights if ground is not None else None)
         credits = [(lay.rule.layer, lay.record["source"]) for lay in layers]
         credits += [(v.vf.id, v.record["source"]) for v in vectors]
+        if rules_file is not None:
+            shutil.copyfile(rules_file, stage / RULES_COPY)
         (stage / ATTRIBUTION).write_bytes(attribution_md(credits).encode("utf-8"))
         attribution_sha = file_sha256(stage / ATTRIBUTION)
         write_json(stage / MANIFEST, manifest(req, layers, vectors, engine, tool_versions(), attribution_sha,

@@ -18,6 +18,7 @@ from site2sim.fetch import REPO_ROOT
 from site2sim.package import REPORT, VALIDATION_DIR, read_json, write_json
 from site2sim.package.manifest import tool_versions
 from site2sim.package.schema import REPORT_SCHEMA, schema_errors
+from site2sim.process.land_use_rules import RulesError, package_rules, use_rules
 
 # isort: off
 # each import registers its checks, so the order is the report's order: step 2's, step 3's, the rungs,
@@ -91,7 +92,14 @@ def run_validate(folder: Path) -> dict:
         except ValueError:
             previous = None
     t0 = time.perf_counter()
-    results = REGISTRY.run(pkg)
+    # judge the package by the rules it was built with. a missing or changed copy is left to files.hashes,
+    # which names the file, and the other checks then run on the default tables
+    try:
+        rules = package_rules(pkg.folder, pkg.manifest.get("land_use_rules"))
+    except (RulesError, KeyError, OSError):
+        rules = None
+    with use_rules(rules):
+        results = REGISTRY.run(pkg)
     report = build_report(VERB, header(pkg), results, time.perf_counter() - t0, NOT_VERIFIED, previous,
                           rung_sections(results))
     errs = schema_errors(report, REPORT_SCHEMA)

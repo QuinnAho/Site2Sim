@@ -112,6 +112,19 @@ def apply_rules(rules: dict) -> None:
     scatter_tuning.apply(rules)
 
 
+def package_rules(folder: Path, block: dict | None) -> dict | None:
+    """the rules a package was built with: its own copy, checked against the hash the manifest records.
+    None when the manifest names none. raises RulesError naming the copy when it is missing or changed."""
+    if not block:
+        return None
+    copy = Path(folder) / block["path"]
+    if not copy.is_file():
+        raise RulesError(f"land-use rules {copy}: the package's copy is missing")
+    if rules_sha256(copy) != block["sha256"]:
+        raise RulesError(f"land-use rules {copy}: changed since the build, its sha256 differs from site.json")
+    return load_rules(copy)
+
+
 @contextmanager
 def use_rules(rules: dict | None):
     """apply rules for the block, then put the default back. None keeps whatever is applied."""

@@ -154,9 +154,63 @@ def test_a_copy_of_the_default_gives_the_same_package_and_records_the_file(tmp_p
     m1 = json.loads((one / "site.json").read_text(encoding="utf-8"))
     m2 = json.loads((two / "site.json").read_text(encoding="utf-8"))
     print(m2["land_use_rules"])
-    assert m2["land_use_rules"] == {"path": "rules.json", "sha256": rules_sha256(DEFAULT_FILE)}
+    assert m2["land_use_rules"] == {"path": "land_use_rules.json", "sha256": rules_sha256(DEFAULT_FILE)}
     assert "land_use_rules" not in m1
     # the manifest differs by the record, the request and its hash. every other file is the same bytes
     for name in ("layers/surface_class.tif", "unreal/layer_asphalt.png", "layers/trees.parquet"):
         assert (one / name).read_bytes() == (two / name).read_bytes(), name
     assert G.ROAD_WIDTH_M["secondary"] == 7.0
+
+
+def build_custom(tmp_path):
+    """the golden site built from a user file that widens the secondary road to 11 m."""
+    d = json.loads((GOLDEN / "request.json").read_text(encoding="utf-8"))
+    widths = {**default_rules()["surfaces"]["road_width_m"], "secondary": 11.0}
+    mine = user_copy(surfaces__road_width_m=widths)
+    (tmp_path / "mine.json").write_text(json.dumps(mine), encoding="utf-8")
+    (tmp_path / "request.json").write_text(json.dumps({**d, "rules": "mine.json"}), encoding="utf-8")
+    return run_process(load_request(tmp_path / "request.json"), root=golden_sites(tmp_path)).site
+
+
+def test_validate_uses_the_packages_copy_and_fails_when_it_is_edited(tmp_path, monkeypatch):
+    from site2sim.validate import REGISTRY, exit_code, run_validate
+
+    site = build_custom(tmp_path)
+    m = json.loads((site / "site.json").read_text(encoding="utf-8"))
+    print(m["land_use_rules"])
+    assert (site / "land_use_rules.json").is_file()
+    sha = rules_sha256(site / "land_use_rules.json")
+    assert m["land_use_rules"] == {"path": "land_use_rules.json", "sha256": sha}
+    listed = {"file": "land_use_rules.json", "sha256": sha}
+    assert listed in m["provenance"]["outputs"]
+
+    seen = []
+    real_run = REGISTRY.run
+
+    def spy(pkg):
+        seen.append(G.ROAD_WIDTH_M["secondary"])
+        return real_run(pkg)
+
+    monkeypatch.setattr(REGISTRY, "run", spy)
+    report = run_validate(site)
+    print(report["summary"]["line"])
+    assert exit_code(report) == 0 and seen == [11.0]  # judged by the copy, not the default 7 m
+    assert G.ROAD_WIDTH_M["secondary"] == 7.0
+
+    # the copy edited after the build: one gating failure that names the file
+    edited = json.loads((site / "land_use_rules.json").read_text(encoding="utf-8"))
+    edited["surfaces"]["road_width_m"]["secondary"] = 3.0
+    (site / "land_use_rules.json").write_text(json.dumps(edited), encoding="utf-8")
+    report = run_validate(site)
+    print(report["summary"]["line"])
+    assert exit_code(report) == 1
+    assert report["summary"]["gating_failed"] == ["files.hashes"]
+    row = next(r for r in report["checks"] if r["id"] == "files.hashes")
+    assert "land_use_rules.json" in row["evidence"]
+    assert seen[-1] == 7.0  # an untrusted copy is not applied
+
+    # and a copy that is gone
+    (site / "land_use_rules.json").unlink()
+    row = next(r for r in run_validate(site)["checks"] if r["id"] == "files.hashes")
+    print(row["evidence"])
+    assert row["result"] == "fail" and "land_use_rules.json missing" in row["evidence"]

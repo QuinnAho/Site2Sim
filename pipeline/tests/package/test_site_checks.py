@@ -37,7 +37,10 @@ def test_every_check_is_green_on_a_true_package(results):
 def test_the_ids_of_steps_1_to_4(results):
     # the check ids are names in the report, so a rename is a contract change
     assert list(results) == [
-        "manifest.schema", "files.hashes", "frame.matches_request", "layer.grid", "height.values",
+        "manifest.schema", "files.hashes", "frame.matches_request",
+        # lane g1, the world anchor, beside the frame it checks
+        "frame.anchor",
+        "layer.grid", "height.values",
         "unreal.height_roundtrip", "unreal.build_matches", "layers.attribution", "raw.belongs_to_request",
         "height.matches_raw",
         # step 2

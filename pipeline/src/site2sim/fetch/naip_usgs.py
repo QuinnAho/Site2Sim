@@ -126,7 +126,7 @@ def build(
     # the item gives the grid, the service gives the export limit
     info = replace(infos[0], max_width=root.max_width, max_height=root.max_height)
     grid = isv.grid_of(info)
-    win = isv.window_on_grid(grid, req.frame, req.fetch_half_m, info.epsg)
+    win = isv.window_on_grid(grid, req.frame, req.fetch_half_m, info.epsg, centre=req.centre_m)
     isv.check_inside(grid, win, [i.extent for i in infos])
     lock = {
         "bandIds": ",".join(str(b) for b in range(BANDS)),
@@ -181,8 +181,9 @@ def build(
 
 def fetch(req: Request, out_dir: Path) -> Record:
     root = isv.parse_service(isv.get_json(SERVICE + "?f=json"))
-    items = parse_items(isv.get_json(catalog_url(geo_bounds(req.frame, req.fetch_half_m))))
+    bounds = geo_bounds(req.frame, req.fetch_half_m, centre=req.centre_m)
+    items = parse_items(isv.get_json(catalog_url(bounds)))
     infos = [isv.parse_item_info(isv.get_json(f"{SERVICE}/{i.oid}/info?f=json"), i.name) for i in items]
     rec = build(req, root, items, infos, out_dir)
-    rec.source.address.insert(1, catalog_url(geo_bounds(req.frame, req.fetch_half_m)))
+    rec.source.address.insert(1, catalog_url(bounds))
     return rec
