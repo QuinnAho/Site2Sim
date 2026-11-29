@@ -130,3 +130,40 @@ Trunk width is measured on the mesh. GeometryScript copies the skeletal mesh to 
 - The owner's flight. No frame of the level was looked at.
 - Trees over 20.8 m, and the MCP route for the setter.
 - That the grown trees' Nanite parts match the pack's parts on disk. The export rebuilt `SKM_Twig_English_Oak_07` in memory, and the saved trees point at the version on disk.
+
+## Part 2: the diagnosis (D-044, D-045)
+
+**The ask:** the owner flew part 1's level. The grown oaks look unnatural, with branches upside down (D-044). The owner picked a diagnosis that checks the trees against nature's rules (D-045).
+
+**The lead, read and checked:** the engine's sample growth files record the settings Quixel grew them with. Gravity is 2.48 to 4.29 in all four species ([[PVE Growth Data]], orchestrator review). The Grower's default is 9.8, applied every cycle with nothing pushing back, so limbs sag more each cycle. A Grower can also grow on from a skeleton fed to its `In` pin (`PVGrowerSettings.cpp:556-570`).
+
+### Cases
+
+One oak each, from the rewired copy under `/Game/Sites/_grown/`, exported as in part 1 (save off, then save only the dirty packages under `/Game/Sites/_grown`).
+
+| Case | What |
+|---|---|
+| P | pack oak A, as it is. Not exported |
+| G0 | the Grower at the graph's own values (seed 7023, 50 cycles, 15 m, 0.0033 m), part 1's `seed_a` |
+| G1 | G0 with gravity 3.6 |
+| G2 | G0 with gravity 2.5 |
+| GP | G0 with every field of the pack's preset `PVE_Preset_English_Oak_Forest_01` copied onto the Grower |
+| GI | the authored oak fed to the Grower's `In` pin (loader to `In`, `Out` to the reroute), 3 cycles, so it grows on from the authored skeleton |
+
+### Steps
+
+1. Read every gravity and direction field of the Grower and of the preset with `get_object_properties` and record them before any change. The field path for gravity is likely `GrowerParams.GravityParams.GravitationalForce`, read first and never guessed.
+2. Run the cases. If GI's wiring fails twice, skip it and say so.
+3. For each case: a skeleton dump of the exported tree's bones in the `s2s-tree-skeleton/1` format of [[tf tree form]] (the orchestrator's function: `dump_skeleton` in the main checkout's `.runs/fab-trees/inv_engine.py`, copy it), height, bones, trunk at 1.3 m, export seconds.
+4. A level `/Game/Sites/_grown/diag`: the six trees in a row 25 m apart on part 1's plane and light, and a camera `S2S_View_Diag` along the row.
+5. Two frames per case from fixed poses: side on at a distance of twice the tree's height, and the same turned 90 degrees. Frames go to `.runs/v1/diag/frames/`, dumps to `.runs/v1/diag/skeletons/`.
+
+### Checks
+
+- After every export the pack's hashes match.
+- The frames are not blank (VerifyKit's pixel spread).
+- No verdict on "natural" from the builder. The orchestrator judges with lane tf's judge and looks at the frames before the owner sees them.
+
+### Stop clause
+
+Time box 120 minutes. Stop and report if a pack file changes, one export passes 5 minutes, video memory passes 7,500 MiB, the warm start fails twice, or an Unreal process appears that the builder did not start.
