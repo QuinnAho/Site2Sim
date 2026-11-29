@@ -7,31 +7,33 @@ Open work only. A finished item moves to the [[Devlog]] in the same turn. Rules:
 
 Phase: stage 2, the level, on the first site: Hocking Hills, Ohio (D-016). Stage 1, data in hand, is built. Generation only for now. The flight side is parked.
 
-## Handoff, 2026-11-28 night
+## Handoff, 2026-11-29 early morning
 
 Written at the end of a long session. Read this, then the tables below.
 
-**Done and on main:** lanes 2c (the light) and 2d (the scatter) at `c0a3ee1`, with the editor loading fix and the merged weights fix (D-037). Proof on main: `PASS gate all (73.1s) - 488 tests, lint clean`. In the owner's project: `PASS s2sue build (97.2s)` and `PASS s2sue check (53.6s)` with `PASS scatter: 16968 instances in 11 classes, weights ok, ground ok, counts ok, repeat ok` and `PASS full weights: 4068289 vertices x 7 layers within 2 of 255 (worst 0)`. Since then: the merge setting in `ue/Config/DefaultEngine.ini` (D-038).
+**Done and on main:** lane 2e, the trees, merged at `d02b493` ([[2e trees]]): Python picks each tree's oak variant, yaw, scale and base, and the step places all 47,870 as skinned instances in 256 m tiles. Proof on main: `PASS gate all (78.9s) - 531 tests, lint clean`. In the owner's project: `PASS s2sue build (106.4s)` and `PASS s2sue check (62.5s) - PASS trees: 47870 instances in 4 variants, count ok, place ok, height ok, ground ok, repeat ok, PASS scatter: 16968 ...`. The merge setting reads 0 in a fresh editor (D-038). Since then: D-039 (variety, nature rules), D-040 (free Quixel only, a plugin in view, research beside builds), and four research notes: [[PVE Tree Variety]], [[Nature Rules - Approaches]], [[Geo Plugin Prior Art]], [[Ground Blending State of the Art]].
 
-**To fly it in the owner's project:** open `ue/Site2Sim.uproject`, the level `/Game/Sites/hocking_hills/hocking_hills`. Select `S2S_Scatter_Area` in the Outliner and press Load in Details, then right-click `S2S_View_Scatter` and pick Pilot.
+**To fly it in the owner's project:** open `ue/Site2Sim.uproject`, the level `/Game/Sites/hocking_hills/hocking_hills`. Select `S2S_Scatter_Area` and press Load in Details (the patch's ground, plants and 2,300 trees), then right-click `S2S_View_Scatter` and pick Pilot. Other regions load from the World Partition window.
 
-**In flight:** nothing. The owner's editor was open at 10:12 PM, so no Unreal run since. Worktrees `.wt/2c` and `.wt/2d` are kept, their branches are fully on main.
+**In flight:** nothing. No Unreal process. Worktrees `.wt/2c`, `.wt/2d` and `.wt/2e` are kept, their branches fully on main.
 
-**The next steps, each with the owner's go (D-038):**
-1. **With the editor closed, prove the setting:** a fresh editor reads `r.RDG.TransientAllocator` as 0, set by the editor ini. A small script through `uekit.py run`.
-2. **Lane 2e, the trees** on the real terrain, before the scatter goes site-wide. Lane note first: the tree asset (the oak pack, PVE from x4, D-029), placement from the package's tree points and heights, and peak video memory with the setting on.
-3. **Lane 2f, grass on by default and more Fab assets**, after 2e.
+**The next steps:**
+1. **Lane 2f, its lane note:** grass on by default and more assets, all from free Quixel (D-038, D-040). The go is given. Grass is `step_grass.py` behind `tuning.SCATTER_GRASS`, off, and it did not show in 2d's captures, so proving it draws comes first ([[2d scatter]], step 6).
+2. **The owner's calls below,** most of them on trees and research ideas.
+3. **The blending pass** has a recipe now and waits on its go.
 
 **Traps:**
 - The data drive shows about 93 GB more free room than it has. Prove room with a real 1 GB write before a long Unreal run. The repair after a full drive is in [[Known]].
-- A scratch project that reaches another project's content through a junction: remove the junction with `rmdir` before any recursive delete, and count folders as well as files, because the editor makes empty folders in the source.
-- A builder's research note needs its claims traced before it merges. x10's first sampler table was labelled by guess.
-- A Fab title does not tell the look. Install and frame before judging. Save twice after an import. The 2K size of a surface has no height map.
-- `s2sue frames` wants an absolute `--out`, and can need a second try while the editor is busy.
-- The owner wants to be told which folder and files to open. No frames page unless asked. The owner judges a level by flying it in the editor, so a lane hands over the project, the level and how to reach the work. Frames stay as the builder's own evidence.
-- The levels are World Partition: a fresh editor loads one landscape actor and nothing else. Force Load on one actor does not load the ground under it, and F on a 256 m volume frames it past most cull distances.
-- Left over: branch `pve-wind` with worktree `.wt/x4`, and four remote branches that are fully on main.
-- The copy of the oak pack in `.wt/x4` has two foliage meshes rewritten by an export.
+- The check's repeat rules need a dump from an earlier build: `s2sue check ... --trees-repeat <dir>/trees_dump.json --scatter-repeat <dir>/scatter_dump.json`, with `<dir>` a previous `.runs/*-s2sue-check` folder. Without them the line fails on purpose.
+- The landscape is drawn as triangles, not a bilinear surface. Anything placed on the ground reads it that way (`tree_place.py`), or it misses by up to 35 cm on cliffs.
+- A fresh worktree builds the oak's Nanite data for about 3 minutes on the first load.
+- A scratch project that reaches another project's content through a junction: remove the junction with `rmdir` before any recursive delete.
+- A research note's claims are traced before they are trusted. The Fab license text came through a summarising fetch, so read the page before any product call.
+- A Fab title does not tell the look. Install and frame before judging. Save twice after an import.
+- `s2sue frames` wants an absolute `--out`, and can need a second try.
+- The owner judges a level by flying it, so a lane hands over the project, the level and how to reach the work. No frames page unless asked.
+- World Partition: a fresh editor loads one landscape actor and nothing else.
+- Left over: branch `pve-wind` with worktree `.wt/x4` (its oak pack copy has two rewritten foliage meshes), four remote branches fully on main, and the probe level `/Game/Sites/_probe/t2e_fixture` in `.wt/2e`.
 
 **How to work from here:** a fresh session per block of work, a handoff at each milestone, and effort no higher than it needs.
 
