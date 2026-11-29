@@ -392,3 +392,12 @@ Newest last. A changed decision gets a new entry, and the old one is marked supe
 - **Challenged:** one thing holds. Speed never buys a false green. A faster run still needs its exit code, its result file and its sentinel, and a frame still waits until the light has settled.
 - **Left out on purpose:** any speed work now. No lane is re-scoped for it.
 - **Fallback:** the runs as they are.
+
+## D-037 Two fixes, then merge on the orchestrator's own proof
+
+- **Status:** said by the owner, 2026-11-28 evening, after flying lane 2d's level in Play.
+- **What was said:** the scatter level does not load in the editor without Play. It still looks a little artificial, which the owner puts down to using few assets. Make the fixes. Then: run on loop, verify it yourself, and merging to main is allowed.
+- **The reading:** two fixes have a go. The scatter patch opens in the editor at eye height with at most one click. And the landscape's merged paint weights must match the package's masks, with a read-back of every weight, not 20. Lanes 2c and 2d may merge to main once the orchestrator has re-run the gate and the checks and looked at the level itself. The owner's look in Play stands in for the eyes before merge on these two lanes.
+- **Challenged:** the orchestrator's read is that the scatter looks artificial mostly because there are no trees and no grass, more than because of the asset count. The forest floor clutter rings tree points with nothing on them, and the grass layer is bare.
+- **Left out on purpose:** a tree build step. It is a new lane and the owner has not said yes to it. It waits on the [[Board]], recommended next. The same goes for grass on by default and more Fab assets.
+- **Fallback:** the two lanes stay on their branches.
