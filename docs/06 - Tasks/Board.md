@@ -66,7 +66,15 @@ Standing unless the owner objects: "the owner" as the public wording, and the ki
 
 ## In progress
 
-Nothing in progress.
+Dispatched 2026-11-29, Python only, one worktree each. Merge order n1, r1, g1.
+
+| Lane | What | Branch, worktree | Agent |
+|---|---|---|---|
+| n1 | Nature rules N1 and N5, the pipeline half ([[n1 nature cliffs]]) | `nature-cliffs`, `.wt/n1` | engineer, opus, high |
+| r1 | The land-use rule file ([[r1 land use rules]]) | `land-use-rules`, `.wt/r1` | engineer, sonnet, medium |
+| g1 | A shared world anchor ([[g1 world anchor]]) | `world-anchor`, `.wt/g1` | engineer, opus, high |
+
+Lane D (OSM trees) waits for n1 to merge. The Unreal queue waits on the owner: the Fab installs need a Fab sign-in in the editor.
 
 ## Next, not started
 
