@@ -102,8 +102,8 @@ def trees(pkg: SitePackage) -> Outcome:
         col = {c: i for i, c in enumerate(rows[0])}
         num = lambda name: np.array([float(r[col[name]]) for r in body])  # noqa: E731
         east, north = num("x_cm") / 100.0, -num("y_cm") / 100.0
-        ground = place.bilinear_clamped(pkg.height().astype(np.float64), site_grid(pkg.request).transform,
-                                        east, north) * 100.0
+        ground = place.triangles_clamped(pkg.height().astype(np.float64), site_grid(pkg.request).transform,
+                                         east, north) * 100.0
         problems += row_problems([r[col["variant"]] for r in body], num("height_cm"), num("scale"),
                                  num("base_z_cm"), ground, block["assets"])
     n_var = len({r[rows[0].index("variant")] for r in body})

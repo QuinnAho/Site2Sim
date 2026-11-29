@@ -8,8 +8,8 @@ these decide (lane 2e). numbers are in tree_tuning, the assets in tree_assets.
   scale    the row's height over the variant's bounds height, exact, never clamped
   yaw      uniform, 0 to 360 degrees
   base     the lowest ground over the trunk's footprint (a circle of TRUNK_RADIUS_M times the scale, read at
-           its centre and CIRCLE_POINTS points round it, bilinear), minus SINK_CM, and never more than
-           BASE_CLAMP_CM under the ground at the centre (a cliff edge)
+           its centre and CIRCLE_POINTS points round it, on the landscape's triangles), minus SINK_CM, and
+           never more than BASE_CLAMP_CM under the ground at the centre (a cliff edge)
 """
 
 from __future__ import annotations
@@ -41,18 +41,20 @@ def choose_variant(height_m: np.ndarray, bounds_m: np.ndarray, u: np.ndarray) ->
     return np.where(count > 0, drawn, nearest)
 
 
-def bilinear_clamped(data: np.ndarray, tr, east, north) -> np.ndarray:
-    """grid data (pixel-is-area, affine tr) read bilinearly between pixel centres at site metres. a place past
-    the outer centres reads the nearest edge, so a tree at the site's edge still has a ground."""
+def triangles_clamped(data: np.ndarray, tr, east, north) -> np.ndarray:
+    """grid data (pixel-is-area, affine tr) read at site metres on the surface the landscape draws: each cell
+    between four pixel centres is two flat triangles split on the diagonal from its north-west corner to its
+    south-east one. measured in lane 2e: the engine's straight-down trace at 47,870 trees matched this to
+    0.11 cm, a bilinear read missed by up to 35 cm on cliffs and the other diagonal by up to 1 m.
+    a place past the outer centres reads the nearest edge, so a tree at the site's edge still has a ground."""
     rows, cols = data.shape
     fc = np.clip((np.asarray(east, np.float64) - tr.c) / tr.a - 0.5, 0.0, cols - 1.0)
     fr = np.clip((np.asarray(north, np.float64) - tr.f) / tr.e - 0.5, 0.0, rows - 1.0)
     c0 = np.minimum(np.floor(fc).astype(np.int64), cols - 2)
     r0 = np.minimum(np.floor(fr).astype(np.int64), rows - 2)
     tc, tr_ = fc - c0, fr - r0
-    d = data
-    return (d[r0, c0] * (1 - tc) * (1 - tr_) + d[r0, c0 + 1] * tc * (1 - tr_)
-            + d[r0 + 1, c0] * (1 - tc) * tr_ + d[r0 + 1, c0 + 1] * tc * tr_)
+    nw, ne, sw, se = data[r0, c0], data[r0, c0 + 1], data[r0 + 1, c0], data[r0 + 1, c0 + 1]
+    return np.where(tc >= tr_, nw + tc * (ne - nw) + tr_ * (se - ne), nw + tr_ * (sw - nw) + tc * (se - sw))
 
 
 def base_height_m(ground_at: Callable, east: np.ndarray, north: np.ndarray, scale: np.ndarray) -> np.ndarray:

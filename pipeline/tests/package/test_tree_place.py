@@ -111,13 +111,17 @@ def test_a_cliff_edge_never_buries_the_base_more_than_the_clamp():
     assert abs(got[0] - 97.1) < 1e-9
 
 
-def test_bilinear_clamped_reads_between_centres_and_holds_at_the_edge():
-    # 2 x 2 cells of 1 m, north row first, origin (0, 2): centres at 0.5 and 1.5. values 0 1 / 2 3
-    d = np.array([[0.0, 1.0], [2.0, 3.0]])
+def test_triangles_clamped_reads_the_landscapes_triangles_and_holds_at_the_edge():
+    # 2 x 2 cells of 1 m, north row first, origin (0, 2): centres at 0.5 and 1.5. values 0 0 / 0 4, so only
+    # the south-east centre is raised. at east 1.25, north 1.25 the point is 0.75 east and 0.25 south of the
+    # north-west centre, in the north-east triangle: 0 + 0.75 * (0 - 0) + 0.25 * (4 - 0) = 1.0. bilinear would
+    # read 4 * 0.75 * 0.25 = 0.75, the other diagonal 0. at east 1.25, north 0.75 (0.75 south) it is on the
+    # diagonal: 0.75 * 4 = 3.0, where bilinear reads 2.25. past the edges: the nearest corner
+    d = np.array([[0.0, 0.0], [0.0, 4.0]])
     tr = Affine(1.0, 0, 0.0, 0, -1.0, 2.0)
-    got = P.bilinear_clamped(d, tr, np.array([1.0, 0.0, 5.0]), np.array([1.0, 2.0, -3.0]))
+    got = P.triangles_clamped(d, tr, np.array([1.25, 1.25, 0.0, 5.0]), np.array([1.25, 0.75, 2.0, -3.0]))
     print(got)
-    assert np.allclose(got, [1.5, 0.0, 3.0])
+    assert np.allclose(got, [1.0, 3.0, 0.0, 4.0])
 
 
 def test_the_asset_table_maps_every_species_to_the_oak():
@@ -127,12 +131,14 @@ def test_the_asset_table_maps_every_species_to_the_oak():
 
 
 def test_bounds_come_from_the_patch_table_or_are_null():
-    patch = trees_assets_fields("hocking_hills")
-    print(patch["bounds"])
+    patch = trees_assets_fields("hocking_hills", whole_site=False)
+    print(patch["bounds"], T.TREES_WHOLE_SITE)
     assert patch["bounds"] == {"x_min_cm": -15200.0, "x_max_cm": 10400.0, "y_min_cm": -79200.0,
                                "y_max_cm": -53600.0}
-    assert trees_assets_fields("hocking_hills_gorge")["bounds"] is None  # a row with no box
-    assert trees_assets_fields("nowhere")["bounds"] is None  # no row
+    assert trees_assets_fields("hocking_hills_gorge", whole_site=False)["bounds"] is None  # a row with no box
+    assert trees_assets_fields("nowhere", whole_site=False)["bounds"] is None  # no row
+    # the switch on: the whole site, whatever the patch table says
+    assert trees_assets_fields("hocking_hills", whole_site=True)["bounds"] is None
     assert len(patch["assets"]) == 4
 
 

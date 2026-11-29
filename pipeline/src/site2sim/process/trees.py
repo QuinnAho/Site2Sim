@@ -91,7 +91,7 @@ def tree_table(canopy: np.ndarray, height: np.ndarray, forest_type: np.ndarray |
     species = sp.draw(groups, np.random.default_rng([seed, T.STREAM_SPECIES]))
     heights = np.concatenate([det_h, fill_h])
     # the placement draws from its own stream, so nothing above moves
-    ground_at = lambda e, n: place.bilinear_clamped(height, grid.transform, e, n)  # noqa: E731
+    ground_at = lambda e, n: place.triangles_clamped(height, grid.transform, e, n)  # noqa: E731
     pl = place.place(heights, [T.SPECIES[s] for s in species], xy[:, 0], xy[:, 1], seed, ground_at)
     return TreeTable(
         origin=kinds, cell=cells, east=xy[:, 0], north=xy[:, 1],
@@ -127,12 +127,15 @@ def csv_text(t: TreeTable) -> str:
     return "\n".join(lines) + "\n"
 
 
-def trees_assets_fields(site_id: str | None) -> dict:
+def trees_assets_fields(site_id: str | None, whole_site: bool | None = None) -> dict:
     """the build.json trees block's 0.6.0 fields: the variants with their engine paths and bounds heights, and
-    the box the engine step places in (the scatter patch, in engine cm), or None for the whole site."""
+    the box the engine step places in (the scatter patch, in engine cm), or None for the whole site.
+    whole_site defaults to tree_tuning.TREES_WHOLE_SITE."""
     from site2sim.process import scatter_tuning, tree_assets
 
-    return {"assets": tree_assets.assets_block(), "bounds": scatter_tuning.PATCHES.get(site_id)}
+    whole = T.TREES_WHOLE_SITE if whole_site is None else whole_site
+    bounds = None if whole else scatter_tuning.PATCHES.get(site_id)
+    return {"assets": tree_assets.assets_block(), "bounds": bounds}
 
 
 @dataclass

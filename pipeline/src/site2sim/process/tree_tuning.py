@@ -78,6 +78,9 @@ SINK_CM = 10.0
 # under the centre's ground than this, so a trunk is not buried to its crown. a hair under the check's limit,
 # so the csv's rounding cannot cross it. the few trees this holds up stand with a lower edge in the air
 BASE_CLAMP_CM = 290.0
+# where the engine step places trees: the whole site, or only the scatter patch (scatter_tuning.PATCHES) when
+# False. the whole site measured on the dev pc's 8 gb card in lane 2e: 47,870 trees, build peak 4.6 gb
+TREES_WHOLE_SITE = True
 # unreal.trees: a base may be no more than this under the ground at its tree's centre, and a scale is the
 # row's height over the variant's bounds height to this share
 BASE_UNDER_MAX_CM = 300.0
