@@ -515,3 +515,14 @@ Newest last. A changed decision gets a new entry, and the old one is marked supe
 - **Challenged:** the last handoff listed N2 among the new rules for the owner to order. That list mixed N2, which already had its go, with the stand rules S1 to S10, which did not. Only N2 starts. The stand rules stay the owner's call.
 - **Left out on purpose:** the species to asset map, new species mixes, a soil layer, and anything in Unreal.
 - **Fallback:** the switch stays off, and picker 1 is today's behaviour.
+
+## D-048 Lane v1 part 2 goes on with the pack restored and a revised case set
+
+- **Status:** said by the owner, 2026-11-29, as two picks after part 2 stopped at step 3.
+- **What was said:** restore the two changed pack files from the main checkout, and run the revised set of cases.
+- **The reading:**
+  1. The two twig parts in `.wt/v1`'s pack copy are copied back from the main checkout's pack, whose copies match the baseline. Done the same day: `PASS v1 pack verify - all hashes match`. The rerun hashes the pack before every editor start too ([[Known]]).
+  2. The oak's Grower already runs at gravity 1.0 and equals its preset, so cases G1, G2 and GP are dropped. Added: Gz, the Grower at gravity 0, as a probe (if limbs still point down with no gravity, gravity is not the cause), and O1 to O8, part 1's eight grown oaks dumped and judged with no new export, since they are the trees the owner flew. G0, GI, GH and GR stay, with GH's gravity left at the preset's 1.0.
+- **Challenged:** nothing. The orchestrator recommended both picks.
+- **Left out on purpose:** a Grower settings search against the judge. It is still the new lane waiting on the [[Board]].
+- **Fallback:** the four pack oaks stay the default.
