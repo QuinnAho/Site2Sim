@@ -4,8 +4,9 @@ which needs numpy and pillow.
 
 build <package> --level <path> [--steps a,b] [--scatter-params json]: run the Site2SimBuild steps on a site
     package. when build.json has a scatter block, an editor process then runs the scatter graph and saves it.
-check <package> --level <path> [--scatter-repeat dump]: read the built level back in a second process and
-    judge it against the package's unreal/checkpoints.json, and the scatter's instances against its masks.
+check <package> --level <path> [--scatter-repeat dump] [--trees-repeat dump]: read the built level back in a
+    second process and judge it against the package's unreal/checkpoints.json, the scatter's instances against
+    its masks and the trees against the tree table.
 frames <package> --level <path> --poses <poses.json> --out <folder> [--route r] [--suffix s]
     [--ray-tracing on|off]: open an editor, load the level, let its textures stream in, take each pose
     once to warm it and once for real through a named capture route, and stop the editor. a frame fails
@@ -130,6 +131,19 @@ def weights_line(build, cfg, weights_dir, pkg_dir):
     return WJ.judge(masks, merged, cfg["weight_tol_255"])
 
 
+def trees_line(cfg, dump_path, pkg_dir, repeat_path):
+    """the trees judge's verdict on the instances the read-back dumped, against the package's tree table."""
+    import trees_judge as TJ  # numpy, needed only when a package has a trees block with assets
+
+    again = load(repeat_path) if repeat_path else None
+    return TJ.judge(load(dump_path), TJ.load_package(pkg_dir), cfg["trees"], again)
+
+
+def wants_trees(build):
+    """build.json 0.6.0 names the tree assets, and then the trees are checked. a 0.5.0 package is not."""
+    return bool((build.get("trees") or {}).get("assets"))
+
+
 def do_check(args, cfg, run_dir, rec):
     pkg = Path(args.package).resolve()
     build = load(pkg / "unreal" / "build.json")
@@ -144,6 +158,10 @@ def do_check(args, cfg, run_dir, rec):
     dump = run_dir / "scatter_dump.json"
     if build.get("scatter"):
         env["S2S_SCATTER_OUT"] = str(dump)
+    trees_dump = run_dir / "trees_dump.json"
+    if wants_trees(build):
+        env["S2S_TREES_OUT"] = str(trees_dump)
+        env["S2S_TREES_VARIANTS"] = json.dumps({a["variant"]: a["path"] for a in build["trees"]["assets"]})
     uekit_call(cfg, run_args(cfg, cfg["readback_script"], env), rec)
     drop = cfg["start_drop_cm"] if "start" in build else None
     paint = build.get("paint_layers", [])
@@ -165,6 +183,11 @@ def do_check(args, cfg, run_dir, rec):
         ok, line = scatter_line(build, cfg, dump, pkg, args.scatter_repeat)
         nums["scatter"] = {"line": line, "dump": str(dump), "repeat": args.scatter_repeat,
                            "components": (rb.get("scatter") or {}).get("components")}
+        (fails if not ok else facts).insert(0, line)
+    if wants_trees(build):
+        ok, line = trees_line(cfg, trees_dump, pkg, args.trees_repeat)
+        nums["trees"] = {"line": line, "dump": str(trees_dump), "repeat": args.trees_repeat,
+                         "read": rb.get("trees")}
         (fails if not ok else facts).insert(0, line)
     rec["metrics"] = nums
     if fails:
@@ -275,6 +298,9 @@ def main(argv=None):
             p.add_argument("--scatter-repeat",
                            help="the scatter dump of an earlier check of a build with the same seed, "
                                 "for the judge's repeat rule")
+            p.add_argument("--trees-repeat",
+                           help="the trees dump of an earlier check of a build with the same seed, for the "
+                                "trees judge's repeat rule")
         if v == "frames":
             p.add_argument("--poses", required=True)
             p.add_argument("--out", required=True)

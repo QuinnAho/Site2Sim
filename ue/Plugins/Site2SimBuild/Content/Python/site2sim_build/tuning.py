@@ -135,3 +135,23 @@ SCATTER_VIEW_NEAR_CM = 1000.0
 
 # grass through the engine's landscape grass types, its own step. off until the owner has seen it
 SCATTER_GRASS = False
+
+# the trees (lane 2e). the package says what each tree is and where it stands, these are the engine-side
+# choices of how to hold them. trees go into square tile actors this wide, spatially loaded, so loading a
+# region of the level loads its trees and no more
+TREE_TILE_M = 256.0
+TREE_ACTOR_PREFIX = "S2S_Trees"
+TREE_OUTLINER_FOLDER = "S2S_Trees"
+# a variant's bounds height in the engine must match build.json's to this share, or the build fails
+TREE_BOUNDS_TOL = 0.01
+# the transform provider every tree component takes, a DynamicWindData asset in the step's folder. wind stays
+# at the engine's default (the lane's pick 5)
+TREE_WIND_PROVIDER_NAME = "s2s_tree_wind"
+# no collision on the trees for now (the lane's pick 4: the flight side is parked)
+TREE_COLLISION = False
+# each instance carries its row id from trees.csv in this custom data slot, so the check can name it
+TREE_ID_SLOT = 0
+
+# content the build must never write. a save that finds one of these dirty fails the build instead (lane 2e:
+# nothing is written into the oak pack)
+PROTECTED_CONTENT_ROOTS = ("/Game/Megaplant_Library/",)

@@ -93,7 +93,16 @@ def load_all(ctx):
     return len(guids)
 
 
+def protected_dirty():
+    """dirty content packages under tuning's protected roots, which a save must never write."""
+    names = [p.get_name() for p in unreal.EditorLoadingAndSavingUtils.get_dirty_content_packages()]
+    return sorted(n for n in names if any(n.startswith(r) for r in T.PROTECTED_CONTENT_ROOTS))
+
+
 def save(ctx):
+    guard = protected_dirty()
+    if guard:
+        raise RuntimeError(f"refusing to save, protected content is dirty: {guard[:5]}")
     lvl = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
     ctx.out["save_current_level"] = ctx.timed("save_current_level", lvl.save_current_level)
     # world partition actors and the new assets live in their own packages, so sweep anything dirty
