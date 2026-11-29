@@ -19,7 +19,7 @@ from site2sim.process import tree_tuning as TT
 from site2sim.process.ribbons import polygon_mask
 from site2sim.process.site_grid import site_grid
 from site2sim.process.species import forest_group
-from site2sim.process.trees import CSV_COLUMNS, ORIGINS, TREES_CSV, tree_table
+from site2sim.process.trees import CSV_COLUMNS, OLD_COLUMNS, ORIGINS, TREES_CSV, tree_table
 from site2sim.process.vector_grid import read_site_vector
 from site2sim.validate import tuning as T
 from site2sim.validate.package_checks import REGISTRY, _first
@@ -165,8 +165,10 @@ def trees_csv(pkg: SitePackage) -> Outcome:
         return NONE
     t = pkg.trees
     rows = list(csv.reader(io.StringIO(pkg.path(TREES_CSV).read_text(encoding="utf-8"))))
-    if not rows or tuple(rows[0]) != CSV_COLUMNS:
-        return Outcome(False, None, f"the header is {rows[0] if rows else None}, want {list(CSV_COLUMNS)}")
+    # a package before build.json 0.6.0 has the eight old columns, and unreal.trees gives no result
+    want_cols = CSV_COLUMNS if "assets" in pkg.build.get("trees", {}) else OLD_COLUMNS
+    if not rows or tuple(rows[0]) != want_cols:
+        return Outcome(False, None, f"the header is {rows[0] if rows else None}, want {list(want_cols)}")
     body = rows[1:]
     if len(body) != len(t["origin"]):
         return Outcome(False, None, f"{len(body)} rows, the table has {len(t['origin'])}", TREES_CSV)

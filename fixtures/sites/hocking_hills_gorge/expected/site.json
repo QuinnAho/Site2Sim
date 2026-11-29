@@ -1,5 +1,5 @@
 {
-  "schema_version": "0.6.0",
+  "schema_version": "0.7.0",
   "site_id": "hocking_hills_gorge",
   "request_sha256": "1857f17fd87eb5f26fb100359e753bc073d48f75d7805333995e4115bef3eed0",
   "request": {
@@ -1197,7 +1197,7 @@
     "sha256": "7e29bb6db493ad7d92342b28715ee20aeb1e1983bf8b3aedccfd8b4ccd63fbdc",
     "csv": {
       "file": "unreal/trees.csv",
-      "sha256": "170a82f3c0dfc3de044b9200e03600c136bd14658bf54cb6ab1a039c234a8399"
+      "sha256": "805759132c771852f1b88d41cf3b330b69aa7cdf3b01fe260674d680bd2dc836"
     },
     "count": 210,
     "counts": {
@@ -1327,9 +1327,36 @@
       },
       "DEFAULT_GROUP": 500,
       "STREAM_FILL": 1,
-      "STREAM_SPECIES": 2
+      "STREAM_SPECIES": 2,
+      "STREAM_PLACE": 3,
+      "SCALE_MIN": 0.75,
+      "SCALE_MAX": 1.25,
+      "TRUNK_RADIUS_M": 0.4,
+      "CIRCLE_POINTS": 8,
+      "SINK_CM": 10.0,
+      "BASE_CLAMP_CM": 290.0,
+      "BASE_UNDER_MAX_CM": 300.0,
+      "SCALE_REL_TOL": 0.001
     }
   },
+  "tree_assets": [
+    {
+      "asset": "english_oak",
+      "title": "Megaplants: English Oak",
+      "seller": "Quixel Megaplants",
+      "source": "Fab, Quixel Megaplants",
+      "listing": "https://www.fab.com/listings/83642c38-7661-4df1-8629-0422e1898d26",
+      "license": "Fab Professional license, free listing",
+      "date": "2026-11-27",
+      "published": "2026-11-06",
+      "variants": [
+        "english_oak_a",
+        "english_oak_b",
+        "english_oak_c",
+        "english_oak_d"
+      ]
+    }
+  ],
   "references": [
     {
       "id": "ref_elevation",
@@ -1596,7 +1623,7 @@
       },
       {
         "file": "unreal/trees.csv",
-        "sha256": "170a82f3c0dfc3de044b9200e03600c136bd14658bf54cb6ab1a039c234a8399"
+        "sha256": "805759132c771852f1b88d41cf3b330b69aa7cdf3b01fe260674d680bd2dc836"
       },
       {
         "file": "unreal/height.png",
@@ -1608,7 +1635,7 @@
       },
       {
         "file": "unreal/build.json",
-        "sha256": "43d2312413710f5ec485b4ddac870c856e7fc618c37c1ab11a1579c60b6df24a"
+        "sha256": "5fda8b29f9507a758ec9ecfecfddca4cd871bf9c7980236062a995ac7ac96935"
       },
       {
         "file": "ATTRIBUTION.md",

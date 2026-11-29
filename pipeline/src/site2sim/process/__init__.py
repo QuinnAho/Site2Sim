@@ -267,7 +267,7 @@ def engine_extra(ground, trees, site_id: str | None = None) -> dict:
     tr = None
     if trees:
         tr = {"file": tree_step.TREES_CSV, "sha256": trees.csv_sha256, "count": len(trees.table),
-              "columns": list(tree_step.CSV_COLUMNS)}
+              "columns": list(tree_step.CSV_COLUMNS), **tree_step.trees_assets_fields(site_id)}
     scatter = scatter_tuning.scatter_for(site_id) if ground and trees and site_id else None
     return ground_build_fields(paint, tr, scatter=scatter)
 

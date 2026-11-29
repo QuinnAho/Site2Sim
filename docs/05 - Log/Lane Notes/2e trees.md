@@ -125,3 +125,34 @@ Trees are seen. The lane stays on its branch until the owner has flown the level
 ## Stop clause
 
 Stop and report after 90 minutes on the pipeline half or 180 on the Unreal half, if video memory passes 7.8 GB, if the patch places a different count than its rows, if a site build takes over 15 minutes, if the editor crashes twice, if a write to the data drive fails or a 1 GB test write before the Unreal half fails, if the read-back fails and the reason is not found in 20 minutes, or if an Unreal process appears that the builder did not start.
+
+## Result: the pipeline half
+
+Built and run on 2026-11-28, no Unreal. Steps 1 to 6 of the lane are done. Steps 7 to 12 are not started.
+
+**What was built.**
+- `process/tree_assets.py`: the asset table (the oak, variants A to D with their bounds heights, engine paths, source, listing, license, dates) and the species map. License is "Fab Professional license, free listing", read from the listing's own details in `.runs/x2-fab`. The listing offers Personal and Professional, both free. Published 2026-11-06, installed 2026-11-27.
+- `process/tree_place.py`: the pure rules. Variant, yaw, scale and base, drawn from a new stream `STREAM_PLACE = 3`. Numbers are in `tree_tuning.py`.
+- `process/trees.py`: `trees.csv` gains `variant, yaw_deg, scale, base_z_cm`. `build.json` 0.6.0 gains `trees.assets` and `trees.bounds`. `site.json` 0.7.0 gains `tree_assets`. Both schemas follow.
+- Check `unreal.trees` in `validate/tree_place_checks.py` (not `tree_checks.py`, which already exists), with the fault `tree_base_raised_5m`. A 0.5.0 package still validates, with that check giving no result.
+- Judge `tools/site2sim-ue/trees_judge.py` with five rules: count, place, height, ground, repeat. Not wired into `s2sue check`.
+
+**One call taken.** The first real run failed `unreal.trees`: 11 trees on cliff edges had a footprint low point more than 3 m under their centre (worst 3.63 m). The base is now held to `BASE_CLAMP_CM = 290` under the centre's ground. Those 11 stand with their downhill edge slightly in the air. The owner can change the number in `tree_tuning.py`.
+
+**Real package** (`examples/hocking_hills.json`, `process` took 35 s, `validate` 23 s).
+- Old columns of `trees.csv` are byte-identical: the sha256 of the first eight columns is `5277220862676df7...df589b0b` before and after.
+- Counts per variant: A 36,819, B 6,366, C 2,853, D 1,832. Total 47,870.
+- Share scaled over 1.25: 25.46%. Under 0.75: 1.52%. Max scale 1.850, min 0.310.
+- Bounds in `build.json`: the 256 m patch for `hocking_hills`, null for the gorge fixture (both tested).
+- Validate line: `PASS validate hocking_hills - 39 checks, 35 passed`. The trees line: `ok unreal.trees [gating]: 0 problems 47870 trees on 4 variants, 4 variants in build.json`.
+
+**Checks run.**
+- `tests/package/test_tree_place.py`: 18 passed.
+- `tools/site2sim-ue/tests/test_trees_judge.py`: 13 passed, 1 skipped (real package, when not built), run five times, all green. Each of the five rules has a true PASS and a true FAIL.
+- Gate, bare, with `S2S_DATA_DIR` set: `PASS gate all (79.3s) - 523 tests, lint clean`.
+
+**Not verified:**
+- Anything in Unreal: placement, the variants' bounds heights in the engine, the traced ground.
+- The judge on a real engine dump. Its dump format is only fixed on paper.
+- The look of a tree scaled to 1.85.
+- The 11 clamped cliff trees by eye.

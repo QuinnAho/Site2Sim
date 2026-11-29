@@ -24,6 +24,7 @@ from site2sim.fetch import RECORD_NAME, array_sha256, file_sha256
 from site2sim.package import ATTRIBUTION, BUILD_JSON, HEIGHT_PNG, MANIFEST, read_json, write_json
 from site2sim.package.manifest import ground_materials_block, scatter_assets_block
 from site2sim.package.unreal import read_png8, read_png16, write_png8, write_png16
+from site2sim.process import tree_place as place
 from site2sim.process.ground import CLASS_FILE, paint_file, surface_file
 from site2sim.process.ground_tuning import SURFACES
 from site2sim.process.site_grid import GridLayer, SiteGrid, write_cog
@@ -306,12 +307,16 @@ def _trees(folder: Path) -> tuple[dict, dict]:
 
 
 def _csv(d: dict, north_sign: float = -1.0) -> str:
+    # the placement columns come from the placement rules on the table's own columns, on flat ground at the
+    # row's own ground, so a fault in the old columns leaves the placement a true one
+    pl = place.place(d["height_m"], d["species"], d["east_m"], d["north_m"], seed=1,
+                     ground_at=lambda e, n: np.asarray(d["ground_m"], np.float64))
     lines = [",".join(CSV_COLUMNS)]
     rows = zip(d["origin"], d["east_m"], d["north_m"], d["ground_m"], d["height_m"], d["crown_radius_m"],
-               d["species"], strict=True)
-    for i, (o, e, n, g, h, cr, sp) in enumerate(rows):
+               d["species"], pl.variant, pl.yaw_deg, pl.scale, pl.base_m, strict=True)
+    for i, (o, e, n, g, h, cr, sp, v, yaw, sc, base) in enumerate(rows):
         lines.append(f"{i},{o},{e * 100:.1f},{north_sign * n * 100:.1f},{g * 100:.1f},{h * 100:.1f},"
-                     f"{cr * 100:.1f},{sp}")
+                     f"{cr * 100:.1f},{sp},{v},{yaw:.3f},{sc:.6f},{base * 100:.1f}")
     return "\n".join(lines) + "\n"
 
 
@@ -502,6 +507,22 @@ def scatter_on_wrong_layer(folder: Path) -> None:
     rehash(folder)
 
 
+def tree_base_raised_5m(folder: Path) -> None:
+    # every tree's base 5 m up, as a writer that reads the ground in metres where the column is centimetres
+    # or adds the height of the nearest canopy gives. the variant, the scale and the old columns are true
+    folder = Path(folder)
+    lines = (folder / TREES_CSV).read_text(encoding="utf-8").splitlines()
+    head = lines[0].split(",")
+    i = head.index("base_z_cm")
+    out = [lines[0]]
+    for line in lines[1:]:
+        f = line.split(",")
+        f[i] = f"{float(f[i]) + 500.0:.1f}"
+        out.append(",".join(f))
+    (folder / TREES_CSV).write_bytes(("\n".join(out) + "\n").encode("utf-8"))
+    rehash(folder)
+
+
 def layer_dropped(folder: Path) -> None:
     # a writer that forgot a whole layer: the file and every manifest line that names it are gone, so the
     # package agrees with itself and only the request says what is missing
@@ -573,6 +594,8 @@ FAULTS = [
           ("unreal.surfaces",), surface_on_wrong_layer),
     Fault("scatter_on_wrong_layer", "ferns put on the water bed, a layer name mixed up",
           ("unreal.scatter",), scatter_on_wrong_layer),
+    Fault("tree_base_raised_5m", "every tree stands 5 m above the ground it should sink into",
+          ("unreal.trees",), tree_base_raised_5m),
     Fault("layer_dropped", "a whole layer the request names left out of the package", ("layers.complete",),
           layer_dropped),
     Fault("heights_up_5m", "a wrong vertical reference", ("terrain.v1_bias",), heights_up_5m, "open_ground"),

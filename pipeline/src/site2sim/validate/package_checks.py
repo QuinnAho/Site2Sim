@@ -165,7 +165,7 @@ def engine_extra(pkg: SitePackage) -> dict:
     from site2sim.process.checkpoint_tuning import CHECKPOINTS_FILE
     from site2sim.process.ground import paint_file
     from site2sim.process.ground_tuning import SURFACES
-    from site2sim.process.trees import CSV_COLUMNS, TREES_CSV
+    from site2sim.process.trees import CSV_COLUMNS, OLD_COLUMNS, TREES_CSV
 
     m = pkg.manifest
     paint = []
@@ -179,8 +179,12 @@ def engine_extra(pkg: SitePackage) -> dict:
                           **{k: v for k, v in given.get(s["name"], {}).items() if k == "surface"}})
     trees = None
     if "trees" in m:
+        # a 0.5.0 build file lists the eight old columns. assets and bounds are judged by unreal.trees, so
+        # here they are taken as build.json gives them
+        given_trees = pkg.build.get("trees", {})
         trees = {"file": TREES_CSV, "sha256": file_sha256(pkg.path(TREES_CSV)), "count": m["trees"]["count"],
-                 "columns": list(CSV_COLUMNS)}
+                 "columns": list(CSV_COLUMNS if "assets" in given_trees else OLD_COLUMNS),
+                 **{k: given_trees[k] for k in ("assets", "bounds") if k in given_trees}}
     cps = None
     if pkg.path(CHECKPOINTS_FILE).exists():
         doc = read_json(pkg.path(CHECKPOINTS_FILE))
@@ -205,6 +209,8 @@ def build_matches(pkg: SitePackage) -> Outcome:
         req.site_id, request_hash(req), req.layout, req.pitch_m, enc, HEIGHT_PNG,
         file_sha256(pkg.path(HEIGHT_PNG)), pkg.manifest["frame"].get("vertical_datum"), engine_extra(pkg),
     )
+    # an older build file keeps the version it was written with, the schema says which are allowed
+    want["schema_version"] = b.get("schema_version", want["schema_version"])
     if "start" in b:
         # 0.3.0: a player start over the centre vertex, placed by build.json's own numbers
         from site2sim.process.checkpoints import start_block
