@@ -332,3 +332,10 @@ Append-only. Read the tail, never the whole note.
 - **Why it matters:** the Unreal step for trees can now only place. What goes where stays in Python (the project's first rule).
 - **Evidence:** the orchestrator's gate on `baae443`: `PASS gate all (80.7s) - 523 tests, lint clean`. On the real package: `ok unreal.trees [gating]: 0 problems 47870 trees on 4 variants`. The old eight columns of `trees.csv` are byte-identical, checked by hash. Variants: A 36,819, B 6,366, C 2,853, D 1,832. 25.5% of trees are scaled past 1.25, up to 1.85.
 - **Not verified:** anything in Unreal. The owner's editor was open, so the Unreal half and the editor setting proof wait.
+
+### 12:35 AM, Nov 29  Lane 2e: 47,870 oaks on the real terrain
+
+- **What happened:** the tree step places every tree in the package as a skinned instance, in 256 m tiles that load with World Partition. The whole site is the default. The scale band went to 0.75 to 1.6 on the owner's word (D-039), giving oak A 44%, B 33%, C 18%, D 5%. A fresh editor reads the merge setting as 0, so D-038's proof is done. Tree bases now follow the landscape's own triangles, which the engine trace matched to 0.11 cm, after bilinear ground missed by up to 35 cm on cliffs.
+- **Evidence:** the orchestrator's runs on `971a1dc`: `PASS gate all (79.6s) - 531 tests, lint clean`, and `PASS s2sue check (62.9s) - PASS trees: 47870 instances in 4 variants, count ok, place ok, height ok, ground ok, repeat ok`, with the scatter at 16,968 and heights and weights as in 2d. Peak video memory 6,111 MiB in the frames. A full build 99 s before, 102 s after. The check 56 s before, 62 s after. The level 42.6 MB before, 45.5 MB after.
+- **Seen in the frames:** the trees follow the canopy and the gorge, none on the car parks. From 300 m the forest reads thin: narrow crowns with ground between them, where the real canopy is near closed. That is evidence for the crown rule (N4 in [[Nature Rules - Approaches]]).
+- **Not verified:** the owner's project, the cost in a play session, wind, and the scaled oaks up close.

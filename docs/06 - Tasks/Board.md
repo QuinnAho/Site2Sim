@@ -53,7 +53,7 @@ Standing unless the owner objects: "the owner" as the public wording, and the ki
 
 ## In progress
 
-- **Lane 2e, the trees** ([[2e trees]]), branch `trees` in `.wt/2e`, pushed. The pipeline half is done and gated by the orchestrator: `PASS gate all (80.7s) - 523 tests, lint clean` at `baae443`. Not on main: the lane merges whole, after the owner flies it. The Unreal half, with the editor setting proof first, is with a builder in `.wt/2e` since the owner closed the editor at about 10:45 PM. The owner's project is untouched until the merge.
+- **Lane 2e, the trees** ([[2e trees]]), branch `trees` at `971a1dc`, pushed. Built and checked, waiting on the owner to fly it in `.wt/2e/ue/Site2Sim.uproject` before the merge. Orchestrator's proof on the head: `PASS gate all (79.6s) - 531 tests, lint clean`, and `PASS s2sue check (62.9s) - PASS trees: 47870 instances in 4 variants, count ok, place ok, height ok, ground ok, repeat ok, PASS scatter: 16968 ...`, heights and weights as in 2d. The editor setting reads 0 in a fresh editor (D-038 proof done). On the merge: rebuild in the owner's project, with the editor closed.
 - **The owner's word on trees (D-039):** the scale band is now 0.75 to 1.6, sent to the 2e builder. PVE variety and more species are researched ([[PVE Tree Variety]]): a JSON property setter looks like it reaches the grower's seed, height and girth, read from source and not run. The rules of nature as a layer: picks open in [[Nature Rules - Approaches]], cliffs first.
 
 ## Next, not started
