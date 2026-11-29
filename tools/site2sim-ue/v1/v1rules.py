@@ -1,0 +1,159 @@
+"""lane v1's pure rules: girth from height, the grown set's plan, trunk width from mesh points, and
+silhouette masks. standard library only, no engine, so the gate tests them.
+"""
+import math
+
+
+def fvs_dbh_cm(height_m, f):
+    """breast height diameter in cm for a tree height in m, by the FVS Wykoff form.
+
+    HT_ft = base + exp(b1 + b2 / (DBH_in + 1)), solved for DBH. the curve flattens toward its top, where
+    the diameter runs off to infinity, so above knee_m the diameter goes on in a straight line with the
+    curve's slope at the knee. None at or below breast height.
+    """
+    def on_curve(h):
+        ht = h * f["ft_per_m"] - f["base_ft"]
+        if ht <= 0:
+            return None
+        d = math.log(ht)
+        if d >= f["b1"]:
+            return None
+        return (f["b2"] / (d - f["b1"]) - 1.0) * f["cm_per_in"]
+
+    knee = f["knee_m"]
+    if height_m <= knee:
+        dbh = on_curve(height_m)
+        return None if dbh is None or dbh <= 0 else dbh
+    step = 0.01
+    slope = (on_curve(knee) - on_curve(knee - step)) / step
+    return on_curve(knee) + slope * (height_m - knee)
+
+
+def spread(lo, hi, n):
+    """n values from lo to hi, evenly spaced, ends included."""
+    if n == 1:
+        return [lo]
+    return [lo + (hi - lo) * i / (n - 1) for i in range(n)]
+
+
+def line_through(x0, y0, x1, y1):
+    """(a, b) of y = a + b x through two points."""
+    if x1 == x0:
+        raise ValueError("two points with the same x make no line")
+    b = (y1 - y0) / (x1 - x0)
+    return y0 - b * x0, b
+
+
+def invert(line, y):
+    a, b = line
+    if b == 0:
+        raise ValueError("a flat line cannot be inverted")
+    return (y - a) / b
+
+
+def plan(g, f, height_line, width_line, limits):
+    """the grown set: per tree a seed, a target height and trunk width, and the grower values for them.
+
+    height_line maps PlantTargetLength (m) to the exported bounds height (m), width_line maps
+    IncrementalRadius (m) to trunk width at breast height (cm). both are measured in the setter proof.
+    limits clamps the grower values to the range the engine takes.
+    """
+    rows = []
+    for i, h in enumerate(spread(g["height_m"][0], g["height_m"][1], g["count"])):
+        dbh = fvs_dbh_cm(h, f)
+        length = invert(height_line, h)
+        radius = invert(width_line, dbh)
+        rows.append({
+            "name": f"oak_{i + 1:02d}",
+            "seed": g["seed_base"] + i * g["seed_step"],
+            "target_height_m": round(h, 2),
+            "target_dbh_cm": round(dbh, 1),
+            "plant_target_length_m": round(min(max(length, limits["length_m"][0]), limits["length_m"][1]), 3),
+            "incremental_radius_m": round(min(max(radius, limits["radius_m"][0]), limits["radius_m"][1]), 5),
+        })
+    return rows
+
+
+def trunk_width_cm(points, at_cm, half_cm):
+    """trunk width at a height above the lowest point, from mesh vertex points (x, y, z) in cm.
+
+    takes the vertices in the slab at_cm +- half_cm above the base, keeps the cluster around the trunk (the
+    points within 3 times the median distance of the slab's middle, so a low branch does not count), and
+    gives twice the median distance from that cluster's middle. None when the slab is empty.
+    """
+    if not points:
+        return None
+    base = min(p[2] for p in points)
+    slab = [p for p in points if abs(p[2] - base - at_cm) <= half_cm]
+    if len(slab) < 3:
+        return None
+
+    def middle(ps):
+        return sorted(p[0] for p in ps)[len(ps) // 2], sorted(p[1] for p in ps)[len(ps) // 2]
+
+    def dists(ps, c):
+        return sorted(math.hypot(p[0] - c[0], p[1] - c[1]) for p in ps)
+
+    c = middle(slab)
+    med = dists(slab, c)[len(slab) // 2]
+    core = [p for p in slab if math.hypot(p[0] - c[0], p[1] - c[1]) <= 3 * med] or slab
+    c = middle(core)
+    d = dists(core, c)
+    return 2 * d[len(d) // 2]
+
+
+def mask_box(mask):
+    """(top, bottom, left, right) of the set cells of a mask (rows of 0 or 1), bottom and right exclusive."""
+    rows = [i for i, r in enumerate(mask) if any(r)]
+    if not rows:
+        return None
+    cols = [j for j in range(len(mask[0])) if any(r[j] for r in mask)]
+    return rows[0], rows[-1] + 1, cols[0], cols[-1] + 1
+
+
+def normalise(mask, size):
+    """the mask cropped to its box and scaled to size rows, width by the same factor, nearest cell.
+
+    centred on the box's middle column in a size x size grid, so two trees of any height line up on their
+    base and their middle.
+    """
+    box = mask_box(mask)
+    if box is None:
+        return [[0] * size for _ in range(size)]
+    top, bottom, left, right = box
+    k = (bottom - top) / size
+    mid = (left + right) / 2
+    out = []
+    for i in range(size):
+        src_i = min(bottom - 1, top + int(i * k))
+        row = []
+        for j in range(size):
+            src_j = int(mid + (j - size / 2) * k)
+            row.append(1 if left <= src_j < right and mask[src_i][src_j] else 0)
+        out.append(row)
+    return out
+
+
+def overlap(a, b):
+    """intersection over union of two masks of one size. 1.0 for two empty masks."""
+    inter = union = 0
+    for ra, rb in zip(a, b, strict=True):
+        for x, y in zip(ra, rb, strict=True):
+            inter += x and y
+            union += x or y
+    return 1.0 if union == 0 else inter / union
+
+
+def distinct(masks, same_overlap):
+    """how many distinct silhouettes: a mask joins the first group whose first member it overlaps by more
+    than same_overlap, else starts a group. returns (count, group index per mask)."""
+    heads, groups = [], []
+    for m in masks:
+        for gi, h in enumerate(heads):
+            if overlap(m, h) > same_overlap:
+                groups.append(gi)
+                break
+        else:
+            heads.append(m)
+            groups.append(len(heads) - 1)
+    return len(heads), groups

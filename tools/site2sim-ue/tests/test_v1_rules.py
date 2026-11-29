@@ -1,0 +1,120 @@
+"""lane v1's pure rules, with no unreal. expected values worked by hand.
+
+fvs at 20 m: 20 x 3.28084 - 4.5 = 61.1168 ft, ln = 4.11278, 4.11278 - 4.5084 = -0.39562,
+-6.0116 / -0.39562 = 15.1954, minus 1 = 14.1954 in = 36.06 cm.
+"""
+import math
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "v1"))
+import v1rules as R  # noqa: E402
+
+FVS = {"b1": 4.5084, "b2": -6.0116, "ft_per_m": 3.28084, "cm_per_in": 2.54, "base_ft": 4.5, "knee_m": 20.0}
+
+
+def test_fvs_at_20_m_is_36_cm():
+    d = R.fvs_dbh_cm(20.0, FVS)
+    print("dbh at 20 m", d)
+    assert d == pytest.approx(36.06, abs=0.05)
+
+
+def test_fvs_under_breast_height_is_none():
+    assert R.fvs_dbh_cm(1.0, FVS) is None
+
+
+def test_fvs_goes_on_straight_above_the_knee():
+    d20, d22, d25 = (R.fvs_dbh_cm(h, FVS) for h in (20.0, 22.0, 25.0))
+    print("dbh 20, 22, 25 m", d20, d22, d25)
+    assert (d25 - d20) / 5 == pytest.approx((d22 - d20) / 2, rel=1e-9)
+    assert d25 > d22 > d20
+
+
+def test_fvs_rises_with_height():
+    ds = [R.fvs_dbh_cm(h, FVS) for h in (8, 12, 16, 20, 24, 30)]
+    print(ds)
+    assert ds == sorted(ds)
+
+
+def test_spread_has_both_ends():
+    s = R.spread(8.0, 30.0, 12)
+    assert s[0] == 8.0 and s[-1] == 30.0 and len(s) == 12
+    assert s[1] == pytest.approx(10.0)
+
+
+def test_line_and_invert():
+    line = R.line_through(8.0, 10.0, 22.0, 24.0)
+    assert line == pytest.approx((2.0, 1.0))
+    assert R.invert(line, 30.0) == pytest.approx(28.0)
+    with pytest.raises(ValueError):
+        R.line_through(1.0, 1.0, 1.0, 2.0)
+
+
+def test_plan_inverts_both_lines_and_clamps():
+    # height = 4 + 0.5 x length, so 20 m needs length 32. width = 100 x 1000 x radius, so 36.06 cm is 0.00036
+    g = {"count": 2, "height_m": [8.0, 20.0], "seed_base": 7023, "seed_step": 10}
+    limits = {"length_m": [0.2, 40.0], "radius_m": [0.0005, 0.02]}
+    rows = R.plan(g, FVS, (4.0, 0.5), (0.0, 100000.0), limits)
+    print(rows)
+    assert [r["seed"] for r in rows] == [7023, 7033]
+    assert rows[1]["plant_target_length_m"] == pytest.approx(32.0)
+    assert rows[0]["plant_target_length_m"] == pytest.approx(8.0)
+    # 36 cm over 100000 is 0.00036, under the 0.0005 floor
+    assert rows[1]["incremental_radius_m"] == 0.0005
+
+
+def ring(r, z, n=16, cx=50.0, cy=-30.0):
+    a = [2 * math.pi * i / n for i in range(n)]
+    return [(cx + r * math.cos(t), cy + r * math.sin(t), z) for t in a]
+
+
+def test_trunk_width_reads_the_ring_and_skips_a_branch():
+    pts = ring(25.0, 0.0) + ring(20.0, 130.0) + [(250.0, -30.0, 132.0)] + ring(5.0, 900.0)
+    w = R.trunk_width_cm(pts, 130.0, 10.0)
+    print("width", w)
+    assert w == pytest.approx(40.0, abs=1e-6)
+
+
+def test_trunk_width_empty_slab_is_none():
+    assert R.trunk_width_cm(ring(20.0, 0.0), 130.0, 10.0) is None
+    assert R.trunk_width_cm([], 130.0, 10.0) is None
+
+
+def rect(h, w, rows, cols, top=2, left=3):
+    return [[1 if top <= i < top + h and left <= j < left + w else 0 for j in range(cols)]
+            for i in range(rows)]
+
+
+def tri(h, rows, cols):
+    # a cone: one cell wide at the top, h cells wide at the bottom
+    return [[1 if i < h and abs(j - cols // 2) <= i // 2 else 0 for j in range(cols)] for i in range(rows)]
+
+
+def test_same_shape_at_two_sizes_overlaps_fully():
+    a = R.normalise(rect(10, 4, 20, 20), 20)
+    b = R.normalise(rect(20, 8, 40, 40, top=5, left=10), 20)
+    assert R.overlap(a, b) == pytest.approx(1.0)
+
+
+def test_a_rectangle_and_a_cone_differ():
+    a = R.normalise(rect(20, 10, 30, 30), 20)
+    b = R.normalise(tri(20, 30, 30), 20)
+    o = R.overlap(a, b)
+    print("rect against cone", o)
+    assert o < 0.9
+
+
+def test_distinct_groups_by_overlap():
+    a = R.normalise(rect(20, 10, 30, 30), 20)
+    a2 = R.normalise(rect(10, 5, 30, 30), 20)
+    b = R.normalise(tri(20, 30, 30), 20)
+    n, groups = R.distinct([a, a2, b, a], 0.9)
+    print(n, groups)
+    assert n == 2 and groups == [0, 0, 1, 0]
+
+
+def test_empty_mask():
+    assert R.mask_box([[0, 0], [0, 0]]) is None
+    assert R.overlap(R.normalise([[0, 0], [0, 0]], 4), R.normalise([[0]], 4)) == 1.0

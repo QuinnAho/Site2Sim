@@ -3,7 +3,7 @@ updated: 2026-11-29
 lane: v1
 branch: pve-variety
 worktree: .wt/v1
-status: dispatched 2026-11-29. the only Unreal lane running
+status: built 2026-11-29. seed, height and girth set by script, 8 oaks grown, level built. silhouettes not counted. waits for the owner's flight
 ---
 # Lane v1: tree variety grown with PVE
 
@@ -53,3 +53,80 @@ Time box 150 minutes. Stop and report if: the graph has no Grower node, the seed
 ## The build the owner will play
 
 Open `.wt/v1/ue/Site2Sim.uproject`, the level `/Game/Sites/_grown/variety`, right-click `S2S_View_Variety` and pick Pilot.
+
+## Result
+
+Run 2026-11-29 in `.wt/v1` on UE 5.9.0, DirectX 12, SM6, an 8 GB card, never `-nullrhi`. Everything below was run unless it says "read". Scripts in `tools/site2sim-ue/v1/`, numbers in `v1.json`, pure rules in `v1rules.py` with tests in `tools/site2sim-ue/tests/test_v1_rules.py`. Outputs in `.runs/v1/`.
+
+**Commands** (from the worktree root, editor started by `x4_start.py editor`): `v1_pack.py copy|verify`, `v1_grow.py copy|wiring|rewire|proof|grow`, `v1_level.py build|check|frames|silhouettes`.
+
+**Why x4's seed did nothing.** The pack's graph has a Grower node, but it is not on the export path. The exported tree comes from stored growth data: `GrowthDataLoader_0 -> Reroute_0 -> Scale_0 -> Mesher_1 -> foliage -> export SK_Black_Alder_01_A_0`. The Grower has no inputs and feeds only `Mesher_4`, which no export uses. `v1_grow.py rewire` moves `Reroute_0`'s input from the loader to the Grower's `Out` pin in the copy under `/Game/Sites/_grown/`. After that the Grower's settings shape the exported tree. The pack's own graph is untouched.
+
+**The setter works by the Python route.** `unreal.ToolsetLibrary.set_object_properties(grower.get_settings(), json)` with the keys `GrowerParams.RandomSeed`, `GrowerParams.TrunkGrowth.PlantTargetLength` and `GrowerParams.TrunkGrowth.IncrementalRadius` returns True, and `get_object_properties` reads the new values back (it writes lowerCamel keys, such as `randomSeed`). The MCP route (PCGToolset `UpdateNode`) was not needed and was not run. The graph's own values: seed 7023, 50 cycles, length 15 m, radius 0.0033 m per cycle, preset `PVE_Preset_English_Oak_Forest_01`.
+
+**Verdict lines:**
+
+| Step | Line |
+|---|---|
+| disk room | 1 GB written with fsync on the data drive, read back, deleted |
+| pack copy | `PASS v1 pack copy - 57 files, 200.9 MB, copy matches source True` |
+| warm start, first try | `FAIL uekit run (1473.3s) - exit -1 (failed)`. The engine logged "No shader compile worker state change in 900.09 seconds" with five idle workers, and the run was stopped |
+| warm start, second try | `PASS uekit run (1771.4s) - warm: 4 oaks loaded, nanite foliage supported True (engine 5.9.0)` |
+| graph copy | `PASS v1 grow copy - growers ['ProceduralVegetationGrower_0'], ...` |
+| wiring | `FAIL v1 grow wiring - export node SK_Black_Alder_01_A_0, grower upstream False, ...` |
+| rewire | `PASS v1 grow rewire - reroute input ['GrowthDataLoader_0'] to ['ProceduralVegetationGrower_0'], grower upstream of export True` |
+| setter proof | `PASS v1 grow proof - seed differs True ([1600, 5115, 1489.1, 456.4] vs [1594, 5976, 1474.8, 427.1]), length 8 vs 22 m gives 828.7 vs 2079.0 cm, radius 0.0033 vs 0.0055 gives trunk 28.67 vs 47.62 cm` |
+| grown set | `PASS v1 grow grow - 8 trees, height 8.25 to 20.82 m, trunk 3.8 to 88.1 cm` |
+| level | `PASS v1 level check - read back {'grown': 8, 'pack': 8}, cameras ['S2S_View_Variety'], ...` |
+| pack after every export | `PASS v1 pack verify - all hashes match` |
+| gate | `PASS gate all (118.9s) - 534 tests, 10 skipped, lint clean`, after two `FAIL gate all - kit timed out after 300s` while the CPU was full |
+
+**The setter proof** (one setting changed at a time, save off, measured on the exported mesh):
+
+| Case | Seed | Target length m | Radius m/cycle | Height m | Trunk at 1.3 m cm | Bones | Vertices | Parts | Export s |
+|---|---|---|---|---|---|---|---|---|---|
+| seed_a | 7023 | 15.00 | 0.0033 | 14.89 | 28.7 | 1,600 | 5,115 | 7 | 73.1 |
+| seed_b | 11 | 15.00 | 0.0033 | 14.75 | 28.7 | 1,594 | 5,976 | 7 | 104.7 |
+| length_a | 7023 | 8.00 | 0.0033 | 8.29 | 28.7 | 1,139 | 5,238 | 7 | 93.5 |
+| length_b | 7023 | 22.00 | 0.0033 | 20.79 | 28.6 | 1,312 | 3,885 | 7 | 75.3 |
+| radius_a | 7023 | 15.00 | 0.0033 | 14.89 | 28.7 | 1,600 | 5,115 | 7 | 96.0 |
+| radius_b | 7023 | 15.00 | 0.0055 | 14.73 | 47.6 | 1,341 | 8,928 | 7 | 104.2 |
+
+Trunk width is measured on the mesh. GeometryScript copies the skeletal mesh to a dynamic mesh, and `v1rules.trunk_width_cm` takes twice the median distance of the vertices 1.2 to 1.4 m above the base from the trunk's middle. Width follows the radius, not the length.
+
+**The grown set** (`/Game/Sites/_grown/english_oak/oak_01..08`, skeletal mesh, Nanite foliage, the pack's wind settings). Each tree has its own seed. Length and radius come from two lines through the proof's points (height = 1.14 + 0.893 x length in m, width = 0.24 + 8615 x radius in cm). The trunk target is the FVS curve in [[PVE Tree Variety]], continued in a straight line above 20 m, where the curve runs off to infinity.
+
+| Tree | Seed | Target height m | Height m | FVS trunk cm | Trunk at 1.3 m cm | Length set m | Radius set m | Bones | Vertices | Parts | Export s |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| oak_01 | 7023 | 8.0 | 8.25 | 8.1 | 3.8 | 7.68 | 0.00092 | 64 | 2,805 | 7 | 32.1 |
+| oak_02 | 14942 | 11.1 | 11.54 | 12.1 | 12.3 | 11.20 | 0.00138 | 1,075 | 3,504 | 8 | 68.4 |
+| oak_03 | 22861 | 14.3 | 14.72 | 17.5 | 17.7 | 14.72 | 0.00200 | 1,927 | 4,773 | 8 | 96.5 |
+| oak_04 | 30780 | 17.4 | 17.96 | 25.5 | 25.9 | 18.24 | 0.00293 | 1,555 | 5,073 | 7 | 93.8 |
+| oak_05 | 38699 | 20.6 | 20.78 | 39.0 | 38.9 | 21.75 | 0.00450 | 1,082 | 3,687 | 7 | 61.9 |
+| oak_06 | 46618 | 23.7 | 20.81 | 55.5 | 56.1 | 25.27 | 0.00641 | 845 | 2,964 | 7 | 56.9 |
+| oak_07 | 54537 | 26.9 | 20.80 | 71.9 | 71.8 | 28.79 | 0.00832 | 426 | 3,341 | 7 | 34.3 |
+| oak_08 | 62456 | 30.0 | 20.82 | 88.4 | 88.1 | 32.31 | 0.01023 | 375 | 4,637 | 7 | 28.8 |
+
+- Heights hit their target up to 20.8 m. Above that every tree stops at 20.8 m whatever the length says, so the 50 growth cycles set the ceiling. A taller tree needs more cycles (`GrowerParams.GrowthCycles`, the same setter) or x4's Scale nodes. Not tried within the time box.
+- Trunks hit the FVS target within 0.6 cm from 11 m up. The 8 m tree came out at 3.8 cm against 8.1: at a radius that thin the grower makes a sparse tree (64 bones), and the line does not hold that low.
+- A thicker radius gives fewer bones (375 at 0.0102). The bark thickens and the crown thins.
+- 8 trees, not 12. Two exports stalled for 300 s (below), and the set was cut to fit the time box.
+- Peak video memory over all exports: 6,828 MiB (`nvidia-smi`, the whole card, once a second). The warm start peaked at 2,775 MiB.
+
+**The pack stayed clean.** Every export ran with save off. The grown trees were saved by saving only the dirty packages under `/Game/Sites/_grown`. Why an export wants to write into the pack (read in `PVExportHelper.cpp`): a Nanite foliage part is rebuilt next to its source mesh when the source's file is newer than the part's. In the pack, `Twig_English_Oak_07`, `_08`, `_09` and `_Dead_01` are 2 s newer than their `SKM_` parts. Each export left `SKM_Twig_English_Oak_07` and `SK_Twig_English_Oak_07` dirty in memory inside the pack. They were never saved, and all 57 files matched their hashes after every export. The grown trees point at the pack's parts on disk. The lane note's route (copy the foliage meshes out and point the graph at the copies) was started, but its first step read every property of every node, and the editor died during it. Save off was used instead.
+
+**The level.** `/Game/Sites/_grown/variety`: a 600 m plane, the light preset `clear_day` from `step_light`, a row of the 8 grown oaks at y 0 and a row of 8 pack oaks (A, B, C, D, A, B, C, D) at y 30 m, 15 m apart along x. Each tree stands at its real size on its own base. They are skinned instances on a `DynamicWindData` provider, the route `step_trees` uses. The camera `S2S_View_Variety` stands 20 m before the rows, between them, at 1.7 m, looking along +x. The grown row is on the left.
+
+**What went wrong on the way:**
+- The first warm start hung in the global shader compile, with five idle workers, for 25 min. The second passed once the cache held part of the work. x4's first warm start looks like the same thing.
+- While those workers hung, `tasklist` took minutes to answer. The kit's one-Unreal check calls it, so the second start waited 6.5 min before it launched.
+- Three other lanes ran their gates on the same CPU (load 100%). The shader workers run below normal priority, so compiles and exports slowed. The gate's kit step timed out twice for the same reason.
+- An asset editor window for `oak_01` opened in the kit's editor at 07:17 UTC and closed at 07:20. No script here opens one. While it compiled preview shaders the graph run stalled, and a later export waited on that run until it was cancelled.
+- The editor died once with no crash record, during that full read of every node's properties. The likely cause is the commit limit (2 GB page file).
+
+**Not verified:**
+- The silhouette counts (step 6) and the row frames. The scripts are written (`v1_level.py frames|silhouettes`, the mask rules tested offline) but did not finish within the time box.
+- That the grown trees load with their leaves after an editor restart. The level was saved and read back in the same session only.
+- The owner's flight. No frame of the level was looked at.
+- Trees over 20.8 m, and the MCP route for the setter.
+- That the grown trees' Nanite parts match the pack's parts on disk. The export rebuilt `SKM_Twig_English_Oak_07` in memory, and the saved trees point at the version on disk.
