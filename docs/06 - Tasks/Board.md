@@ -7,25 +7,31 @@ Open work only. A finished item moves to the [[Devlog]] in the same turn. Rules:
 
 Phase: stage 2, the level, on the first site: Hocking Hills, Ohio (D-016). Stage 1, data in hand, is built. Generation only for now. The flight side is parked.
 
-## Handoff, 2026-11-29 midday
+## Handoff, 2026-11-29 afternoon
 
 Written at the end of a long session. Read this, then the tables below.
 
-**Done and on main** (D-041 to D-043):
-- Lane g1, the world anchor, merged at `64516d7` ([[g1 world anchor]]). site.json 0.8.0.
-- Lane n1, nature rules N1 and N5, the pipeline half, merged at `cdc5185` ([[n1 nature cliffs]]). build.json 0.7.0 with trunk and lean columns. Real site: 684 moved, 69 unmoved, 373 dropped.
-- Lane r1, the land-use rule file, merged at `91dc180` ([[r1 land use rules]]). site.json 0.9.0.
-- Proof on main after all three: `PASS gate all (94.8s) - 569 tests, lint clean`. Held-back checks by the orchestrator are in the [[Devlog]].
-- Research: [[Nanite Displacement and Tessellation]], [[NWIRO Prior Art]], and the Pine Forest PCG Biome listing at the end of [[Geo Plugin Prior Art]].
+**Done and on main** (D-045, pushed, `faf5b7f`). `PASS gate all (170.5s) - 569 tests, lint clean` on main.
+- The owner's pick on D-044: diagnose against nature's rules, learn from the packs, install every free Quixel tree (D-045).
+- Five research notes: [[PVE Growth Data]], [[Tree Form Rules]], [[Species by Landform]], [[Forest Structure Rules]], [[Gorge Walls and Recess Caves]]. Each has an orchestrator review at its top.
+- The lead on the bad oaks, checked: the engine's sample tree files record gravity 2.5 to 4.3, and the Grower's default is 9.8, applied every cycle. The key is `GrowerParams.GravityParams.GravitationalForce` (`PVGrowerParams.h:43`, `:621`).
+- 33 of 48 Quixel packs installed in the owner's project, ignored by git. The oak pack is unchanged.
 
-**Lane v1 does not merge (D-044).** The owner flew its level: the grown oaks look bad, unnatural, branches upside down. Branch `pve-variety` at `31a50f7`, worktree `.wt/v1` ([[v1 pve variety]]), kept for the diagnosis. The setter proof stands. Likely cause, read not run: v1 rewired the export from the pack's stored growth data (the authored oak) to an unconnected Grower, so the export no longer draws the authored oak.
+**On branches, pushed, not merged:**
+- `tree-form` at `cee7a3a`, worktree `.wt/tf`: lane tf's judge for T1 to T8 and its first bands, from 12 sample trees only ([[tf tree form]]). Rechecked: `PASS gate lint (0.6s) - lint clean`, `PASS gate ue (4.8s) - 101 tests, 3 skipped`.
+- `pve-variety` at `ec64356`, worktree `.wt/v1`: part 2's scope, the diagnosis, written and not started ([[v1 pve variety]], part 2).
 
-**In flight:** nothing. No Unreal process. Worktrees: `.wt/v1` kept for the flight. `.wt/2c`, `.wt/2d`, `.wt/2e`, `.wt/x4` as before.
+**In flight:** the editor this session started (pid 18588, recorded in `.runs/editor.pid.json`) is running a skeleton dump inside it: every whole tree of every pack, in alphabetical order, into `.runs/fab-trees/skeletons/`. Each tree's first load builds its Nanite data (60 to 145 s), so it holds the editor for hours. The owner chose to let it finish. No client waits on it. The installer is stopped.
 
 **The next three steps:**
-1. Picked (D-045): the diagnosis against nature's rules, and every free Quixel tree. Running, see In progress. No more growing until one frame looks like an oak.
-2. The Fab installs: running now, see In progress. Lane 2f's own packs still wait for its lane note.
-3. Then the Unreal queue in order: lane 2f, the blending pass with the displacement tuning (D-043), then the Unreal half of n1. Re-process the owner's site package first: it predates n1, g1 and r1.
+1. When the editor answers again (a `1+1` through `execute_python` passes): rerun `python .runs/fab-trees/install_all.py` for the last 15 installs (it skips what is done, Japanese Medlar timed out and is retried). Then dump only the new folders, and run `inventory` in `.runs/fab-trees/inv_engine.py` for a table of every pack: trees, heights, bones, graphs, presets. File it as a note on the Quixel tree library. Then close the editor with `python tools/ue-kit/uekit.py editor --stop`. In this session the permission check refused that stop, so the owner may need to run it.
+2. Lane tf again: rerun the baseline with the tree dumps, add the conifer band, and check bands from bones against bands from sample files before mixing them.
+3. Dispatch lane v1 part 2 in `.wt/v1`. Judge its dumps with lane tf's judge, and look at its frames before the owner flies anything.
+
+**Open calls for the owner, from the research:**
+- Tree density: the fill targets 130 trees per hectare from an unsourced number. Ohio field data says 378 at 10 cm and up, most of the gap being the sub-canopy layer. Raise it, and pay the frame cost on the 8 GB card, or later.
+- What to build first among the new rules: the talus apron under cliffs (S8), standing dead trees (S6), the sub-canopy layer with gaps (S3 and S10), species by the moisture index (N2), and the gorge wall route (wall pieces placed along the walls, then Ash Cave as an experiment).
+- Hemlock, hickory, tulip poplar and sycamore have no close Quixel stand-in. Growing them with PVE from the right settings is the likely route once the diagnosis shows a Grower can make a natural tree.
 
 **Traps:**
 - Run one gate at a time while Unreal runs. Under load the kit step times out at 300 s and the gate fails.
