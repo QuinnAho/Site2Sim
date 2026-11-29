@@ -94,7 +94,7 @@ def fetch(req: Request, out_dir: Path) -> Record:
             f"overture release {release} is not published. public files are kept about 60 days, "
             "so pick a current release in tuning.py and check the schema changes"
         )
-    bounds = geo_bounds(req.frame, req.fetch_half_m)
+    bounds = geo_bounds(req.frame, req.fetch_half_m, centre=req.centre_m)
     files, per_file, datasets, total_bytes = [], {}, set(), 0
     for otype, theme in OVERTURE_TYPES.items():
         t = stable_table(read_type(otype, bounds, release))

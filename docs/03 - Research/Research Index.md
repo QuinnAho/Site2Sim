@@ -1,5 +1,5 @@
 ---
-updated: 2026-11-27
+updated: 2026-11-29
 ---
 # Research Index
 
@@ -33,10 +33,19 @@ Research passes on 2026-11-27: eleven notes at kickoff, two more that morning, e
 | [[Landscape Material Grass and Water]] | One material with 8 weight-blended layers on shared samplers. Grass types first, a water plane first, no collision on small scatter | No |
 | [[Ground Blending State of the Art]] | Height blend already keeps the masks. Try macro noise after the blend, a noisy band shaped by w(1-w), then stochastic sampling on grass and leaves. Epic's Rural Australia uses a shared distant overlay | No |
 | [[PVE Tree Variety]] | The PCG toolset's JSON setter very likely sets the Grower's seed, height and cycles with no C++. Engine ships 2 sample trees and 10 presets. Fab has maple, beech, aspen, hazel, spruce, no hemlock or hickory | No, nothing run |
-| [[PVE and Wind]] | Trees grown in the engine can be exported by script. Wind only moves skinned instances. A script probably cannot set height or seed | Partly, and run: experiment x4 placed the trees, exported one, set a height, and corrected several names |
+| [[PVE and Wind]] | Trees grown in the engine can be exported by script. Wind only moves skinned instances. It guessed a script cannot set height or seed, and lane v1 set both | Partly, and run: experiment x4 placed the trees, exported one, set a height, and corrected several names |
 | [[Sensors and Labels]] | Scene captures for camera and depth, a stencil value per scatter class, ground classes from a raster lookup, ranges by line trace. The engine has no fisheye lens | No |
 | [[Sun Sky and Weather]] | The sun position is a pure function for the pipeline. Five sky actors, manual exposure, and keyless hourly airport weather for a past date | Yes: the worked sun position and the light rotation, by hand |
 | [[Geo Plugin Prior Art]] | How Landscaping System, Cesium, TopoFetch and Real World Terrain do it, three ideas to take, and what Fab's license says about free Quixel in a paid plugin | No. Read only, the full Fab EULA was not fetched |
+| [[NWIRO Prior Art]] | An editor AI agent with a real-elevation landscape tool. No source, resolution or checks named. Trees are scattered from the user's meshes by prompt. Take the place-name prompt and a user heightmap input | No. Read only, vendor claims |
+| [[Nanite Displacement and Tessellation]] | 5.9 has no world-space option: displacement runs in local space, so walls of the 100/100/25 landscape get 4x. Mask by slope, turn fade on, keep gravel at 4 cm, others at 0. `r.Nanite.AllowTessellation` is not in the 5.9 source. Epic still calls it experimental | No, nothing run |
+| [[PVE Growth Data]] | The engine's sample trees are plain JSON grown in Houdini, with their settings kept: gravity 2.5 to 4.3 against the Grower's 9.8. Python cannot read a growth data asset, so packs are read through their trees' bones | Yes: the gravity values, from the files |
+| [[Quixel Tree Library]] | All 48 free Quixel tree listings installed: 216 skeletal trees in 39 Megaplants folders and 162 static meshes in 4 older packs, each tree's bones dumped. No black locust pack exists | Run, not read: installed and counted in the owner's project |
+| [[PVE Craft]] | How to get natural trees from the Grower: gravity low (sag goes with its cube, so 9.8 bends 20 times more than Quixel's 3.6), copy a whole Quixel row, grow on with authored points held still, vary with Rotate Branches | Yes: four claims in the source, one corrected |
+| [[Tree Form Rules]] | T1 to T8, rules a real tree's skeleton follows. Only the pipe model has field numbers, so the Quixel trees set the bands | Yes: read through, one slip fixed in T1 |
+| [[Species by Landform]] | Iverson's moisture index, built in southeast Ohio, sorts oak against yellow poplar by landform. Sort species inside each forest group by it. No per-species curves found | Yes: the weights checked against its table |
+| [[Forest Structure Rules]] | S1 to S10 for stands: 378 trees per hectare in Ohio, snags, logs, talus under cliffs, gaps. Build the talus apron, snags and the sub-canopy first | Yes: the density checked against the code's 130 |
+| [[Gorge Walls and Recess Caves]] | Leave the landscape as measured, dress walls with Quixel rock placed along wall lines and held within 0.5 m by a ray check, and cut named caves only, marked inferred | Read through. Nothing run |
 
 ## What changes the spec
 

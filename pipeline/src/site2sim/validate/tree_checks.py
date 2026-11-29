@@ -10,16 +10,18 @@ import csv
 import io
 
 import numpy as np
-from scipy import spatial
+from scipy import spatial, stats
 
 from site2sim.checks.registry import Outcome, no_result
 from site2sim.frames.engine_coords import site_to_engine
-from site2sim.process import tree_fill
+from site2sim.process import moisture, species_landform, tree_fill
+from site2sim.process import nature_cliffs as NC
+from site2sim.process import nature_tuning as NT
 from site2sim.process import tree_tuning as TT
 from site2sim.process.ribbons import polygon_mask
 from site2sim.process.site_grid import site_grid
 from site2sim.process.species import forest_group
-from site2sim.process.trees import CSV_COLUMNS, OLD_COLUMNS, ORIGINS, TREES_CSV, tree_table
+from site2sim.process.trees import ORIGINS, TREES_CSV, columns_for, tree_table
 from site2sim.process.vector_grid import read_site_vector
 from site2sim.validate import tuning as T
 from site2sim.validate.package_checks import REGISTRY, _first
@@ -69,8 +71,8 @@ def placement(pkg: SitePackage) -> Outcome:
     bad = sorted({str(o) for o in t["origin"]} - set(ORIGINS))
     if bad:
         problems.append(f"origin values {bad[:3]} are not one of {list(ORIGINS)}")
-    half = pkg.request.site_half_m
-    out = int(((np.abs(t["east_m"]) > half) | (np.abs(t["north_m"]) > half)).sum())
+    half, (ce, cn) = pkg.request.site_half_m, pkg.request.centre_m
+    out = int(((np.abs(t["east_m"] - ce) > half) | (np.abs(t["north_m"] - cn) > half)).sum())
     if out:
         problems.append(f"{out} trees stand outside the site square")
     r, c = cells_of(pkg, t["east_m"], t["north_m"])
@@ -148,9 +150,13 @@ def density(pkg: SitePackage) -> Outcome:
     q = tree_fill.quotas(group, canopy >= TT.MIN_TREE_M, det_idx, pkg.request.pitch_m)
     want = sum(max(v["target"], v["detected"]) for v in q.values())
     ha = sum(v["canopy_ha"] for v in q.values())
-    got = len(t["origin"])
+    # the fill is judged before the cliff rules drop filled trees off faces. trees.cliffs holds the drop count
+    # to the table rebuilt with the rules off
+    dropped = int(pkg.manifest["trees"].get("nature", {}).get("dropped", 0))
+    got = len(t["origin"]) + dropped
     off = abs(got - want) / max(want, 1)
-    note = f"{got} trees for {want} wanted on {ha:.1f} ha of canopy ({got / max(ha, 1e-9):.0f} per ha)"
+    note = (f"{got} trees ({dropped} of them dropped by the cliff rules) for {want} wanted on {ha:.1f} ha of "
+            f"canopy ({got / max(ha, 1e-9):.0f} per ha)")
     return Outcome(off <= T.TREE_DENSITY_TOL, off, note)
 
 
@@ -166,7 +172,7 @@ def trees_csv(pkg: SitePackage) -> Outcome:
     t = pkg.trees
     rows = list(csv.reader(io.StringIO(pkg.path(TREES_CSV).read_text(encoding="utf-8"))))
     # a package before build.json 0.6.0 has the eight old columns, and unreal.trees gives no result
-    want_cols = CSV_COLUMNS if "assets" in pkg.build.get("trees", {}) else OLD_COLUMNS
+    want_cols = columns_for(pkg.build)
     if not rows or tuple(rows[0]) != want_cols:
         return Outcome(False, None, f"the header is {rows[0] if rows else None}, want {list(want_cols)}")
     body = rows[1:]
@@ -185,6 +191,24 @@ def trees_csv(pkg: SitePackage) -> Outcome:
     return Outcome(not problems, worst, _first(problems, f"{len(body)} rows match"), TREES_CSV)
 
 
+def stream_cells(pkg: SitePackage) -> np.ndarray:
+    """the cells within the stream buffer of a mapped flowline, from the package's own file."""
+    g = site_grid(pkg.request)
+    v = next((x for x in pkg.vectors if x["id"] == "flowlines"), None)
+    lines = read_site_vector(pkg.path(v["file"]))[1] if v else []
+    return species_landform.stream_mask(lines, (g.rows, g.cols), g.transform)
+
+
+def rebuild(pkg: SitePackage, seed: int, **over):
+    """the tree table the rules give from the package's layers. rule n2 runs when the package says it did."""
+    on = "species" in pkg.manifest["trees"].get("nature", {})
+    args = (layer(pkg, "canopy"), pkg.height(), layer(pkg, "forest_type"), layer(pkg, "biome"),
+            blocked_cells(pkg), site_grid(pkg.request))
+    kw = {"moisture_layer": layer(pkg, "moisture"), "streams": stream_cells(pkg) if on else None,
+          "species_rule": on, **over}
+    return tree_table(*args, seed, **kw)
+
+
 @REGISTRY.check(
     "trees.seeded", "the table is what the tree rules give from the package's layers and the request's seed, "
     "and another seed moves only the filled trees and the species",
@@ -194,10 +218,8 @@ def seeded(pkg: SitePackage) -> Outcome:
     if "trees" not in pkg.manifest or "ground" not in pkg.manifest:
         return NONE
     t = pkg.trees
-    args = (layer(pkg, "canopy"), pkg.height(), layer(pkg, "forest_type"), layer(pkg, "biome"),
-            blocked_cells(pkg), site_grid(pkg.request))
     seed = pkg.request.seed
-    a = tree_table(*args, seed)
+    a = rebuild(pkg, seed)
     problems = []
     same = (len(a) == len(t["origin"])
             and np.array_equal(a.east, t["east_m"]) and np.array_equal(a.north, t["north_m"])
@@ -207,7 +229,7 @@ def seeded(pkg: SitePackage) -> Outcome:
     if not same:
         problems.append(f"the rules give {len(a)} trees with seed {seed}, and they differ from the table's "
                         f"{len(t['origin'])}")
-    b = tree_table(*args, seed + 1)
+    b = rebuild(pkg, seed + 1)
     da, db = a.origin == 0, b.origin == 0
     if not (np.array_equal(a.cell[da], b.cell[db]) and np.array_equal(a.crown[da], b.crown[db])):
         problems.append(f"seed {seed + 1} moves the detected trees")
@@ -249,3 +271,180 @@ def stand(pkg: SitePackage) -> Outcome:
             f"{m['total_per_ha']}/ha on {m['canopy_ha']} ha of canopy, tallest {m['tallest_m']} m "
             f"of {m['canopy_max_m']} m")
     return Outcome(True, m, note, TREES)
+
+
+def cliff_problems(t: dict, scale: np.ndarray, slope: np.ndarray, tr, off_top: np.ndarray, off_count: int,
+                   block: dict) -> tuple[list[str], dict]:
+    """pure: what is wrong between a tree table, the cliff rules and the manifest's counts. off_top is the
+    detected crown tops of the table with the rules off, off_count its length."""
+    problems = []
+    rule = t["rule"]
+    bad = sorted({str(r) for r in rule} - set(NC.RULES))
+    if bad:
+        problems.append(f"rule values {bad[:3]} are not one of {list(NC.RULES)}")
+    det = t["origin"] == "detected"
+    moved, unmoved = rule == "n1_moved", rule == "n1_unmoved"
+    te, tn = t["trunk_east_m"], t["trunk_north_m"]
+    radius = TT.TRUNK_RADIUS_M * scale
+    steep = NC.footprint_slope(slope, tr, te, tn, radius) if len(te) else np.zeros(0)
+    n = int((steep[moved] > NT.STABLE_SLOPE_MAX_DEG).sum())
+    if n:
+        problems.append(f"{n} moved trunks stand on ground over {NT.STABLE_SLOPE_MAX_DEG:g} degrees")
+    n = int((steep[~det] > NT.FACE_SLOPE_MAX_DEG).sum())
+    if n:
+        problems.append(f"{n} filled trees stand on a face over {NT.FACE_SLOPE_MAX_DEG:g} degrees")
+    top = np.column_stack([t["east_m"], t["north_m"]])[det]
+    if top.shape != off_top.shape or not np.array_equal(top, off_top):
+        problems.append("a detected crown top is not where the table with the rules off has it")
+    lean, _ = NC.lean_of(te, tn, t["east_m"], t["north_m"], t["height_m"])
+    worst = float(np.max(np.abs(lean - t["lean_deg"]), initial=0.0))
+    if worst > NT.LEAN_TOL_DEG:
+        problems.append(f"a lean is {worst:.4f} degrees off atan(move / height)")
+    n = int((t["lean_deg"] > NT.LEAN_MAX_DEG + NT.LEAN_TOL_DEG).sum() + (t["lean_deg"][~det] > 0).sum())
+    if n:
+        problems.append(f"{n} trees lean past {NT.LEAN_MAX_DEG:g} degrees, or are filled and lean")
+    n = int((unmoved & ~det).sum())
+    if n:
+        problems.append(f"{n} filled trees are marked unmoved, but a filled one with no ground is dropped")
+    n = int((unmoved & ~(steep > NT.STABLE_SLOPE_MAX_DEG)).sum())
+    if n:
+        problems.append(f"{n} trees are marked unmoved on ground at or under {NT.STABLE_SLOPE_MAX_DEG:g} deg")
+    still = ~moved & ((np.abs(te - t["east_m"]) > 0) | (np.abs(tn - t["north_m"]) > 0))
+    if still.any():
+        problems.append(f"{int(still.sum())} trunks are off their crown top with no move recorded")
+    xy = np.column_stack([te, tn])
+    closest = float(spatial.cKDTree(xy).query(xy, k=2)[0][:, 1].min()) if len(xy) > 1 else None
+    if closest is not None and closest < TT.MIN_SPACING_M - NT.SPACING_TOL_M:
+        problems.append(f"two trunks stand {closest:.3f} m apart, under {TT.MIN_SPACING_M} m")
+    got = {"moved": int(moved.sum()), "unmoved": int(unmoved.sum()), "dropped": off_count - len(rule),
+           "largest_lean_deg": float(t["lean_deg"][det & moved].max(initial=0.0))}
+    for k, v in got.items():
+        if not np.isclose(block.get(k, np.nan), v, rtol=0, atol=1e-9):
+            problems.append(f"the table gives {k} {v}, site.json lists {block.get(k)}")
+    detected_move = float(np.hypot(te - t["east_m"], tn - t["north_m"]).max(initial=0.0))
+    if not detected_move <= block.get("largest_move_m", -1) <= TT.CROWN_MAX_M:
+        problems.append(f"site.json's largest move {block.get('largest_move_m')} m is not between the "
+                        f"largest lean's {detected_move:.3f} m and the largest crown, {TT.CROWN_MAX_M} m")
+    return problems, {**got, "worst_lean_off_deg": worst, "closest_trunks_m": closest}
+
+
+@REGISTRY.check(
+    "trees.cliffs", "the cliff rules n1 and n5: every moved trunk stands on ground at or under 45 degrees, "
+    "every detected crown top is where the rules-off table has it, each lean is atan(move / height), no "
+    "filled tree stands over 60 degrees, trunks keep the spacing and site.json's counts match",
+    stage="gating", threshold=NT.LEAN_TOL_DEG, unit="deg",
+)
+def cliffs(pkg: SitePackage) -> Outcome:
+    if "trees" not in pkg.manifest or "ground" not in pkg.manifest:
+        return NONE
+    block = pkg.manifest["trees"].get("nature")
+    t = pkg.trees
+    head, body = _csv_rows(pkg)
+    if block is None or "rule" not in t or "scale" not in head:
+        return no_result("no result: a tree table from before the cliff rules, nothing to check")
+    if not block.get("on", True):
+        return no_result("no result: the cliff rules were off for this package")
+    if not pkg.has_layer("slope"):
+        return no_result("no result: no slope layer to judge the trunks on")
+    if len(body) != len(t["origin"]):
+        return Outcome(False, None, f"{len(body)} csv rows, the table has {len(t['origin'])}", TREES_CSV)
+    scale = np.array([float(r[head.index("scale")]) for r in body])
+    args = (layer(pkg, "canopy"), pkg.height(), layer(pkg, "forest_type"), layer(pkg, "biome"),
+            blocked_cells(pkg), site_grid(pkg.request))
+    off = tree_table(*args, pkg.request.seed, nature=False, species_rule=False)
+    off_top = np.column_stack([off.east, off.north])[off.origin == 0]
+    problems, m = cliff_problems(t, scale, layer(pkg, "slope"), site_grid(pkg.request).transform, off_top,
+                                 len(off), block)
+    note = (f"{m['moved']} moved, {m['unmoved']} unmoved, {m['dropped']} dropped, largest lean "
+            f"{m['largest_lean_deg']:.2f} degrees, leans within {m['worst_lean_off_deg']:.5f} degrees")
+    return Outcome(not problems, m, _first(problems, note), TREES)
+
+
+def _csv_rows(pkg: SitePackage) -> tuple[list[str], list[list[str]]]:
+    rows = list(csv.reader(io.StringIO(pkg.path(TREES_CSV).read_text(encoding="utf-8"))))
+    return (rows[0], rows[1:]) if rows else ([], [])
+
+
+def species_problems(t: dict, off: dict, imi: np.ndarray, ridge: np.ndarray, stream: np.ndarray,
+                     table: dict | None = None) -> tuple[list[str], dict]:
+    """pure: what is wrong between a tree table with rule n2 on (t) and the same table with it off (off).
+    both are dicts of columns (east_m, north_m, height_m, crown_radius_m, origin, species, forest_group).
+    imi, ridge and stream are per tree of t. table is nature_tuning.N2_SPECIES."""
+    table = NT.N2_SPECIES if table is None else table
+    problems, m = [], {}
+    same = len(t["species"]) == len(off["species"]) and all(
+        np.array_equal(t[c], off[c]) for c in ("east_m", "north_m", "height_m", "crown_radius_m", "origin"))
+    if not same:
+        problems.append("a measured column (position, height, crown, origin) differs from the table with "
+                        "rule n2 off")
+        return problems, m
+    group, sp, drawn = np.asarray(t["forest_group"]), np.asarray(t["species"]), np.asarray(off["species"])
+    moved = {}
+    for g in np.unique(group):
+        a, b = sp[group == g], drawn[group == g]
+        if {k: int((a == k).sum()) for k in np.unique(a)} != {k: int((b == k).sum()) for k in np.unique(b)}:
+            moved[int(g)] = True
+    if moved:
+        problems.append(f"species counts differ from picker 1's in groups {sorted(moved)}")
+    rho = {}
+    for g in np.unique(group):
+        sel = (group == g) & np.array([table.get(x, {}).get("optimum_imi") is not None for x in sp])
+        opt = np.array([table[x]["optimum_imi"] for x in sp[sel]], dtype=np.float64)
+        if len(np.unique(opt)) >= 2 and len(np.unique(imi[sel])) >= 2:
+            rho[int(g)] = float(stats.spearmanr(imi[sel], opt)[0])
+    m["spearman"] = {str(k): round(v, 4) for k, v in rho.items()}
+    low = {k: round(v, 3) for k, v in rho.items() if v < NT.N2_SPEARMAN_FLOOR}
+    if low:
+        problems.append(f"rank agreement under {NT.N2_SPEARMAN_FLOOR} in groups {low}")
+    oak_groups = [g for g, mix in TT.MIX.items() if "oak" in mix]
+    inb = np.isin(group, oak_groups)
+    cls = np.digitize(imi, NT.N2_CLASS_BREAKS[:2])
+    share = [float((sp[inb & (cls == c)] == "oak").mean()) if (inb & (cls == c)).any() else None
+             for c in range(3)]
+    m["oak_share_xeric_intermediate_mesic"] = [None if v is None else round(v, 4) for v in share]
+    if None in share:
+        problems.append("a moisture class holds no tree of an oak group")
+    elif not share[0] > share[1] > share[2] or (share[0] - share[2]) * 100 < NT.N2_OAK_GAP_POINTS:
+        problems.append(f"oak share {[round(v * 100) for v in share]} percent does not fall xeric to mesic "
+                        f"by {NT.N2_OAK_GAP_POINTS:g} points")
+    hem = sp == "hemlock"
+    if hem.any():
+        m["hemlock_on_ridge"] = round(float(ridge[hem].mean()), 4)
+        if m["hemlock_on_ridge"] > NT.N2_HEMLOCK_RIDGE_MAX:
+            problems.append(f"{m['hemlock_on_ridge'] * 100:.1f}% of hemlock is on a ridge, over "
+                            f"{NT.N2_HEMLOCK_RIDGE_MAX * 100:g}%")
+    syc = sp == "sycamore"
+    if syc.any():
+        m["sycamore_in_buffer"] = round(float(stream[syc].mean()), 4)
+        if m["sycamore_in_buffer"] < NT.N2_SYCAMORE_STREAM_MIN:
+            problems.append(f"{m['sycamore_in_buffer'] * 100:.1f}% of sycamore is in the stream buffer, "
+                            f"under {NT.N2_SYCAMORE_STREAM_MIN * 100:g}%")
+    return problems, m
+
+
+@REGISTRY.check(
+    "trees.species", "rule n2: the measured columns equal the table with the rule off, every group keeps "
+    "its species counts, each group's species follow the moisture index (spearman over the floor), oak falls "
+    "from xeric to mesic, hemlock stays off ridges and sycamore stays by the streams",
+    stage="measured", threshold=NT.N2_SPEARMAN_FLOOR, unit="rho",
+)
+def species(pkg: SitePackage) -> Outcome:
+    if "trees" not in pkg.manifest or "ground" not in pkg.manifest:
+        return NONE
+    nat = pkg.manifest["trees"].get("nature", {})
+    if "species" not in nat:
+        return no_result("no result: rule n2 was off for this package, nothing to check")
+    t = pkg.trees
+    off = rebuild(pkg, pkg.request.seed, nature=nat.get("on", True), species_rule=False, moisture_layer=None)
+    offd = {"east_m": off.east, "north_m": off.north, "height_m": off.height, "crown_radius_m": off.crown,
+            "origin": np.array([ORIGINS[o] for o in off.origin], dtype=object),
+            "species": np.array([TT.SPECIES[s] for s in off.species], dtype=object)}
+    an = moisture.analyse(pkg.height(), pkg.request.pitch_m)
+    r, c = cells_of(pkg, t["east_m"], t["north_m"])
+    ridge = moisture.upsample_nearest(an.ridge, pkg.height().shape, an.k)[r, c]
+    stream = stream_cells(pkg)[r, c]
+    problems, m = species_problems(t, offd, np.asarray(t["imi"], dtype=np.float64), ridge, stream)
+    low = min(m.get("spearman", {"-": 0.0}).values())
+    note = (f"spearman {m.get('spearman')}, oak share {m.get('oak_share_xeric_intermediate_mesic')}, "
+            f"hemlock on ridge {m.get('hemlock_on_ridge')}, sycamore in buffer {m.get('sycamore_in_buffer')}")
+    return Outcome(not problems, low, _first(problems, note), TREES)

@@ -3,7 +3,7 @@ updated: 2026-11-29
 lane: r1
 branch: land-use-rules
 worktree: .wt/r1
-status: dispatched 2026-11-29
+status: built on branch land-use-rules, waiting on merge
 ---
 # Lane r1: the land-use rule file
 
@@ -54,3 +54,15 @@ Time box 90 minutes. Stop and report if more than one schema needs a bump, or if
 ## The build the owner will play
 
 None. Nothing in the level changes. The owner can open the JSON file and see every class and asset in one place.
+
+## Result
+
+Built 2026-11-29. The default file `rules/land_use.json` gives the same package as main, byte for byte.
+
+- **Measured main against itself first:** real site, two builds, 39 files, 0 differ. Golden fixture, two builds, 32 files, 0 differ.
+- **Branch, default file:** real site 39 files compared, 1 differs (`site.json`, only the schema version string 0.7.0 to 0.8.0). Golden fixture 32 compared, 1 differs (the same).
+- **Schema:** site schema 0.8.0 adds the optional request key `rules` and the optional `land_use_rules` block (path and sha256). One schema bumped. The golden expected `site.json` carries the new version string.
+- **Where it lives:** `process/land_use_rules.py` loads and checks the file. `ground_tuning`, `surface_tuning` and `scatter_tuning` fill their tables from it in place, so every importer is unchanged. `run_process` applies a request's file for the build and puts the default back.
+- **Tests:** `tests/package/test_land_use_rules.py`, 11 tests, five runs green. A widened road changes only the 4 and 5 m rows of the ribbon. A misspelt layer fails naming the file and the key.
+- **Follow-up (validate):** a request that names a rules file gets a copy in the package as `land_use_rules.json`, listed in site.json's `provenance.outputs` with its sha256, and recorded in the `land_use_rules` block. `validate` applies that copy for its run, so a package is judged by the rules it was built with. An edited or missing copy fails `files.hashes` naming the file. Site schema is now 0.9.0 (after g1's 0.8.0).
+

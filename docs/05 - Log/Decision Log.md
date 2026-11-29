@@ -449,3 +449,69 @@ Newest last. A changed decision gets a new entry, and the old one is marked supe
 - **Challenged:** two limits, said to the owner. Unreal work cannot run side by side, and the owner's editor being open blocks all of it. The Fab installs need the owner signed in to Fab in the editor. And the spend: about nine agents, likely 1.5 to 2.5 million tokens in all, by this session's measured runs of 85k to 300k per agent.
 - **Left out on purpose:** packaging a plugin, and asking Epic about the license.
 - **Fallback:** any lane can stop on its own stop clause and wait.
+
+## D-042 Look into Nanite displacement and tessellation, and PVE variety ahead of the Fab installs
+
+- **Status:** said by the owner, 2026-11-29, while the four D-041 lanes were running. Told to continue.
+- **What was said:** look into Nanite displacement and tessellation for this too. Earlier the same morning, as a pick: PVE variety first, since the Fab installs need a sign-in.
+- **The reading:**
+  1. A research pass on Nanite displacement and tessellation in 5.9, for the ground and the gorge walls, beside the builds (D-040). It builds on lane 2b's route C, which sits behind `GROUND_DISPLACEMENT`, off ([[2b ground material]]). The note is [[Nanite Displacement and Tessellation]].
+  2. Its recipe feeds two queued items: the tuned displaced geometry experiment (D-034) and the blending pass. Building either still waits its turn in the Unreal queue.
+  3. The Unreal queue now starts with lane v1, PVE variety. The Fab installs run when the owner is at the editor.
+- **Challenged:** nothing. The rule from D-022 and D-031 holds for any displacement: the measured surface and the collision a check reads do not move.
+- **Left out on purpose:** any Unreal run for this research, since lane v1 holds the one Unreal slot.
+- **Fallback:** none needed.
+
+## D-043 Lane D parked, and the displacement tuning folds into the blending pass
+
+- **Status:** said by the owner, 2026-11-29, as picks on two calls after lanes g1 and n1 merged.
+- **What was said:** skip lane D for now. Fold the displacement tuning into the blending pass.
+- **The reading:**
+  1. Lane D, OSM trees and building footprints as a fallback, is parked. The canopy model it falls back from is global, OSM's tree points are mostly street trees, and footprints are buildings, ahead of D-007's order. It comes back when a town, or a site the canopy model misses, needs it.
+  2. The tuned displaced geometry (D-034) and the blending pass (D-041) are one Unreal lane: both change the ground material, so the owner flies and judges one set of changes. Its recipe for displacement is [[Nanite Displacement and Tessellation]], its recipe for blending [[Ground Blending State of the Art]].
+- **Challenged:** the orchestrator recommended both picks.
+- **Left out on purpose:** nothing.
+- **Fallback:** either can be split out again with a word.
+
+## D-044 Lane v1's grown oaks look bad and do not merge
+
+- **Status:** said by the owner, 2026-11-29, after flying lane v1's variety level.
+- **What was said:** the grown trees look pretty bad. They do not look natural or follow a natural order, and branches are upside down.
+- **The reading:**
+  1. Lane v1 does not merge as it is. Its one proof stands: a script can set a PVE grower's seed, height and girth.
+  2. The likely cause, read from v1's log and not run: the pack's oak is exported from stored growth data, which is the authored oak. The graph's Grower had no inputs and fed no export. v1 rewired the export to the Grower, so the export now draws what that Grower grows from its own settings, not the authored oak. Thicker trunks also cut the bones from about 1,600 to 375, which thins the crown.
+  3. Before more growing, frames of one tree from fixed poses: the pack oak, the rewired Grower at its own settings, and the Grower with the pack's grower preset applied, if it has one. Variety that keeps the authored oak (the Scale nodes, the foliage seed, per-tree yaw, scale and lean) and the free species packs are the other routes.
+- **Challenged:** the orchestrator handed the level over without looking at a frame. v1 had none, and the handover read as a result. A visual lane now needs a frame the orchestrator has looked at before the owner is asked to fly it.
+- **Left out on purpose:** any fix in the session that logged this. It was past its handoff.
+- **Fallback:** the four pack oaks stay the default, as they are on main.
+
+## D-045 Diagnose against nature's rules, learn from the packs, and install every free Quixel tree
+
+- **Status:** said by the owner, 2026-11-29, as the pick on D-044's tree route, with the owner at the editor and signed in to Fab.
+- **What was said:** diagnose it, and make sure the trees follow natural rules. Learning how the packs do it and bringing that into the workflow is welcome. There are a lot of Quixel trees, so use them all and get a full grasp of them.
+- **The reading:**
+  1. **Diagnose first.** The pack oak, the rewired Grower and the Grower with the pack's preset, each measured and framed, with frames the orchestrator looks at before the owner.
+  2. **Nature's rules for tree form.** A sourced set of measurable rules (T1, T2 ...) on a tree's branch skeleton: how much branch length points down, the pipe model at junctions, taper, branch angles, crown shape. The authored Quixel trees set the baseline, and any grown tree is checked against it. Research first: [[Tree Form Rules]] and [[PVE Growth Data]].
+  3. **Every free Quixel tree.** The catalogue was read through the Fab tool on 2026-11-29: 44 Megaplants listings, all free (trees, saplings, shrubs, ferns, ground plants), and 4 older Megascans tree packs built for 5.6 (Common Hazel, European Beech, European Black Alder, European Hornbeam). All of them go into the owner's project under ignored folders, installed one at a time.
+- **Done in the session that logged this:** Norway maple, European beech and Norway spruce installed and on disk. No file of the oak pack changed (515 files hashed before, all matched after).
+- **Challenged:** the cost is disk, not money. Roughly 10 to 15 GB, ignored by git. Several species (desert, Japanese, bamboo) do not fit the Ohio site. They stay as a library for later sites. The 5.6 Megascans trees are likely not PVE assets, so they may lack Nanite foliage and wind.
+- **Left out on purpose:** placing any new species in the site build. That waits for the baseline, the diagnosis, and a species map.
+- **Fallback:** the four pack oaks stay the default.
+
+## D-046 Two more cases for lane v1 part 2, from the PVE craft research
+
+- **Status:** taken in loop by the orchestrator, 2026-11-29, during a night run the owner started. Not yet seen by the owner.
+- **What was said:** the owner asked for more research on how to get truly great results from PVE, and to keep going while the editor was busy.
+- **The reading:** [[PVE Craft]] found two routes the diagnosis did not test. Lane v1 part 2 gets them as cases GH and GR: the authored oak grown on with its own points held still by the Grower's reinforcement settings, and the authored oak varied by Rotate Branches, Remove Branches and Scale with no regrowth. GR is the cheapest route to the variety of D-029. The time box goes from 120 to 150 minutes.
+- **Challenged:** nothing. Both cases fit the diagnosis' go (D-045) and the variety go (D-041), and neither changes the site build.
+- **Left out on purpose:** a search that fits Grower settings to Quixel's trees with lane tf's judge as the score. It is a new lane, so it waits for the owner's go on the [[Board]].
+- **Fallback:** drop either case with a word. The other six cases are unchanged.
+
+## D-047 Lane n2, species by landform, starts on D-041's order
+
+- **Status:** taken in loop by the orchestrator, 2026-11-29, during the night run. Not yet seen by the owner.
+- **What was said:** D-041 gave a go on the nature rules as recommended, in the order N1 and N5, then N2, then N3 and N4 with PVE. N1 and N5 are merged.
+- **The reading:** N2's pipeline half runs now, as lane n2 ([[n2 nature species]]): a moisture index layer and a second species picker, with each forest group's counts kept, behind a switch that is off by default. Nothing changes on screen, since every species still draws as the oak.
+- **Challenged:** the last handoff listed N2 among the new rules for the owner to order. That list mixed N2, which already had its go, with the stand rules S1 to S10, which did not. Only N2 starts. The stand rules stay the owner's call.
+- **Left out on purpose:** the species to asset map, new species mixes, a soil layer, and anything in Unreal.
+- **Fallback:** the switch stays off, and picker 1 is today's behaviour.

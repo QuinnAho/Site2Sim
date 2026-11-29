@@ -10,13 +10,13 @@ This vault is the project's memory. Every session reads this note and [[Board]] 
 | | |
 |---|---|
 | What | One command turns a real site into a georeferenced Unreal 5.9 level. Spec: [[Spec Site2Sim]]. The spec's flight side is parked for now (D-016) |
-| Phase | Stage 1, data in hand, is built on the first site: Hocking Hills, Ohio (D-016). The package holds terrain, layers, ground masks, trees and the engine's files, with 35 checks. Stage 2, the level, has five steps on main, all built in the owner's project: the real terrain ([[2a terrain level]]), the ground material from seven Megascans surfaces ([[2b ground material]]), the light with Lumen and a real sky ([[2c lighting]]), the ground scatter on a 256 m patch ([[2d scatter]]), and every tree of the site as a PVE oak ([[2e trees]]). Every paint weight and tree place reads back exactly. Order: [[Roadmap]] |
-| Done | Two research passes: [[Research Index]]. The `uv` environment, the gate with CI, the Unreal kit, the frame maths, the flight log slot with its first reader, the fetch modules ([[1b fetch]]), and the site package with its validator and the first two validation rungs ([[1c package]]) |
+| Phase | Stage 1, data in hand, is built on the first site: Hocking Hills, Ohio (D-016). The package holds terrain, layers, ground masks, trees and the engine's files, with 35 checks. Stage 2, the level, has five steps on main, all built in the owner's project: the real terrain ([[2a terrain level]]), the ground material from seven Megascans surfaces ([[2b ground material]]), the light with Lumen and a real sky ([[2c lighting]]), the ground scatter on a 256 m patch ([[2d scatter]]), and every tree of the site as a PVE oak ([[2e trees]]). Every paint weight and tree place reads back exactly. Order: [[Roadmap]]. On the pipeline since: nature rules for cliff trees ([[n1 nature cliffs]]), a shared world anchor ([[g1 world anchor]]) and a land-use rule file ([[r1 land use rules]]), species by landform behind a switch ([[n2 nature species]]), and a judge of tree form with bands from every Quixel tree ([[tf tree form]]) |
+| Done | Two research passes: [[Research Index]]. The `uv` environment, the gate with CI, the Unreal kit, the frame maths, the flight log slot with its first reader, the fetch modules ([[1b fetch]]), and the site package with its validator and the first two validation rungs ([[1c package]]). Research on 2026-11-29 for nature's rules: [[Tree Form Rules]], [[Species by Landform]], [[Forest Structure Rules]], [[Gorge Walls and Recess Caves]], [[PVE Growth Data]], [[PVE Craft]]. Every free Quixel tree installed and its bones dumped: [[Quixel Tree Library]] |
 | Design | The target: [[Architecture]]. The proof: [[Validation]]. Outside software: [[Third Party]] |
-| Latest report | [[2026-11-27 Stage 1]]: the data side built for the first site, with pictures. Before it: [[2026-11-27 Night Loop]] |
+| Latest report | [[2026-11-29 Night Run]]: PVE craft, all Quixel trees in, lanes tf and n2 merged. Before it: [[2026-11-27 Stage 1]] |
 | Example data | Two public flights in `data/` (not in git): `data/README.md` |
 | Direction | Generation only for now, no flight stack (D-016). Landscape first: natural terrain before anything urban (D-007). Trees from PVE, other assets from Megascans through the Fab library (D-008, D-016) |
-| Next | Lane 2f, grass on by default and more assets from free Quixel (D-038, D-040). Research passes on prior art and ground blending. Calls waiting: [[Board]] |
+| Next | D-045's diagnosis: lane v1 part 2 grows eight oak cases and lane tf's judge scores them. It waits for the owner to close the editor. Steps on the [[Board]] |
 | Unreal project | Blueprint-only, committed as a baseline. The real-size landscape builds from the package by one command ([[2a terrain level]]). The PVE and wind plugins and Nanite foliage are on (D-028). C++ returns as a plugin when the sim slice needs it (D-009) |
 | Repo | Public. Push is allowed. Unreal project in `ue/`, vault in `docs/`, pipeline in `pipeline/` |
 | Engine | UE 5.9.0 (CL 60738873), launcher build |
@@ -30,7 +30,7 @@ This vault is the project's memory. Every session reads this note and [[Board]] 
 - **03 - Research**: one recipe note per topic. Start at [[Research Index]].
 - **04 - Workflow**: [[How We Work]], the desk and loop modes, lanes and the gate.
 - **05 - Log**: [[Decision Log]], [[Devlog]], lane notes, and reports for the owner under `Reports`.
-- **06 - Tasks**: [[Board]], and [[Known]] for what is known and not verified.
+- **06 - Tasks**: [[Board]], [[Experiments]] for the queued experiments, and [[Known]] for traps and what is not verified.
 
 ## Rules for whoever writes here
 

@@ -75,8 +75,8 @@ def to_site(geoms: list, pipeline: str) -> list:
     return [None if g is None else shapely.transform(g, move) for g in geoms]
 
 
-def clip_to_square(geom, half_m: float):
-    """the part of geom inside the square of half side half_m, of the same dimension, or none.
+def clip_to_square(geom, half_m: float, centre: tuple[float, float] = (0.0, 0.0)):
+    """the part of geom inside the square of half side half_m about centre, of the same dimension, or none.
 
     a polygon that only touches the edge leaves a line, and a line that crosses a corner a point:
     those slivers are dropped, so a layer of areas stays areas. an invalid input is repaired first.
@@ -86,7 +86,8 @@ def clip_to_square(geom, half_m: float):
     dim = shapely.get_dimensions(geom)
     if not geom.is_valid:
         geom = shapely.make_valid(geom)
-    cut = shapely.intersection(geom, box(-half_m, -half_m, half_m, half_m))
+    ce, cn = centre
+    cut = shapely.intersection(geom, box(ce - half_m, cn - half_m, ce + half_m, cn + half_m))
     parts = [p for p in shapely.get_parts(cut) if shapely.get_dimensions(p) == dim and not p.is_empty]
     if not parts:
         return None
@@ -104,9 +105,9 @@ def bbox_column(geoms: list) -> pa.StructArray:
 
 
 def site_vector(id_: str, attrs: pa.Table, geoms: list, pipeline: str, half_m: float,
-                order_by: str) -> VectorFile:
+                order_by: str, centre: tuple[float, float] = (0.0, 0.0)) -> VectorFile:
     """reproject, clip and order one file's features. pure apart from proj."""
-    clipped = [clip_to_square(g, half_m) for g in to_site(geoms, pipeline)]
+    clipped = [clip_to_square(g, half_m, centre) for g in to_site(geoms, pipeline)]
     keep = [i for i, g in enumerate(clipped) if g is not None]
     t = attrs.take(pa.array(keep, pa.int64())) if attrs.num_columns else pa.table({})
     kept = [clipped[i] for i in keep]

@@ -146,7 +146,7 @@ def test_build_and_manifest_match_the_stored_ones(golden):
 
 
 def test_older_manifests_and_build_files_still_fit(golden):
-    # site 0.3.0 to 0.7.0 and build 0.2.0 to 0.6.0 only add optional blocks, so a 0.2.0 manifest and a 0.1.0
+    # site 0.3.0 to 0.9.0 and build 0.2.0 to 0.6.0 only add optional blocks, so a 0.2.0 manifest and a 0.1.0
     # build file without them still fit, with every older field in its place
     from site2sim.package.schema import BUILD_SCHEMA, SITE_SCHEMA, schema_errors
 
@@ -192,7 +192,8 @@ def test_golden_package_validates(golden):
         print(cid, r["result"], r["measured"], r["evidence"][:120])
     assert all(r["result"] == "no_result" for r in v1.values()) and len(v1) == 3
     assert v1["terrain.v1_bias"]["measured"]["cells"] < v1["terrain.v1_bias"]["measured"]["min_cells"]
-    assert set(rep["summary"]["no_result"]) == {*weak, "registration.roads_imagery", *v1}
+    # trees.species says no result while rule n2 is off, which it is by default
+    assert set(rep["summary"]["no_result"]) == {*weak, "registration.roads_imagery", "trees.species", *v1}
     done = next(r for r in rep["checks"] if r["id"] == "layers.complete")
     print(done["result"], done["evidence"])
     assert done["result"] == "pass" and done["measured"] == 0

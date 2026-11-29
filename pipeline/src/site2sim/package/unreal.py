@@ -13,11 +13,11 @@ import numpy as np
 from PIL import Image
 
 from site2sim.frames.engine_coords import site_to_engine
-from site2sim.frames.grid_transform import vertex_xy
+from site2sim.frames.grid_transform import first_vertex
 from site2sim.frames.height_encoding import CM_PER_M, MID, STEPS_PER_SCALE, HeightEncoding
 from site2sim.frames.landscape_layout import Layout
 
-BUILD_SCHEMA_VERSION = "0.6.0"
+BUILD_SCHEMA_VERSION = "0.7.0"
 PAINT_BIT_DEPTH = 8
 PNG_BIT_DEPTH = 16
 
@@ -31,9 +31,13 @@ def layout_dict(layout: Layout) -> dict:
     }
 
 
-def landscape_location_cm(layout: Layout, pitch_m: float, enc: HeightEncoding) -> dict:
-    """the actor sits on vertex (0, 0), the north-west corner, at the height that encodes to 32768."""
-    east, north = vertex_xy(layout.vertices, pitch_m, 0, 0)
+def landscape_location_cm(layout: Layout, pitch_m: float, enc: HeightEncoding,
+                          first_vertex_m: tuple[float, float] | None = None) -> dict:
+    """the actor sits on vertex (0, 0), the north-west corner, at the height that encodes to 32768.
+
+    first_vertex_m is that vertex in site metres, off the origin for a site on a world anchor.
+    """
+    east, north = first_vertex(layout.vertices, pitch_m) if first_vertex_m is None else first_vertex_m
     x, y, z = site_to_engine(east, north, enc.z0_m)
     return {"x": float(x), "y": float(y), "z": float(z)}
 
@@ -55,6 +59,7 @@ def encoding_dict(enc: HeightEncoding) -> dict:
 def build_json(
     site_id: str, request_sha256: str, layout: Layout, pitch_m: float, enc: HeightEncoding,
     png_file: str, png_sha256: str, vertical_datum: str | None, extra: dict | None = None,
+    first_vertex_m: tuple[float, float] | None = None,
 ) -> dict:
     xy_cm = pitch_m * CM_PER_M
     return {
@@ -64,7 +69,7 @@ def build_json(
         "engine_axes": "X east, Y south, Z up, centimetres",
         "landscape": layout_dict(layout),
         "scale_cm": {"x": xy_cm, "y": xy_cm, "z": float(enc.scale_z)},
-        "location_cm": landscape_location_cm(layout, pitch_m, enc),
+        "location_cm": landscape_location_cm(layout, pitch_m, enc, first_vertex_m),
         "rotation_deg": {"pitch": 0.0, "yaw": 0.0, "roll": 0.0},
         "heightmap": {
             "file": png_file,
@@ -88,7 +93,8 @@ def ground_build_fields(paint: list[dict], trees: dict | None, checkpoints: dict
                         scatter: dict | None = None) -> dict:
     """the optional build.json blocks: the paint layers in the surface table's order, the tree file, the
     checkpoints file and the scatter block (0.5.0).
-    the trees block gains assets and bounds in 0.6.0, and its csv four placement columns.
+    the trees block gains assets and bounds in 0.6.0, and its csv four placement columns. 0.7.0 adds six
+    columns to the csv: the trunk, its base and the lean the cliff rules give, and the rule.
 
     paint holds (id, name, colour, file, sha256, surface) per surface. surface is the installed material
     the layer shows, or None for a layer with no pick. trees holds file, sha256, count and columns.

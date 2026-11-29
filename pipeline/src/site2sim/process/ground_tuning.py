@@ -6,18 +6,14 @@ against the first site's own numbers where noted. a change here is a data change
 
 from __future__ import annotations
 
+from site2sim.process.land_use_rules import default_rules
+
 # the surface table, in paint layer order. one landscape paint layer of eight is left spare.
 # may_be_empty: a site can lack it entirely (no mapped road, no water, no cliff)
-SURFACES = (
-    {"id": 1, "name": "forest_floor", "colour": "#3b5a2a", "may_be_empty": False},
-    {"id": 2, "name": "grass", "colour": "#8fbf4a", "may_be_empty": True},
-    {"id": 3, "name": "bare_soil", "colour": "#a0805a", "may_be_empty": True},
-    {"id": 4, "name": "rock", "colour": "#8c8c8c", "may_be_empty": True},
-    {"id": 5, "name": "gravel", "colour": "#c8b98c", "may_be_empty": True},
-    {"id": 6, "name": "asphalt", "colour": "#303030", "may_be_empty": True},
-    {"id": 7, "name": "water_bed", "colour": "#2f5f8f", "may_be_empty": True},
-)
-NAMES = tuple(s["name"] for s in SURFACES)
+# the class tables below are the land-use rule file's (rules/land_use.json), filled in place by apply()
+# at the foot of this module, so a name imported from here sees a request's own file
+SURFACES: list[dict] = []
+NAMES: list[str] = []
 
 # canopy height ramp, metres: 0 below the low end, 1 above the high end. trees start at 3 m in the
 # research table. the canopy model is unreliable under 3 m, so the ramp sits around it
@@ -47,28 +43,46 @@ SOFTEN_SIGMA_CELLS = 1.0
 
 # ribbons: full width in metres per overture road class, and the surface a class has when the
 # source gives no surface tag
-ROAD_WIDTH_M = {
-    "motorway": 12.0, "trunk": 10.0, "primary": 8.0, "secondary": 7.0, "tertiary": 6.5,
-    "residential": 5.5, "unclassified": 5.0, "living_street": 5.0, "service": 4.0, "track": 3.0,
-    "cycleway": 2.0, "bridleway": 2.0, "path": 1.5, "footway": 1.5, "steps": 1.5, "pedestrian": 3.0,
-}
+ROAD_WIDTH_M: dict[str, float] = {}
 ROAD_WIDTH_DEFAULT_M = 3.0
-PAVED_CLASSES = {"motorway", "trunk", "primary", "secondary", "tertiary", "residential", "unclassified",
-                 "living_street"}
+PAVED_CLASSES: set[str] = set()
 # overture road_surface values
-PAVED_TAGS = {"paved", "asphalt", "concrete", "paving_stones", "metal"}
-UNPAVED_TAGS = {"unpaved", "gravel", "dirt", "compacted", "ground", "fine_gravel", "sand"}
+PAVED_TAGS: set[str] = set()
+UNPAVED_TAGS: set[str] = set()
 # a bridge or tunnel span paints nothing on the ground under it
-SKIP_FLAGS = {"is_bridge", "is_tunnel"}
+SKIP_FLAGS: set[str] = set()
 # car parks: overture infrastructure polygons of these classes. asphalt unless their surface says
 # otherwise
-PARKING_CLASSES = {"parking"}
+PARKING_CLASSES: set[str] = set()
 # mapped water polygons that confirm water: every polygon of these files except these classes
-WATER_FILES = ("waterbodies", "water")
-WATER_SKIP_CLASSES = {"swimming_pool"}
-BUILDING_FILE = "building"
-SEGMENT_FILE = "segment"
-INFRASTRUCTURE_FILE = "infrastructure"
+WATER_FILES: list[str] = []
+WATER_SKIP_CLASSES: set[str] = set()
+BUILDING_FILE = ""
+SEGMENT_FILE = ""
+INFRASTRUCTURE_FILE = ""
 
 # the weights are computed in row blocks of this many rows, to keep memory small on a 2 km site
 QUANTISE_BLOCK_ROWS = 256
+
+
+def apply(rules: dict) -> None:
+    """fill the class tables from a checked rules dict, in place."""
+    global ROAD_WIDTH_DEFAULT_M, BUILDING_FILE, SEGMENT_FILE, INFRASTRUCTURE_FILE
+    r = rules["surfaces"]
+    SURFACES[:] = [dict(x) for x in r["table"]]
+    NAMES[:] = [x["name"] for x in SURFACES]
+    ROAD_WIDTH_M.clear()
+    ROAD_WIDTH_M.update(r["road_width_m"])
+    ROAD_WIDTH_DEFAULT_M = r["road_width_default_m"]
+    for table, key in ((PAVED_CLASSES, "paved_classes"), (PAVED_TAGS, "paved_tags"),
+                       (UNPAVED_TAGS, "unpaved_tags"), (SKIP_FLAGS, "skip_flags"),
+                       (PARKING_CLASSES, "parking_classes"), (WATER_SKIP_CLASSES, "water_skip_classes")):
+        table.clear()
+        table.update(r[key])
+    WATER_FILES[:] = r["water_files"]
+    BUILDING_FILE = r["building_file"]
+    SEGMENT_FILE = r["segment_file"]
+    INFRASTRUCTURE_FILE = r["infrastructure_file"]
+
+
+apply(default_rules())

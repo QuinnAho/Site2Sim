@@ -10,11 +10,13 @@ layer and swaps the outputs in only when everything worked.
 from __future__ import annotations
 
 import importlib
+import shutil
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
 import numpy as np
+import shapely
 
 from site2sim.fetch import RECORD_NAME, file_entry, file_sha256, sites_dir
 from site2sim.frames.height_encoding import HeightEncoding, encoding_for_relief
@@ -25,6 +27,7 @@ from site2sim.package import (
     LAYERS_DIR,
     MANIFEST,
     RAW_DIR,
+    RULES_COPY,
     VECTORS_DIR,
     read_json,
     staged,
@@ -33,10 +36,17 @@ from site2sim.package import (
 from site2sim.package.attribution import attribution_md
 from site2sim.package.manifest import manifest, reference_entry, tool_versions
 from site2sim.package.unreal import build_json, ground_build_fields, write_png16
-from site2sim.process import checkpoint_tuning, ground_tuning, scatter_tuning, surface_tuning
+from site2sim.process import (
+    checkpoint_tuning,
+    ground_tuning,
+    scatter_tuning,
+    species_landform,
+    surface_tuning,
+)
 from site2sim.process import ground as ground_step
 from site2sim.process import trees as tree_step
 from site2sim.process.checkpoints import pick_checkpoints, start_block
+from site2sim.process.land_use_rules import RulesError, load_rules, use_rules
 from site2sim.process.site_grid import (
     DerivedRule,
     GridLayer,
@@ -59,7 +69,10 @@ LAYERS = {
     "biome": "site2sim.process.biome",
     "forest_type": "site2sim.process.forest_type",
     "slope": "site2sim.process.slope",
+    "moisture": "site2sim.process.moisture",
 }
+# derived layers built only when their rule's switch is on, so a package with it off is as it was
+SWITCHED = {"moisture": species_landform.enabled}
 # layers a package cannot be without
 REQUIRED = ("height",)
 # slots only checks read (rung v1). process builds nothing from them, it only lists them in site.json
@@ -206,7 +219,8 @@ def make_vectors(site: Path, stage: Path, req: Request, source_id: str) -> list[
     for name in rule.files:
         raw = checked_file(site, rule.slot, rec, name)
         attrs, geoms = READERS[rule.reader](raw)
-        vf = site_vector(Path(name).stem, attrs, geoms, op["pipeline"], req.site_half_m, rule.order_by)
+        vf = site_vector(Path(name).stem, attrs, geoms, op["pipeline"], req.site_half_m, rule.order_by,
+                         req.centre_m)
         rel = f"{VECTORS_DIR}/{vf.id}.parquet"
         (stage / rel).parent.mkdir(parents=True, exist_ok=True)
         write_geoparquet(stage / rel, vf, grid.crs)
@@ -225,7 +239,7 @@ def build_layers(site: Path, stage: Path, req: Request) -> list[LayerOut]:
     for lid, modname in LAYERS.items():
         rule = importlib.import_module(modname).RULE
         if isinstance(rule, DerivedRule):
-            if all(i in built for i in rule.inputs):
+            if all(i in built for i in rule.inputs) and SWITCHED.get(lid, lambda: True)():
                 built[lid] = make_derived(stage, req, lid, built)
         elif rule.slot in req.modules or lid in REQUIRED:
             built[lid] = make_layer(site, stage, req, lid)
@@ -288,7 +302,7 @@ def make_engine_files(stage: Path, req: Request, height: LayerOut, extra: dict |
     write_png16(png, values)
     build = build_json(
         req.site_id, request_hash(req), req.layout, req.pitch_m, enc,
-        HEIGHT_PNG, file_sha256(png), height.record.get("vertical_datum"), extra,
+        HEIGHT_PNG, file_sha256(png), height.record.get("vertical_datum"), extra, req.first_vertex_m,
     )
     # the checkpoints are placed by build.json's own numbers, the ones the engine builds from
     doc = pick_checkpoints(values, weights, list(ground_tuning.NAMES), build, req.seed)
@@ -311,7 +325,18 @@ class ProcessResult:
 
 
 def run_process(req: Request, root: Path | None = None) -> ProcessResult:
-    """build the package for req from its raw/ folder. all or nothing."""
+    """build the package for req from its raw/ folder. all or nothing. a request's own land-use rules
+    file is applied for the build and the default put back after."""
+    path = req.rules_path
+    try:
+        rules = load_rules(path) if path else None
+    except RulesError as e:
+        raise ProcessError(str(e)) from e
+    with use_rules(rules):
+        return _run_process(req, root, path)
+
+
+def _run_process(req: Request, root: Path | None, rules_file: Path | None) -> ProcessResult:
     site = site_folder(req, root)
     if not (site / RAW_DIR).is_dir():
         raise ProcessError(f"{site} has no {RAW_DIR}/ folder, run fetch first")
@@ -335,10 +360,19 @@ def run_process(req: Request, root: Path | None = None) -> ProcessResult:
         trees = None
         if ground is not None:
             t0 = time.perf_counter()
-            classes = {n: built[n].layer.data if n in built else None for n in ("forest_type", "biome")}
+            classes = {n: built[n].layer.data if n in built else None
+                       for n in ("forest_type", "biome")}
+            moist = built["moisture"].layer.data if "moisture" in built else None
+            streams = None
+            if moist is not None:
+                lines = next((v.vf for v in vectors if v.vf.id == "flowlines"), None)
+                wkb = [] if lines is None else lines.table.column("geometry").to_numpy()
+                geoms = list(shapely.from_wkb(wkb))
+                streams = species_landform.stream_mask(geoms, moist.shape, grid.transform)
             table = tree_step.tree_table(
                 built["canopy"].layer.data, built["height"].layer.data, classes["forest_type"],
-                classes["biome"], ground.blocked, grid, req.seed,
+                classes["biome"], ground.blocked, grid, req.seed, moisture_layer=moist, streams=streams,
+                species_rule=moist is not None,
             )
             trees = tree_step.write_trees(stage, table, grid)
             trees.seconds = time.perf_counter() - t0
@@ -346,8 +380,11 @@ def run_process(req: Request, root: Path | None = None) -> ProcessResult:
                                    ground.weights if ground is not None else None)
         credits = [(lay.rule.layer, lay.record["source"]) for lay in layers]
         credits += [(v.vf.id, v.record["source"]) for v in vectors]
+        if rules_file is not None:
+            shutil.copyfile(rules_file, stage / RULES_COPY)
         (stage / ATTRIBUTION).write_bytes(attribution_md(credits).encode("utf-8"))
         attribution_sha = file_sha256(stage / ATTRIBUTION)
         write_json(stage / MANIFEST, manifest(req, layers, vectors, engine, tool_versions(), attribution_sha,
-                                              ground, trees, reference_entries(site, req)))
+                                              ground, trees, reference_entries(site, req),
+                                              rules_file))
     return ProcessResult(site, layers, vectors, engine, ground, trees)

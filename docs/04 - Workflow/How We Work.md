@@ -1,5 +1,5 @@
 ---
-updated: 2026-11-27
+updated: 2026-11-29
 ---
 # How We Work
 
@@ -32,6 +32,8 @@ Ask-first calls: a new lane, a change of direction, an install, an engine or too
 - **Unreal lanes run one at a time.** The dev PC runs one Unreal process, and the level build needs the GPU. If the editor is open, the Unreal slot is taken.
 - Binary assets (`.uasset`, `.umap`) have one writer at a time and go through Git LFS.
 - Generated levels are build outputs. They are rebuilt from a site package and never committed.
+- The owner judges a level by flying it. Hand over the project, the level, and a camera to Pilot that reaches the work.
+- A fresh session per block of work, a handoff at each milestone, and agent effort no higher than the work needs.
 
 ## Experiments
 
@@ -41,7 +43,7 @@ An idea is tried as one new module in one slot, on its own branch. The gate runs
 
 `python tools/gate.py`, built first and proven with deliberate failures. Its layers are in [[Architecture - Approaches]].
 
-A research note is evidence of what was read, not of what works.
+A research note is evidence of what was read, not of what works. Its claims are traced in the source before anything is built on them.
 
 ## The run record
 

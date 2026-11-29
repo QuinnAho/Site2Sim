@@ -12,6 +12,7 @@ import rasterio
 
 from site2sim.checks.registry import Outcome, Registry
 from site2sim.fetch import file_sha256
+from site2sim.frames.anchor import pitches_off_lattice
 from site2sim.frames.height_encoding import encoding_for_relief
 from site2sim.package import HEIGHT_PNG, SCHEMA_VERSION, read_json
 from site2sim.package.manifest import frame_block
@@ -90,6 +91,43 @@ def frame_matches_request(pkg: SitePackage) -> Outcome:
 
 
 @REGISTRY.check(
+    "frame.anchor",
+    "on a world anchor, the frame is centred on the anchor, its offset is the grid's own middle, and the "
+    "grid's vertices sit a whole number of pitches from the anchor, so neighbours on it tile",
+    stage="gating", threshold=T.GRID_TOLERANCE_CELLS, unit="pitches",
+)
+def frame_anchor(pkg: SitePackage) -> Outcome:
+    f, req = pkg.manifest["frame"], pkg.request
+    a = f.get("anchor")
+    if a is None and req.anchor is None:
+        return Outcome(True, 0.0, "no anchor: the frame is centred on the site, nothing is offset",
+                       "site.json frame")
+    if a is None or req.anchor is None:
+        side = "the request" if a is None else "site.json's frame"
+        return Outcome(False, None, f"only {side} names an anchor", "site.json frame")
+    problems = []
+    if (a["lat"], a["lon"]) != (f["origin"]["lat"], f["origin"]["lon"]):
+        problems.append(f"the anchor {a['lat']}, {a['lon']} is not the frame's origin")
+    p, g = f["pitch_m"], f["grid"]
+    tr = g["transform"]
+    # the first vertex sits half a cell in from the transform's corner
+    x0, ytop = tr[2] + tr[0] / 2, tr[5] + tr[4] / 2
+    off_lattice = max(pitches_off_lattice(x0, p), pitches_off_lattice(ytop, p))
+    if off_lattice > T.GRID_TOLERANCE_CELLS:
+        problems.append(f"the first vertex ({x0}, {ytop}) is {off_lattice:.6f} pitches off the anchor's "
+                        "lattice")
+    mid_e = x0 + (g["width"] - 1) / 2 * tr[0]
+    mid_n = ytop + (g["height"] - 1) / 2 * tr[4]
+    o = a["offset_m"]
+    off_mid = max(abs(o["east"] - mid_e), abs(o["north"] - mid_n)) / p
+    if off_mid > T.GRID_TOLERANCE_CELLS:
+        problems.append(f"offset ({o['east']}, {o['north']}) m is not the grid's middle ({mid_e}, {mid_n}) m")
+    worst = max(off_lattice, off_mid)
+    ok = f"offset ({o['east']}, {o['north']}) m, the grid's middle, vertices on the {p} m lattice"
+    return Outcome(not problems, worst, _first(problems, ok), "site.json frame")
+
+
+@REGISTRY.check(
     "layer.grid", "every layer's size, pixel grid and projection are exactly the site grid",
     stage="gating", threshold=T.GRID_TOLERANCE_CELLS, unit="cells",
 )
@@ -165,7 +203,7 @@ def engine_extra(pkg: SitePackage) -> dict:
     from site2sim.process.checkpoint_tuning import CHECKPOINTS_FILE
     from site2sim.process.ground import paint_file
     from site2sim.process.ground_tuning import SURFACES
-    from site2sim.process.trees import CSV_COLUMNS, OLD_COLUMNS, TREES_CSV
+    from site2sim.process.trees import TREES_CSV, columns_for
 
     m = pkg.manifest
     paint = []
@@ -179,11 +217,11 @@ def engine_extra(pkg: SitePackage) -> dict:
                           **{k: v for k, v in given.get(s["name"], {}).items() if k == "surface"}})
     trees = None
     if "trees" in m:
-        # a 0.5.0 build file lists the eight old columns. assets and bounds are judged by unreal.trees, so
-        # here they are taken as build.json gives them
+        # a 0.5.0 build file lists the eight old columns, a 0.6.0 one twelve. assets and bounds are judged by
+        # unreal.trees, so here they are taken as build.json gives them
         given_trees = pkg.build.get("trees", {})
         trees = {"file": TREES_CSV, "sha256": file_sha256(pkg.path(TREES_CSV)), "count": m["trees"]["count"],
-                 "columns": list(CSV_COLUMNS if "assets" in given_trees else OLD_COLUMNS),
+                 "columns": list(columns_for(pkg.build)),
                  **{k: given_trees[k] for k in ("assets", "bounds") if k in given_trees}}
     cps = None
     if pkg.path(CHECKPOINTS_FILE).exists():
@@ -208,6 +246,7 @@ def build_matches(pkg: SitePackage) -> Outcome:
     want = build_json(
         req.site_id, request_hash(req), req.layout, req.pitch_m, enc, HEIGHT_PNG,
         file_sha256(pkg.path(HEIGHT_PNG)), pkg.manifest["frame"].get("vertical_datum"), engine_extra(pkg),
+        req.first_vertex_m,
     )
     # an older build file keeps the version it was written with, the schema says which are allowed
     want["schema_version"] = b.get("schema_version", want["schema_version"])
@@ -280,9 +319,9 @@ def height_matches_raw(pkg: SitePackage) -> Outcome:
     t = pyproj.Transformer.from_pipeline(lay["datum_operation"]["pipeline"])
     e, n = t.transform(x.ravel(), y.ravel())
     req = pkg.request
-    half = req.site_half_m
+    half, (ce, cn) = req.site_half_m, req.centre_m
     valid = np.isfinite(raw.ravel()) & (raw.ravel() != nodata if nodata is not None else True)
-    keep = (np.abs(e) <= half) & (np.abs(n) <= half) & valid
+    keep = (np.abs(e - ce) <= half) & (np.abs(n - cn) <= half) & valid
     data, ltr, _, _ = pkg.rasters["height"]
     got = bilinear_at(data, ltr, e[keep], n[keep])
     d = np.abs(got - raw.ravel()[keep])

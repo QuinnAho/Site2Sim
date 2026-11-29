@@ -71,3 +71,9 @@ ue/Content/Developers/
 # Asset packs installed from the owner's library. Third-party content never goes in git
 ue/Content/Fab
 ue/Content/Megaplant_Library
+# the older megascans tree packs install at the top of Content, with their master materials
+ue/Content/BlackAlder
+ue/Content/CommonHazel
+ue/Content/EuropeanBeech
+ue/Content/EuropeanHornbeam
+ue/Content/MSPresets

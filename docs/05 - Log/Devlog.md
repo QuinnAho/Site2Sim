@@ -344,3 +344,66 @@ Append-only. Read the tail, never the whole note.
 
 - **What happened:** the owner flew lane 2e's level and said merge. `trees` merged to main at `d02b493`, the package was re-processed at 0.6.0 on main (byte-identical to the lane's), and the level was rebuilt in the owner's project. The owner's direction since (D-040): free Quixel assets only, a paid plugin in view, prior art studied, and research running beside the builds. Two research passes started.
 - **Evidence:** `PASS gate all (78.9s) - 531 tests, lint clean` on main. In the owner's project: `PASS s2sue build (106.4s)` and `PASS s2sue check (62.5s) - PASS trees: 47870 instances in 4 variants, count ok, place ok, height ok, ground ok, repeat ok, PASS scatter: 16968 ...`, heights and weights as before. No file in the oak pack changed.
+
+### Nov 29  Research: Nanite displacement and tessellation (D-042)
+
+- **What happened:** a research pass read the 5.9 source, Epic's page and two forum threads ([[Nanite Displacement and Tessellation]]). Displacement runs in the landscape's local space with no world-space option, which is the measured 4 times on the gorge walls. Recipe: fade on, a slope mask, gravel at 4 cm, every surface with no real height map at 0, `r.Nanite.DicingRate` 3 on the 8 GB card.
+- **Evidence:** read only. The orchestrator checked two claims in the engine source: `NANITE_TESSELLATION_NORMALIZE` is hard-set to 0 (`NaniteTessellation.ush:8`), and no C++ file defines `r.Nanite.AllowTessellation`.
+- **Not verified:** nothing run. The cost on the 8 GB card, whether the material can read the normal at the displacement stage, and whether a depth capture sees the relief.
+
+### Nov 29  Lanes g1 and n1 merged
+
+- **What happened:** g1, the world anchor: a request may name one, and sites that share it share one frame and vertex lattice ([[g1 world anchor]]). Placing two site frames by offset alone left a 0.36 m seam at the corners. site.json is 0.8.0. n1, nature rules N1 and N5: on the real site 684 trunks moved to stable ground (379 detected ones lean, median 5.2 degrees, largest 11.3), 69 stayed, 373 filled trees were dropped ([[n1 nature cliffs]]). build.json is 0.7.0 with trunk and lean columns.
+- **Evidence:** the orchestrator's runs. g1's head `d59ccb1`: `PASS gate all (146.7s) - 538 tests, 8 skipped, lint clean`, plus two held-back checks on the golden fixture: an anchor at its own centre gives the same layers, masks and trees file for file, and an anchor 3.6 km away builds offline, validates, sits on the lattice and reads heights at shared points to a 0.3 cm median. n1 merged with main at `c868bd3`: `PASS gate all (127.3s) - 549 tests, 8 skipped, lint clean`, and against main's real-site table all 15,963 detected crown tops and heights are unchanged, only filled trees dropped, no move past its crown radius, leans match atan(move / height) to 0.0002 degrees. Main after both: `PASS gate all (127.7s) - 557 tests, lint clean`.
+- **Not verified:** an anchored real site, the Unreal side of either lane, a frame of a leaning tree.
+
+### Nov 29  Lane r1 merged
+
+- **What happened:** the class to layer and layer to asset tables (surfaces, road classes, car parks, water, the ground material per layer, the scatter rows) live in `pipeline/src/site2sim/rules/land_use.json`, checked by its own schema ([[r1 land use rules]]). A request's optional `rules` key points at a copy, which goes into the package, and validate judges the package by it. site.json is 0.9.0.
+- **Evidence:** the orchestrator's runs. r1 merged with main: `PASS gate all (103.9s) - 559 tests, 10 skipped, lint clean`. The real site rebuilt with main's code and with r1's: 39 files, one differs, site.json, and only in the version string. Main after the merge: `PASS gate all (94.8s) - 569 tests, lint clean`. The builder's run of the real site with four road classes doubled validates.
+- **Not verified:** the Unreal step on a package built from a custom rule file.
+
+### Nov 29  Research: NWIRO as prior art
+
+- **What happened:** a research pass on NWIRO, an AI agent plugin for the Unreal editor on Fab ([[NWIRO Prior Art]]). Its landscape tool builds a Landscape from "real elevation at true 1:1" but names no source, resolution or accuracy. Its trees are scattered from the user's own meshes by prompt words. It shows no checks. Three small ideas to take are on the [[Board]].
+- **Evidence:** read only, from the vendor's site, docs, changelog and Fab listings through a summarising fetch. Every claim is the vendor's.
+- **Not verified:** their elevation provider and resolution, how their photo to terrain works, and the Fab license text.
+
+### Nov 29  Lane v1: oaks grown with PVE
+
+- **What happened:** x4's seed did nothing because the oak pack's graph exports stored growth data, and its Grower feeds no export. With the Grower wired in, `unreal.ToolsetLibrary.set_object_properties` sets seed, height and girth ([[v1 pve variety]]). 8 oaks grown, 8.3 to 20.8 m, trunks 3.8 to 88 cm, in `/Game/Sites/_grown/variety` beside 8 pack oaks. Heights stop at 20.8 m at 50 growth cycles.
+- **Evidence:** the builder's runs in `.wt/v1`: `PASS v1 grow proof - seed differs True ...`, `PASS v1 grow grow - 8 trees, height 8.25 to 20.82 m, trunk 3.8 to 88.1 cm`, `PASS v1 level check - read back {'grown': 8, 'pack': 8}`, `PASS v1 pack verify - all hashes match`. Peak video memory 6,828 MiB.
+- **Not verified:** the silhouette counts and row frames (a capture blocked on a shader compile), a reload after a restart, trees over 21 m, the owner's flight.
+
+### Nov 29  Every free Quixel tree, and a judge for tree form (D-045)
+
+- **What happened:** the Fab catalogue was read through the editor's Fab tool. Quixel Megaplants has 44 free listings, and Megascans has 4 older tree packs built for 5.6. 33 of the 48 are installed, all into ignored folders, with the oak pack unchanged. Two research notes: [[PVE Growth Data]] and [[Tree Form Rules]]. The engine's sample tree files record the settings Quixel grew them with: gravity 2.5 to 4.3, against the Grower's default of 9.8. Lane tf built an offline judge for rules T1 to T8 and its first bands from 12 sample trees ([[tf tree form]]).
+- **Evidence:** run by the orchestrator: `Fab workflow completed` log lines for each install, 515 pack files hashed before and matched after the first three. The gravity values were read from each sample file's `globalAttributes`. On `tree-form` at `cee7a3a`: `PASS gate lint (0.6s) - lint clean` and `PASS gate ue (4.8s) - 101 tests, 3 skipped`. The builder's full gate: `PASS gate all (187.3s) - 574 tests, 11 skipped, lint clean`.
+- **Learned:** loading a Megaplants tree the first time builds its Nanite data, 60 to 145 s per mesh. A dump that loads every tree holds the editor for hours. The owner chose to let it finish, which also warms the cache for every tree.
+- **Not verified:** the 15 installs still to run, the conifer band, bands from the tree dumps, and any grown oak judged.
+
+### 6:53 AM, Nov 29  Research: PVE craft, and a cleanup pass
+
+- **What happened:** two research passes on getting natural trees from PVE, one on published sources and one on the 5.9 source and the engine's sample files, written up as [[PVE Craft]]. Sag in the Grower goes with gravity cubed, so the default 9.8 bends about 20 times more than Quixel's 3.6. Quixel's settings per species are mapped to Grower fields, and Rotate Branches varies an authored tree without regrowing it. Lane v1 part 2 got two cases from it (D-046). The cleanup pass halved the Board: its traps moved into [[Known]] and [[How We Work]], the experiments table into [[Experiments]], and the Unreal queue after D-045 (2f, the blending pass, n1's Unreal half) is back on it. Five Unreal lessons went to the brain's inbox.
+- **Evidence:** read only, nothing run in Unreal. The orchestrator checked four claims in the source and corrected one (the leaf cache is also built on load). The settings table comes from a read-only script over the 17 sample files.
+- **Not verified:** any grown tree with these settings, Quixel's foliage weight scale, the shipped presets' values.
+
+### 6:54 AM, Nov 29  Lane tf, part 2
+
+- **What happened:** the species groups are an ordered list where the first match wins, with cypress and cedar as conifers and bamboo, dead trees and saplings in groups of their own. A source check compares each measure from bones and from growth files for the four species that have both. The baseline reran on 95 trees: broadleaf 18, conifer 8 (the two pines), sapling 4, shrub 23, plants 42 left out ([[tf tree form]]).
+- **Evidence:** the builder's run on `tree-form` at `ecc5d39`: `PASS gate all (495.2s) - 580 tests, 11 skipped, lint clean`, the new test file 5 of 5.
+- **Not verified:** whether bones and growth files can share a band. No hazel, aspen, beech or maple dump had landed yet.
+
+### 7:51 AM, Nov 29  Lane n2 merged: species follow the landform
+
+- **What happened:** a moisture index layer from the height map (Iverson's index, no soil term) and a second species picker that moves species inside each forest group by it, hemlock by gorge and off ridges, sycamore by streams ([[n2 nature species]]). Off by default (D-047). The builder's `lambda` 0.7 sorted oak almost entirely onto dry ground (71 / 13 / 1 percent by class). The orchestrator swept it on the real site and set 0.3, where the curve has the field's shape (1.30 / 0.96 / 0.74 of its mean, field 1.25 / 1.02 / 0.73).
+- **Evidence:** run by the orchestrator. Branch head `9aa8c15`: `PASS gate all (238.2s) - 572 tests, 8 skipped, lint clean`. Real site with the rule on: `ok trees.species [measured]: 0.2638 rho`, counts per group equal, hemlock on ridges 0, `PASS validate hocking_hills - 42 checks, 38 passed`. Main after the merge at `01b55a1`: `PASS gate all (233.8s) - 580 tests, lint clean`. With the rule off the real site's tree files are byte-identical to main's (the builder's run).
+- **Not verified:** stems against basal area, and the species optima, which are placeholders. Nothing shows on screen yet, since every species draws as the oak.
+
+### 10:25 AM, Nov 29  Every Quixel tree in, and lane tf merged
+
+- **What happened:** the skeleton dump ended at 09:01, after about 5 hours in one editor call. The last 15 installs ran, so all 48 listings are in: 216 skeletal trees in 39 Megaplants folders and 162 static meshes in the 4 older packs ([[Quixel Tree Library]]). The 71 trees the dump never reached were read from their `_Skeleton` assets alone in about 5 minutes, with no Nanite build. Lane tf's baseline reran on all of them. Spruce, cypress and cedar carry their limbs below horizontal, so conifers are split by habit, and lane tf merged.
+- **Evidence:** run by the orchestrator. Fab's completed line for every install (two older packs past the script's 15 minute wait, then completed in the log). The skeleton route against the mesh route on four trees: two exact, two off only at shared points, largest measure change 0.04 degrees. Baseline: 233 trees read, 0 failed. `tree-form` at `815bce1`: `PASS gate all (89.0s) - 583 tests, 11 skipped, lint clean`. Main after the merge at `04866cd`: `PASS gate all (95.1s) - 604 tests, 1 skipped, lint clean`.
+- **Learned:** the dump's single call grew the editor to 61 GB private memory, and a garbage collect freed none of it ([[Known]]). The kit's editor stop was refused by the permission check again, so the owner closes the editor.
+- **Not verified:** heights with foliage, the presets' values, and any grown tree judged.
+

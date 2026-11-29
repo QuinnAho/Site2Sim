@@ -11,7 +11,7 @@ import importlib
 
 from site2sim.checks.registry import Outcome
 from site2sim.package import BUILD_JSON, HEIGHT_PNG, LAYERS_DIR, RAW_DIR, VECTORS_DIR
-from site2sim.process import LAYERS, REFERENCES, REQUIRED, VECTORS
+from site2sim.process import LAYERS, REFERENCES, REQUIRED, SWITCHED, VECTORS
 from site2sim.process import ground as ground_step
 from site2sim.process import trees as tree_step
 from site2sim.process.ground_tuning import NAMES
@@ -23,17 +23,18 @@ RECORD = "fetch.json"
 
 
 def expected_outputs(slots: set[str], layer_rules: dict, vector_rules: dict,
-                     references=REFERENCES) -> list[str]:
+                     references=REFERENCES, switched_on: frozenset = frozenset()) -> list[str]:
     """the files a package must hold for a request naming these slots, in build order. pure.
 
     layer_rules: layer id -> its RasterRule or DerivedRule. vector_rules: source id -> its VectorRule.
     a raster layer is due when its slot is named (height always), a derived one when its inputs are due,
     the ground masks when their layers are, the tree table with the ground. a reference is a raw record.
+    a layer behind a switch (process.SWITCHED) is due only when it is in switched_on.
     """
     due: list[str] = []
     for lid, rule in layer_rules.items():
         if isinstance(rule, DerivedRule):
-            if all(i in due for i in rule.inputs):
+            if all(i in due for i in rule.inputs) and (lid not in SWITCHED or lid in switched_on):
                 due.append(lid)
         elif rule.slot in slots or lid in REQUIRED:
             due.append(lid)
@@ -80,7 +81,9 @@ def rules() -> tuple[dict, dict]:
 )
 def layers_complete(pkg: SitePackage) -> Outcome:
     layer_rules, vector_rules = rules()
-    want = expected_outputs(set(pkg.request.modules), layer_rules, vector_rules)
+    # rule n2's switch is on when the package's tree block says it ran
+    on = frozenset(SWITCHED) if "species" in pkg.manifest.get("trees", {}).get("nature", {}) else frozenset()
+    want = expected_outputs(set(pkg.request.modules), layer_rules, vector_rules, switched_on=on)
     gone = missing(want, listed_outputs(pkg.manifest), lambda f: pkg.path(f).is_file())
     if gone:
         note = f"{len(gone)} of {len(want)} expected files missing: {', '.join(gone)}"
