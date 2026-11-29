@@ -1,11 +1,19 @@
 """grid transform: a raster whose pixel centres sit exactly on the landscape vertices.
 
 the grid is centred on the site origin and row 0 is the north edge, the usual north-up raster.
+a site on a world anchor gives its own first vertex instead (transform_at), off the origin.
 """
 
 from __future__ import annotations
 
 from rasterio.transform import Affine
+
+
+def first_vertex(cols: int, pitch_m: float, rows: int | None = None) -> tuple[float, float]:
+    """site (east, north) of vertex (0, 0), the north-west corner, of a grid centred on the origin."""
+    rows = cols if rows is None else rows
+    _check(cols, rows, pitch_m)
+    return _origin(cols, rows, pitch_m)
 
 
 def _origin(cols: int, rows: int, pitch_m: float) -> tuple[float, float]:
@@ -26,7 +34,13 @@ def grid_transform(cols: int, pitch_m: float, rows: int | None = None) -> Affine
     """the affine for `cols` x `rows` vertices at `pitch_m`, in site metres."""
     rows = cols if rows is None else rows
     _check(cols, rows, pitch_m)
-    x0, ytop = _origin(cols, rows, pitch_m)
+    return transform_at(*_origin(cols, rows, pitch_m), pitch_m)
+
+
+def transform_at(x0: float, ytop: float, pitch_m: float) -> Affine:
+    """the affine of a north-up grid whose first vertex (north-west) is at (x0, ytop) site metres."""
+    if pitch_m <= 0:
+        raise ValueError("pitch must be positive")
     # the affine maps pixel corners, so the corner sits half a pixel out from the first vertex.
     # that half pixel is the one thing that must never drift.
     return Affine(pitch_m, 0.0, x0 - pitch_m / 2, 0.0, -pitch_m, ytop + pitch_m / 2)

@@ -69,7 +69,8 @@ def test_fault_ids_are_unique_and_every_fault_has_a_known_subject():
     ids = [f.id for f in FAULTS]
     assert len(ids) == len(set(ids))
     assert not set(ids) & set(NOT_CAUGHT)
-    assert {f.subject for f in FAULTS} == {"golden", "open_ground"}
+    # "anchored" faults are proved in test_anchor_package.py, on the gorge with a world anchor
+    assert {f.subject for f in FAULTS} == {"golden", "open_ground", "anchored"}
 
 
 @pytest.fixture(scope="module")

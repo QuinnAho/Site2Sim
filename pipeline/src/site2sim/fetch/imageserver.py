@@ -162,9 +162,10 @@ def check_inside(grid: Affine, win: PixelWindow, extents: list[tuple[float, floa
         )
 
 
-def window_on_grid(grid: Affine, frame, half_m: float, epsg: int) -> PixelWindow:
+def window_on_grid(grid: Affine, frame, half_m: float, epsg: int,
+                   centre: tuple[float, float] = (0.0, 0.0)) -> PixelWindow:
     """the whole native pixels of the grid that cover the site square plus margin."""
-    return pixel_window(grid, native_bounds(frame, half_m, CRS.from_epsg(epsg)))
+    return pixel_window(grid, native_bounds(frame, half_m, CRS.from_epsg(epsg), centre=centre))
 
 
 def _split(n: int, max_px: int) -> list[int]:
