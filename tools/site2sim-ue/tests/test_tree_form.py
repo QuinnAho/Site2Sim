@@ -255,9 +255,12 @@ REAL_CFG = json.loads(B.BANDS_FILE.read_text(encoding="utf-8"))
 GP = "/Game/Megaplant_Library/%s/x"
 
 
-def test_group_map_cypress_and_cedar_are_conifer_not_broadleaf():
-    for n in ("Tree_Japanese_Cypress", "Tree_Atlas_Cedar", "Tree_Norway_Spruce", "Tree_Aleppo_Pine"):
-        assert T.group_of(GP % n, REAL_CFG) == "conifer", n
+def test_group_map_splits_conifers_by_habit_and_none_fall_to_broadleaf():
+    # pines and juniper raise their limbs, spruce, cypress, cedar and hemlock carry them below horizontal
+    for n in ("Tree_Aleppo_Pine", "Tree_Baltic_Pine", "Tree_Utah_Juniper"):
+        assert T.group_of(GP % n, REAL_CFG) == "conifer_rising", n
+    for n in ("Tree_Japanese_Cypress", "Tree_Himalayan_Cedar", "Tree_Norway_Spruce", "Tree_Eastern_Hemlock"):
+        assert T.group_of(GP % n, REAL_CFG) == "conifer_drooping", n
 
 
 def test_group_map_bamboo_is_an_excluded_grass():
@@ -272,7 +275,7 @@ def test_group_map_dead_pine_is_dead_not_conifer():
 
 def test_group_map_sapling_wins_over_species_and_is_banded_with_enough_trees():
     assert T.group_of(GP % "Tree_Baltic_Pine_Saplings_01", REAL_CFG) == "sapling"
-    assert T.group_of(GP % "Tree_Baltic_Pine_01", REAL_CFG) == "conifer"
+    assert T.group_of(GP % "Tree_Baltic_Pine_01", REAL_CFG) == "conifer_rising"
     assert "sapling" not in REAL_CFG["excluded_groups"]
     cfg = dict(CFG, params=dict(PARAMS, min_trees_per_band=3))
     assert "t1_down_o1" in B.make_bands(rows_of("sapling", [0.1, 0.2, 0.3]), cfg)["sapling"]
@@ -391,8 +394,6 @@ def test_make_bands_bones_only_drops_the_json_rows_for_that_measure():
     assert mixed["hi"] > 0.8 and bones["n"] == 3 and bones["hi"] == pytest.approx(0.21)
 
 
-def test_himalayan_cedar_is_weeping_and_out_of_the_bands():
-    # its order 1 limbs point down for 60 to 92 percent of their length by nature (the 2026-11-29 dumps)
-    g = T.group_of(GP % "Tree_Himalayan_Cedar", REAL_CFG)
-    assert g == "weeping" and g in REAL_CFG["excluded_groups"]
+def test_both_conifer_habits_are_banded():
+    assert not {"conifer_rising", "conifer_drooping"} & set(REAL_CFG["excluded_groups"])
 

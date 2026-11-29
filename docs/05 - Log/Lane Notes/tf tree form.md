@@ -66,6 +66,15 @@ Built 2026-11-29. `tree_form.py` reads both inputs, orders the branches and meas
 
 - **The source check has results** from hazel, aspen and beech (maple still dumping). The direction measures agree across sources within a quarter of their band: T1 down shares and rise, T4, T5 at order 1, T6's widest height, T8. Two do not: T5 at order 2 (hazel 0.23 from bones, 0.44 from growth files) and T6's first branch (hazel 0.0 from bones, its stems start at the ground, against 0.21).
 - **So those two are banded from bones only** (`bones_only` in `tree_form.py`, used by the baseline), since a grown tree is judged from its bones. The radius measures keep their growth file bands. Two tests, each run 5 of 5.
-- **Himalayan cedar is its own group, `weeping`, out of the bands.** 60 to 92 percent of its order 1 length points down, which fits the species, but mixed in it opened the conifer band for that measure to 0.97. The conifer band is now the eight pines, 0 to 0.40. Norway spruce and cypress join it when they dump.
+- **(Superseded below.) Himalayan cedar was its own group, `weeping`, out of the bands.** 60 to 92 percent of its order 1 length points down, which fits the species, but mixed in it opened the conifer band for that measure to 0.97. The conifer band is now the eight pines, 0 to 0.40. Norway spruce and cypress join it when they dump.
 - **The broadleaf band for T1** is 0 to 0.21 of order 1 length pointing down, over 44 trees. That is nature's "under a fifth" read from Quixel's own trees.
+
+### Orchestrator, 2026-11-29, the full baseline
+
+- **All 216 Quixel skeletal trees dumped** (145 by loading the mesh, 71 from the `_Skeleton` asset alone, marked `"method": "skeleton_asset"`). The skeleton route recovers each bone's parent from the reference pose. Against the mesh route on four trees: two exact, an Aleppo pine off by 1 parent of 2,688 with no measure changed, a black poplar off by 32 of 1,550 with the largest change 0.04 degrees of limb rise. The misses are bones that share a spot and a rotation where two branches leave one point.
+- **233 trees read** (216 dumps and 17 sample files), none failed: broadleaf 71, conifer_rising 12, conifer_drooping 19, sapling 20, shrub 38, the rest excluded.
+- **Conifers are split by habit.** With spruce and cypress in, one conifer band ran 0 to 1.0. Pines and juniper raise their order 1 limbs (band 0 to 0.39 of length pointing down, 4 to 61 degrees). Spruce, cypress and cedar carry them below horizontal (0.57 to 0.96 down, minus 30 to plus 4 degrees), which is how those trees grow. Eastern hemlock maps to the drooping group. Himalayan cedar is back in the bands there.
+- **Source check with maple in:** T4's order 1 mean joins T5 at order 2 and T6's first branch as banded from bones only. The rest of the direction measures mix.
+- **Broadleaf T1:** 0 to 0.21 of order 1 length pointing down over 71 trees, limbs rising 15 to 72 degrees.
+- **Run:** `PASS gate all (89.0s) - 583 tests, 11 skipped, lint clean`, the test file 5 of 5.
 
