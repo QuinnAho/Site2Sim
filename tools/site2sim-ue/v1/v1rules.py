@@ -285,6 +285,15 @@ def crown_width_ratio(points, q):
     return None if h <= 0 else 2 * percentile(r, q) / h
 
 
+def bounds_width_ratio(mesh):
+    """the mesh bounds' width with foliage over its height: the mean of the full x and y widths over the full
+    z height, from a measure record's width_x_cm, width_y_cm and height_cm. None when any is missing."""
+    x, y, h = mesh.get("width_x_cm"), mesh.get("width_y_cm"), mesh.get("height_cm")
+    if x is None or y is None or not h:
+        return None
+    return (x + y) / 2 / h
+
+
 def judge_line(stdout):
     """the judge's one PASS or FAIL line for one tree, or None when it printed none or several."""
     lines = [s.strip() for s in stdout.splitlines() if s.startswith(("PASS ", "FAIL "))]
@@ -292,10 +301,12 @@ def judge_line(stdout):
 
 
 def p3_row(case, run, frames, judged, root):
-    """one row of part 3's table: case, height m, trunk cm, bones, width over height, judge line, export s,
-    frame paths. judged is {"line", "width_ratio"} or None."""
+    """one row of part 3's table: case, height m, trunk cm, bones, skeleton width over height, bounds width
+    over height, judge line, export s, frame paths. judged is {"line", "width_ratio"} or None."""
     base = result_row(case, run, frames, root)
     j = judged or {}
     w = j.get("width_ratio")
+    b = bounds_width_ratio((run or {}).get("mesh") or {})
     return [base[0], base[1], base[3], base[2], "none" if w is None else f"{w:.2f}",
-            f"`{j['line']}`" if j.get("line") else "none", base[4], base[6]]
+            "none" if b is None else f"{b:.2f}", f"`{j['line']}`" if j.get("line") else "none", base[4],
+            base[6]]

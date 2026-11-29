@@ -309,3 +309,7 @@ The orchestrator picks the settings from 3a by the judge, the width target and a
 ### Stop clause
 
 As part 2. Time box 90 minutes for 3a from the editor start.
+
+### Part 3a result
+
+In progress. P and G0 measured again, R1, R2 and A50 exported under `/Game/Sites/_grown/p3`, the pack clean after each (`PASS v1 pack verify - all hashes match`). The table follows when all nine are done.

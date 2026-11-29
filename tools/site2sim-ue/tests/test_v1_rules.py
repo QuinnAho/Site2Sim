@@ -253,11 +253,22 @@ def test_judge_line_takes_the_one_verdict():
     assert R.judge_line("PASS a: 1\nPASS b: 1") is None
 
 
+def test_bounds_width_ratio_by_hand():
+    # G0's bounds: 456.4 and 416.1 cm wide, mean 436.25, over 1489.1 cm is 0.2930
+    got = R.bounds_width_ratio({"height_cm": 1489.1, "width_x_cm": 456.4, "width_y_cm": 416.1})
+    print("bounds W/H", got)
+    assert got == pytest.approx(436.25 / 1489.1)
+    assert R.bounds_width_ratio({"height_cm": 1489.1, "width_x_cm": 456.4}) is None
+    assert R.bounds_width_ratio({}) is None
+
+
 def test_p3_row_puts_the_width_and_judge_in():
-    run = {"mesh": {"height_cm": 1489.1, "bones": 1600, "trunk_width_cm": 28.67}, "export_sec": 65.2}
+    run = {"mesh": {"height_cm": 1000.0, "bones": 1600, "trunk_width_cm": 28.67, "width_x_cm": 300.0,
+                    "width_y_cm": 400.0}, "export_sec": 65.2}
     frames = [{"tries": [{"frame": {"path": "D:/w/f/R1_side.png"}}]}]
     row = R.p3_row("R1", run, frames, {"line": "PASS R1: 9", "width_ratio": 0.2161}, "D:/w")
     print(row)
-    assert row == ["R1", "14.89", "28.7", "1,600", "0.22", "`PASS R1: 9`", "65.2", "f/R1_side.png"]
+    # bounds: mean width 350 over 1000 is 0.35
+    assert row == ["R1", "10.00", "28.7", "1,600", "0.22", "0.35", "`PASS R1: 9`", "65.2", "f/R1_side.png"]
     assert R.p3_row("P", None, None, None, "D:/w") == ["P", "none", "none", "none", "none", "none", "none",
-                                                       "not taken"]
+                                                       "none", "not taken"]

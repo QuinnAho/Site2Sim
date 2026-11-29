@@ -588,8 +588,8 @@ def table(cases):
             rows.append(R.result_row(case, run, fr, str(C.ROOT)))
     head = ["Case", "Height m", "Bones", "Trunk at 1.3 m cm", "Export s", "Dump", "Frames"]
     if "judge" in d:
-        head = ["Case", "Height m", "Trunk at 1.3 m cm", "Bones", "Width/height", "Judge", "Export s",
-                "Frames"]
+        head = ["Case", "Height m", "Trunk at 1.3 m cm", "Bones", "Width/height", "bounds W/H", "Judge",
+                "Export s", "Frames"]
     lines = ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
     lines += ["| " + " | ".join(r) + " |" for r in rows]
     return rows, "\n".join(lines)
@@ -606,7 +606,9 @@ def main():
     if verb == "judge":
         # reads the dumps only, no editor. a FAIL from the judge is a finding, not a failed step
         r = judge(cases)
-        write("judge.json", r)
+        # judged in batches, so the cases judged before stay in the record
+        jp = diag_dir() / "judge.json"
+        write("judge.json", {**(json.loads(jp.read_text(encoding="utf-8")) if jp.exists() else {}), **r})
         ok = bool(r) and all(v["line"] and v["exit"] in (0, 1) and v["width_ratio"] is not None
                              for v in r.values())
         print(f"{'PASS' if ok else 'FAIL'} v1 {PART} judge - {len(r)} cases, "
