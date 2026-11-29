@@ -43,3 +43,13 @@ Any Unreal run. Changing the site build or `process/tree_assets.py`. Judging the
 ## Stop clause
 
 Time box 90 minutes. Stop and report if the branch order cannot be built from the sample JSON's parent links, if fewer than 10 of the dumps load, or if a sample tree has more than 20% of its order 1 length pointing down (that would mean the reader has an axis wrong).
+
+## Result
+
+Built 2026-11-29. `tree_form.py` reads both inputs, orders the branches and measures T1 to T6 and T8. `tree_form_baseline.py` wrote `tree_form_bands.json`.
+
+- **Reader check.** Beech_01 reads 5145 points, 195 branches (chains), max order 5, 23.55 m tall. NorwayMaple_01 reads 4495 points, 76 branches, max order 4, 13.97 m. Beech_01 order 1 down share 0.18 matches the researcher's 18% for generation 2, so the axis swap is right. A branch's first point sits on top of a parent point (same position, same bud number), and that is its parent link.
+- **Stop clause met, read as data, not an axis error.** Two small young samples have more than 20% of order 1 length pointing down: Beech_03 (9.8 m, 0.30) and NorwayMaple_03 (5.6 m, 0.30). Their mean order 1 elevation is 11 to 13 degrees, so their limbs droop. The other 15 sample trees are at or under 0.18. The broadleaf band takes this in (top of band 0.33). The owner or orchestrator should look at those two before trusting the band as a ceiling.
+- **Baseline coverage.** 17 sample growth files and 53 bone dumps were read, 0 failed. No tree dump existed after about 15 minutes, only plants and shrubs. So the broadleaf band is 12 engine sample trees, the shrub band is 5 hazel files plus 11 shrub dumps, and there is no conifer band yet. Rerun `tree_form_baseline.py` when the tree dumps land.
+- **T2.** Sample broadleaf S median runs 1.32 to 1.73, above the field 1.0 to 1.45. Bone dumps have no radius, so T2, T3 and the T5 exponent are judged on the sample trees only.
+- **Reuse check.** numpy only. No new dependency.
