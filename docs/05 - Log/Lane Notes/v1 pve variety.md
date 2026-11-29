@@ -3,7 +3,7 @@ updated: 2026-11-29
 lane: v1
 branch: pve-variety
 worktree: .wt/v1
-status: merged 2026-11-29 after part 3b (D-049). the tall trees wait on a scale step, and the set waits on the owner's flight
+status: merged 2026-11-29 after part 3b (D-049). the owner flew variety2 and said it looks good. part 4, the tall trees through the Scale node, is running
 ---
 # Lane v1: tree variety grown with PVE
 
@@ -474,3 +474,47 @@ Heights are bounds with foliage. The Judge column is lane tf's judge on the dump
 > - **The pattern:** at fixed cycles, a longer target length makes a narrower tree, where real oaks get relatively wider as they grow. Trunks are equal inside each cycle group (28.6 cm at 50, 40.5 at 70), since girth follows cycles only.
 > - **Next, not run:** grow the wide young forms (V1 is 0.46) and reach height with the graph's Scale node, which keeps the proportions and thickens the trunk with the height. Check each scaled tree against Bechtold's width for its trunk.
 > - Costs: 3a first sweep opus, high, 132k tokens, 21 minutes. Second sweep sonnet, medium, 83k, 31 minutes. 3b sonnet, medium, 121k, 42 minutes. Research sonnet, medium, 134k, 6 minutes.
+
+
+## Part 4: the tall trees through the Scale node
+
+**The ask:** the owner flew `variety2` on 2026-11-29 and said it looks good, then "continue". The orchestrator's review of 3b found V3 and V4 thin and V7 and V8 see-through columns. At fixed cycles a longer target length makes a narrower tree, where real oaks get relatively wider as they grow. So: grow the wide young form and reach height with the export path's Scale node.
+
+**Read in the source on 2026-11-29, nothing run:**
+- `ProceduralVegetation/Private/Implementations/PVScale.cpp:11-73`: the Scale node multiplies every branch point's position about the trunk's root, its length from seed and root, and its point scale (the branch radius) by `Scale`. Height, width and trunk grow by one factor, so width over height stays.
+- `Nodes/PVScaleSettings.h:31-32`: `Scale`, a float, default 1, clamped 0.01 to 100.
+- The pack graph has three Scale nodes on three export paths (`.runs/v1/diag/fields.json`). Ours is `ProceduralVegetationScale_0` at 0.95: `GrowthDataLoader_0 > Reroute_0 > Scale_0 > Mesher_1 > FoliageDistributor_1 > FoliageDistributor_0 > SK_Black_Alder_01_A_0`. `Scale_1` (0.75) and `Scale_2` (0.70) feed the two other exports. x4 multiplied all three. Part 4 sets only `Scale_0`.
+- The foliage is placed after the Scale node. The distributor sizes each instance from its own ramps (`Implementations/PVFoliage.cpp:135-321`) and reads the point scale only through an optional Scale condition that remaps it into a range. So leaves should keep their size. Case S1 proves it.
+- `engine_make` in `v1_diag.py` sets values on the Grower only (`targets = {"grower": grower}`, line 235). Part 4 adds a `scale` target, the node named by `diag.scale_node`, set and read back like the Grower.
+
+**The real-tree numbers** ([[Oak Crown Reference]], northern red oak). Crown width, Bechtold (2003) equation 4: `LCW ft = 6.2141 + 1.4026 * D in`. Height, FVS NE Wykoff: `HT ft = 4.5 + exp(4.5202 - 4.8896 / (D in + 1))`. The note's table gives DBH 25 cm: CW 6.1 m, H 19.2 m, and DBH 50 cm: CW 10.3 m, H 23.5 m: those are the tests. Worked by hand: V1 (11.91 m, 28.7 cm) at times 2 is 23.8 m with a 57.4 cm trunk. FVS gives 24.1 m for that trunk, and Bechtold 10.5 m of crown against 0.46 times 23.8, about 10.9 m.
+
+### Part 4 cases
+
+From the pack graph at the preset, wiring `grower`, as V1: `GrowthCycles` 50, `PlantTargetLength` 12, `Phototropism.Apical` 0.25. `Scale_0` is 0.95 times the target over 12. Exports to `/Game/Sites/_grown/set3/<case>`.
+
+| Case | Seed | `Scale_0` | Target height m | Replaces |
+|---|---|---|---|---|
+| S1 | 101 | 1.900 | 23.8 | proof: V1 at times 2 |
+| S3 | 303 | 1.267 | 16 | V3 |
+| S4 | 404 | 1.425 | 18 | V4 |
+| S7 | 707 | 1.979 | 25 | V7 |
+| S8 | 808 | 2.217 | 28 | V8 |
+
+### Part 4 steps
+
+1. **Code.** A `set3` section in `v1.json` laid over `p3` and `diag`, as `set2` is. The `scale` target in `engine_make`, and a check that `Scale_0` is on the export chain. Pure rules in `v1rules.py`, each with a test: `scale_for_height`, `bechtold_cw_m`, `fvs_height_m` (coefficients in `v1.json` with their source), and `low_limb_share`: the share of order 1 limbs whose chord from base to tip rises less than 45 degrees, after the owner's note that branches should mostly rise above 45. Reuse `tree_form.py`'s dump loader and chord maths.
+2. **S1 first, alone in its session's first export.** Its height, trunk and widths against V1's from `.runs/v1/set2/`, and the leaf size. For the leaves, find a number in 15 minutes or less: the foliage instance scale from the export or the PVE output, or the foliage part meshes' bounds as placed. If none is found, two close frames of a limb tip of V1 and of S1 from 4 m at one field of view, with a 1 m cube in frame, for the orchestrator's eye.
+3. **S3, S4, S7, S8.** Restart the editor every three exports ([[Known]]).
+4. **Each tree:** dump, height, trunk at 1.3 m, bones, skeleton W/H, bounds W/H, bounds width in m, Bechtold width for its trunk and the ratio, FVS height for its trunk and the ratio, `low_limb_share`, the judge line, export seconds, two frames. `low_limb_share` also for V1 to V8 from the set2 dumps, with no Unreal.
+5. **The level to fly:** `/Game/Sites/_grown/variety3`, `variety2`'s layout: the grown row V1, V2, S3, S4, V5, V6, S7, S8, the pack row A, B, C, D twice, camera `S2S_View_Variety3`, and the two row frames. `variety2` stays as it is.
+
+### Part 4 checks
+
+- `python tools/gate.py` from the worktree root, bare. A new test runs five times green.
+- Unreal only through `x4_start.py editor`, `v1_diag.py` and `uekit.py editor --stop`, as in 3b. `PASS v1 pack verify - all hashes match` before the first session and after each one.
+- Every set value is read back and matches.
+
+### Part 4 stop clause
+
+Time box 90 minutes from the first editor start. Stop and report if: S1's height is outside 22.4 to 25.2 m or its trunk outside 54 to 61 cm (the Scale node does not act as read), S1's leaves measure over 1.2 times V1's (a tree with giant leaves breaks D-022), `Scale_0` is not on the export chain, a set value reads back different, any pack file changes, video memory goes over 7,500 MiB, one export takes over 300 s, or an Unreal process is running that this run did not start.
