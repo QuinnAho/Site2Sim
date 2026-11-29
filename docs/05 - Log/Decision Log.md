@@ -539,3 +539,11 @@ Newest last. A changed decision gets a new entry, and the old one is marked supe
 - **Challenged:** nothing.
 - **Left out on purpose:** putting grown oaks in the site build.
 - **Fallback:** the four pack oaks stay the default.
+
+## D-050 Lumen's cached lighting covers the real sun's exposure
+
+- **Status:** said by the owner, 2026-11-29, after the editor warned that cached lighting in Lumen and the real-time sky capture would be clipped.
+- **What was said:** yes to the project config line.
+- **The reading:** `r.EyeAdaptation.CachedLightingPreExposure=8` goes in `ue/Config/DefaultEngine.ini` beside `r.Nanite.Foliage`. The default 4 covers exposure up to 12, and lane 2c's sun sits at EV100 12.5. 8 covers -4 to 16, the full physical range by the engine's own help ([[Known]]).
+- **Challenged:** nothing. Lowering the exposure under 12 was the other route, left out since it moves the real-light calibration.
+- **Fallback:** remove the line, and the engine goes back to 4.
