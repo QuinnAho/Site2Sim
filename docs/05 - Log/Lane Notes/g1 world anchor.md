@@ -3,7 +3,7 @@ updated: 2026-11-29
 lane: g1
 branch: world-anchor
 worktree: .wt/g1
-status: dispatched 2026-11-29
+status: built 2026-11-29, gate green, waiting on review
 ---
 # Lane g1: a shared world anchor
 
@@ -64,3 +64,17 @@ Time box 120 minutes. Stop and report if the design needs a change in the Unreal
 ## The build the owner will play
 
 None yet. Two tiled levels need an Unreal lane of their own, after this one.
+
+## Result
+
+Built 2026-11-29 on branch `world-anchor`. No network, no Unreal.
+
+- **The design held,** with one change of wording: the grid's first vertex snaps to whole pitches from the anchor, not the centre. A layout with an odd quad count has its centre half a pitch off the lattice, and the vertices are what must tile. The offset in `site.json` is the grid's middle.
+- **More files than the note named,** because a few places assumed the site sits on the origin: the fetch windows (`fetch/raster.py`, `fetch/imageserver.py` and the call in each fetch module), the vector clip (`process/vector_grid.py`, `process/__init__.py`), the site-square checks (`validate/layer_checks.py`, `validate/tree_checks.py`, `validate/package_checks.py`), and `frames/grid_transform.py`. The pure rules are in a new `frames/anchor.py`. The geoid is sampled at the site's own centre, not the anchor (`fetch/copernicus_glo30.py`).
+- **The seam two frames leave,** placed by offset alone: two 2 km sites 2 km apart at the example latitude disagree by 0.26 m at the middle of the shared edge and 0.36 m at its corners. That is the meridian convergence, 2.6e-4 rad. On one anchor the shared edge is the same numbers in both sites.
+- **The distance limit** is 25 km from the anchor to the far corner (`frames/tuning.py`). The engine's world bound never binds: `HALF_WORLD_MAX` is 4.4e12 cm, about 44 million km (`Engine/Source/Runtime/Engine/Public/EngineDefines.h:41`, `:53`, `:56`, with `UE_USE_UE4_WORLD_MAX` 0 at `:46`). The limit rests on the projection's scale instead: proj gives 7.7e-6 at 25 km, under the 1e-5 budget.
+- **The new check** `frame.anchor`: a true PASS on the gorge anchored at a public point 1 km away (measured 0.0 pitches), and a true FAIL from the fault `anchor_offset_half_pitch` (measured 0.5 pitches).
+- **The tiling proof** is offline in `tests/frames/test_anchor.py`: two neighbours share a frame, their lattices are whole metres, the shared edge's vertices are equal, and a pitch of 0.7 m fails the lattice on purpose.
+- **No anchor, the real site:** processed and validated with this branch and with main's code, 40 files compared by sha256. 38 equal. `site.json` differs in the schema version only (swapped back, it hashes to main's). `validation/report.json` differs because it has one more check and a new run time.
+- **Golden fixture:** regenerated the way `baae443` did. Only `site.json`'s schema version changed.
+- **Not done:** an anchored build of the real site (its raw windows need a fresh fetch with the anchor). The scatter patch in `scatter_tuning.py` is a box in engine cm keyed by site id, and the trees use it too when they are not whole-site. It does not move with an anchor, so an anchored site needs its own patch.

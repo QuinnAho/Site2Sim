@@ -121,7 +121,7 @@ def build(req: Request, urls: list[str], out_dir: Path) -> Record:
     """read the window from the tiles at these addresses and write it. no network beyond the reads."""
     try:
         with rasterio.Env(**gdal_env()):
-            w = read_window([tile_path(u) for u in urls], req.frame, req.fetch_half_m)
+            w = read_window([tile_path(u) for u in urls], req.frame, req.fetch_half_m, centre=req.centre_m)
     except rasterio.errors.RasterioError as e:
         raise FetchError(f"tile read failed, a tile may not exist: {e}") from e
     if w.data.dtype != "uint8":
@@ -173,5 +173,5 @@ def build(req: Request, urls: list[str], out_dir: Path) -> Record:
 
 
 def fetch(req: Request, out_dir: Path) -> Record:
-    tiles = tiles_for_bounds(geo_bounds(req.frame, req.fetch_half_m))
+    tiles = tiles_for_bounds(geo_bounds(req.frame, req.fetch_half_m, centre=req.centre_m))
     return build(req, [tile_url(t.key) for t in tiles], out_dir)

@@ -75,7 +75,7 @@ def fetch(req: Request, out_dir: Path) -> Record:
             f"service is {info.band_count} bands of {info.pixel_type}, expected 1 of {PIXEL_TYPE}"
         )
     grid = isv.grid_of(info)
-    win = isv.window_on_grid(grid, req.frame, req.fetch_half_m, info.epsg)
+    win = isv.window_on_grid(grid, req.frame, req.fetch_half_m, info.epsg, centre=req.centre_m)
     isv.check_inside(grid, win, [info.extent])
     data, chunks = isv.export_window(SERVICE, info, grid, win, bands=1, pixel_type=PIXEL_TYPE)
     counts = isv.class_counts(data)

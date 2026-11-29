@@ -128,7 +128,7 @@ def classes_codes(pkg: SitePackage) -> Outcome:
     stage="gating", threshold=T.VECTOR_EDGE_TOL_M, unit="m",
 )
 def vectors_geometry(pkg: SitePackage) -> Outcome:
-    half = pkg.request.site_half_m
+    half, (ce, cn) = pkg.request.site_half_m, pkg.request.centre_m
     site_crs = pyproj.CRS.from_user_input(site_grid(pkg.request).crs)
     problems, worst, total = [], 0.0, 0
     for v in pkg.vectors:
@@ -145,7 +145,7 @@ def vectors_geometry(pkg: SitePackage) -> Outcome:
                 continue
             if not g.is_valid:
                 problems.append(f"{v['id']} row {i}: invalid, {shapely.is_valid_reason(g)}")
-            out = float(np.max(np.abs(shapely.bounds(g)))) - half
+            out = float(np.max(np.abs(shapely.bounds(g) - (ce, cn, ce, cn)))) - half
             worst = max(worst, out)
             if out > T.VECTOR_EDGE_TOL_M:
                 problems.append(f"{v['id']} row {i}: reaches {out:.3f} m outside the square")
