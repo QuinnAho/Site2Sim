@@ -15,7 +15,9 @@ On D-045 and D-049, the owner's picks of 2026-11-29: diagnose the grown oaks aga
 
 **The owner flew `variety2`** on 2026-11-29, about 6 PM, and said it looks good.
 
-**Running:** lane v1 part 4 in `.wt/v1` (builder on sonnet, medium, from `0316164`). It starts and stops its own editors on `.wt/v1`, so no other Unreal until it reports. A leftover memory logger from part 1's session (pids 8716 and 8772) still writes `.wt/v1/.runs/v1/vram_warm.log`. It is not this session's, so the owner stops it.
+**Part 4 stopped after S1** on the video memory clause, 7,870 MiB, while a game also held memory on the card (`6aa13db` on `pve-variety`, `PASS gate all (99.9s) - 631 tests, 11 skipped, lint clean`, rerun by the orchestrator). S1 passed its proof: V1 at times 2 is 23.21 m with a 58.7 cm trunk, 0.96 of the FVS height for that trunk, and its leaf part scales match V1's. S3, S4, S7, S8, the frames and `variety3` wait for a card with nothing else on it ([[Known]]).
+
+**Running:** nothing. No Unreal process is open. A leftover memory logger from part 1's session (pids 8716 and 8772) still writes `.wt/v1/.runs/v1/vram_warm.log`. It is not this session's, so the owner stops it.
 
 **The next two steps:**
 1. Lane v1 part 4, the tall trees ([[v1 pve variety]], part 4): S3, S4, S7 and S8 grown as V1's wide young form and scaled to 16, 18, 25 and 28 m by the export path's Scale node, with S1 (V1 at times 2) as the proof that leaves keep their size. Each is checked against Bechtold's crown width and the FVS height for its trunk. Then the orchestrator looks at the frames, gates and merges, and the owner flies `variety3`.
