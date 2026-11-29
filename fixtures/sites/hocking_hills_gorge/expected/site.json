@@ -1194,15 +1194,15 @@
     "method": "detected: local maxima of the canopy smoothed with a gaussian, in a window that grows with height, flats collapsed to one top. filled: seeded blue noise inside canopy, off ribbons, water and buildings, up to a target number of canopy trees per hectare per forest group",
     "seed": 1,
     "file": "layers/trees.parquet",
-    "sha256": "7e29bb6db493ad7d92342b28715ee20aeb1e1983bf8b3aedccfd8b4ccd63fbdc",
+    "sha256": "bdb9f822761186d4d0af87558e246b9216c7dc78cfe098fab649f5c9d85e6c76",
     "csv": {
       "file": "unreal/trees.csv",
-      "sha256": "c3c66df068669f39e77e2aa2f2ff42ae998cd448560c33900bd6940fa2bedf54"
+      "sha256": "7853493cf5011dc74d1a566063b882b3755915bca6ef02c679b59454838b3521"
     },
-    "count": 210,
+    "count": 201,
     "counts": {
       "detected": 81,
-      "filled": 129
+      "filled": 120
     },
     "groups": [
       {
@@ -1225,11 +1225,11 @@
       },
       "filled": {
         "min": 6.248178559265176,
-        "p10": 15.111889731507576,
-        "p50": 18.70247760725952,
-        "p90": 21.303603762664046,
+        "p10": 14.9147678230228,
+        "p50": 18.51932103465432,
+        "p90": 21.346438427115952,
         "max": 23.796666568447804,
-        "mean": 18.24373122796648
+        "mean": 18.175529498399506
       }
     },
     "species": [
@@ -1338,6 +1338,30 @@
       "TREES_WHOLE_SITE": true,
       "BASE_UNDER_MAX_CM": 300.0,
       "SCALE_REL_TOL": 0.001
+    },
+    "nature": {
+      "module": "nature_cliffs",
+      "module_version": 1,
+      "source": "none opened. the rules and their limits are the approaches note's (docs/02 design, nature rules approaches), from general knowledge of rim trees, not from a field or forestry source",
+      "on": true,
+      "moved": 15,
+      "moved_detected": 9,
+      "unmoved": 0,
+      "dropped": 9,
+      "dropped_n5": 8,
+      "dropped_n1": 1,
+      "largest_move_m": 3.605551275463989,
+      "largest_lean_deg": 8.371792057021365,
+      "median_lean_deg": 6.009005957494525,
+      "parameters": {
+        "NATURE_CLIFFS_ON": true,
+        "STABLE_SLOPE_MAX_DEG": 45.0,
+        "FACE_SLOPE_MAX_DEG": 60.0,
+        "LEAN_MAX_DEG": 25.0,
+        "FOOTPRINT_POINTS": 8,
+        "LEAN_TOL_DEG": 0.01,
+        "SPACING_TOL_M": 1e-06
+      }
     }
   },
   "tree_assets": [
@@ -1620,11 +1644,11 @@
       },
       {
         "file": "layers/trees.parquet",
-        "sha256": "7e29bb6db493ad7d92342b28715ee20aeb1e1983bf8b3aedccfd8b4ccd63fbdc"
+        "sha256": "bdb9f822761186d4d0af87558e246b9216c7dc78cfe098fab649f5c9d85e6c76"
       },
       {
         "file": "unreal/trees.csv",
-        "sha256": "c3c66df068669f39e77e2aa2f2ff42ae998cd448560c33900bd6940fa2bedf54"
+        "sha256": "7853493cf5011dc74d1a566063b882b3755915bca6ef02c679b59454838b3521"
       },
       {
         "file": "unreal/height.png",
@@ -1636,7 +1660,7 @@
       },
       {
         "file": "unreal/build.json",
-        "sha256": "f50527ca1b7887787c404c265bbcb272bddad8a183a69a36f05e21448b11cbc8"
+        "sha256": "8f29b5425188c3babb9788c08e9cd1f04731fd6fa95025d036dbbbe7c3fc1fc5"
       },
       {
         "file": "ATTRIBUTION.md",

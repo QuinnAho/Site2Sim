@@ -17,6 +17,9 @@ import shapely
 from site2sim.fetch import file_sha256
 from site2sim.frames.engine_coords import site_to_engine
 from site2sim.package import LAYERS_DIR, UNREAL_DIR
+from site2sim.process import nature_cliffs as cliffs
+from site2sim.process import nature_tuning as N
+from site2sim.process import slope as slope_layer
 from site2sim.process import species as sp
 from site2sim.process import tree_fill as fill
 from site2sim.process import tree_place as place
@@ -28,9 +31,20 @@ from site2sim.process.vector_grid import VectorFile, write_geoparquet
 TREES_FILE = f"{LAYERS_DIR}/trees.parquet"
 TREES_CSV = f"{UNREAL_DIR}/trees.csv"
 ORIGINS = ("detected", "filled")
-# the first eight are the table's, the last four are lane 2e's placement (build.json 0.6.0)
+# the first eight are the table's, the next four lane 2e's placement (build.json 0.6.0), the last six the
+# cliff rules' trunk and lean (0.7.0). x and y stay the crown top, base_z_cm the base under it
 OLD_COLUMNS = ("id", "origin", "x_cm", "y_cm", "z_cm", "height_cm", "crown_radius_cm", "species")
-CSV_COLUMNS = (*OLD_COLUMNS, "variant", "yaw_deg", "scale", "base_z_cm")
+PLACE_COLUMNS = (*OLD_COLUMNS, "variant", "yaw_deg", "scale", "base_z_cm")
+TRUNK_COLUMNS = ("trunk_x_cm", "trunk_y_cm", "trunk_base_z_cm", "lean_deg", "lean_toward_deg", "rule")
+CSV_COLUMNS = (*PLACE_COLUMNS, *TRUNK_COLUMNS)
+
+
+def columns_for(build: dict) -> tuple[str, ...]:
+    """the csv columns a build.json of its version lists: eight before 0.6.0, twelve in 0.6.0, all after."""
+    if "assets" not in build.get("trees", {}):
+        return OLD_COLUMNS
+    minor = int(str(build.get("schema_version", "0.0.0")).split(".")[1])
+    return PLACE_COLUMNS if minor < 7 else CSV_COLUMNS
 METHOD = (
     "detected: local maxima of the canopy smoothed with a gaussian, in a window that grows with height, "
     "flats collapsed to one top. filled: seeded blue noise inside canopy, off ribbons, water and buildings, "
@@ -53,7 +67,14 @@ class TreeTable:
     variant: np.ndarray  # the variant name each tree is drawn as
     yaw_deg: np.ndarray
     scale: np.ndarray
-    base: np.ndarray  # metres: the lowest ground under the trunk less the sink
+    base: np.ndarray  # metres: the lowest ground under the trunk less the sink, under a detected tree's top
+    trunk_east: np.ndarray  # where the trunk stands, the crown top unless the cliff rules moved it
+    trunk_north: np.ndarray
+    trunk_base: np.ndarray  # metres, the base at the trunk
+    lean_deg: np.ndarray
+    lean_toward_deg: np.ndarray
+    rule: np.ndarray  # index into nature_cliffs.RULES
+    cliffs: dict  # the cliff rules' counts for the manifest
 
     def __len__(self) -> int:
         return len(self.origin)
@@ -66,7 +87,9 @@ def cell_centres(idx: np.ndarray, grid: SiteGrid) -> np.ndarray:
 
 
 def tree_table(canopy: np.ndarray, height: np.ndarray, forest_type: np.ndarray | None,
-               biome: np.ndarray | None, blocked: np.ndarray, grid: SiteGrid, seed: int) -> TreeTable:
+               biome: np.ndarray | None, blocked: np.ndarray, grid: SiteGrid, seed: int,
+               nature: bool | None = None) -> TreeTable:
+    """nature runs the cliff rules, nature_tuning.NATURE_CLIFFS_ON when None."""
     pitch = abs(grid.transform.a)
     det = tops.find_tops(canopy, pitch)
     ft = forest_type if forest_type is not None else np.zeros(canopy.shape, np.int64)
@@ -93,11 +116,33 @@ def tree_table(canopy: np.ndarray, height: np.ndarray, forest_type: np.ndarray |
     # the placement draws from its own stream, so nothing above moves
     ground_at = lambda e, n: place.triangles_clamped(height, grid.transform, e, n)  # noqa: E731
     pl = place.place(heights, [T.SPECIES[s] for s in species], xy[:, 0], xy[:, 1], seed, ground_at)
+    # the cliff rules run on the full table after every draw, so a tree that survives keeps its own
+    on = N.NATURE_CLIFFS_ON if nature is None else nature
+    if on:
+        slope = slope_layer.derive({"height": height}, pitch)
+        cl = cliffs.apply(kinds, xy[:, 0], xy[:, 1], heights, crown, pl.scale, slope, grid.transform,
+                          ~blocked, canopy)
+    else:
+        cl = cliffs.unchanged(xy[:, 0], xy[:, 1])
+    moved = cl.rule == cliffs.MOVED
+    base, trunk_base = pl.base_m.copy(), pl.base_m.copy()
+    if moved.any():
+        trunk_base[moved] = place.base_height_m(ground_at, cl.trunk_east[moved], cl.trunk_north[moved],
+                                                pl.scale[moved])
+    # a filled tree moves whole, so its cell, ground and base go with it
+    whole = moved & (kinds == 1)
+    base[whole] = trunk_base[whole]
+    r, c = cliffs.cell_of(grid.transform, height.shape, cl.east, cl.north)
+    cells = np.where(whole, r * grid.cols + c, cells)
+    k = cl.keep
     return TreeTable(
-        origin=kinds, cell=cells, east=xy[:, 0], north=xy[:, 1],
-        ground=height.ravel()[cells].astype(np.float64), height=heights, crown=crown,
-        species=species, group=groups, quotas=q,
-        variant=pl.variant, yaw_deg=pl.yaw_deg, scale=pl.scale, base=pl.base_m,
+        origin=kinds[k], cell=cells[k], east=cl.east[k], north=cl.north[k],
+        ground=height.ravel()[cells[k]].astype(np.float64), height=heights[k], crown=crown[k],
+        species=species[k], group=groups[k], quotas=q,
+        variant=pl.variant[k], yaw_deg=pl.yaw_deg[k], scale=pl.scale[k], base=base[k],
+        trunk_east=cl.trunk_east[k], trunk_north=cl.trunk_north[k], trunk_base=trunk_base[k],
+        lean_deg=cl.lean_deg[k], lean_toward_deg=cl.lean_toward_deg[k], rule=cl.rule[k],
+        cliffs={"on": bool(on), **cliffs.summary(cl, kinds)},
     )
 
 
@@ -110,20 +155,26 @@ def arrow_table(t: TreeTable) -> pa.Table:
         "height_m": pa.array(t.height), "crown_radius_m": pa.array(t.crown),
         "species": pa.array([T.SPECIES[s] for s in t.species], pa.string()),
         "forest_group": pa.array(t.group.astype(np.int32)),
+        "trunk_east_m": pa.array(t.trunk_east), "trunk_north_m": pa.array(t.trunk_north),
+        "lean_deg": pa.array(t.lean_deg), "lean_toward_deg": pa.array(t.lean_toward_deg),
+        "rule": pa.array([cliffs.RULES[r] for r in t.rule], pa.string()),
         "geometry": pa.array([shapely.to_wkb(p, byte_order=1) for p in pts], pa.binary()),
     })
 
 
 def csv_text(t: TreeTable) -> str:
     """engine units: X east, Y south, Z up, centimetres. z is the ground under the tree, base_z_cm is where
-    its trunk starts, the lowest ground under the trunk less the sink."""
+    its trunk starts, the lowest ground under the trunk less the sink. the trunk columns say where a tree the
+    cliff rules moved really roots, and how far it leans toward its crown top (a compass bearing)."""
     x, y, z = site_to_engine(t.east, t.north, t.ground)
-    base = t.base * 100
+    tx, ty, _ = site_to_engine(t.trunk_east, t.trunk_north, t.ground)
+    base, tbase = t.base * 100, t.trunk_base * 100
     lines = [",".join(CSV_COLUMNS)]
     for i in range(len(t)):
         lines.append(f"{i},{ORIGINS[t.origin[i]]},{x[i]:.1f},{y[i]:.1f},{z[i]:.1f},{t.height[i] * 100:.1f},"
                      f"{t.crown[i] * 100:.1f},{T.SPECIES[t.species[i]]},{t.variant[i]},{t.yaw_deg[i]:.3f},"
-                     f"{t.scale[i]:.6f},{base[i]:.1f}")
+                     f"{t.scale[i]:.6f},{base[i]:.1f},{tx[i]:.1f},{ty[i]:.1f},{tbase[i]:.1f},"
+                     f"{t.lean_deg[i]:.4f},{t.lean_toward_deg[i]:.3f},{cliffs.RULES[t.rule[i]]}")
     return "\n".join(lines) + "\n"
 
 
