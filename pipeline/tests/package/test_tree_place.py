@@ -29,11 +29,11 @@ def flat(e, n):
 
 
 def test_one_candidate_is_the_variant_and_the_scale_is_exact():
-    # 20 m: ratios 1.124, 1.332, 1.528, 2.367, so only A is within 0.75 to 1.25
-    got = P.choose_variant(np.array([20.0]), BOUNDS, np.array([0.9]))
-    print(got, 20.0 / BOUNDS[got])
+    # 25 m: ratios 1.405, 1.666, 1.910, 2.959, so only A is within 0.75 to 1.6
+    got = P.choose_variant(np.array([25.0]), BOUNDS, np.array([0.9]))
+    print(got, 25.0 / BOUNDS[got])
     assert got.tolist() == [0]
-    assert abs(20.0 / BOUNDS[0] - 1.1242) < 1e-4
+    assert abs(25.0 / BOUNDS[0] - 1.4053) < 1e-4
 
 
 def test_several_candidates_are_drawn_from_by_the_draw():
@@ -43,12 +43,12 @@ def test_several_candidates_are_drawn_from_by_the_draw():
     assert got.tolist() == [0, 1, 2]
 
 
-def test_a_tree_taller_than_every_variant_gets_the_nearest_and_a_scale_over_1_25():
+def test_a_tree_taller_than_every_variant_gets_the_nearest_and_a_scale_over_the_band():
     # 30 m: no candidate. nearest to 1 by ratio is A at 1.686, never clamped
     p = P.place([30.0], ["oak"], [0.0], [0.0], 1, flat)
     print(p)
     assert p.variant.tolist() == ["english_oak_a"]
-    assert abs(p.scale[0] - 30.0 / 17.79) < 1e-12 and p.scale[0] > 1.25
+    assert abs(p.scale[0] - 30.0 / 17.79) < 1e-12 and p.scale[0] > T.SCALE_MAX
 
 
 def test_a_tree_shorter_than_every_variant_gets_the_shortest_and_a_scale_under_0_75():

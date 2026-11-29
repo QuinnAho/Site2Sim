@@ -64,9 +64,10 @@ STREAM_SPECIES = 2
 # the placement rules of lane 2e (process/tree_place.py). a stream of its own, so the fill and the species
 # draw what they always did
 STREAM_PLACE = 3
-# a tree asset is scaled by no more than this either way if any variant allows it
+# a tree asset is scaled inside this band if any variant allows it. the top is wider than the bottom: the
+# owner wants more variety and is fine with thicker trunks, so a tall tree can take a smaller variant
 SCALE_MIN = 0.75
-SCALE_MAX = 1.25
+SCALE_MAX = 1.6
 # the trunk's footprint is a circle of this radius at scale 1. the base is the lowest ground under it,
 # read at the centre and at this many points round the circle
 TRUNK_RADIUS_M = 0.4

@@ -1197,7 +1197,7 @@
     "sha256": "7e29bb6db493ad7d92342b28715ee20aeb1e1983bf8b3aedccfd8b4ccd63fbdc",
     "csv": {
       "file": "unreal/trees.csv",
-      "sha256": "805759132c771852f1b88d41cf3b330b69aa7cdf3b01fe260674d680bd2dc836"
+      "sha256": "6503a0b2f2caf215e05182ea8818a064b4659d4dee1f3fd80a8cbcfc946c70cd"
     },
     "count": 210,
     "counts": {
@@ -1330,7 +1330,7 @@
       "STREAM_SPECIES": 2,
       "STREAM_PLACE": 3,
       "SCALE_MIN": 0.75,
-      "SCALE_MAX": 1.25,
+      "SCALE_MAX": 1.6,
       "TRUNK_RADIUS_M": 0.4,
       "CIRCLE_POINTS": 8,
       "SINK_CM": 10.0,
@@ -1623,7 +1623,7 @@
       },
       {
         "file": "unreal/trees.csv",
-        "sha256": "805759132c771852f1b88d41cf3b330b69aa7cdf3b01fe260674d680bd2dc836"
+        "sha256": "6503a0b2f2caf215e05182ea8818a064b4659d4dee1f3fd80a8cbcfc946c70cd"
       },
       {
         "file": "unreal/height.png",
@@ -1635,7 +1635,7 @@
       },
       {
         "file": "unreal/build.json",
-        "sha256": "5fda8b29f9507a758ec9ecfecfddca4cd871bf9c7980236062a995ac7ac96935"
+        "sha256": "fbd1d56f48fcda49e59454813225dc07b78e929e85608252552c697404e8b4ed"
       },
       {
         "file": "ATTRIBUTION.md",
