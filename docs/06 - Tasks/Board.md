@@ -18,14 +18,12 @@ Written at the end of a long session. Read this, then the tables below.
 - Proof on main after all three: `PASS gate all (94.8s) - 569 tests, lint clean`. Held-back checks by the orchestrator are in the [[Devlog]].
 - Research: [[Nanite Displacement and Tessellation]], [[NWIRO Prior Art]], and the Pine Forest PCG Biome listing at the end of [[Geo Plugin Prior Art]].
 
-**Waiting on the owner's flight:** lane v1, PVE variety, branch `pve-variety` at `31a50f7`, worktree `.wt/v1` ([[v1 pve variety]]). A script now sets the grower's seed, height and girth, once the Grower is wired to the export (x4's seed did nothing because the pack's graph exports stored growth data). 8 grown oaks, 8.3 to 20.8 m, trunks 3.8 to 88 cm. Pack hashes unchanged, peak video memory 6,828 MiB. Silhouette counts and row frames were not done: a capture blocked on a shader compile. The branch is scripts and a test only, so a merge changes nothing in the owner's project.
-
-**To fly it:** with no other Unreal open, open `.wt/v1/ue/Site2Sim.uproject`, the level `/Game/Sites/_grown/variety`, right-click `S2S_View_Variety` and pick Pilot. The grown row and the pack row stand 15 m apart. The first open builds the oaks' Nanite data for a few minutes.
+**Lane v1 does not merge (D-044).** The owner flew its level: the grown oaks look bad, unnatural, branches upside down. Branch `pve-variety` at `31a50f7`, worktree `.wt/v1` ([[v1 pve variety]]), kept for the diagnosis. The setter proof stands. Likely cause, read not run: v1 rewired the export from the pack's stored growth data (the authored oak) to an unconnected Grower, so the export no longer draws the authored oak.
 
 **In flight:** nothing. No Unreal process. Worktrees: `.wt/v1` kept for the flight. `.wt/2c`, `.wt/2d`, `.wt/2e`, `.wt/x4` as before.
 
 **The next three steps:**
-1. The owner flies v1's level. On a yes, merge `pve-variety`, then a short follow-up: more growth cycles for trees over 21 m, 12 trees, the silhouette count, and the grown oaks into `process/tree_assets.py` with a site rebuild.
+1. The tree variety route, the owner's pick (D-044): a short diagnosis in `.wt/v1` with frames the orchestrator looks at first (the pack oak, the rewired Grower, the Grower with the pack's preset), or variety that keeps the authored oak, or the free species packs only. No more growing until one frame looks like an oak.
 2. The Fab installs, when the owner is at the editor and signed in to Fab: Norway maple, European beech, spruce, and lane 2f's packs.
 3. Then the Unreal queue in order: lane 2f, the blending pass with the displacement tuning (D-043), then the Unreal half of n1. Re-process the owner's site package first: it predates n1, g1 and r1.
 
@@ -63,7 +61,7 @@ Standing unless the owner objects: "the owner" as the public wording, and the ki
 
 ## In progress
 
-Nothing running. Lane v1 waits on the owner's flight (handoff above). Lane D is parked (D-043).
+Nothing running. Lane v1 does not merge (D-044, handoff above). Lane D is parked (D-043).
 
 ## Next, not started
 

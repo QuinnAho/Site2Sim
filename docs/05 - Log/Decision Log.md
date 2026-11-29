@@ -472,3 +472,15 @@ Newest last. A changed decision gets a new entry, and the old one is marked supe
 - **Challenged:** the orchestrator recommended both picks.
 - **Left out on purpose:** nothing.
 - **Fallback:** either can be split out again with a word.
+
+## D-044 Lane v1's grown oaks look bad and do not merge
+
+- **Status:** said by the owner, 2026-11-29, after flying lane v1's variety level.
+- **What was said:** the grown trees look pretty bad. They do not look natural or follow a natural order, and branches are upside down.
+- **The reading:**
+  1. Lane v1 does not merge as it is. Its one proof stands: a script can set a PVE grower's seed, height and girth.
+  2. The likely cause, read from v1's log and not run: the pack's oak is exported from stored growth data, which is the authored oak. The graph's Grower had no inputs and fed no export. v1 rewired the export to the Grower, so the export now draws what that Grower grows from its own settings, not the authored oak. Thicker trunks also cut the bones from about 1,600 to 375, which thins the crown.
+  3. Before more growing, frames of one tree from fixed poses: the pack oak, the rewired Grower at its own settings, and the Grower with the pack's grower preset applied, if it has one. Variety that keeps the authored oak (the Scale nodes, the foliage seed, per-tree yaw, scale and lean) and the free species packs are the other routes.
+- **Challenged:** the orchestrator handed the level over without looking at a frame. v1 had none, and the handover read as a result. A visual lane now needs a frame the orchestrator has looked at before the owner is asked to fly it.
+- **Left out on purpose:** any fix in the session that logged this. It was past its handoff.
+- **Fallback:** the four pack oaks stay the default, as they are on main.
