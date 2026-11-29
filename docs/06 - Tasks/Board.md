@@ -81,7 +81,7 @@ Lane D (OSM trees and footprints) is parked (D-043). The displacement tuning is 
 |---|---|---|---|
 | 2f | Grass on by default, and more Fab assets for variety, free Quixel only (D-038, D-040) | yes | its lane note. Go given |
 | 2 | The rest of milestone 2: the georeference, the level's own checks and frames | yes | a lane note and the owner's go |
-| x4 | A second pass of PVE trees and wind, for the frame cost and the wind proof ([[x4 pve trees and wind]]) | yes | the owner's go |
+| x4 | A second pass of PVE trees and wind, for the frame cost and the wind proof ([[x4 pve trees and wind]]). HLOD and distance proxies are the lead for the cost ([[Geo Plugin Prior Art]], last section) | yes | the owner's go |
 | 1c | Rung V3 of [[Validation]]: the ground masks against points labelled by eye and kept away from the builder | no | who labels the points, the owner's call |
 
 ## Experiments queued

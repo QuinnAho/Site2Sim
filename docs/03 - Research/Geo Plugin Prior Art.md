@@ -112,3 +112,11 @@ Context: the full Megascans library went free on Fab, announced 5 Nov 2026, and 
 - Real World Terrain: tree species and density rules, the license text, and the 2026 price and version beyond a search summary.
 - Houdini GIS import and scatter pages (not covered by the page opened). ArcGIS Maps SDK was not studied.
 - The $100,000 tier line and the July and November 2026 dates come from one blog (twirl.tools) and a trade article, not Epic.
+
+## Seen on Fab, 2026-11-29: Pine Forest - PCG Biome
+
+Shown by the owner. Read from the listing through a summarising fetch, nothing bought or run. https://www.fab.com/listings/ba535154-8bb1-40cb-8d96-e46180ee4dc2
+- A PCG forest generator by EasyBiomes, $55.99. Scanned conifers, ground cover and rocks of unnamed source. Claims Nanite, World Partition with HLOD, proxy meshes for distance, wind, fixed seeds, presets in Data Table rows, spline roads and paths, editor or runtime generation. Frame times quoted for UE 5.6.
+- No license text on the listing, and its flag says "Allows usage with AI: No".
+- Not for the default path: paid and third party (D-040), and its trees are scattered by rules on the terrain, not placed from measured data.
+- Worth taking later: HLOD and distance proxies for our trees, since nobody has measured the frame cost of 47,870 trees on the 8 GB card. Conifers come from the free Norway spruce in the Fab install queue instead.
