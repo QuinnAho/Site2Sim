@@ -400,3 +400,10 @@ Append-only. Read the tail, never the whole note.
 - **Evidence:** run by the orchestrator. Branch head `9aa8c15`: `PASS gate all (238.2s) - 572 tests, 8 skipped, lint clean`. Real site with the rule on: `ok trees.species [measured]: 0.2638 rho`, counts per group equal, hemlock on ridges 0, `PASS validate hocking_hills - 42 checks, 38 passed`. Main after the merge at `01b55a1`: `PASS gate all (233.8s) - 580 tests, lint clean`. With the rule off the real site's tree files are byte-identical to main's (the builder's run).
 - **Not verified:** stems against basal area, and the species optima, which are placeholders. Nothing shows on screen yet, since every species draws as the oak.
 
+### 10:25 AM, Nov 29  Every Quixel tree in, and lane tf merged
+
+- **What happened:** the skeleton dump ended at 09:01, after about 5 hours in one editor call. The last 15 installs ran, so all 48 listings are in: 216 skeletal trees in 39 Megaplants folders and 162 static meshes in the 4 older packs ([[Quixel Tree Library]]). The 71 trees the dump never reached were read from their `_Skeleton` assets alone in about 5 minutes, with no Nanite build. Lane tf's baseline reran on all of them. Spruce, cypress and cedar carry their limbs below horizontal, so conifers are split by habit, and lane tf merged.
+- **Evidence:** run by the orchestrator. Fab's completed line for every install (two older packs past the script's 15 minute wait, then completed in the log). The skeleton route against the mesh route on four trees: two exact, two off only at shared points, largest measure change 0.04 degrees. Baseline: 233 trees read, 0 failed. `tree-form` at `815bce1`: `PASS gate all (89.0s) - 583 tests, 11 skipped, lint clean`. Main after the merge at `04866cd`: `PASS gate all (95.1s) - 604 tests, 1 skipped, lint clean`.
+- **Learned:** the dump's single call grew the editor to 61 GB private memory, and a garbage collect freed none of it ([[Known]]). The kit's editor stop was refused by the permission check again, so the owner closes the editor.
+- **Not verified:** heights with foliage, the presets' values, and any grown tree judged.
+

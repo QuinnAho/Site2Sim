@@ -11,15 +11,14 @@ Phase: stage 2, the level, on the first site: Hocking Hills, Ohio (D-016). Stage
 
 All on D-045, the owner's pick of 2026-11-29: diagnose the grown oaks against nature's rules, learn from the packs, and install every free Quixel tree. Lane D is parked (D-043).
 
-- **Skeleton dump, inside the editor.** The editor the last session started (pid 18588, `.runs/editor.pid.json`) dumps every whole tree of every pack, in alphabetical order, into `.runs/fab-trees/skeletons/`, in one long `execute_python` call. 78 of 163 at 06:46 on 2026-11-29. No client waits on it. The owner chose to let it finish.
-- **Quixel installs.** 33 of 48 in, ignored by git, the oak pack unchanged. The other 15 wait for the editor.
-- **Lane tf, the tree form judge** ([[tf tree form]]), branch `tree-form`, offline. Part 2 is on the branch at `ecc5d39`: species groups fixed, a conifer band from the two pines, and a check that bones and growth files agree before they share a band. That check waits for the hazel, aspen, beech and maple dumps.
-- **Lane v1 part 2, the diagnosis** ([[v1 pve variety]], branch `pve-variety`, `.wt/v1`). Starts when the editor is free. The lead: the Grower's gravity default is 9.8, Quixel grew at 1.3 to 5.35, and sag goes with its cube ([[PVE Craft]]). Eight cases since D-046.
+**Handoff, 2026-11-29 10:30 AM, end of a night run.** Done and on main, pushed: all 48 Quixel listings installed and every tree's bones dumped ([[Quixel Tree Library]]), lane tf merged (`04866cd`, bands from all 216 authored trees, conifers split by habit), lane n2 merged off by default (`01b55a1`, D-047), the research note [[PVE Craft]], and a cleanup of the Board. Main: `PASS gate all (95.1s) - 604 tests, 1 skipped, lint clean`.
 
-**When the editor answers again** (a `1+1` through `execute_python` passes):
-1. `python .runs/fab-trees/install_all.py` for the last 15 (it skips what is done, Japanese Medlar timed out and is retried). Dump only the new folders: first try `.runs/fab-trees/inv_skel.py`, which reads bones from the `_Skeleton` asset alone and skips the minutes-long Nanite build. Use it only if `check_against` gives equal parents and positions on three trees already dumped, else fall back to `inv_engine.dump_all`. Then run `inventory` in `.runs/fab-trees/inv_engine.py` for a table of every pack, filed as a note on the Quixel tree library. Then `python tools/ue-kit/uekit.py editor --stop`. The permission check refused that stop last time, so the owner may need to run it.
-2. Lane tf: rerun the baseline on the full dumps, with the command in its lane note.
-3. Dispatch v1 part 2 in `.wt/v1`. Judge its dumps with tf's judge, and look at its frames before the owner flies anything.
+**Running:** nothing of ours. The editor the earlier session started (pid 18588) is idle, with no unsaved packages, at about 61 GB of private memory. The permission check refused its stop twice, so the owner closes it.
+
+**The next three steps:**
+1. The owner closes the editor: `python tools/ue-kit/uekit.py editor --stop`, or close the window.
+2. Dispatch lane v1 part 2, the diagnosis, in `.wt/v1` (branch `pve-variety` at `3ecf224`, [[v1 pve variety]], part 2, eight cases since D-046). The lead: sag goes with gravity cubed, and the Grower's default 9.8 bends about 20 times more than Quixel's 3.6 ([[PVE Craft]]). Judge every case's dump with lane tf's judge, now on main, against the broadleaf band (at most 0.21 of order 1 limb length pointing down), and look at the frames before the owner flies anything.
+3. Then the Unreal queue under Next: re-process the owner's site package, then 2f, the blending pass and n1's Unreal half.
 
 ## Waiting on the owner
 
@@ -31,7 +30,7 @@ All on D-045, the owner's pick of 2026-11-29: diagnose the grown oaks against na
 0. **Grass and the parameter names** were taken as recommended in [[Scatter Step - Approaches]], not confirmed. A word changes either.
 1. **Experiment x4, a second pass: go or later.** For the frame cost on the 8 GB card and a clean wind proof.
 3. **A lidar canopy check on the tree heights (x7): go or later.** The heights come from a model's estimate that reads tall canopy short, and nothing has checked them.
-4. **The remote branches `terrain`, `x10`, `ground`, `rock-b`, `world-anchor`, `nature-cliffs` and `land-use-rules`: delete them, yes or leave.** All seven are fully on main. Locally, the worktrees of merged lanes `.wt/2c`, `.wt/2d` and `.wt/2e` still hold their run records, frames and built levels (2c alone is 3.8 GB), and `.wt/2e` has the probe level `/Game/Sites/_probe/t2e_fixture`: remove them, yes or leave. `pve-wind` with `.wt/x4` stays for x4's second pass.
+4. **The remote branches `terrain`, `x10`, `ground`, `rock-b`, `world-anchor`, `nature-cliffs` and `land-use-rules`: delete them, yes or leave.** All seven are fully on main. Locally, the worktrees of merged lanes `.wt/2c`, `.wt/2d`, `.wt/2e`, `.wt/tf` and `.wt/n2` still hold their run records, frames and built levels (2c alone is 3.8 GB), and `.wt/2e` has the probe level `/Game/Sites/_probe/t2e_fixture`: remove them, yes or leave (`.wt/n2` holds the one package built with rule n2 on, with its `moisture.tif`). `pve-wind` with `.wt/x4` stays for x4's second pass.
 5. **The shader cache (D-025, D-026).** The system drive has room again. Whether launches now keep their shaders is not checked.
 6. **The closer layer: six picks** in [[Closer Layer - Approaches]] (D-022).
 7. **Smaller calls:** the Android file server plugin stays off (D-012), the README's wording while the flight side is parked, a license for the repo, a look at [[Architecture]], [[Roadmap]] and [[Validation]], the ground surfaces table (D-018, tree density is in the first item), who labels points for rung V3, a leftover scratch folder `s2s-scratch` at the top of the data drive, and the Visual Studio update for any C++ (D-009).

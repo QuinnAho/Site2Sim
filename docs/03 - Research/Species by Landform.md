@@ -9,6 +9,7 @@ source: a research agent read the sources listed below on 2026-11-29 (papers and
 > - Asked for by the owner: nature rules and how to apply them. It is the source N2 lacked ([[Nature Rules - Approaches]]). Read through by the orchestrator, and the weights checked against the table: 40/30/20/10 with a soil layer, 50/35/15 without one (Dyer 2001, through a secondary source).
 > - The index sorts oak against yellow poplar and black cherry by class. Per-species curves were not found, so the first per-species values are placeholders.
 > - Hemlock, hickory, tulip poplar and sycamore have no close Quixel stand-in. That limits what N2 can show on screen until the species gap is solved.
+> - Correction, 2026-11-29: section 5's "black locust, exact" row is wrong. No black locust pack exists among the 44 Megaplants listings ([[Quixel Tree Library]]). N2 is built as lane n2 ([[n2 nature species]]).
 
 Rule N2 from [[Nature Rules - Approaches]]: inside each forest type group's mix, species move to the landform they favour, and the group's totals stay. This note says what the sources give for Hocking Hills and how to build it. Measured data never moves (D-022). Only the species column changes.
 
