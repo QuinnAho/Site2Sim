@@ -240,5 +240,112 @@
     "frame_tries": 2,
     "note": "cases revised by D-048. the pack graph's Scale_0 (0.95) stays on every export path. GR adds no further Scale node: a scale of 1.0 is the identity. GH leaves gravity at the preset's 1.0",
     "set_tol": 0.0001
+  },
+  "p3": {
+    "note": "part 3a (D-049). every key not here comes from diag. all cases from the pack graph at the preset, seed 7023, as G0. both axil angles are set, since bBranchPhyllotaxySameAsTrunk is off. Phototropism.Apical drives the branches too, since bBranchPhototropismSameAsTrunk is on",
+    "folder": "/Game/Sites/_grown/p3",
+    "level": "/Game/Sites/_grown/p3",
+    "camera_label": "S2S_View_P3",
+    "borrowed": {
+      "G0": "/Game/Sites/_grown/diag/G0"
+    },
+    "grown_cases": {},
+    "cases": {
+      "R1": {
+        "wiring": "grower",
+        "sets": {
+          "grower": {
+            "GrowerParams.TrunkGrowth.IncrementalRadius": 0.00138
+          }
+        }
+      },
+      "R2": {
+        "wiring": "grower",
+        "sets": {
+          "grower": {
+            "GrowerParams.RandomSeed": 14942,
+            "GrowerParams.TrunkGrowth.PlantTargetLength": 11.2
+          }
+        }
+      },
+      "A50": {
+        "wiring": "grower",
+        "sets": {
+          "grower": {
+            "GrowerParams.Phyllotaxy.AxilAngle": 50.0,
+            "GrowerParams.BranchPhyllotaxy.AxilAngle": 50.0
+          }
+        }
+      },
+      "A65": {
+        "wiring": "grower",
+        "sets": {
+          "grower": {
+            "GrowerParams.Phyllotaxy.AxilAngle": 65.0,
+            "GrowerParams.BranchPhyllotaxy.AxilAngle": 65.0
+          }
+        }
+      },
+      "P25": {
+        "wiring": "grower",
+        "sets": {
+          "grower": {
+            "GrowerParams.Phototropism.Apical": 0.25
+          }
+        }
+      },
+      "A50P25": {
+        "wiring": "grower",
+        "sets": {
+          "grower": {
+            "GrowerParams.Phyllotaxy.AxilAngle": 50.0,
+            "GrowerParams.BranchPhyllotaxy.AxilAngle": 50.0,
+            "GrowerParams.Phototropism.Apical": 0.25
+          }
+        }
+      },
+      "A65P25": {
+        "wiring": "grower",
+        "sets": {
+          "grower": {
+            "GrowerParams.Phyllotaxy.AxilAngle": 65.0,
+            "GrowerParams.BranchPhyllotaxy.AxilAngle": 65.0,
+            "GrowerParams.Phototropism.Apical": 0.25
+          }
+        }
+      },
+      "C35": {
+        "wiring": "grower",
+        "sets": {
+          "grower": {
+            "GrowerParams.GrowthCycles": 35,
+            "GrowerParams.TrunkGrowth.PlantTargetLength": 11.0
+          }
+        }
+      },
+      "C70": {
+        "wiring": "grower",
+        "sets": {
+          "grower": {
+            "GrowerParams.GrowthCycles": 70,
+            "GrowerParams.TrunkGrowth.PlantTargetLength": 25.0
+          }
+        }
+      }
+    },
+    "width_quantile": 0.97,
+    "judge": {
+      "cwd": "pipeline",
+      "cmd": [
+        "uv",
+        "run",
+        "--locked",
+        "python",
+        "../tools/site2sim-ue/tree_form.py",
+        "judge",
+        "../tools/site2sim-ue/tree_form_bands.json",
+        "broadleaf"
+      ]
+    }
   }
 }

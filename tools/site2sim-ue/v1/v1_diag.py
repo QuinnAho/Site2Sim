@@ -2,8 +2,9 @@
 """v1 part 2: the diagnosis of the grown oaks (D-044, D-045), cases revised by D-048. one oak per case,
 measured, dumped and framed.
 
-python tools/site2sim-ue/v1/v1_diag.py fields|make|run|level|frames|table <case...>, with an editor the kit
-started (table needs none). cases and their settings are in v1.json under "diag".
+python tools/site2sim-ue/v1/v1_diag.py [--part p3] fields|make|run|level|frames|judge|table <case...>, with an
+editor the kit started (judge and table need none). cases and their settings are in v1.json under "diag".
+--part p3 runs part 3a (D-049): the "p3" section over "diag", outputs to .runs/v1/p3, saves under its folder.
 - fields: every field of the Grower (a fresh copy of the pack's graph) and of the pack's grower preset,
   read with get_object_properties before any change, to .runs/v1/diag/fields.json. also the graph's
   wiring, the loader's pins and the Scale node's settings.
@@ -17,7 +18,9 @@ started (table needs none). cases and their settings are in v1.json under "diag"
   a camera S2S_View_Diag along the row.
 - frames [case...]: two frames per tree, side on at twice its height and the same turned 90 degrees, the
   other trees hidden. each pose is captured twice, the first only streams textures in.
-- table [case...]: the result table from the run and frames records, to .runs/v1/diag/table.md.
+- judge [case...]: lane tf's judge on each case's dump, and its crown width over height, to judge.json.
+- table [case...]: the result table from the run and frames records (and judge.json when the part has a
+  judge), to .runs/v1/<part>/table.md.
 writes .runs/v1/diag/<verb>[_<case>].json and prints one PASS or FAIL line.
 """
 import json
@@ -33,6 +36,8 @@ sys.path.insert(0, str(C.HERE.parent))
 GROWER_CLASS = "PVGrowerSettings"
 TAG = "s2s.v1"
 TREE_TAG = "s2s.v1.diag.tree"
+# which section of v1.json drives the run, set by --part
+PART = "diag"
 
 # engine side, runs inside the editor
 
@@ -340,11 +345,12 @@ def engine_show(level, case, cvars):
 
 
 def diag():
-    return C.tuning()["diag"]
+    t = C.tuning()
+    return t["diag"] if PART == "diag" else {**t["diag"], **t[PART]}
 
 
 def diag_dir():
-    d = C.out_dir() / "diag"
+    d = C.out_dir() / PART
     d.mkdir(parents=True, exist_ok=True)
     return d
 
@@ -543,34 +549,76 @@ def _row_line(case, r):
             + (f", stop {r['stop']}" if r.get("stop") else ""))
 
 
+def judge(cases):
+    """lane tf's judge on each case's dump, one process per case so each line is the case's own, and the
+    crown width over height. returns {case: {line, exit, width_ratio}}."""
+    import subprocess
+
+    d = diag()
+    j = d["judge"]
+    out = {}
+    for case in cases:
+        dump = diag_dir() / "skeletons" / f"{case}.json"
+        p = subprocess.run(j["cmd"] + [str(dump)], cwd=C.ROOT / j["cwd"], capture_output=True, text=True)
+        points = json.loads(dump.read_text(encoding="utf-8"))["points"]
+        w = R.crown_width_ratio(points, d["width_quantile"])
+        out[case] = {"dump": str(dump), "exit": p.returncode, "line": R.judge_line(p.stdout),
+                     "stderr_tail": p.stderr[-400:], "width_ratio": w}
+        print(f"  {case}: width/height {w:.3f}, exit {p.returncode}, {out[case]['line']}", flush=True)
+    return out
+
+
 def table(cases):
-    """the result table over the cases, from their run records and the newest frames record holding each."""
+    """the result table over the cases, from their run records and the newest frames record holding each.
+    a part with a judge also takes judge.json: width over height and the judge's line."""
     rows = []
+    d = diag()
     frame_recs = sorted(diag_dir().glob("frames_*.json"), key=lambda p: p.stat().st_mtime)
+    jp = diag_dir() / "judge.json"
+    judged = json.loads(jp.read_text(encoding="utf-8")) if "judge" in d and jp.exists() else {}
     for case in cases:
         rp = diag_dir() / f"run_{case}.json"
         run = json.loads(rp.read_text(encoding="utf-8")) if rp.exists() else None
         fr = None
         for p in frame_recs:
             fr = json.loads(p.read_text(encoding="utf-8")).get(case, fr)
-        rows.append(R.result_row(case, run, fr, str(C.ROOT)))
+        if "judge" in d:
+            rows.append(R.p3_row(case, run, fr, judged.get(case), str(C.ROOT)))
+        else:
+            rows.append(R.result_row(case, run, fr, str(C.ROOT)))
     head = ["Case", "Height m", "Bones", "Trunk at 1.3 m cm", "Export s", "Dump", "Frames"]
+    if "judge" in d:
+        head = ["Case", "Height m", "Trunk at 1.3 m cm", "Bones", "Width/height", "Judge", "Export s",
+                "Frames"]
     lines = ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
     lines += ["| " + " | ".join(r) + " |" for r in rows]
     return rows, "\n".join(lines)
 
 
 def main():
-    verb = sys.argv[1] if len(sys.argv) > 1 else ""
-    cases = sys.argv[2:]
+    global PART
+    args = sys.argv[1:]
+    if args[:1] == ["--part"]:
+        PART, args = args[1], args[2:]
+    verb = args[0] if args else ""
+    cases = args[1:]
     t = C.tuning()
+    if verb == "judge":
+        # reads the dumps only, no editor. a FAIL from the judge is a finding, not a failed step
+        r = judge(cases)
+        write("judge.json", r)
+        ok = bool(r) and all(v["line"] and v["exit"] in (0, 1) and v["width_ratio"] is not None
+                             for v in r.values())
+        print(f"{'PASS' if ok else 'FAIL'} v1 {PART} judge - {len(r)} cases, "
+              f"{sum(v['exit'] == 0 for v in r.values())} pass the band, to {diag_dir() / 'judge.json'}")
+        return 0 if ok else 1
     if verb == "table":
         # reads the run and frames records only, no editor
         rows, text = table(cases)
         (diag_dir() / "table.md").write_text(text + "\n", encoding="utf-8")
         print(text)
         ok = bool(rows) and all(r[1] != "none" for r in rows)
-        print(f"{'PASS' if ok else 'FAIL'} v1 diag table - {len(rows)} rows to {diag_dir() / 'table.md'}")
+        print(f"{'PASS' if ok else 'FAIL'} v1 {PART} table - {len(rows)} rows to {diag_dir() / 'table.md'}")
         return 0 if ok else 1
     with C.session() as s:
         if verb == "fields":
@@ -609,7 +657,7 @@ def main():
         else:
             print(__doc__)
             return 2
-    print(f"{'PASS' if ok else 'FAIL'} v1 diag {verb} - {note}"[:3000])
+    print(f"{'PASS' if ok else 'FAIL'} v1 {PART} {verb} - {note}"[:3000])
     return 0 if ok else 1
 
 

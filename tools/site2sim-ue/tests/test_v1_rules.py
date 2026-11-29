@@ -166,6 +166,9 @@ def test_diag_mesh_names_each_kind_of_case():
     assert R.diag_mesh("P", DIAG, "/Game/pack", "/Game/g/oak") == "/Game/pack/Tree_A"
     assert R.diag_mesh("O8", DIAG, "/Game/pack", "/Game/g/oak") == "/Game/g/oak/oak_08"
     assert R.diag_mesh("GR1", DIAG, "/Game/pack", "/Game/g/oak") == "/Game/g/diag/GR1"
+    p3 = {**DIAG, "folder": "/Game/g/p3", "cases": {"R1": {}}, "borrowed": {"G0": "/Game/g/diag/G0"}}
+    assert R.diag_mesh("G0", p3, "/Game/pack", "/Game/g/oak") == "/Game/g/diag/G0"
+    assert R.diag_mesh("R1", p3, "/Game/pack", "/Game/g/oak") == "/Game/g/p3/R1"
     with pytest.raises(KeyError):
         R.diag_mesh("G1", DIAG, "/Game/pack", "/Game/g/oak")
 
@@ -199,3 +202,62 @@ def test_rel_path_drops_the_root_in_either_slash():
     assert R.rel_path(r"D:\w\.runs\v1\P.json", "D:\\w") == ".runs/v1/P.json"
     assert R.rel_path("d:/w/.runs/P.json", "D:/w/") == ".runs/P.json"
     assert R.rel_path("E:/x/P.json", "D:/w") == "E:/x/P.json"
+
+
+def test_percentile_is_linear_between_ranks():
+    # 4 values, q 0.5: rank 1.5, halfway between 20 and 30
+    assert R.percentile([40, 10, 30, 20], 0.5) == pytest.approx(25.0)
+    assert R.percentile([40, 10, 30, 20], 1.0) == 40
+    assert R.percentile([7], 0.97) == 7
+    with pytest.raises(ValueError):
+        R.percentile([], 0.5)
+
+
+def _tree(rows):
+    return [{"id": i, "parent": par, "p": p} for i, (par, p) in enumerate(rows)]
+
+
+def test_crown_width_ratio_by_hand():
+    # root at (1, 1, 0). horizontal distances from it 0, 1, 2, 3, 4, height 10 m
+    pts = _tree([(-1, [1, 1, 0]), (0, [2, 1, 2]), (1, [1, 3, 5]), (2, [4, 1, 8]), (3, [1, -3, 10])])
+    # q 0.5: median distance 2, width 4 over 10
+    assert R.crown_width_ratio(pts, 0.5) == pytest.approx(0.4)
+    # q 0.97: rank 3.88, distance 3.88, width 7.76 over 10
+    got = R.crown_width_ratio(pts, 0.97)
+    print("width ratio", got)
+    assert got == pytest.approx(0.776)
+    assert R.crown_width_ratio(_tree([(-1, [0, 0, 0]), (0, [5, 0, 0])]), 0.97) is None
+
+
+DUMPS = Path(__file__).resolve().parents[3] / ".runs" / "v1" / "diag" / "skeletons"
+
+
+@pytest.mark.parametrize("case,want", [("P", 0.17), ("G0", 0.22)])
+def test_crown_width_ratio_on_part_2_dumps(case, want):
+    # the orchestrator's figures, measured on part 2's dumps. they live in .runs, so skip without them
+    import json
+
+    path = DUMPS / f"{case}.json"
+    if not path.exists():
+        pytest.skip(f"no dump {path.name}")
+    got = R.crown_width_ratio(json.loads(path.read_text(encoding="utf-8"))["points"], 0.97)
+    print(case, got)
+    assert got == pytest.approx(want, abs=0.01)
+
+
+def test_judge_line_takes_the_one_verdict():
+    out = "warming\nFAIL /Game/g/p3/R1: T1 t1_down_o1=0.8 outside 0..0.205\n"
+    assert R.judge_line(out) == "FAIL /Game/g/p3/R1: T1 t1_down_o1=0.8 outside 0..0.205"
+    assert R.judge_line("PASS a: 9 measures inside their bands") == "PASS a: 9 measures inside their bands"
+    assert R.judge_line("") is None
+    assert R.judge_line("PASS a: 1\nPASS b: 1") is None
+
+
+def test_p3_row_puts_the_width_and_judge_in():
+    run = {"mesh": {"height_cm": 1489.1, "bones": 1600, "trunk_width_cm": 28.67}, "export_sec": 65.2}
+    frames = [{"tries": [{"frame": {"path": "D:/w/f/R1_side.png"}}]}]
+    row = R.p3_row("R1", run, frames, {"line": "PASS R1: 9", "width_ratio": 0.2161}, "D:/w")
+    print(row)
+    assert row == ["R1", "14.89", "28.7", "1,600", "0.22", "`PASS R1: 9`", "65.2", "f/R1_side.png"]
+    assert R.p3_row("P", None, None, None, "D:/w") == ["P", "none", "none", "none", "none", "none", "none",
+                                                       "not taken"]

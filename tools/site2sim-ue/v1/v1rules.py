@@ -205,9 +205,12 @@ def diag_poses(cx, cy, height_cm, f):
 
 def diag_mesh(case, d, pack_folder, set_folder):
     """the mesh a diag case is measured on: P is the pack oak, O<n> one of part 1's grown oaks, any other
-    case its own export in the diag folder."""
+    case its own export in the diag folder. d["borrowed"] maps a case to a mesh an earlier part exported,
+    measured again and never exported."""
     if case == "P":
         return f"{pack_folder}/{d['pack_tree']}"
+    if case in d.get("borrowed", {}):
+        return d["borrowed"][case]
     if case in d["grown_cases"]:
         return f"{set_folder}/{d['grown_cases'][case]}"
     if case in d["cases"]:
@@ -255,3 +258,44 @@ def result_row(case, run, frames, root):
     return [case, num(height, ".2f"), num(m.get("bones"), ","), num(m.get("trunk_width_cm"), ".1f"),
             num((run or {}).get("export_sec"), ".1f"), rel_path(dump, root) if dump else "none",
             ", ".join(rel_path(p, root) for p in shots if p) or "not taken"]
+
+
+# part 3, the crown
+
+
+def percentile(values, q):
+    """the q quantile (0 to 1) of values, linear between the two nearest ranks, as numpy's default."""
+    if not values:
+        raise ValueError("no values")
+    v = sorted(values)
+    k = (len(v) - 1) * q
+    lo = math.floor(k)
+    hi = min(lo + 1, len(v) - 1)
+    return v[lo] + (v[hi] - v[lo]) * (k - lo)
+
+
+def crown_width_ratio(points, q):
+    """crown width over height of a s2s-tree-skeleton/1 tree: twice the q quantile of the points'
+    horizontal distance from the root point, over the height (max z minus min z). points are the dump's
+    {"parent", "p"} rows, the root is the first with parent -1. None for a flat tree."""
+    root = next(p["p"] for p in points if p["parent"] == -1)
+    r = [math.hypot(p["p"][0] - root[0], p["p"][1] - root[1]) for p in points]
+    z = [p["p"][2] for p in points]
+    h = max(z) - min(z)
+    return None if h <= 0 else 2 * percentile(r, q) / h
+
+
+def judge_line(stdout):
+    """the judge's one PASS or FAIL line for one tree, or None when it printed none or several."""
+    lines = [s.strip() for s in stdout.splitlines() if s.startswith(("PASS ", "FAIL "))]
+    return lines[0] if len(lines) == 1 else None
+
+
+def p3_row(case, run, frames, judged, root):
+    """one row of part 3's table: case, height m, trunk cm, bones, width over height, judge line, export s,
+    frame paths. judged is {"line", "width_ratio"} or None."""
+    base = result_row(case, run, frames, root)
+    j = judged or {}
+    w = j.get("width_ratio")
+    return [base[0], base[1], base[3], base[2], "none" if w is None else f"{w:.2f}",
+            f"`{j['line']}`" if j.get("line") else "none", base[4], base[6]]
