@@ -9,7 +9,7 @@ source: two research agents on 2026-11-29, one on published sources (Epic's docs
 > - Asked for by the owner: how to use PVE for truly great results, and what to take from it. Builds on [[PVE Growth Data]], [[PVE Tree Variety]] and [[PVE and Wind]], and does not repeat them.
 > - Checked in the source by the orchestrator: the gravity override on authored points (`PVGrower.cpp:2206-2231`), the load being cubed (`:2359-2367`), the three settings arrays the Grower writes under Quixel's names (`:244-279`), and Rotate Branches turning about the parent's axis (`PVRotateBranches.cpp:103-106`).
 > - Corrected: the source pass said the leaf light cache is built only on a property change. It is also built on load (`PVGrowerSettings.cpp:50-66`) and for a new node (`:44`). A graph opened in the editor has its cache. Only a script that swaps the foliage mesh without the edit event keeps the old one.
-> - The biggest finding: sag goes with gravity cubed. The Grower's default 9.8 against Quixel's 3.6 is about 20 times the bend per segment, not 2.7. That makes gravity the first suspect for the drooping oaks of D-044, and lane v1 part 2 tests it.
+> - The biggest finding: sag goes with gravity cubed. The Grower's default 9.8 against Quixel's 3.6 is about 20 times the bend per segment, not 2.7. That made gravity the first suspect for the drooping oaks of D-044. **Run in lane v1 part 2, 2026-11-29: it does not hold for the oak.** The English Oak graph's Grower already runs at 1.0, and all its fields equal the pack's preset ([[v1 pve variety]], part 2 result). 9.8 is only the engine default.
 
 Paths: `P` = `Engine/Plugins/Experimental/ProceduralVegetationEditor/Source/ProceduralVegetation/Private`.
 
@@ -53,7 +53,7 @@ Read from the `globalAttributes` of the 17 sample files (run, read only). No eng
 
 - **Two traps in copying.** Quixel's `FoliageWeight` is 0.3 to 0.95 against a default of 0.05, and the engine multiplies it by 0.1 before use (`PVGrower.cpp:2249`). Whether Quixel's figure is already scaled is unknown, so copying it raw could load the limbs ten times more: keep 0.05 until a run says otherwise. Aspen's `TrunkReinforcement` of 1.1 would turn gravity negative (`1 - reinforcement`), so clamp it to 1.
 - **Size and spacing.** `PlantTargetLength` runs 1.05 to 1.3 times the final height. `SegmentLength` does not match the files' point spacing (5 to 20 times larger), because the files were resampled after growth: use it as a ratio between species only.
-- **No row for oak.** The engine ships rows for hazel, beech, aspen and maple only. The English Oak pack's preset may hold Quixel's oak row: v1 part 2 reads it first.
+- **The oak row is the pack's preset.** The engine ships rows for hazel, beech, aspen and maple only. The English Oak preset `PVE_Preset_English_Oak_Forest_01` holds the oak's: gravity 1.0, 50 cycles, cell development time 43, apical phototropism 0.45. Read in v1 part 2, 2026-11-29, table in [[v1 pve variety]].
 
 ## Nodes that change an authored tree without regrowing it
 
@@ -101,5 +101,5 @@ From the 26 node settings files (read). All take growth data in and give growth 
 - Nothing ran in Unreal. Mapping grades B and C are inferences from names, counts and values.
 - Whether Quixel's `FoliageWeight` is pre-scaled. The `leafGrowth`, `trunkGrowth` (past index 0), `phyllotaxy` (past index 4) and `branchingCondition` slots.
 - Whether grow-on keeps authored points exactly in place, and whether our grown trees carry the light directions the Gravity node's phototropic mode needs.
-- The 10 shipped presets' values, and the English Oak preset's.
+- The 10 shipped presets' values. The English Oak preset's were read in v1 part 2.
 - Epic's Python API page on gravity (seen only in a search summary) and the bone axis report.

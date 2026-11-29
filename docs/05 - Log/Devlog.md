@@ -407,3 +407,8 @@ Append-only. Read the tail, never the whole note.
 - **Learned:** the dump's single call grew the editor to 61 GB private memory, and a garbage collect freed none of it ([[Known]]). The kit's editor stop was refused by the permission check again, so the owner closes the editor.
 - **Not verified:** heights with foliage, the presets' values, and any grown tree judged.
 
+### 2:34 PM, Nov 29  Lane v1 part 2 stops at step 3
+
+- **What happened:** main was merged into `pve-variety` so lane tf's judge sits in the worktree, and a builder ran part 2 (opus, high). It stopped by its stop clause before any export: two twig parts of the oak pack copy had changed. An editor start after part 1 restored them from autosave ([[Known]]). Its field read ran first. The oak's Grower runs at gravity 1.0, not 9.8, and all 312 of its fields equal the pack's preset, so the gravity lead is gone ([[PVE Craft]] corrected). The editor was warm in 32.8 s, so the shader cache holds now.
+- **Evidence:** run by the orchestrator. Merge `a118f0d`: `PASS gate all (99.1s) - 607 tests, 11 skipped, lint clean`. Builder's `02ffe03`: `PASS gate all (86.4s) - 611 tests, 11 skipped, lint clean`. Main's pack copies of both twig files match the baseline hashes, the worktree's do not. Case P's dump: `PASS ... Tree_English_Oak_Forest_01_A: 14 measures inside their bands`, the same 1,154 points as the main checkout's dump.
+- **Not verified:** cases G0 to GR, the diag level, and any frame. No frame route is proven in `.wt/v1` yet.
