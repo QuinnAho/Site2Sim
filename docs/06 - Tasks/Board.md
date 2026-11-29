@@ -7,44 +7,40 @@ Open work only. A finished item moves to the [[Devlog]] in the same turn. Rules:
 
 Phase: stage 2, the level, on the first site: Hocking Hills, Ohio (D-016). Stage 1, data in hand, is built. Generation only for now. The flight side is parked.
 
-## Handoff, 2026-11-29 early morning
+## Handoff, 2026-11-29 midday
 
 Written at the end of a long session. Read this, then the tables below.
 
-**Done and on main:** lane 2e, the trees, merged at `d02b493` ([[2e trees]]): Python picks each tree's oak variant, yaw, scale and base, and the step places all 47,870 as skinned instances in 256 m tiles. Proof on main: `PASS gate all (78.9s) - 531 tests, lint clean`. In the owner's project: `PASS s2sue build (106.4s)` and `PASS s2sue check (62.5s) - PASS trees: 47870 instances in 4 variants, count ok, place ok, height ok, ground ok, repeat ok, PASS scatter: 16968 ...`. The merge setting reads 0 in a fresh editor (D-038). Since then: D-039 (variety, nature rules), D-040 (free Quixel only, a plugin in view, research beside builds), and four research notes: [[PVE Tree Variety]], [[Nature Rules - Approaches]], [[Geo Plugin Prior Art]], [[Ground Blending State of the Art]].
+**Done and on main** (D-041 to D-043):
+- Lane g1, the world anchor, merged at `64516d7` ([[g1 world anchor]]). site.json 0.8.0.
+- Lane n1, nature rules N1 and N5, the pipeline half, merged at `cdc5185` ([[n1 nature cliffs]]). build.json 0.7.0 with trunk and lean columns. Real site: 684 moved, 69 unmoved, 373 dropped.
+- Lane r1, the land-use rule file, merged at `91dc180` ([[r1 land use rules]]). site.json 0.9.0.
+- Proof on main after all three: `PASS gate all (94.8s) - 569 tests, lint clean`. Held-back checks by the orchestrator are in the [[Devlog]].
+- Research: [[Nanite Displacement and Tessellation]], [[NWIRO Prior Art]], and the Pine Forest PCG Biome listing at the end of [[Geo Plugin Prior Art]].
 
-**To fly it in the owner's project:** open `ue/Site2Sim.uproject`, the level `/Game/Sites/hocking_hills/hocking_hills`. Select `S2S_Scatter_Area` and press Load in Details (the patch's ground, plants and 2,300 trees), then right-click `S2S_View_Scatter` and pick Pilot. Other regions load from the World Partition window.
+**Waiting on the owner's flight:** lane v1, PVE variety, branch `pve-variety` at `31a50f7`, worktree `.wt/v1` ([[v1 pve variety]]). A script now sets the grower's seed, height and girth, once the Grower is wired to the export (x4's seed did nothing because the pack's graph exports stored growth data). 8 grown oaks, 8.3 to 20.8 m, trunks 3.8 to 88 cm. Pack hashes unchanged, peak video memory 6,828 MiB. Silhouette counts and row frames were not done: a capture blocked on a shader compile. The branch is scripts and a test only, so a merge changes nothing in the owner's project.
 
-**In flight:** nothing. No Unreal process. Worktrees `.wt/2c`, `.wt/2d` and `.wt/2e` are kept, their branches fully on main.
+**To fly it:** with no other Unreal open, open `.wt/v1/ue/Site2Sim.uproject`, the level `/Game/Sites/_grown/variety`, right-click `S2S_View_Variety` and pick Pilot. The grown row and the pack row stand 15 m apart. The first open builds the oaks' Nanite data for a few minutes.
 
-**The next steps: the owner said go on all of it (D-041).** The fresh session dispatches, one lane note each first.
+**In flight:** nothing. No Unreal process. Worktrees: `.wt/v1` kept for the flight. `.wt/2c`, `.wt/2d`, `.wt/2e`, `.wt/x4` as before.
 
-Python lanes, in parallel now, each in its own worktree:
-- **A, nature rules N1 and N5** ([[Nature Rules - Approaches]]): trunks on cliffs move up to stable ground and lean so the crown stays on the measured top, and filled trees on faces over about 60 degrees are dropped or made small. Pipeline half first. The lean is a new rotation in `trees.csv`, so its Unreal half queues below.
-- **B, the land-use rule file:** the mapping from land-use class to paint layer, and from layer to assets, moved into one JSON file the user edits. Proof: the package comes out byte-identical. Leave the tree asset table to lane A.
-- **C, a shared world anchor** in the manifest, so two sites tile side by side ([[Georeferencing and Frames]]).
-- **D, OSM trees and footprints as a fallback:** parked (D-043).
-- Merge in the order A, B, C, D. Each bumps at most one schema, and the golden fixture is regenerated after each merge.
-
-Unreal lanes, one at a time, in this order, with the owner's editor closed:
-1. **Fab installs in one editor session:** the free packs for 2f's variety, plus Norway maple, European beech and spruce. Needs the owner signed in to Fab in the editor.
-2. **PVE variety:** the setter proof (seed 7023 against 11 on one grower), then 8 to 12 grown oaks with different seeds, heights and thicker trunks ([[PVE Tree Variety]]).
-3. **Lane 2f:** grass on by default and the new assets in the scatter. Prove the grass draws first.
-4. **The blending pass, with the displacement tuning (D-043):** macro variation, then the noisy band, then stochastic sampling ([[Ground Blending State of the Art]]). Then displacement: fade on, a slope mask on the walls, gravel only until 4K height maps ([[Nanite Displacement and Tessellation]]).
-5. **The Unreal halves of A and D.**
+**The next three steps:**
+1. The owner flies v1's level. On a yes, merge `pve-variety`, then a short follow-up: more growth cycles for trees over 21 m, 12 trees, the silhouette count, and the grown oaks into `process/tree_assets.py` with a site rebuild.
+2. The Fab installs, when the owner is at the editor and signed in to Fab: Norway maple, European beech, spruce, and lane 2f's packs.
+3. Then the Unreal queue in order: lane 2f, the blending pass with the displacement tuning (D-043), then the Unreal half of n1. Re-process the owner's site package first: it predates n1, g1 and r1.
 
 **Traps:**
-- The data drive shows about 93 GB more free room than it has. Prove room with a real 1 GB write before a long Unreal run. The repair after a full drive is in [[Known]].
-- The check's repeat rules need a dump from an earlier build: `s2sue check ... --trees-repeat <dir>/trees_dump.json --scatter-repeat <dir>/scatter_dump.json`, with `<dir>` a previous `.runs/*-s2sue-check` folder. Without them the line fails on purpose.
-- The landscape is drawn as triangles, not a bilinear surface. Anything placed on the ground reads it that way (`tree_place.py`), or it misses by up to 35 cm on cliffs.
-- A fresh worktree builds the oak's Nanite data for about 3 minutes on the first load.
-- A scratch project that reaches another project's content through a junction: remove the junction with `rmdir` before any recursive delete.
-- A research note's claims are traced before they are trusted. The Fab license text came through a summarising fetch, so read the page before any product call.
-- A Fab title does not tell the look. Install and frame before judging. Save twice after an import.
-- `s2sue frames` wants an absolute `--out`, and can need a second try.
-- The owner judges a level by flying it, so a lane hands over the project, the level and how to reach the work. No frames page unless asked.
-- World Partition: a fresh editor loads one landscape actor and nothing else.
-- Left over: branch `pve-wind` with worktree `.wt/x4` (its oak pack copy has two rewritten foliage meshes), four remote branches fully on main, and the probe level `/Game/Sites/_probe/t2e_fixture` in `.wt/2e`.
+- Run one gate at a time while Unreal runs. Under load the kit step times out at 300 s and the gate fails.
+- The brain's agent hook refuses any dispatch without a model and an effort, the web-fetch agent too.
+- A cold shader cache can stall the first warm start for 15 minutes or more with idle workers. A second try passed. A frame capture can block on a shader compile the same way.
+- An anchored request has its own site hash, so its raw windows need a fresh fetch.
+- The data drive shows about 93 GB more free room than it has. Prove room with a real 1 GB write before a long Unreal run.
+- The check's repeat rules need a dump from an earlier build: `s2sue check ... --trees-repeat <dir>/trees_dump.json --scatter-repeat <dir>/scatter_dump.json`.
+- The landscape is drawn as triangles, not a bilinear surface. Anything placed on the ground reads it that way (`tree_place.py`).
+- A PVE export rebuilds foliage parts beside their sources. Hash the pack before and after, export with save off, and save only the dirty packages under `/Game/Sites/_grown`.
+- A research note's claims are traced before they are trusted.
+- The owner judges a level by flying it: hand over the project, the level and how to reach the work.
+- Left over: branch `pve-wind` with `.wt/x4`, and the probe level `/Game/Sites/_probe/t2e_fixture` in `.wt/2e`.
 
 **How to work from here:** a fresh session per block of work, a handoff at each milestone, and effort no higher than it needs.
 
@@ -57,7 +53,7 @@ Unreal lanes, one at a time, in this order, with the owner's editor closed:
 1. **Experiment x4, a second pass: go or later.** For the frame cost on the 8 GB card and a clean wind proof.
 2. **Tree variety from PVE:** go given (D-041), queued above.
 3. **A lidar canopy check on the tree heights (x7): go or later.** The heights come from a model's estimate that reads tall canopy short, and nothing has checked them.
-4. **The remote branches `terrain`, `x10`, `ground` and `rock-b`: delete them, yes or leave.** All four are fully on main.
+4. **The remote branches `terrain`, `x10`, `ground`, `rock-b`, `world-anchor`, `nature-cliffs` and `land-use-rules`: delete them, yes or leave.** All seven are fully on main.
 5. **The shader cache (D-025, D-026).** The system drive has room again. Whether launches now keep their shaders is not checked.
 6. **The closer layer: six picks** in [[Closer Layer - Approaches]] (D-022).
 7. **Smaller calls:** the Android file server plugin stays off (D-012), the README's wording while the flight side is parked, a license for the repo, a look at [[Architecture]], [[Roadmap]] and [[Validation]], the ground surfaces table and tree density (D-018), who labels points for rung V3, a leftover scratch folder `s2s-scratch` at the top of the data drive, and the Visual Studio update for any C++ (D-009).
@@ -67,13 +63,7 @@ Standing unless the owner objects: "the owner" as the public wording, and the ki
 
 ## In progress
 
-Running 2026-11-29. g1, n1 and r1 are merged (main `91dc180`, `PASS gate all (94.8s) - 569 tests, lint clean`).
-
-| Lane | What | Branch, worktree | Agent |
-|---|---|---|---|
-| v1 | Tree variety grown with PVE, the one Unreal lane ([[v1 pve variety]]) | `pve-variety`, `.wt/v1` | engineer, opus, high |
-
-Lane D (OSM trees and footprints) is parked (D-043). The displacement tuning is part of the blending pass (D-043). The owner moved PVE variety ahead of the Fab installs on 2026-11-29: the installs need a Fab sign-in in the editor, so they run when the owner is at it. The rest of the Unreal queue keeps its order. The owner's site package is still the one built before n1 and g1: re-process it before the Unreal half of n1.
+Nothing running. Lane v1 waits on the owner's flight (handoff above). Lane D is parked (D-043).
 
 ## Next, not started
 

@@ -368,3 +368,9 @@ Append-only. Read the tail, never the whole note.
 - **What happened:** a research pass on NWIRO, an AI agent plugin for the Unreal editor on Fab ([[NWIRO Prior Art]]). Its landscape tool builds a Landscape from "real elevation at true 1:1" but names no source, resolution or accuracy. Its trees are scattered from the user's own meshes by prompt words. It shows no checks. Three small ideas to take are on the [[Board]].
 - **Evidence:** read only, from the vendor's site, docs, changelog and Fab listings through a summarising fetch. Every claim is the vendor's.
 - **Not verified:** their elevation provider and resolution, how their photo to terrain works, and the Fab license text.
+
+### Nov 29  Lane v1: oaks grown with PVE
+
+- **What happened:** x4's seed did nothing because the oak pack's graph exports stored growth data, and its Grower feeds no export. With the Grower wired in, `unreal.ToolsetLibrary.set_object_properties` sets seed, height and girth ([[v1 pve variety]]). 8 oaks grown, 8.3 to 20.8 m, trunks 3.8 to 88 cm, in `/Game/Sites/_grown/variety` beside 8 pack oaks. Heights stop at 20.8 m at 50 growth cycles.
+- **Evidence:** the builder's runs in `.wt/v1`: `PASS v1 grow proof - seed differs True ...`, `PASS v1 grow grow - 8 trees, height 8.25 to 20.82 m, trunk 3.8 to 88.1 cm`, `PASS v1 level check - read back {'grown': 8, 'pack': 8}`, `PASS v1 pack verify - all hashes match`. Peak video memory 6,828 MiB.
+- **Not verified:** the silhouette counts and row frames (a capture blocked on a shader compile), a reload after a restart, trees over 21 m, the owner's flight.
