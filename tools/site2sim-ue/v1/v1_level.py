@@ -42,7 +42,9 @@ def _open_fresh(level):
 
     eas = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
     if unreal.EditorAssetLibrary.does_asset_exist(level):
-        if not _les().load_level(level):
+        # the level is rebuilt anyway, so unsaved changes (a frame step's hidden trees) are dropped, never
+        # saved. discard skips the save and only loads from disk (LevelEditorSubsystem.cpp, LoadLevel)
+        if not _les().load_level(level, unreal.LevelEditorUnsavedChangesPolicy.DISCARD):
             raise RuntimeError(f"could not load {level}")
         for a in eas.get_all_level_actors():
             tags = [str(t) for t in a.get_editor_property("tags")]

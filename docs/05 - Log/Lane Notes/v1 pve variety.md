@@ -209,10 +209,63 @@ Defaults are from [[PVE Craft]]. The full read is `.runs/v1/diag/fields.json`.
 
 Peak video memory 3,382 MiB (`.runs/v1/diag/vram.log`).
 
-**Not verified:** cases G0 to GR3, the diag level, and every frame, so the frame route is still unproven in this worktree. Rotate and Remove Branches are in `list_node_types` and their field paths were read from their class defaults, but no node was added or wired. `engine_make`, `engine_level`, `engine_show` and the `make|level|frames` verbs have never run.
+**Not verified (first run, covered by the second run below):** cases G0 to GR3, the diag level, and every frame, so the frame route is still unproven in this worktree. Rotate and Remove Branches are in `list_node_types` and their field paths were read from their class defaults, but no node was added or wired. `engine_make`, `engine_level`, `engine_show` and the `make|level|frames` verbs have never run.
 
-#### Second run (D-048), in progress
+#### Second run (D-048)
 
-Run 2026-11-29 in `.wt/v1` after the pack was restored (`PASS v1 pack verify - all hashes match`, restore file empty). Editor started by `x4_start.py editor` in 22.8 s. Video memory logged once a second to `.runs/v1/diag/vram2.log`.
+Run 2026-11-29 in `.wt/v1` after the pack was restored. Before the start: `PASS v1 pack verify - all hashes match`, and the restore file read `RestoreEnabled false` with no packages, so nothing was moved. Editor started by `x4_start.py editor` (`PASS uekit editor (22.8s)`), stopped by `uekit.py editor --stop` (`PASS uekit editor (6.4s) - stopped editor pid ... (quit)`) after about 29 minutes. **All 16 cases done, no stop.** Commands: `v1_diag.py run O1 ... O8`, `level P`, `frames P`, `run G0 Gz`, `run GI GH`, `run GR1 GR2 GR3`, `level P G0 Gz GI GH GR1 GR2 GR3`, `frames` with the same cases, then `table` with every case.
 
-Done so far: O1 to O8 dumped and measured with no export (`PASS v1 diag run`), the diag level with P only and P's two frames (`PASS v1 diag frames`, main_view route, spread 26.6 and 27.4, first try), and G0, Gz, GI and GH exported, each followed by `PASS v1 pack verify - all hashes match`. GI's wiring passed on the first try. GR1 to GR3, the full row and its frames are next.
+**Verdict lines:**
+
+| Step | Line |
+|---|---|
+| O1 to O8, dump only | `PASS v1 diag run`, 8 dumps loaded by `tree_form.load_dump` (64 to 1,927 points, one root each), nothing dirty under `/Game/Sites/_grown` outside `diag` |
+| frame route on P | `PASS v1 diag frames`, route `main_view`, 64 settle frames, spread 26.6 and 27.4 on the first try. The frame shows the whole tree |
+| G0, Gz | `PASS v1 diag run`, then `PASS v1 pack verify - all hashes match` |
+| GI, GH | `PASS v1 diag run`, GI's wiring passed on the first try, then `PASS v1 pack verify - all hashes match` |
+| GR1 to GR3 | `PASS v1 diag run`, Rotate and Remove Branches added by `add_node`, then `PASS v1 pack verify - all hashes match` |
+| full row | `PASS v1 diag level - read back {'P': 1, 'G0': 1, 'Gz': 1, 'GI': 1, 'GH': 1, 'GR1': 1, 'GR2': 1, 'GR3': 1}, cameras ['S2S_View_Diag']` |
+| 16 frames | `PASS v1 diag frames`, spread 25.8 to 31.0, every frame on the first try, the other trees hidden |
+| table | `PASS v1 diag table - 16 rows` |
+| pack after the editor quit | `PASS v1 pack verify - all hashes match` |
+
+Every value a case set was read back and matched (`v1rules.values_off`). GH's `PlantTargetLength` came out at 20.593 m, 1.1 times P's height over the 0.95 Scale node. Peak video memory 6,958 MiB over the whole run (`.runs/v1/diag/vram2.log`), rising about 100 MiB per export.
+
+Paths are under `.runs/v1/diag/`. Heights are bounds with foliage. No export for P and O1 to O8.
+
+| Case | Height m | Bones | Trunk at 1.3 m cm | Export s | Dump | Frames |
+|---|---|---|---|---|---|---|
+| P | 17.79 | 1,154 | 24.8 | none | `skeletons/P.json` | `frames/P_side.png`, `frames/P_turned.png` |
+| O1 | 8.25 | 64 | 3.8 | none | `skeletons/O1.json` | not taken (in part 1's level) |
+| O2 | 11.54 | 1,075 | 12.3 | none | `skeletons/O2.json` | not taken (in part 1's level) |
+| O3 | 14.72 | 1,927 | 17.7 | none | `skeletons/O3.json` | not taken (in part 1's level) |
+| O4 | 17.96 | 1,555 | 25.9 | none | `skeletons/O4.json` | not taken (in part 1's level) |
+| O5 | 20.78 | 1,082 | 38.9 | none | `skeletons/O5.json` | not taken (in part 1's level) |
+| O6 | 20.81 | 845 | 56.1 | none | `skeletons/O6.json` | not taken (in part 1's level) |
+| O7 | 20.80 | 426 | 71.8 | none | `skeletons/O7.json` | not taken (in part 1's level) |
+| O8 | 20.82 | 375 | 88.1 | none | `skeletons/O8.json` | not taken (in part 1's level) |
+| G0 | 14.89 | 1,600 | 28.7 | 65.2 | `skeletons/G0.json` | `frames/G0_side.png`, `frames/G0_turned.png` |
+| Gz | 15.18 | 1,863 | 28.7 | 77.7 | `skeletons/Gz.json` | `frames/Gz_side.png`, `frames/Gz_turned.png` |
+| GI | 17.79 | 1,790 | 26.3 | 83.5 | `skeletons/GI.json` | `frames/GI_side.png`, `frames/GI_turned.png` |
+| GH | 18.54 | 2,003 | 26.4 | 79.8 | `skeletons/GH.json` | `frames/GH_side.png`, `frames/GH_turned.png` |
+| GR1 | 17.79 | 833 | 24.8 | 31.6 | `skeletons/GR1.json` | `frames/GR1_side.png`, `frames/GR1_turned.png` |
+| GR2 | 17.79 | 833 | 24.8 | 30.7 | `skeletons/GR2.json` | `frames/GR2_side.png`, `frames/GR2_turned.png` |
+| GR3 | 17.79 | 833 | 24.7 | 30.4 | `skeletons/GR3.json` | `frames/GR3_side.png`, `frames/GR3_turned.png` |
+
+**What the numbers say (measured, no verdict on form):**
+- G0 is part 1's `seed_a` again to the bone (14.89 m, 1,600 bones, 28.7 cm), so a grow is repeatable.
+- Gz, gravity 0 against the preset's 1.0, gives 263 more bones and 0.29 m more height. Whether limbs still point down at gravity 0 is for the judge on `Gz.json` against `G0.json`.
+- GI grows 3 cycles on from the authored oak: height stays at P's to 0.1 cm, and 636 bones are added. GH, with the authored points held still and 5 cycles, adds 849 bones and 0.75 m.
+- GR: Remove Branches at length 0.15 cuts 321 of P's 1,154 bones. The three seeds keep the same 833 bones and the same parents, but move 76% of the points by over 1 cm (mean 0.29 to 0.34 m, max 2.13 m between seeds). Heights stay within 0.4 cm, as Rotate Branches keeps each branch's rise. No Scale node was added: 1.0 is the identity, and the graph's own 0.95 stays on the path.
+- Export took 30 to 84 s. GR is the cheapest at about 31 s, since nothing grows.
+
+**What went wrong on the way:**
+- The full-row build failed twice. `load_level` refuses to reload a level with unsaved changes, and the frame step's hidden trees leave one. `v1_level._open_fresh` now passes the Discard policy, which skips the save and only loads from disk (`LevelEditorSubsystem.cpp`, `LoadLevel`). The second failure was the editor still running the old `v1_level`, since `call_engine` reloads only the module it calls. `engine_level` now reloads it.
+- The editor's autosave, once, 21 minutes after the start, wrote the pack parts the exports left dirty to `ue/Saved/Autosaves/Game/Megaplant_Library/...` and listed them in the restore file (`RestoreEnabled true`, 4 packages). Grow-on also rebuilt the `Twig_English_Oak_Dead_01` parts, so it was four, not two. The pack on disk never changed. The editor's own quit cleared the restore file (`RestoreEnabled false`, no packages). So the first run's restore most likely followed an editor that did not quit cleanly. The four `_Auto1` files stay beside the two old ones, inert.
+
+**Not verified:**
+- Any verdict on natural form. The dumps were only loaded by `tree_form.load_dump`, never judged. The orchestrator judges and looks at the frames.
+- O1 to O8 were not framed in the diag level. They stand in part 1's level, unchanged.
+- That the diag trees load with their leaves after an editor restart. The level was saved and read back in the same session only.
+- How the engine's autosave picks its packages. The autosave above was read from the restore file and the file times, not from the engine's code or log.
+- That an editor which is killed rather than quit would restore those four parts. Not tried on purpose.

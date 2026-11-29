@@ -269,12 +269,15 @@ def _level_trees():
 
 def engine_level(level, trees, lay, label, folder, cvars):
     """trees: [{case, path, x_cm}]. a plane, the light, a row of trees, a camera, saved and read back."""
+    import importlib
     import types
 
     import unreal
-    import v1_level as L
+    import v1_level
     from site2sim_build import step_light
 
+    # call_engine reloads only this module, and the editor keeps v1_level from its first import
+    L = importlib.reload(v1_level)
     eas = L._open_fresh(level)
     half = lay["ground_half_size_cm"]
     mid = max(t["x_cm"] for t in trees) / 2
