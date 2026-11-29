@@ -52,13 +52,12 @@ Standing unless the owner objects: "the owner" as the public wording, and the ki
 
 ## In progress
 
-Nothing in progress.
+- **Lane 2e, the trees** ([[2e trees]]). The pipeline half is with a builder in `.wt/2e` on branch `trees`, started 2026-11-28. The Unreal half, and the editor setting proof with it, wait for the owner's editor to close: it was open from 10:06 PM, before the setting went in.
 
 ## Next, not started
 
 | Lane | What | Unreal | Blocked by |
 |---|---|---|---|
-| 2e | Trees on the real terrain, before the scatter goes site-wide (D-038) | yes | its lane note. Go given |
 | 2f | Grass on by default, and more Fab assets for variety (D-038) | yes | 2e, then its lane note. Go given |
 | 2 | The rest of milestone 2: the georeference, the level's own checks and frames | yes | a lane note and the owner's go |
 | x4 | A second pass of PVE trees and wind, for the frame cost and the wind proof ([[x4 pve trees and wind]]) | yes | the owner's go |
