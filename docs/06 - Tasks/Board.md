@@ -17,10 +17,21 @@ Written at the end of a long session. Read this, then the tables below.
 
 **In flight:** nothing. No Unreal process. Worktrees `.wt/2c`, `.wt/2d` and `.wt/2e` are kept, their branches fully on main.
 
-**The next steps:**
-1. **Lane 2f, its lane note:** grass on by default and more assets, all from free Quixel (D-038, D-040). The go is given. Grass is `step_grass.py` behind `tuning.SCATTER_GRASS`, off, and it did not show in 2d's captures, so proving it draws comes first ([[2d scatter]], step 6).
-2. **The owner's calls below,** most of them on trees and research ideas.
-3. **The blending pass** has a recipe now and waits on its go.
+**The next steps: the owner said go on all of it (D-041).** The fresh session dispatches, one lane note each first.
+
+Python lanes, in parallel now, each in its own worktree:
+- **A, nature rules N1 and N5** ([[Nature Rules - Approaches]]): trunks on cliffs move up to stable ground and lean so the crown stays on the measured top, and filled trees on faces over about 60 degrees are dropped or made small. Pipeline half first. The lean is a new rotation in `trees.csv`, so its Unreal half queues below.
+- **B, the land-use rule file:** the mapping from land-use class to paint layer, and from layer to assets, moved into one JSON file the user edits. Proof: the package comes out byte-identical. Leave the tree asset table to lane A.
+- **C, a shared world anchor** in the manifest, so two sites tile side by side ([[Georeferencing and Frames]]).
+- **D, OSM trees and footprints as a fallback,** after A merges, since both touch `trees.py`.
+- Merge in the order A, B, C, D. Each bumps at most one schema, and the golden fixture is regenerated after each merge.
+
+Unreal lanes, one at a time, in this order, with the owner's editor closed:
+1. **Fab installs in one editor session:** the free packs for 2f's variety, plus Norway maple, European beech and spruce. Needs the owner signed in to Fab in the editor.
+2. **PVE variety:** the setter proof (seed 7023 against 11 on one grower), then 8 to 12 grown oaks with different seeds, heights and thicker trunks ([[PVE Tree Variety]]).
+3. **Lane 2f:** grass on by default and the new assets in the scatter. Prove the grass draws first.
+4. **The blending pass:** macro variation, then the noisy band, then stochastic sampling ([[Ground Blending State of the Art]]).
+5. **The Unreal halves of A and D.**
 
 **Traps:**
 - The data drive shows about 93 GB more free room than it has. Prove room with a real 1 GB write before a long Unreal run. The repair after a full drive is in [[Known]].
@@ -39,12 +50,11 @@ Written at the end of a long session. Read this, then the tables below.
 
 ## Waiting on the owner
 
-0. **Research landed (D-040): go or later, each.** From [[Geo Plugin Prior Art]]: the land-use to layer and asset mapping as a JSON rule file the user edits, a shared world anchor so sites tile, and OSM trees and building footprints as a fallback module. From [[Ground Blending State of the Art]]: the queued blending pass now has a recipe (macro variation, a noisy band inside the soft edges, stochastic sampling on grass and forest floor). And for a paid plugin: bundling Quixel files is likely not allowed, and each user fetching their own copy fits the license text but is unconfirmed. Asking Epic in writing is the owner's call.
-0. **Trees (D-039): go or later, each.** A PVE variety experiment: prove the setter on one grower (seed 7023 against 11), then grow 8 to 12 oaks with different seeds, heights and thicker trunks. Installing free Fab packs that fit the site: Norway maple, European beech and spruce (no hemlock, hickory or tulip poplar on Fab). The picks in [[Nature Rules - Approaches]].
+0. **For a paid plugin (D-040):** bundling Quixel files is likely not allowed, and each user fetching their own copy fits the license text but is unconfirmed. Asking Epic in writing is the owner's call.
 0. **Three follow-ups from the look at the ground (D-034): go or later, each.** Tuning the displaced geometry, a material blending pass, and geometry detail added by hand. They are in the experiments table below.
 0. **Grass and the parameter names** were taken as recommended in [[Scatter Step - Approaches]], not confirmed. A word changes either.
 1. **Experiment x4, a second pass: go or later.** For the frame cost on the 8 GB card and a clean wind proof.
-2. **Tree variety from PVE: go or later** (D-029).
+2. **Tree variety from PVE:** go given (D-041), queued above.
 3. **A lidar canopy check on the tree heights (x7): go or later.** The heights come from a model's estimate that reads tall canopy short, and nothing has checked them.
 4. **The remote branches `terrain`, `x10`, `ground` and `rock-b`: delete them, yes or leave.** All four are fully on main.
 5. **The shader cache (D-025, D-026).** The system drive has room again. Whether launches now keep their shaders is not checked.

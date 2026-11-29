@@ -439,3 +439,13 @@ Newest last. A changed decision gets a new entry, and the old one is marked supe
 - **Challenged:** one flag on free Quixel only. The installed oak pack is a free Megaplants listing, so it fits. Other species are not all on Fab for free (no hemlock, hickory or tulip poplar, [[PVE Tree Variety]]). Growing them with PVE from free parts is the likely way, which fits the owner's "generating trees".
 - **Left out on purpose:** any plugin packaging or store work. It is a direction, not a lane.
 - **Fallback:** none needed.
+
+## D-041 Go on all of the open tree, research and blending calls, run by parallel agents
+
+- **Status:** said by the owner, 2026-11-29, as the answer to the five calls in the handoff report.
+- **What was said:** have subagents run all of these.
+- **The reading:** a go on each of the five: the PVE variety experiment, installing the free Fab packs that fit the site (Norway maple, European beech, spruce), the nature rules as recommended (the three layers, N1 and N5 for cliffs, then N2, then N3 and N4 with PVE), the three ideas from [[Geo Plugin Prior Art]], and the blending pass from [[Ground Blending State of the Art]]. Lane 2f already had its go. The open picks inside them are taken as recommended. The Fab license question for a paid plugin was not among the five and stays open.
+- **How they run:** Python lanes in parallel, each in its own worktree. Unreal lanes one at a time, because the PC runs one Unreal process. The order is on the [[Board]]. A fresh session starts them, since the session that logged this had already handed off.
+- **Challenged:** two limits, said to the owner. Unreal work cannot run side by side, and the owner's editor being open blocks all of it. The Fab installs need the owner signed in to Fab in the editor. And the spend: about nine agents, likely 1.5 to 2.5 million tokens in all, by this session's measured runs of 85k to 300k per agent.
+- **Left out on purpose:** packaging a plugin, and asking Epic about the license.
+- **Fallback:** any lane can stop on its own stop clause and wait.
