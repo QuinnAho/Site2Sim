@@ -23,8 +23,8 @@ Written at the end of a long session. Read this, then the tables below.
 **In flight:** nothing. No Unreal process. Worktrees: `.wt/v1` kept for the flight. `.wt/2c`, `.wt/2d`, `.wt/2e`, `.wt/x4` as before.
 
 **The next three steps:**
-1. The tree variety route, the owner's pick (D-044): a short diagnosis in `.wt/v1` with frames the orchestrator looks at first (the pack oak, the rewired Grower, the Grower with the pack's preset), or variety that keeps the authored oak, or the free species packs only. No more growing until one frame looks like an oak.
-2. The Fab installs, when the owner is at the editor and signed in to Fab: Norway maple, European beech, spruce, and lane 2f's packs.
+1. Picked (D-045): the diagnosis against nature's rules, and every free Quixel tree. Running, see In progress. No more growing until one frame looks like an oak.
+2. The Fab installs: running now, see In progress. Lane 2f's own packs still wait for its lane note.
 3. Then the Unreal queue in order: lane 2f, the blending pass with the displacement tuning (D-043), then the Unreal half of n1. Re-process the owner's site package first: it predates n1, g1 and r1.
 
 **Traps:**
@@ -49,7 +49,7 @@ Written at the end of a long session. Read this, then the tables below.
 0. **Three follow-ups from the look at the ground (D-034): go or later, each.** Tuning the displaced geometry, a material blending pass, and geometry detail added by hand. They are in the experiments table below.
 0. **Grass and the parameter names** were taken as recommended in [[Scatter Step - Approaches]], not confirmed. A word changes either.
 1. **Experiment x4, a second pass: go or later.** For the frame cost on the 8 GB card and a clean wind proof.
-2. **Tree variety from PVE:** go given (D-041), queued above.
+2. **Tree variety from PVE:** go given (D-041), now the diagnosis of D-045.
 3. **A lidar canopy check on the tree heights (x7): go or later.** The heights come from a model's estimate that reads tall canopy short, and nothing has checked them.
 4. **The remote branches `terrain`, `x10`, `ground`, `rock-b`, `world-anchor`, `nature-cliffs` and `land-use-rules`: delete them, yes or leave.** All seven are fully on main.
 5. **The shader cache (D-025, D-026).** The system drive has room again. Whether launches now keep their shaders is not checked.
@@ -61,7 +61,11 @@ Standing unless the owner objects: "the owner" as the public wording, and the ki
 
 ## In progress
 
-Nothing running. Lane v1 does not merge (D-044, handoff above). Lane D is parked (D-043).
+Started 2026-11-29 on the owner's pick (D-045). Lane D is parked (D-043).
+
+- **Every free Quixel tree into the owner's project.** 44 Megaplants listings and 4 older Megascans tree packs, installed one at a time through the Fab tool, by `.runs/fab-trees/install_all.py`, which skips what is done. 33 of 48 are in, with the oak pack unchanged. The other 15 wait for the editor: it is building each tree's Nanite data on first load for a skeleton dump, 2 to 3 hours, and the owner chose to let it finish.
+- **Lane tf, the tree form judge and the Quixel baseline** ([[tf tree form]]). Built on `tree-form` at `cee7a3a`, not merged. Its bands come from 12 sample trees only. Rerun the baseline once the tree dumps land, and check bands from bones against bands from sample files before mixing them.
+- **Lane v1 part 2, the diagnosis** ([[v1 pve variety]], part 2 on branch `pve-variety`). Unreal, in `.wt/v1`. It starts when the owner's editor is free. The lead: the Grower's gravity default is 9.8, Quixel grew at 2.5 to 4.3.
 
 ## Next, not started
 
