@@ -8,6 +8,12 @@ EDIT_LAYER = "Layer"
 WORLD_PARTITION_GRID_SIZE = 2
 # the actor must land on build.json's corner to float noise, in cm
 LOCATION_TOL_CM = 0.01
+# console variables the terrain step sets before the edit layer merge. the merge packs each weightmap in a
+# render graph transient texture (LandscapeEditLayers.cpp, "PackedWeightmap") and its first draw loads
+# what was there. with the transient allocator on, the dev pc's 8 gb card on d3d12 hands back two-valued tiles with
+# texels swapped inside 8 x 4 blocks, 300 vertices on hocking_hills. off, the merge matches the masks
+# (lane 2d, the merged weights). a correctness fix, so no switch
+LANDSCAPE_MERGE_CVARS = {"r.RDG.TransientAllocator": 0}
 
 # a plain sun, so a lit frame shows the ground without a lighting build. low from the north-west.
 # a real date's sun is its own experiment

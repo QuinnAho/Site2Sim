@@ -121,6 +121,15 @@ def scatter_line(build, cfg, dump_path, pkg_dir, repeat_path):
     return ok, line
 
 
+def weights_line(build, cfg, weights_dir, pkg_dir):
+    """the full weight judge's verdict on the merged weights the read-back wrote, against the masks."""
+    import weights_judge as WJ  # numpy and pillow
+
+    masks, merged = WJ.load(weights_dir, pkg_dir, build.get("paint_layers", []),
+                            build["landscape"]["vertices"])
+    return WJ.judge(masks, merged, cfg["weight_tol_255"])
+
+
 def do_check(args, cfg, run_dir, rec):
     pkg = Path(args.package).resolve()
     build = load(pkg / "unreal" / "build.json")
@@ -128,7 +137,10 @@ def do_check(args, cfg, run_dir, rec):
         raise Fail("build.json has no checkpoints block, process the package again")
     cps_path = pkg / build["checkpoints"]["file"]
     out = run_dir / "readback.json"
-    env = {"S2S_CHECKPOINTS": str(cps_path), "S2S_LEVEL": args.level, "S2S_READBACK_OUT": str(out)}
+    weights_dir = run_dir / "weights"
+    weights_dir.mkdir(parents=True, exist_ok=True)
+    env = {"S2S_CHECKPOINTS": str(cps_path), "S2S_LEVEL": args.level, "S2S_READBACK_OUT": str(out),
+           "S2S_WEIGHTS_OUT": str(weights_dir)}
     dump = run_dir / "scatter_dump.json"
     if build.get("scatter"):
         env["S2S_SCATTER_OUT"] = str(dump)
@@ -144,6 +156,10 @@ def do_check(args, cfg, run_dir, rec):
     fails, facts, nums = J.judge(load(cps_path), rb, build["landscape"]["vertices"],
                                  cfg["height_tol_steps"], cfg["weight_tol_255"], drop, ground, light)
     nums["light"] = rb.get("light")
+    # every vertex of every paint layer against the masks, beside the 20 point weight line
+    ok, line, wnums = weights_line(build, cfg, weights_dir, pkg)
+    nums["full_weights"] = {"line": line, **wnums}
+    (fails if not ok else facts).insert(0, line)
     if build.get("scatter"):
         # the judge needs a second build's dump for its repeat rule, and fails without one on purpose
         ok, line = scatter_line(build, cfg, dump, pkg, args.scatter_repeat)

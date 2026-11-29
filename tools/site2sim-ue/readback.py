@@ -1,7 +1,8 @@
 """the read-back, run inside unreal in its own process by `uekit.py run`: load a built level and read it at
 the package's checkpoints. it judges nothing, judge.py does that outside the engine.
 
-env: S2S_CHECKPOINTS (unreal/checkpoints.json), S2S_LEVEL, S2S_READBACK_OUT (where the readings go).
+env: S2S_CHECKPOINTS (unreal/checkpoints.json), S2S_LEVEL, S2S_READBACK_OUT (where the readings go),
+S2S_WEIGHTS_OUT (optional, a folder for every layer's merged weights, weights_judge.py's dump).
 reads per height point the merged height and the stored edit layer's height from the landscape's own
 data, and the height a straight-down trace hits. per weight point, each paint layer's merged weight.
 """
@@ -48,6 +49,11 @@ def trace(world, x, y, top, bottom):
     if not p or not p[0]:
         return None, None
     return p[5].z, (p[9].get_name() if p[9] else None)
+
+
+def write_weights(path, data):
+    with open(path, "wb") as f:
+        f.write(bytes(int(round(v * 255)) for v in data))
 
 
 def material(ls, sec):
@@ -147,10 +153,15 @@ def read(cps, level, cfg, sec, out):
     sec["traces"] = round(time.perf_counter() - t, 3)
     out["heights"] = heights
     weights = [{"name": p["name"], "merged": {}} for p in cps["weights"]]
+    weights_out = os.environ.get("S2S_WEIGHTS_OUT")
     for layer in cps["paint_layers"]:
         data = timed(sec, f"get_weightmap_data:merged:{layer}", les.get_weightmap_data, ls, MERGED, layer)
         for w, p in zip(weights, cps["weights"], strict=True):
             w["merged"][layer] = data[p["row"] * res.x + p["col"]]
+        if weights_out:
+            # the engine hands out weight / 255 as floats, so rounding gives the stored byte back
+            path = os.path.join(weights_out, f"w_merged_{layer}.bin")
+            timed(sec, f"write_weights:{layer}", write_weights, path, data)
     out["weights"] = weights
     out["material"] = material(ls, sec)
     out["light"] = timed(sec, "light", light)

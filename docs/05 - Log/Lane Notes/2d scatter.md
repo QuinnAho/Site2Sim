@@ -231,3 +231,35 @@ Run 2026-11-28 in the `.wt/2d` worktree, UE 5.9.0, real GPU, never `-nullrhi`, o
 - Anything in the owner's project: all of it ran in the worktree.
 
 Run records: fixture proofs `.runs/2d/proof1/`, seam counts `.runs/2d/seam_counts.txt`, knob counts `.runs/2d/clutter_counts.txt`, video memory `.runs/2d/vram_*.csv`, the merged weights `.runs/2d/wfull/`.
+
+## Result: the merged weights
+
+Run 2026-11-28 in the `.wt/2d` worktree, UE 5.9.0, D3D12 on the dev PC's 8 GB card, never `-nullrhi`, one Unreal process at a time. About 150 minutes. Probes and dumps in `.runs/2dw/`.
+
+**Cause.** The engine's weightmap merge, not our import. Measured:
+- Deterministic. A terrain-only scratch build gave the same 300 vertices in the same 11 blocks, in process and after a reload.
+- Not the import order, the layer count, the batch size or the heights. Reimporting in reverse order, `landscape.BatchedMerge.MaxResolutionPerRenderBatch 512`, a crop with only 2 layers and flat heights all kept the fault. One 127 x 127 component cropped from the real masks shows it at the same local place in 18 s.
+- A fixed texel shuffle inside 8 x 4 texel tiles of each 64 texel section: columns 2,3 trade with 4,5 and rows 1 and 2 trade. A single rock strip at local column 107 swapped the whole strip (508 vertices).
+- Data dependent. It hits tiles in regions with only two values. Add 1 of 255 of noise and it goes, and a fingerprint mask with all 7 layers gave 0 faults. That is why only a few edges in the real masks show it.
+- `r.RDG.TransientAllocator 0` removes it (strip 508 to 0, real crop 32 to 0). `landscape.BatchedMerge.ClearBeforeEachWriteToScratch 1` does not. `r.RDG.ImmediateMode 1` also removes it.
+- Where: `Runtime/Landscape/Private/LandscapeEditLayers.cpp:6123-6124` packs every final weightmap in a render graph transient texture, `PackedWeightmap`. Its first draw loads what is already there (`ERenderTargetLoadAction::ELoad`, :6144), and :6197-6201 copies it into the weightmap. The cvar is `RenderCore/Private/RenderGraphPrivate.cpp:249-255`. Our read: the transient memory keeps an old compressed layout that the GPU applies to the tiles it can compress. This last step is inferred, not measured.
+- D3D11 hung compiling shaders (watchdog at 440 s) and Vulkan is not in the project's data, so no other RHI was compared.
+
+**Fix.** `step_terrain.set_merge_cvars` sets `tuning.LANDSCAPE_MERGE_CVARS` (`r.RDG.TransientAllocator 0`) first thing, before the landscape exists. It reads the value back and fails the build if it did not take. It stays set for the rest of the build process, because the merge runs at the save. No switch, it is a correctness fix. Heights did not move.
+
+**Read-back.** `readback.py` writes every layer's merged weights to the check's run folder (`weights/w_merged_<layer>.bin`). `weights_judge.py`, outside the engine, holds every vertex to the masks and names the worst. The 20 point line stays (5 tests, five runs green).
+
+| Run | Line |
+|---|---|
+| true FAIL, the level built by the old import | `FAIL full weights: 300 of 4068289 vertices (412 layer values) off by more than 2 of 255, worst forest_floor at row 293 col 1835: 255 want 0` |
+| true PASS, rebuilt with the defaults | `PASS s2sue check (54.1s) - PASS scatter: 16968 instances in 11 classes, weights ok, ground ok, counts ok, repeat ok, PASS full weights: 4068289 vertices x 7 layers within 2 of 255 (worst 0), ..., merged 100/100 heights within 2 steps (worst 0.000 cm, 0.00 steps), trace 100/100 heights within 2 steps (worst 0.082 cm, 0.42 steps), 140 weights within 2 of 255 (worst 0.00)` |
+
+- The scatter moved by 3 instances (16,965 to 16,968), now on the weights the masks say. The repeat is two fixed builds.
+- Seconds: the terrain step 18.6 to 26.1 s before, 17.6 to 17.9 s after. The full build 94.9 to 104.7 s before, 94.4 and 95.2 s after. The check 45.7 s before, 54.1 to 55.1 s after (it now writes 28 MB of weights). Video memory peak: build 4,524 MiB, check 1,515 MiB.
+- The level keeps the area volume, the pilot camera and the scatter (the default steps were rebuilt).
+
+**Not verified:**
+- That the swap is GPU compression on aliased memory. The source and the cvar point there, but no GPU capture was taken.
+- Any other GPU, driver or RHI.
+- A merge run later in the owner's editor, for example after a hand paint. The cvar is set only in the build process, so an editor merge may still swap tiles.
+- The probe levels under `ue/Content/Sites/_probe/w2d_*` are still on disk (ignored by git).
