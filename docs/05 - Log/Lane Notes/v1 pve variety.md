@@ -275,3 +275,37 @@ Paths are under `.runs/v1/diag/`. Heights are bounds with foliage. No export for
 - That the diag trees load with their leaves after an editor restart. The level was saved and read back in the same session only.
 - How the engine's autosave picks its packages. The autosave above was read from the restore file and the file times, not from the engine's code or log.
 - That an editor which is killed rather than quit would restore those four parts. Not tried on purpose.
+
+## Part 3: prove the cause, widen the crown, grow the set (D-049)
+
+**The ask:** the owner flew the diag level on 2026-11-29: "looks a lot better", and "g1 looks a little strange", read as GI, whose foliage hugs the trunk in lumps. The owner likes the deterministic pass, and asked that every tree also be looked at and compared with real trees, tweaked as needed, then merged.
+
+**What the orchestrator measured** (from the dumps, run): crown width over height, twice the 97th percentile of the points' distance from the trunk axis over the height. Our grown oaks and pack oak A sit at 0.17 to 0.22. Quixel's beech and maple sit near 0.35, and pack oaks B and C at 0.30 and 0.42. The trees are upright now but read as poplars. Lane tf's judge cannot see it, since its bands come from Quixel's trees and oak A is the narrowest of them. A real-tree target comes from the research running beside this part.
+
+**Read in the source:** `IncrementalRadius` is one setting for all wood ("How much each branch thickens per cycle", `PVGrowerParams.h:319`), so a trunk cannot be thickened alone. Girth comes from age: more cycles at the preset radius. `bBranchPhototropismSameAsTrunk` is on, so the trunk's `Phototropism.Apical` 0.45 pulls every branch up. `bBranchPhyllotaxySameAsTrunk` is off, so both `Phyllotaxy.AxilAngle` and `BranchPhyllotaxy.AxilAngle` (35 each) must be set.
+
+### Part 3a cases
+
+From the pack graph at the preset, seed 7023, as G0, unless the row says otherwise. Exports to `/Game/Sites/_grown/p3/<case>`.
+
+| Case | What | Expect |
+|---|---|---|
+| R1 | `IncrementalRadius` 0.00138 | droops like O2: the radius is the cause |
+| R2 | seed 14942 and `PlantTargetLength` 11.2, O2's own, at radius 0.0033 | passes: the seed is not the cause |
+| A50 | both axil angles 50 | wider |
+| A65 | both axil angles 65 | wider still |
+| P25 | `Phototropism.Apical` 0.25 | wider |
+| A50P25 | both | |
+| A65P25 | both | |
+| C35 | `GrowthCycles` 35, `PlantTargetLength` 11 | a younger, thinner tree |
+| C70 | `GrowthCycles` 70, `PlantTargetLength` 25 | taller and thicker than 20.8 m |
+
+For each: height, trunk at 1.3 m, bones, crown width over height (as above, a pure function in `v1rules.py` with a test), lane tf's judge line against the broadleaf band, export seconds, a dump, and two frames as in part 2. One row level `/Game/Sites/_grown/p3` with P and G0 at its head, and a camera `S2S_View_P3`.
+
+### Part 3b
+
+The orchestrator picks the settings from 3a by the judge, the width target and a look at the frames, then a variety set of 8 grows at those settings: seeds varied, cycles and target length varied for heights of about 10 to 24 m. Judged, framed, compared with real trees, and put in a row beside the four pack oaks.
+
+### Stop clause
+
+As part 2. Time box 90 minutes for 3a from the editor start.
