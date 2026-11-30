@@ -522,16 +522,31 @@ Time box 90 minutes from the first editor start. Stop and report if: S1's height
 
 ### Part 4 result
 
+**Update, run on the orchestrator's go after the first stop.** A game held about 4.5 GB on the card during the first session and was closed, so the 7,500 MiB limit held but was not hit again. Checks before every start: card under 1,500 MiB (772, 827, 842 MiB), no Unreal running, pack verify PASS. Pack verify PASS after every session. All nine exports and the frames below ran with no stop. The first-session text that follows is kept as it was written.
+
+| Session | Work | Peak video memory MiB |
+|---|---|---|
+| 1 (first stop) | S1 | 7,870 (run), 7,811 (3 s sampler) |
+| A | S3, S4, S7 exports | 5,582 (3 s sampler `vram_A.log`) |
+| B | S8 export | 5,412 (`vram_B.log`) |
+| C | tree level, 10 frames, `variety3`, 2 row frames | 5,469 (`vram_C.log`) |
+
+Export seconds, longest 65.6 (S3). Judge: `PASS v1 set3 judge - 4 cases, 4 pass the band` for S3, S4, S7, S8, and S1 earlier. Level `/Game/Sites/_grown/set3/trees` read back once each, `PASS v1 set3 frames` 10 frames one try each, `PASS v1 set3 variety` (grown 8, pack 8, camera `S2S_View_Variety3`), `PASS v1 set3 rowframes` (`row_grown.png`, `row_pack.png`). Frames in `.runs/v1/set3/frames/`. Reading the table: S3 to S8 widths are 0.76 to 0.81 of Bechtold's for their trunks, and heights 0.73 and 0.77 of FVS for S3 and S4, 0.99 for S7, 1.12 for S8. Low limb share S3 0.06, S4 0.21, S7 0.11, S8 0.19, all at or under V1's 0.28. The orchestrator looks at the frames.
+
 **Stopped by the stop clause after S1: video memory reached 7,870 MiB** (the run's own reading, over the 7,500 limit). One editor session, started by `x4_start.py editor` after `PASS v1 pack verify - all hashes match`, and ended by `uekit.py editor --stop` (the quit raised a `BadStatusLine` as the editor closed, a second call said the editor was gone, and no Unreal process was left). Pack verified again after: `PASS v1 pack verify - all hashes match`. Not run: S3, S4, S7, S8, every frame, `variety3`, its row frames.
 
 Code: the `scale` target in `engine_make` (sets and reads back `Scale_0` only, and reads `Scale_1` and `Scale_2` back as 0.75 and 0.70), a check that `Scale_0` is on the export chain, pure rules `scale_for_height`, `bechtold_cw_m`, `fvs_height_m`, `low_limb_share`, `ratio` and `set3_row` with tests (`37 passed` five times in a row), new verbs `limbs` and `leaf`, the `real_tree` and `set3` sections of `v1.json`. S1's `Scale_0` read back 1.9 (1.899999976 as a float), the grower values read back as set, `Scale_0` was on the chain, the other two scales untouched.
 
-| Case | Seed | Scale_0 | Height m | Trunk at 1.3 m cm | Bones | Width/height | bounds W/H | Bounds width m | Bechtold width m | Width ratio | FVS height m | Height ratio | Low limb share | Judge | Export s |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| V1 | 101 | 0.95 | 11.91 | 28.7 | 1,709 | none | 0.46 | 5.49 | 6.72 | 0.82 | 20.18 | 0.59 | 0.28 | none | 76.0 |
-| S1 | 101 | 1.900 | 23.21 | 58.7 | 1,709 | 0.35 | 0.42 | 9.66 | 11.77 | 0.82 | 24.23 | 0.96 | 0.22 | `PASS /Game/Sites/_grown/set3/S1: 14 measures inside their bands` | 101.3 |
+| Case | Seed | Scale_0 | Height m | Trunk at 1.3 m cm | Bones | Width/height | bounds W/H | Bounds width m | Bechtold width m | Width ratio | FVS height m | Height ratio | Low limb share | Judge | Export s | Frames |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| V1 | 101 | 0.95 | 11.91 | 28.7 | 1,709 | none | 0.46 | 5.49 | 6.72 | 0.82 | 20.18 | 0.59 | 0.28 | none | 76.0 | not taken |
+| S1 | 101 | 1.900 | 23.21 | 58.7 | 1,709 | 0.35 | 0.42 | 9.66 | 11.77 | 0.82 | 24.23 | 0.96 | 0.22 | `PASS /Game/Sites/_grown/set3/S1: 14 measures inside their bands` | 101.3 | .runs/v1/set3/frames/S1_side.png, .runs/v1/set3/frames/S1_turned.png |
+| S3 | 303 | 1.267 | 16.22 | 38.6 | 1,664 | 0.32 | 0.41 | 6.71 | 8.39 | 0.80 | 22.07 | 0.73 | 0.06 | `PASS /Game/Sites/_grown/set3/S3: 14 measures inside their bands` | 65.6 | .runs/v1/set3/frames/S3_side.png, .runs/v1/set3/frames/S3_turned.png |
+| S4 | 404 | 1.425 | 17.55 | 43.4 | 1,681 | 0.35 | 0.41 | 7.27 | 9.20 | 0.79 | 22.74 | 0.77 | 0.21 | `PASS /Game/Sites/_grown/set3/S4: 14 measures inside their bands` | 61.3 | .runs/v1/set3/frames/S4_side.png, .runs/v1/set3/frames/S4_turned.png |
+| S7 | 707 | 1.979 | 24.14 | 61.3 | 1,706 | 0.35 | 0.38 | 9.27 | 12.21 | 0.76 | 24.42 | 0.99 | 0.11 | `PASS /Game/Sites/_grown/set3/S7: 14 measures inside their bands` | 56.3 | .runs/v1/set3/frames/S7_side.png, .runs/v1/set3/frames/S7_turned.png |
+| S8 | 808 | 2.217 | 27.90 | 68.8 | 1,477 | 0.36 | 0.39 | 10.89 | 13.47 | 0.81 | 24.89 | 1.12 | 0.19 | `PASS /Game/Sites/_grown/set3/S8: 14 measures inside their bands` | 44.2 | .runs/v1/set3/frames/S8_side.png, .runs/v1/set3/frames/S8_turned.png |
 
-Frames: none taken. Width ratio and height ratio are the mesh over Bechtold and FVS for its own trunk. Low limb share is the share of order 1 limbs under 45 degrees, from the dump.
+Width ratio and height ratio are the mesh over Bechtold and FVS for its own trunk. Low limb share is the share of order 1 limbs under 45 degrees, from the dump.
 
 **S1 against the proof bands:** height 23.21 m inside 22.4 to 25.2, trunk 58.7 cm inside 54 to 61. The Scale node acts as read: times 2 gives 1.95 times the height (23.21 over 11.91) and 2.05 times the trunk. Bounds W/H went from 0.46 to 0.42 and the skeleton W/H is 0.35, so the proportions mostly held. Bounds width is 0.82 of Bechtold's for the trunk in both, so the tree is as wide for its trunk at 23 m as at 12 m. At 23.21 m it is 0.96 of FVS height.
 
@@ -541,4 +556,4 @@ Frames: none taken. Width ratio and height ratio are the mesh over Bechtold and 
 
 **Video memory:** the run's sampler 7,870 MiB, the separate 3 s sampler `vram_p4.log` 7,811 MiB. The card was at 7,568 MiB with the editor idle after the export, so this card total sits near the limit with the editor open and the first export alone passes it. Whether the later exports would have passed the limit was not tried.
 
-**Not verified:** S3, S4, S7, S8 and anything about the tall trees' shape, any frame of S1 and any look at it, a leaf size in metres, `variety3`, the restore file after the quit.
+**Not verified:** any look at the trees or frames beyond that none is blank, a leaf size in metres (S1 only by part scales), whether the first session's limit would have held with the game open, the restore file after the quits.
