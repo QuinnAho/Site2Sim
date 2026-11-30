@@ -547,3 +547,23 @@ Newest last. A changed decision gets a new entry, and the old one is marked supe
 - **The reading:** `r.EyeAdaptation.CachedLightingPreExposure=8` goes in `ue/Config/DefaultEngine.ini` beside `r.Nanite.Foliage`. The default 4 covers exposure up to 12, and lane 2c's sun sits at EV100 12.5. 8 covers -4 to 16, the full physical range by the engine's own help ([[Known]]).
 - **Challenged:** nothing. Lowering the exposure under 12 was the other route, left out since it moves the real-light calibration.
 - **Fallback:** remove the line, and the engine goes back to 4.
+
+## D-051 The site build uses a mix of the pack oaks and the grown oaks, under a control
+
+- **Status:** said by the owner, 2026-11-30, after flying `variety3`.
+- **What was said:** it looks good. Use a mix of all the trees, with a control over it. The grown ones are the custom route: later they are shaped from imagery to match a place more closely. Merge and bring the trees in. Trees are good for now.
+- **The reading:**
+  1. Lane v1 part 4 is already on main (`9bf2682`).
+  2. A new lane brings the eight grown oaks (V1, V2, S3, S4, V5, V6, S7b, S8b) into the site build beside the four pack oaks A to D. The mix is set in the site request or tuning, as weights per source and by height, and can be set to pack only, grown only, or a mix. The default is a mix.
+  3. Each site tree takes the asset whose height is closest to its own, so the scale it needs stays small (D-022, and the times 1.4 rule from part 4).
+  4. The grown trees exist only in the lane worktree's ignored content today. The lane grows them in the owner's project from the committed script, since Quixel content never goes in git.
+  5. Trees shaped from imagery per site are a later lane, not this one.
+- **Challenged:** nothing.
+- **Fallback:** the mix set to pack only gives today's build.
+
+## D-052 Bring the layers together, and the ground plants are the next big gap
+
+- **Status:** said by the owner, 2026-11-30.
+- **What was said:** start to bring things together. Grass, weeds and ground plants are a big fidelity layer that is missing, so note it.
+- **The reading:** the next work builds one site level with every layer on: the re-processed package (it predates n1, g1 and r1), terrain, ground material, light, ground scatter, the tree mix (D-051), then the blending pass and n1's Unreal half. The ground plant layer (grass, weeds, ferns, low plants) gets its own lane note, growing out of 2d's scatter and 2f's grass.
+- **Challenged:** nothing.

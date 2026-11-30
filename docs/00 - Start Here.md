@@ -16,7 +16,7 @@ This vault is the project's memory. Every session reads this note and [[Board]] 
 | Latest report | [[2026-11-29 Night Run]]: PVE craft, all Quixel trees in, lanes tf and n2 merged. Before it: [[2026-11-27 Stage 1]] |
 | Example data | Two public flights in `data/` (not in git): `data/README.md` |
 | Direction | Generation only for now, no flight stack (D-016). Landscape first: natural terrain before anything urban (D-007). Trees from PVE, other assets from Megascans through the Fab library (D-008, D-016) |
-| Next | Lane v1 part 4 is merged: the tall oaks regrown with the Scale node, which holds to about times 1.4. The owner flies `variety3`, then says whether grown oaks go into the site build (D-049). Steps on the [[Board]] |
+| Next | Bring the layers together into one site level (D-052): re-process the package, build with every layer, then the tree mix of pack and grown oaks (D-051), then a lane note for the ground plants. Steps on the [[Board]] |
 | Unreal project | Blueprint-only, committed as a baseline. The real-size landscape builds from the package by one command ([[2a terrain level]]). The PVE and wind plugins and Nanite foliage are on (D-028). C++ returns as a plugin when the sim slice needs it (D-009) |
 | Repo | Public. Push is allowed. Unreal project in `ue/`, vault in `docs/`, pipeline in `pipeline/` |
 | Engine | UE 5.9.0 (CL 60738873), launcher build |
