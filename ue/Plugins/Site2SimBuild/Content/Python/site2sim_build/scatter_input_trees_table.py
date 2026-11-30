@@ -9,7 +9,8 @@ from site2sim_build import scatter_rules as R
 from site2sim_build import tuning as T
 
 
-def make(g, ctx):
+def tree_points(ctx):
+    """the (x, y, z, id) tree points whose cluster can reach the patch, the ones the forest floor sees."""
     trees = ctx.build.get("trees")
     if not trees:
         raise RuntimeError("build.json has no trees block, the clusters need tree points")
@@ -17,4 +18,8 @@ def make(g, ctx):
         rows = list(csv.DictReader(f))
     pts = R.trees_near(rows, R.patch_box(ctx.build), T.SCATTER_CLUSTER_RADIUS_M * R.CM_PER_M)
     ctx.out["scatter_tree_points"] = len(pts)
-    return G.table_points(g, pts)
+    return pts
+
+
+def make(g, ctx):
+    return G.table_points(g, tree_points(ctx))

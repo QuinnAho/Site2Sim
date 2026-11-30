@@ -7,6 +7,7 @@ branches only gather inputs, call these and build nodes.
 
 import math
 import random
+import struct
 import zlib
 
 CM_PER_M = 100.0
@@ -137,6 +138,93 @@ def cluster_offsets(n, radius_cm, seed):
     return out
 
 
+PNG_SIGNATURE = bytes([137, 80, 78, 71, 13, 10, 26, 10])
+
+
+def read_png_gray8(data, max_rows=None):
+    """(width, height, rows) of an 8 bit grey png, rows as bytes, the first max_rows of them (all when None).
+    no interlace. pillow is not in the engine's python, so the package's paint masks are read here."""
+    if data[:8] != PNG_SIGNATURE:
+        raise ValueError("not a png")
+    pos, idat, head = 8, [], None
+    while pos < len(data):
+        n, kind = struct.unpack(">I4s", data[pos:pos + 8])
+        body = data[pos + 8:pos + 8 + n]
+        if kind == b"IHDR":
+            head = struct.unpack(">IIBBBBB", body)
+        elif kind == b"IDAT":
+            idat.append(body)
+        pos += 12 + n
+    w, h, depth, color, _, _, interlace = head
+    if (depth, color, interlace) != (8, 0, 0):
+        raise ValueError("want an 8 bit grey png with no interlace")
+    raw = zlib.decompress(b"".join(idat))
+    rows, prev = [], bytearray(w)
+    for r in range(h if max_rows is None else min(h, max_rows)):
+        ft, cur = raw[r * (w + 1)], bytearray(raw[r * (w + 1) + 1:(r + 1) * (w + 1)])
+        if ft == 1:
+            for i in range(1, w):
+                cur[i] = (cur[i] + cur[i - 1]) & 255
+        elif ft == 2:
+            for i in range(w):
+                cur[i] = (cur[i] + prev[i]) & 255
+        elif ft == 3:
+            for i in range(w):
+                cur[i] = (cur[i] + (((cur[i - 1] if i else 0) + prev[i]) >> 1)) & 255
+        elif ft == 4:
+            for i in range(w):
+                a, b, c = (cur[i - 1] if i else 0), prev[i], (prev[i - 1] if i else 0)
+                p = a + b - c
+                pa, pb, pc = abs(p - a), abs(p - b), abs(p - c)
+                cur[i] = (cur[i] + (a if pa <= pb and pa <= pc else b if pb <= pc else c)) & 255
+        elif ft != 0:
+            raise ValueError("bad png filter")
+        rows.append(bytes(cur))
+        prev = cur
+    return w, h, rows
+
+
+def patch_cells(box, origin_cm, scale_cm, size):
+    """((first, last) row, (first, last) column) of the grid vertices inside box, row 0 north."""
+    c0, c1 = math.ceil((box[0] - origin_cm[0]) / scale_cm), math.floor((box[1] - origin_cm[0]) / scale_cm)
+    r0, r1 = math.ceil((box[2] - origin_cm[1]) / scale_cm), math.floor((box[3] - origin_cm[1]) / scale_cm)
+    return (max(r0, 0), min(r1, size - 1)), (max(c0, 0), min(c1, size - 1))
+
+
+def class_budget(c, grids, box, origin_cm, scale_cm):
+    """stored instances the judge holds a class to: its density times the patch area where the highest weight
+    of its layers is inside its weight range, counted on the grid's vertices. grids is {layer: rows} from
+    read_png_gray8, covering at least the patch's rows."""
+    (r0, r1), (c0, c1) = patch_cells(box, origin_cm, scale_cm, len(next(iter(grids.values()))[0]))
+    lo, hi = c["weight"]
+    n = 0
+    for r in range(r0, r1 + 1):
+        rows = [grids[layer][r] for layer in c["layers"]]
+        for col in range(c0, c1 + 1):
+            if lo <= max(row[col] for row in rows) / 255.0 <= hi:
+                n += 1
+    return c["density_per_m2"] * n * (scale_cm / CM_PER_M) ** 2
+
+
+def tree_unit(seed, tree_id):
+    """a number in 0 to 1 for one tree, the same for one seed and id on every run."""
+    return random.Random(seed * 1_000_003 + tree_id).random()
+
+
+def floor_plan(budget, tree_points, box, radius_cm, seed, raw_per_budget):
+    """the forest floor of one class: (cluster offsets, the trees it is copied onto). the points copied into
+    the patch aim at the class's budget, whatever the tree count: the budget over the trees inside the patch
+    is the points per tree. a fractional share is a cluster of the next whole size on a seeded share of the
+    trees (by tree id), so the count is never rounded up. tree_points are (x, y, z, id)."""
+    x0, x1, y0, y1 = box
+    inside = sum(1 for x, y, _, _ in tree_points if x0 <= x <= x1 and y0 <= y <= y1)
+    per_tree = budget * raw_per_budget / inside if inside else 0.0
+    if per_tree <= 0:
+        return [], []
+    size = max(1, math.ceil(per_tree - 1e-9))
+    keep = min(1.0, per_tree / size)
+    return (cluster_offsets(size, radius_cm, seed),
+            [t for t in tree_points if tree_unit(seed, t[3]) < keep])
 
 
 def slope_floor(slope_max_deg):

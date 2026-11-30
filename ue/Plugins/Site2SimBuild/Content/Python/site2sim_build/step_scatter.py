@@ -35,6 +35,20 @@ def branch_module(name):
         return None
 
 
+def floor_inputs(ctx):
+    """what the forest floor sizes itself from: the tree points the graph would see, the patch, and the paint
+    masks' rows down to the patch's last row."""
+    box = R.patch_box(ctx.build)
+    loc, sc, n = ctx.build["location_cm"], ctx.build["scale_cm"]["x"], ctx.build["landscape"]["vertices"]
+    last = R.patch_cells(box, (loc["x"], loc["y"]), sc, n)[0][1] + 1
+    grids = {}
+    for p in ctx.build["paint_layers"]:
+        with open(ctx.file(p["file"]), "rb") as f:
+            grids[p["name"]] = R.read_png_gray8(f.read(), last)[2]
+    trees = importlib.import_module(f"site2sim_build.{INPUTS['trees']}").tree_points(ctx)
+    return {"box": box, "origin": (loc["x"], loc["y"]), "scale": sc, "grids": grids, "trees": trees}
+
+
 def plans(ctx, scatter):
     """one plan per stored class, by branch. a class whose meshes are not installed fails the build with
     every missing listing's link."""
@@ -45,6 +59,7 @@ def plans(ctx, scatter):
     out, missing = {}, []
     for branch, classes in R.by_branch(scatter).items():
         out[branch] = []
+        floor = getattr(branch_module(branch), "FLOOR", False) and floor_inputs(ctx)
         for c in classes:
             paths = R.find_meshes(c["scan_id"], assets, T.FAB_MESH_ROOTS)
             if not paths:
@@ -53,7 +68,13 @@ def plans(ctx, scatter):
             meshes = [unreal.EditorAssetLibrary.load_asset(p) for p in paths]
             box = meshes[0].get_bounding_box()
             height = box.max.z - box.min.z
-            out[branch].append(R.class_plan(c, scatter["parameters"], meshes, height, numbers))
+            plan = R.class_plan(c, scatter["parameters"], meshes, height, numbers)
+            if floor:
+                plan["cluster"], plan["trees"] = R.floor_plan(
+                    R.class_budget(c, floor["grids"], floor["box"], floor["origin"], floor["scale"]),
+                    floor["trees"], floor["box"], numbers["cluster_radius_m"] * R.CM_PER_M, R.class_seed(c["class"], numbers["cluster_seed"]),
+                    T.SCATTER_FLOOR_RAW_PER_BUDGET)
+            out[branch].append(plan)
     if missing:
         ctx.out["missing_meshes"] = missing
         raise RuntimeError("; ".join(missing))
