@@ -19,7 +19,8 @@ editor the kit started (judge and table need none). cases and their settings are
 - frames [case...]: two frames per tree, side on at twice its height and the same turned 90 degrees, the
   other trees hidden. each pose is captured twice, the first only streams textures in.
 - judge [case...]: lane tf's judge on each case's dump, and its crown width over height, to judge.json.
-- variety, rowframes (part set2 only, 3b): /Game/Sites/_grown/variety2, part 1's two row level with the set
+- limbs, leaf (part set3, 4): limbs reads dumps only, leaf probes the exported mesh's foliage parts.
+- variety, rowframes (part set2 and set3): /Game/Sites/_grown/variety2, part 1's two row level with the set
   in one row and the pack oaks in the other, and one frame of each row from one fixed pose.
 - table [case...]: the result table from the run and frames records (and judge.json when the part has a
   judge), to .runs/v1/<part>/table.md.
@@ -173,6 +174,63 @@ def engine_dump(mesh_path, out_file):
     return len(pts)
 
 
+def _vec(v):
+    return [round(float(getattr(v, a)), 4) for a in ("x", "y", "z")] if v is not None else None
+
+
+def engine_leaf(mesh_path, limit, text_file=None):
+    """part 4: what the exported mesh holds of its foliage. the Nanite assembly's parts (the twig meshes, with
+    their own bounds) and, when python can read them, the assembly's nodes and their transforms. reads only.
+    returns every field it could read and the error of each it could not."""
+    import unreal
+
+    m = unreal.load_asset(mesh_path)
+    ns = m.get_editor_property("nanite_settings")
+    out = {"mesh": mesh_path, "errors": {}}
+    try:
+        ad = ns.get_editor_property("nanite_assembly_data")
+    except Exception as e:
+        out["errors"]["assembly"] = f"{type(e).__name__}: {e}"[:300]
+        return out
+    out["assembly_fields"] = [a for a in dir(ad) if not a.startswith("_")][:60]
+    if text_file:
+        # the struct's text form carries the protected fields too
+        try:
+            text = ad.export_text()
+            Path(text_file).parent.mkdir(parents=True, exist_ok=True)
+            Path(text_file).write_text(text, encoding="utf-8")
+            out["text_len"] = len(text)
+        except Exception as e:
+            out["errors"]["export_text"] = f"{type(e).__name__}: {e}"[:200]
+    for name in ("parts", "nodes", "instances", "transforms"):
+        try:
+            v = ad.get_editor_property(name)
+        except Exception as e:
+            out["errors"][name] = f"{type(e).__name__}: {e}"[:200]
+            continue
+        rows = []
+        for item in list(v)[:limit]:
+            row = {"type": type(item).__name__}
+            for a in dir(item):
+                if a.startswith("_"):
+                    continue
+                try:
+                    x = item.get_editor_property(a)
+                except Exception:
+                    continue
+                if hasattr(x, "translation"):
+                    row[a] = {"t": _vec(x.translation), "s": _vec(x.scale3d)}
+                elif hasattr(x, "x") and hasattr(x, "z"):
+                    row[a] = _vec(x)
+                elif isinstance(x, (int, float, str, bool)) or x is None:
+                    row[a] = x
+                else:
+                    row[a] = str(x)[:120]
+            rows.append(row)
+        out[name] = {"count": len(v), "rows": rows}
+    return out
+
+
 def engine_measure(mesh_path, breast_cm, half_cm):
     import v1_grow
 
@@ -219,7 +277,8 @@ def _read(settings, dotted):
     return v1_grow._pick(_props(settings, [top]), dotted)
 
 
-def engine_make(src_path, folder, name, case, reroute_name, loader_class, loader_pin):
+def engine_make(src_path, folder, name, case, reroute_name, loader_class, loader_pin, scale_node=None,
+                other_scales=()):
     """the case's own graph copy, wired for the case and its values set and read back, then saved."""
     import unreal
     import v1_grow
@@ -233,6 +292,9 @@ def engine_make(src_path, folder, name, case, reroute_name, loader_class, loader
     wiring = case["wiring"]
     was = _clear_inputs(graph, reroute, "In")
     targets = {"grower": grower}
+    if scale_node:
+        # part 4: the export path's own Scale node, the only one a case may set
+        targets["scale"] = nodes[scale_node]
     if wiring == "grower":
         graph.add_edge(grower, out, reroute, inp)
     elif wiring == "grow_on":
@@ -257,7 +319,8 @@ def engine_make(src_path, folder, name, case, reroute_name, loader_class, loader
         sets[key] = {"ok": ok, "want": values, "read": {k: _read(st, k) for k in values}}
     unreal.EditorAssetLibrary.save_loaded_asset(graph.get_outer(), False)
     w = v1_grow.engine_wiring(f"{folder}/{name}")
-    return {"made": made, "reroute_was": was, "sets": sets,
+    others = {n: _read(nodes[n].get_settings(), "Scale") for n in other_scales}
+    return {"others": others, "made": made, "reroute_was": was, "sets": sets,
             "export_node": w["export_node"], "chain": [n for n, _ in w["upstream"]],
             "grower_upstream": w["grower_upstream"], "feeds": w["feeds"]}
 
@@ -351,7 +414,7 @@ def diag():
     if PART == "diag":
         return t["diag"]
     # part 3b (set2) lays its keys over p3's, which lay over diag's
-    base = {**t["diag"], **t["p3"]} if PART == "set2" else t["diag"]
+    base = {**t["diag"], **t["p3"]} if PART in ("set2", "set3") else t["diag"]
     return {**base, **t[PART]}
 
 
@@ -427,7 +490,7 @@ def make(s, t, case):
                                                                    c["length_of_authored"])
     src = f"{t['oak_folder']}/{t['pve_asset']}"
     r = C.call_engine(s, "v1_diag", "engine_make", src, d["folder"], f"PVE_diag_{case}", c, d["reroute"],
-                      t["loader_class"], d["loader_pin"])
+                      t["loader_class"], d["loader_pin"], d["scale_node"], d.get("other_scales", []))
     r["case"] = c
     # a setter that says True but reads back another value counts as failed
     for v in r["sets"].values():
@@ -435,7 +498,15 @@ def make(s, t, case):
     sets_ok = all(v["ok"] and not v["off"] for v in r["sets"].values())
     w = d["wiring_check"][c["wiring"]]
     chain_ok = all(n in r["chain"] for n in w["on_path"]) and not any(n in r["chain"] for n in w["off_path"])
-    r["ok"] = sets_ok and chain_ok
+    # part 4: Scale_0 must be on the export chain, and the two other Scale nodes must still read as the pack's
+    scale_ok = True
+    if "scale" in c["sets"]:
+        fp = C.out_dir() / "diag" / "fields.json"
+        pack = {n: v["scale"] for n, v in json.loads(fp.read_text(encoding="utf-8"))["scales"].items()}
+        r["scale_on_chain"] = d["scale_node"] in r["chain"]
+        r["others_off"] = R.values_off({n: pack[n] for n in r["others"]}, r["others"], d["set_tol"])
+        scale_ok = r["scale_on_chain"] and not r["others_off"]
+    r["ok"] = sets_ok and chain_ok and scale_ok
     return r
 
 
@@ -618,6 +689,65 @@ def judge(cases):
     return out
 
 
+def limbs(cases):
+    """part 4: the share of order 1 limbs whose chord from base to tip rises under the floor, from each case's
+    dump (set3's own, else part 3b's), by lane tf's structure and chord rule. reads files only, no editor.
+    returns {case: {share, limbs, dump}}."""
+    import math
+
+    import tree_form
+
+    rt = C.tuning()["real_tree"]
+    params = json.loads((C.HERE.parent / "tree_form_bands.json").read_text(encoding="utf-8"))["params"]
+    out = {}
+    for case in cases:
+        dump = diag_dir() / "skeletons" / f"{case}.json"
+        if not dump.exists():
+            dump = C.out_dir() / "set2" / "skeletons" / f"{case}.json"
+        s = tree_form.structure(tree_form.load_dump(dump), params)
+        elev = [math.degrees(math.asin(max(-1.0, min(1.0, c[2] / float((c @ c) ** 0.5)))))
+                for _, c in tree_form.major(s, rt["limb_order"])]
+        out[case] = {"share": R.low_limb_share(elev, rt["low_limb_floor_deg"]), "limbs": len(elev),
+                     "dump": R.rel_path(str(dump), str(C.ROOT))}
+        print(f"  {case}: {len(elev)} order {rt['limb_order']} limbs, share under "
+              f"{rt['low_limb_floor_deg']:.0f} degrees {out[case]['share']}", flush=True)
+    return out
+
+
+def table3(cases):
+    """part 4's table, one row per case from its run, judge and limbs records and its newest frames."""
+    d = diag()
+    rt = C.tuning()["real_tree"]
+    judged = json.loads((diag_dir() / "judge.json").read_text(encoding="utf-8"))
+    lows = json.loads((diag_dir() / "limbs.json").read_text(encoding="utf-8"))
+    frame_recs = sorted(diag_dir().glob("frames_*.json"), key=lambda p: p.stat().st_mtime)
+    rows = []
+    for case in cases:
+        rp = diag_dir() / f"run_{case}.json"
+        if not rp.exists():
+            rp = C.out_dir() / "set2" / f"run_{case}.json"
+        run = json.loads(rp.read_text(encoding="utf-8")) if rp.exists() else {}
+        fr = []
+        for p in frame_recs:
+            fr = json.loads(p.read_text(encoding="utf-8")).get(case, fr)
+        shots = [R.rel_path(r["tries"][-1]["frame"].get("path"), str(C.ROOT)) for r in fr
+                 if r["tries"][-1]["frame"].get("path")]
+        sets = {**(d["cases"].get(case) or {}).get("sets", {}), "rt": rt}
+        if case not in d["cases"]:
+            # a borrowed V case: its sets are part 3b's, read from the same record
+            sets = {"grower": {"GrowerParams.RandomSeed": (run.get("after") or {}).get("seed")}, "rt": rt}
+        ap = diag_dir() / f"assembly_{case}.txt"
+        nodes = R.count_assembly_nodes(ap.read_text(encoding="utf-8")) if ap.exists() else None
+        rows.append(R.set3_row(case, sets, run.get("mesh") or {}, run.get("export_sec"), judged.get(case),
+                               (lows.get(case) or {}).get("share"), shots, nodes))
+    head = ["Case", "Seed", "Scale_0", "Height m", "Trunk at 1.3 m cm", "Bones", "Width/height",
+            "bounds W/H", "Bounds width m", "Bechtold width m", "Width ratio", "FVS height m", "Height ratio",
+            "Low limb share", "Leaf density", "Judge", "Export s", "Frames"]
+    lines = ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
+    lines += ["| " + " | ".join(r) + " |" for r in rows]
+    return rows, chr(10).join(lines)
+
+
 def table(cases):
     """the result table over the cases, from their run records and the newest frames record holding each.
     a part with a judge also takes judge.json: width over height and the judge's line."""
@@ -669,9 +799,16 @@ def main():
         print(f"{'PASS' if ok else 'FAIL'} v1 {PART} judge - {len(r)} cases, "
               f"{sum(v['exit'] == 0 for v in r.values())} pass the band, to {diag_dir() / 'judge.json'}")
         return 0 if ok else 1
+    if verb == "limbs":
+        r = limbs(cases)
+        jp = diag_dir() / "limbs.json"
+        write("limbs.json", {**(json.loads(jp.read_text(encoding="utf-8")) if jp.exists() else {}), **r})
+        ok = bool(r) and all(v["share"] is not None for v in r.values())
+        print(f"{'PASS' if ok else 'FAIL'} v1 {PART} limbs - {len(r)} cases to {jp}")
+        return 0 if ok else 1
     if verb == "table":
         # reads the run and frames records only, no editor
-        rows, text = table(cases)
+        rows, text = table3(cases) if PART == "set3" else table(cases)
         (diag_dir() / "table.md").write_text(text + "\n", encoding="utf-8")
         print(text)
         ok = bool(rows) and all(r[1] != "none" for r in rows)
@@ -705,6 +842,13 @@ def main():
             write("level.json", r)
             ok = r["read_back"] == {c: 1 for c in cases} and diag()["camera_label"] in r["cameras"]
             note = f"read back {r['read_back']}, cameras {r['cameras']}"
+        elif verb == "leaf":
+            r = C.call_engine(s, "v1_diag", "engine_leaf", _mesh(t, cases[0]), 40,
+                              str(diag_dir() / f"assembly_{cases[0]}.txt"))
+            write(f"leaf_{cases[0]}.json", r)
+            ok = bool(r.get("parts", {}).get("count") or r.get("nodes", {}).get("count"))
+            note = (f"{cases[0]}: parts {r.get('parts', {}).get('count')}, "
+                    f"nodes {r.get('nodes', {}).get('count')}")
         elif verb == "variety":
             r = variety_level(s, t)
             write("variety.json", r)

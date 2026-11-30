@@ -3,7 +3,7 @@ updated: 2026-11-29
 lane: v1
 branch: pve-variety
 worktree: .wt/v1
-status: merged 2026-11-29 after part 3b (D-049). the tall trees wait on a scale step, and the set waits on the owner's flight
+status: merged 2026-11-29 after part 3b (D-049). the owner flew variety2 and said it looks good. part 4, the tall trees through the Scale node, is running
 ---
 # Lane v1: tree variety grown with PVE
 
@@ -474,3 +474,124 @@ Heights are bounds with foliage. The Judge column is lane tf's judge on the dump
 > - **The pattern:** at fixed cycles, a longer target length makes a narrower tree, where real oaks get relatively wider as they grow. Trunks are equal inside each cycle group (28.6 cm at 50, 40.5 at 70), since girth follows cycles only.
 > - **Next, not run:** grow the wide young forms (V1 is 0.46) and reach height with the graph's Scale node, which keeps the proportions and thickens the trunk with the height. Check each scaled tree against Bechtold's width for its trunk.
 > - Costs: 3a first sweep opus, high, 132k tokens, 21 minutes. Second sweep sonnet, medium, 83k, 31 minutes. 3b sonnet, medium, 121k, 42 minutes. Research sonnet, medium, 134k, 6 minutes.
+
+
+## Part 4: the tall trees through the Scale node
+
+**The ask:** the owner flew `variety2` on 2026-11-29 and said it looks good, then "continue". The orchestrator's review of 3b found V3 and V4 thin and V7 and V8 see-through columns. At fixed cycles a longer target length makes a narrower tree, where real oaks get relatively wider as they grow. So: grow the wide young form and reach height with the export path's Scale node.
+
+**Read in the source on 2026-11-29, nothing run:**
+- `ProceduralVegetation/Private/Implementations/PVScale.cpp:11-73`: the Scale node multiplies every branch point's position about the trunk's root, its length from seed and root, and its point scale (the branch radius) by `Scale`. Height, width and trunk grow by one factor, so width over height stays.
+- `Nodes/PVScaleSettings.h:31-32`: `Scale`, a float, default 1, clamped 0.01 to 100.
+- The pack graph has three Scale nodes on three export paths (`.runs/v1/diag/fields.json`). Ours is `ProceduralVegetationScale_0` at 0.95: `GrowthDataLoader_0 > Reroute_0 > Scale_0 > Mesher_1 > FoliageDistributor_1 > FoliageDistributor_0 > SK_Black_Alder_01_A_0`. `Scale_1` (0.75) and `Scale_2` (0.70) feed the two other exports. x4 multiplied all three. Part 4 sets only `Scale_0`.
+- The foliage is placed after the Scale node. The distributor sizes each instance from its own ramps (`Implementations/PVFoliage.cpp:135-321`) and reads the point scale only through an optional Scale condition that remaps it into a range. So leaves should keep their size. Case S1 proves it.
+- `engine_make` in `v1_diag.py` sets values on the Grower only (`targets = {"grower": grower}`, line 235). Part 4 adds a `scale` target, the node named by `diag.scale_node`, set and read back like the Grower.
+
+**The real-tree numbers** ([[Oak Crown Reference]], northern red oak). Crown width, Bechtold (2003) equation 4: `LCW ft = 6.2141 + 1.4026 * D in`. Height, FVS NE Wykoff: `HT ft = 4.5 + exp(4.5202 - 4.8896 / (D in + 1))`. The note's table gives DBH 25 cm: CW 6.1 m, H 19.2 m, and DBH 50 cm: CW 10.3 m, H 23.5 m: those are the tests. Worked by hand: V1 (11.91 m, 28.7 cm) at times 2 is 23.8 m with a 57.4 cm trunk. FVS gives 24.1 m for that trunk, and Bechtold 10.5 m of crown against 0.46 times 23.8, about 10.9 m.
+
+### Part 4 cases
+
+From the pack graph at the preset, wiring `grower`, as V1: `GrowthCycles` 50, `PlantTargetLength` 12, `Phototropism.Apical` 0.25. `Scale_0` is 0.95 times the target over 12. Exports to `/Game/Sites/_grown/set3/<case>`.
+
+| Case | Seed | `Scale_0` | Target height m | Replaces |
+|---|---|---|---|---|
+| S1 | 101 | 1.900 | 23.8 | proof: V1 at times 2 |
+| S3 | 303 | 1.267 | 16 | V3 |
+| S4 | 404 | 1.425 | 18 | V4 |
+| S7 | 707 | 1.979 | 25 | V7 |
+| S8 | 808 | 2.217 | 28 | V8 |
+
+### Part 4 steps
+
+1. **Code.** A `set3` section in `v1.json` laid over `p3` and `diag`, as `set2` is. The `scale` target in `engine_make`, and a check that `Scale_0` is on the export chain. Pure rules in `v1rules.py`, each with a test: `scale_for_height`, `bechtold_cw_m`, `fvs_height_m` (coefficients in `v1.json` with their source), and `low_limb_share`: the share of order 1 limbs whose chord from base to tip rises less than 45 degrees, after the owner's note that branches should mostly rise above 45. Reuse `tree_form.py`'s dump loader and chord maths.
+2. **S1 first, alone in its session's first export.** Its height, trunk and widths against V1's from `.runs/v1/set2/`, and the leaf size. For the leaves, find a number in 15 minutes or less: the foliage instance scale from the export or the PVE output, or the foliage part meshes' bounds as placed. If none is found, two close frames of a limb tip of V1 and of S1 from 4 m at one field of view, with a 1 m cube in frame, for the orchestrator's eye.
+3. **S3, S4, S7, S8.** Restart the editor every three exports ([[Known]]).
+4. **Each tree:** dump, height, trunk at 1.3 m, bones, skeleton W/H, bounds W/H, bounds width in m, Bechtold width for its trunk and the ratio, FVS height for its trunk and the ratio, `low_limb_share`, the judge line, export seconds, two frames. `low_limb_share` also for V1 to V8 from the set2 dumps, with no Unreal.
+5. **The level to fly:** `/Game/Sites/_grown/variety3`, `variety2`'s layout: the grown row V1, V2, S3, S4, V5, V6, S7, S8, the pack row A, B, C, D twice, camera `S2S_View_Variety3`, and the two row frames. `variety2` stays as it is.
+
+### Part 4 checks
+
+- `python tools/gate.py` from the worktree root, bare. A new test runs five times green.
+- Unreal only through `x4_start.py editor`, `v1_diag.py` and `uekit.py editor --stop`, as in 3b. `PASS v1 pack verify - all hashes match` before the first session and after each one.
+- Every set value is read back and matches.
+
+### Part 4 stop clause
+
+Time box 90 minutes from the first editor start. Stop and report if: S1's height is outside 22.4 to 25.2 m or its trunk outside 54 to 61 cm (the Scale node does not act as read), S1's leaves measure over 1.2 times V1's (a tree with giant leaves breaks D-022), `Scale_0` is not on the export chain, a set value reads back different, any pack file changes, video memory goes over 7,500 MiB, one export takes over 300 s, or an Unreal process is running that this run did not start.
+
+
+### Part 4 result
+
+**Update, run on the orchestrator's go after the first stop.** A game held about 4.5 GB on the card during the first session and was closed, so the 7,500 MiB limit held but was not hit again. Checks before every start: card under 1,500 MiB (772, 827, 842 MiB), no Unreal running, pack verify PASS. Pack verify PASS after every session. All nine exports and the frames below ran with no stop. The first-session text that follows is kept as it was written.
+
+| Session | Work | Peak video memory MiB |
+|---|---|---|
+| 1 (first stop) | S1 | 7,870 (run), 7,811 (3 s sampler) |
+| A | S3, S4, S7 exports | 5,582 (3 s sampler `vram_A.log`) |
+| B | S8 export | 5,412 (`vram_B.log`) |
+| C | tree level, 10 frames, `variety3`, 2 row frames | 5,469 (`vram_C.log`) |
+
+Export seconds, longest 65.6 (S3). Judge: `PASS v1 set3 judge - 4 cases, 4 pass the band` for S3, S4, S7, S8, and S1 earlier. Level `/Game/Sites/_grown/set3/trees` read back once each, `PASS v1 set3 frames` 10 frames one try each, `PASS v1 set3 variety` (grown 8, pack 8, camera `S2S_View_Variety3`), `PASS v1 set3 rowframes` (`row_grown.png`, `row_pack.png`). Frames in `.runs/v1/set3/frames/`. Reading the table: S3 to S8 widths are 0.76 to 0.81 of Bechtold's for their trunks, and heights 0.73 and 0.77 of FVS for S3 and S4, 0.99 for S7, 1.12 for S8. Low limb share S3 0.06, S4 0.21, S7 0.11, S8 0.19, all at or under V1's 0.28. The orchestrator looks at the frames.
+
+**Stopped by the stop clause after S1: video memory reached 7,870 MiB** (the run's own reading, over the 7,500 limit). One editor session, started by `x4_start.py editor` after `PASS v1 pack verify - all hashes match`, and ended by `uekit.py editor --stop` (the quit raised a `BadStatusLine` as the editor closed, a second call said the editor was gone, and no Unreal process was left). Pack verified again after: `PASS v1 pack verify - all hashes match`. Not run: S3, S4, S7, S8, every frame, `variety3`, its row frames.
+
+Code: the `scale` target in `engine_make` (sets and reads back `Scale_0` only, and reads `Scale_1` and `Scale_2` back as 0.75 and 0.70), a check that `Scale_0` is on the export chain, pure rules `scale_for_height`, `bechtold_cw_m`, `fvs_height_m`, `low_limb_share`, `ratio` and `set3_row` with tests (`37 passed` five times in a row), new verbs `limbs` and `leaf`, the `real_tree` and `set3` sections of `v1.json`. S1's `Scale_0` read back 1.9 (1.899999976 as a float), the grower values read back as set, `Scale_0` was on the chain, the other two scales untouched.
+
+| Case | Seed | Scale_0 | Height m | Trunk at 1.3 m cm | Bones | Width/height | bounds W/H | Bounds width m | Bechtold width m | Width ratio | FVS height m | Height ratio | Low limb share | Judge | Export s | Frames |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| V1 | 101 | 0.95 | 11.91 | 28.7 | 1,709 | none | 0.46 | 5.49 | 6.72 | 0.82 | 20.18 | 0.59 | 0.28 | none | 76.0 | not taken |
+| S1 | 101 | 1.900 | 23.21 | 58.7 | 1,709 | 0.35 | 0.42 | 9.66 | 11.77 | 0.82 | 24.23 | 0.96 | 0.22 | `PASS /Game/Sites/_grown/set3/S1: 14 measures inside their bands` | 101.3 | .runs/v1/set3/frames/S1_side.png, .runs/v1/set3/frames/S1_turned.png |
+| S3 | 303 | 1.267 | 16.22 | 38.6 | 1,664 | 0.32 | 0.41 | 6.71 | 8.39 | 0.80 | 22.07 | 0.73 | 0.06 | `PASS /Game/Sites/_grown/set3/S3: 14 measures inside their bands` | 65.6 | .runs/v1/set3/frames/S3_side.png, .runs/v1/set3/frames/S3_turned.png |
+| S4 | 404 | 1.425 | 17.55 | 43.4 | 1,681 | 0.35 | 0.41 | 7.27 | 9.20 | 0.79 | 22.74 | 0.77 | 0.21 | `PASS /Game/Sites/_grown/set3/S4: 14 measures inside their bands` | 61.3 | .runs/v1/set3/frames/S4_side.png, .runs/v1/set3/frames/S4_turned.png |
+| S7 | 707 | 1.979 | 24.14 | 61.3 | 1,706 | 0.35 | 0.38 | 9.27 | 12.21 | 0.76 | 24.42 | 0.99 | 0.11 | `PASS /Game/Sites/_grown/set3/S7: 14 measures inside their bands` | 56.3 | .runs/v1/set3/frames/S7_side.png, .runs/v1/set3/frames/S7_turned.png |
+| S8 | 808 | 2.217 | 27.90 | 68.8 | 1,477 | 0.36 | 0.39 | 10.89 | 13.47 | 0.81 | 24.89 | 1.12 | 0.19 | `PASS /Game/Sites/_grown/set3/S8: 14 measures inside their bands` | 44.2 | .runs/v1/set3/frames/S8_side.png, .runs/v1/set3/frames/S8_turned.png |
+
+Width ratio and height ratio are the mesh over Bechtold and FVS for its own trunk. Low limb share is the share of order 1 limbs under 45 degrees, from the dump.
+
+**S1 against the proof bands:** height 23.21 m inside 22.4 to 25.2, trunk 58.7 cm inside 54 to 61. The Scale node acts as read: times 2 gives 1.95 times the height (23.21 over 11.91) and 2.05 times the trunk. Bounds W/H went from 0.46 to 0.42 and the skeleton W/H is 0.35, so the proportions mostly held. Bounds width is 0.82 of Bechtold's for the trunk in both, so the tree is as wide for its trunk at 23 m as at 12 m. At 23.21 m it is 0.96 of FVS height.
+
+**S1 leaves.** Read from the exported mesh's Nanite assembly text (`.runs/v1/set3/assembly_S1.txt` and `assembly_V1.txt`): the seven part meshes are the same twig and branch meshes in both, and each node carries a Scale3D. Node scale means by part, S1 over V1: 0.655/0.650, 0.667/0.661, 0.562/0.562, 0.537/0.537, 0.917/0.910, 0.902/0.910, 0.919/0.923. All nodes: mean 0.697 against 0.694, median 0.938 in both (626 nodes against 618). Ratio about 1.00, well under the 1.2 stop. So the leaves keep their size when the Scale node doubles the tree. This is the part scales as placed, not a measured leaf in metres: no frame pair was taken.
+
+**Low limb share, V1 to V8** (order 1 limbs under 45 degrees, from the part 3b dumps, no Unreal): V1 0.28 (18 limbs), V2 0.06 (18), V3 0.14 (21), V4 0.16 (25), V5 0.40 (25), V6 0.39 (28), V7 0.36 (33), V8 0.44 (36). S1 0.22 (18). The 70 cycle trees have more low limbs than the 50 cycle ones.
+
+**Video memory:** the run's sampler 7,870 MiB, the separate 3 s sampler `vram_p4.log` 7,811 MiB. The card was at 7,568 MiB with the editor idle after the export, so this card total sits near the limit with the editor open and the first export alone passes it. Whether the later exports would have passed the limit was not tried.
+
+**Not verified:** any look at the trees or frames beyond that none is blank, a leaf size in metres (S1 only by part scales), whether the first session's limit would have held with the game open, the restore file after the quits.
+
+> [!note] Orchestrator review of part 4, 2026-11-29
+> - Gate on `2dc2210`: `PASS gate all (84.4s) - 631 tests, 11 skipped, lint clean`. `PASS v1 pack verify - all hashes match`. No Unreal left running.
+> - Frames looked at, old against new (`.runs/v1/set3/sheet_compare_side.png`, `sheet_compare_turned.png`, `row_grown.png`). **Works:** S3 and S4, at times 1.27 and 1.43, have full oval crowns where V3 and V4 were columns. **Not yet:** S1, S7 and S8, at times 1.9 to 2.2, read as half-leafed. The limbs spread like an oak, but the sky shows through the crown.
+> - **The cause, measured:** the Scale node keeps the leaves at their real size and keeps their count (S1 626 leaf nodes against V1's 618), so a crown twice as wide holds about a quarter of the leaves per square metre. The judge measures the skeleton only, so it passes them.
+> - **The rule that follows:** the Scale node holds up to about times 1.4. More height than that comes from more growth cycles, which add twigs, then a modest scale.
+
+## Part 4b: the two tallest from the older form
+
+From the pack graph at the preset, wiring `grower`, as V5: `GrowthCycles` 70, `PlantTargetLength` 20, `Phototropism.Apical` 0.15. V5 grew to 19.56 m with a 40.1 cm trunk and bounds W/H 0.37. `Scale_0` is 0.95 times the target over 19.56. Exports to `/Game/Sites/_grown/set3/<case>`.
+
+| Case | Seed | `Scale_0` | Target height m | Replaces |
+|---|---|---|---|---|
+| S7b | 707 | 1.214 | 25 | S7 |
+| S8b | 808 | 1.360 | 28 | S8 |
+
+1. Both exports in one editor session, the same columns as part 4, two frames each.
+2. Rebuild `/Game/Sites/_grown/variety3` with the grown row V1, V2, S3, S4, V5, V6, S7b, S8b, the rest as before, and its two row frames.
+3. Add a leaf density column for every set3 tree and V1 to V8 where the dumps allow it: leaf nodes from the Nanite assembly text over the bounds width squared. A number only, no band.
+
+Checks and stop clause as part 4: `nvidia-smi` under 1,500 MiB before the start, pack verify before and after, gate bare on the final commit. Time box 45 minutes from the editor start. Stop and report if a tree's height is more than 6 percent off its target.
+
+### Part 4b result
+
+One editor session (`x4_start.py editor`, warm in 22.7 s) after card 840 MiB, no Unreal running and `PASS v1 pack verify - all hashes match`. Run: `PASS v1 set3 run` for S7b and S8b (heights 24.82 m and 27.75 m, 0.7 and 0.9 percent under their 25 and 28 targets, so no stop), `PASS v1 set3 judge - 2 cases, 2 pass the band`, `PASS v1 set3 level`, `PASS v1 set3 frames` (4 frames, one try each, in `.runs/v1/set3/frames/`), `PASS v1 set3 variety` (grown 8, pack 8, camera `S2S_View_Variety3`, grown row V1, V2, S3, S4, V5, V6, S7b, S8b), `PASS v1 set3 rowframes` (`row_grown.png`, `row_pack.png`). The first variety try timed out on the MCP while the editor was still busy and passed on a second call. Leaf probes ran for 15 trees. The editor was stopped by `uekit.py editor --stop` (it needed the kill after no quit), no Unreal process left, `PASS v1 pack verify - all hashes match` after. Peak video memory 5,479 MiB (3 s sampler `vram_4b.log`, the run's own S7b reading 5,479, S8b 5,026). Code: `count_assembly_nodes` and `leaf_density` with tests (`39 passed` five times), a Leaf density column in `set3_row`, the S7b and S8b cases and `variety_cases` in `v1.json`.
+
+Both trees grown from seed 707 and 808, 70 cycles, length 20, Apical 0.15, with `Scale_0` 1.214 and 1.360 (0.95 x target / 19.56), read back as set.
+
+**Leaf density** is assembly nodes (every `PartIndex` in the Nanite assembly text, leaf twigs and branch parts together) over bounds width squared, per m squared. A number only. Where a column reads none the dump was not available.
+
+| Case | Seed | Scale_0 | Height m | Trunk at 1.3 m cm | Bones | Width/height | bounds W/H | Bounds width m | Bechtold width m | Width ratio | FVS height m | Height ratio | Low limb share | Leaf density | Judge | Export s | Frames |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| S7b | 707 | 1.214 | 24.82 | 52.2 | 3,668 | 0.32 | 0.39 | 9.60 | 10.68 | 0.90 | 23.68 | 1.05 | 0.33 | 11.45 | `PASS /Game/Sites/_grown/set3/S7b: 14 measures inside their bands` | 97.2 | .runs/v1/set3/frames/S7b_side.png, S7b_turned.png |
+| S8b | 808 | 1.360 | 27.75 | 59.3 | 2,910 | 0.25 | 0.34 | 9.35 | 11.88 | 0.79 | 24.27 | 1.14 | 0.13 | 9.77 | `PASS /Game/Sites/_grown/set3/S8b: 14 measures inside their bands` | 74.7 | .runs/v1/set3/frames/S8b_side.png, S8b_turned.png |
+
+Leaf density for the rest, with width ratio: V1 20.52, V2 23.81, V3 24.29, V4 25.71, V5 16.99, V6 20.93, V7 24.91, V8 25.91 (the 70 cycle V5 to V8 at 17 to 26), S1 6.71, S3 14.29, S4 11.57, S7 7.53, S8 4.52. S7b and S8b are 11.45 and 9.77, against 7.53 and 4.52 for S7 and S8 (1.5 and 2.2 times as dense), still under V5's 16.99 and S3's 14.29.
+
+**Not verified:** any look at the frames or the level beyond that none is blank, a leaf count by foliage type (nodes include branch parts), the density of S7b and S8b against a real crown, the restore file after the forced quit.

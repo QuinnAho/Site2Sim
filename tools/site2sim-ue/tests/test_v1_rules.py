@@ -279,3 +279,77 @@ def test_set_columns_reads_a_set2_case():
             "GrowerParams.TrunkGrowth.PlantTargetLength": 20.0, "GrowerParams.Phototropism.Apical": 0.25}
     assert R.set_columns(sets) == ["505", "70", "20.0", "0.25"]
     assert R.set_columns({}) == ["none"] * 4
+
+
+# part 4. worked by hand: DBH 25 cm is 9.843 in, crown 6.2141 + 1.4026 x 9.843 = 20.019 ft = 6.10 m,
+# height 4.5 + exp(4.5202 - 4.8896 / 10.843) = 4.5 + exp(4.0693) = 63.0 ft = 19.2 m. DBH 50 cm is 19.685 in,
+# crown 33.82 ft = 10.31 m, height 4.5 + exp(4.2838) = 77.0 ft = 23.5 m (the Oak Crown Reference table)
+RT = {"cw_b0_ft": 6.2141, "cw_b1_ft_per_in": 1.4026, "ht_b0": 4.5202, "ht_b1": -4.8896, "base_ft": 4.5,
+      "ft_per_m": 3.28084, "cm_per_in": 2.54, "scale_base": 0.95, "scale_base_length_m": 12.0}
+
+
+def test_scale_for_height_matches_the_note_table():
+    got = {h: R.scale_for_height(h, RT) for h in (16.0, 18.0, 24.0, 25.0, 28.0)}
+    print(got)
+    assert got == {16.0: 1.267, 18.0: 1.425, 24.0: 1.9, 25.0: 1.979, 28.0: 2.217}
+
+
+def test_bechtold_crown_width():
+    a, b = R.bechtold_cw_m(25.0, RT), R.bechtold_cw_m(50.0, RT)
+    print("crown 25 and 50 cm", a, b)
+    assert a == pytest.approx(6.1, abs=0.05)
+    assert b == pytest.approx(10.3, abs=0.05)
+
+
+def test_fvs_height():
+    a, b = R.fvs_height_m(25.0, RT), R.fvs_height_m(50.0, RT)
+    print("height 25 and 50 cm", a, b)
+    assert a == pytest.approx(19.2, abs=0.05)
+    assert b == pytest.approx(23.5, abs=0.05)
+
+
+def test_low_limb_share_counts_under_the_floor():
+    # 10 and 44.9 are low, 45 and 80 are not
+    assert R.low_limb_share([10.0, 44.9, 45.0, 80.0], 45.0) == 0.5
+    assert R.low_limb_share([60.0, 70.0], 45.0) == 0.0
+    assert R.low_limb_share([-5.0], 45.0) == 1.0
+
+
+def test_low_limb_share_of_no_limbs_is_none():
+    assert R.low_limb_share([], 45.0) is None
+
+
+def test_ratio_guards_missing_and_zero():
+    assert R.ratio(6.0, 4.0) == 1.5
+    assert R.ratio(None, 4.0) is None
+    assert R.ratio(6.0, 0) is None
+
+
+def test_set3_row_worked_by_hand():
+    mesh = {"height_cm": 2400.0, "trunk_width_cm": 50.0, "bones": 1709, "width_x_cm": 1000.0,
+            "width_y_cm": 1100.0}
+    sets = {"rt": RT, "grower": {"GrowerParams.RandomSeed": 101}, "scale": {"Scale": 1.9}}
+    row = R.set3_row("S1", sets, mesh, 80.04, {"line": "PASS S1", "width_ratio": 0.3}, 0.25, ["a.png"], 625)
+    print(row)
+    # width 10.5 m over crown 10.31 m is 1.02, height 24.0 over 23.5 is 1.02
+    assert row == ["S1", "101", "1.900", "24.00", "50.0", "1,709", "0.30", "0.44", "10.50", "10.31", "1.02",
+                   "23.47", "1.02", "0.25", "5.67", "`PASS S1`", "80.0", "a.png"]
+
+
+def test_set3_row_with_nothing_says_none():
+    row = R.set3_row("S1", {"rt": RT}, {}, None, None, None, [])
+    assert row == ["S1"] + ["none"] * 16 + ["not taken"]
+
+
+def test_count_assembly_nodes_counts_part_index():
+    text = ("(Parts=((MeshObjectPath=a),(MeshObjectPath=b)),"
+            "Nodes=((PartIndex=1,T=1),(PartIndex=3,T=2),(PartIndex=0)))")
+    assert R.count_assembly_nodes(text) == 3
+    assert R.count_assembly_nodes("") == 0
+
+
+def test_leaf_density_worked_by_hand():
+    # 625 nodes over a 10.5 m wide bounds: 10.5 squared is 110.25, 625 / 110.25 is 5.669
+    assert R.leaf_density(625, 10.5) == pytest.approx(5.6689, abs=1e-3)
+    assert R.leaf_density(None, 10.5) is None
+    assert R.leaf_density(625, 0) is None
