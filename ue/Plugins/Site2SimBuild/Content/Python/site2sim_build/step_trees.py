@@ -1,5 +1,6 @@
 """step: the trees. every row of the package's tree table inside build.json's trees.bounds stands on the
-landscape at its place, base height, yaw and scale, as the package says. the step works nothing out.
+landscape at its place, base height, yaw and scale, as the package says. a tree the cliff rule moved stands at
+its trunk and leans toward its crown top, by tree_rules.place_of. the step works nothing else out.
 
 reads only build.json's trees block and its trees.csv. it does nothing without a trees block with assets (a
 0.5.0 package). each variant's bounds height in the engine is checked against build.json first. trees go into
@@ -59,8 +60,8 @@ def add_component(actor, mesh, provider, variant, trees):
         comp.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
     comp.set_editor_property("component_tags", [unreal.Name(R.VARIANT_TAG + variant)])
     comp.set_num_custom_data_floats(T.TREE_ID_SLOT + 1)
-    tfs = [unreal.Transform(unreal.Vector(x, y, z), unreal.Rotator(roll=0.0, pitch=0.0, yaw=yaw),
-                            unreal.Vector(s, s, s)) for _, x, y, z, yaw, s in trees]
+    tfs = [unreal.Transform(unreal.Vector(x, y, z), unreal.Rotator(roll=roll, pitch=pitch, yaw=yaw),
+                            unreal.Vector(s, s, s)) for _, x, y, z, pitch, yaw, roll, s in trees]
     comp.add_instances(tfs, [0] * len(tfs), False, True)
     if comp.get_instance_count() != len(trees):
         raise RuntimeError(f"{variant}: {comp.get_instance_count()} instances after adding {len(trees)}")
