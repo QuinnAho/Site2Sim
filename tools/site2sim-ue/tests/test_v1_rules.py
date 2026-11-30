@@ -342,7 +342,8 @@ def test_set3_row_with_nothing_says_none():
 
 
 def test_count_assembly_nodes_counts_part_index():
-    text = "(Parts=((MeshObjectPath=a),(MeshObjectPath=b)),Nodes=((PartIndex=1,T=1),(PartIndex=3,T=2),(PartIndex=0)))"
+    text = ("(Parts=((MeshObjectPath=a),(MeshObjectPath=b)),"
+            "Nodes=((PartIndex=1,T=1),(PartIndex=3,T=2),(PartIndex=0)))")
     assert R.count_assembly_nodes(text) == 3
     assert R.count_assembly_nodes("") == 0
 

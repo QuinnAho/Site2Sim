@@ -371,9 +371,9 @@ def leaf_density(nodes, bounds_width_m):
 
 def set3_row(case, sets, mesh, export_sec, judged, low, frames, nodes=None):
     """one row of part 4's table: case, seed, Scale_0, height m, trunk cm, bones, skeleton W/H, bounds W/H,
-    bounds width m, Bechtold width m, width ratio, FVS height m, height ratio, low limb share, leaf density, judge line,
-    export s, frames. mesh is the measure record, judged {"line", "width_ratio"}, low a share, frames a
-    list of paths. every number is real or the word none."""
+    bounds width m, Bechtold width m, width ratio, FVS height m, height ratio, low limb share, leaf density,
+    judge line, export s, frames. mesh is the measure record, judged {"line", "width_ratio"}, low a share,
+    frames a list of paths, nodes the assembly's node count. every number is real or the word none."""
     rt = sets["rt"]
 
     def f(v, fmt):
