@@ -11,15 +11,18 @@ Phase: stage 2, the level, on the first site: Hocking Hills, Ohio (D-016). Stage
 
 On D-051 to D-056, the owner's calls of 2026-11-30: bring the layers together, trees that follow the location, and the ground layer.
 
-**Handoff, 2026-11-30, third.** Done this session, all on main and pushed: the package re-processed and the base site level built, checked and framed; lane tm, the pack and grown oak mix (`bbe6ca2`); lane tl, trees by species and form (`cecf1dd`, after it `PASS gate all (95.8s) - 674 tests, 3 skipped, lint clean`); research on ground plants and on realistic ground, with [[Realistic Ground - Approaches]]; lane notes tc and gp step 1 (`f69df1f`). Main's package was processed again after tl and validates. Main's own level `/Game/Sites/hocking_hills/hocking_hills` was built before tm and tl, so it shows pack oaks only. The trees level `/Game/Sites/hocking_hills_trees/hocking_hills_trees` shows tl.
+**Handoff, 2026-11-30, night run (loop, 3:25 to 6:40 AM).** Done, on main and pushed: four research notes ([[Crown Delineation from Canopy Height]], [[Tree Crown Detectors]], [[Understory from Inventory]], [[Tree Memory Budget]]); gp step 1, the four ground score layers (`b8336ca`); lane tc, one tree per crown, with its level built, checked and framed (`c5bb212`, `PASS gate all (112.5s) - 718 tests, 3 skipped, lint clean`). Main's package was processed again and equals the tc level's. Details in the [[Devlog]].
 
-**Running (night run, 2026-11-30 from 3:25 AM, loop):** lane n1u, the lean in the level ([[n1u nature lean]], go D-041): engineer, opus, high, in `.wt/n1u` on branch `nature-lean`, steps 0 to 4. The orchestrator runs its level step from an integration branch after, as for tc ([[Known]]).
+**Running:** nothing. No Unreal process is open and no agent runs.
 
-**Done tonight, in the [[Devlog]]:** three research notes, gp step 1 merged (`b8336ca`), lane tc merged with its level built, checked and framed (`c5bb212`). Main's package was processed again after both and equals the tc level's.
+**Built, waiting on the owner's look:** lane n1u, the lean in the level, on branch `nature-lean` (`114d7be`, gate green), level `/Game/Sites/hocking_hills_lean/hocking_hills_lean`, frames in `.runs/tc-level/lean_frames/` ([[n1u nature lean]], result section). D-057's merge on the orchestrator's look covered only the night's first batch. To merge on the owner's OK: `git merge --no-ff nature-lean` on main, gate, push. The local branch `integrate-n1u` already holds that merge, tested.
 
-**Frames for the owner (D-057, merged on the orchestrator's look):** fly `/Game/Sites/hocking_hills_crowns/hocking_hills_crowns` beside lane tl's `/Game/Sites/hocking_hills_trees/hocking_hills_trees`. Or open `.runs/tc-level/cmp_forest_above_300m.png` (tl left, tc right), then `.runs/tc-level/frames/`. The crown overlays on the aerial image: `.wt/tc/.runs/tc/crowns_dense_canopy_x1.png`.
+**Frames for the owner (tc, merged on D-057):** fly `/Game/Sites/hocking_hills_crowns/hocking_hills_crowns` beside lane tl's `/Game/Sites/hocking_hills_trees/hocking_hills_trees`. Or open `.runs/tc-level/cmp_forest_above_300m.png` (tl left, tc right), then `.runs/tc-level/frames/`. The crown outlines on the aerial image: `.wt/tc/.runs/tc/crowns_dense_canopy_x1.png`.
 
-**Next with a go, not started:** the blending pass (go D-041, D-043) is option S1 of [[Realistic Ground - Approaches]], so its lane note waits on that note's pick 2 (S1 then S2, or S1 only).
+**The next three steps:**
+1. The owner's look at n1u, then merge it.
+2. Measure what holds video memory on the tc level (the first measurement in [[Tree Memory Budget]], section 5): it peaked at 7,263 to 7,331 MiB of 8,192 in frames. This is part of x4's second pass, which waits on a go. Needed before any more trees or plants.
+3. The ground's Unreal steps, once the owner answers the picks in [[Realistic Ground - Approaches]]. The blending pass (go D-041, D-043) is that note's option S1, so its lane note waits on pick 2.
 
 ## Waiting on the owner
 
