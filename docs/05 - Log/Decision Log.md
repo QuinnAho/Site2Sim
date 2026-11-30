@@ -585,3 +585,11 @@ Newest last. A changed decision gets a new entry, and the old one is marked supe
   2. The fixed weights per source stay as the user's override. How the location should choose the tree is an open call, written on the [[Board]]: what each tree carries today is its height from the canopy model, a crown width from a rule (0.2 times height, narrowed by its neighbours), and a species from the forest type map that every species still draws as an oak.
 - **Challenged:** the merge comes before anyone has seen a grown oak in the site level. If one fails to load, `step_trees` fails naming its path. A pack-only rule file gives the old build.
 - **Fallback:** the pack-only rule file in `fixtures/sites/hocking_hills_gorge/pack_only/rules.json`, named by a request's `rules` key.
+
+## D-055 The tree mix follows the location: by form and by species, growing later
+
+- **Status:** said by the owner, 2026-11-30, after the three options on D-054.
+- **What was said:** Unreal is back. Do A and B, note C.
+- **The reading:** lane tl ([[tl trees by location]]). A: each tree draws the variants whose width over height fits its own crown. B: each species draws its own stand-in first (maple to Norway maple, beech to European beech, pine to Baltic pine), and falls back to the oaks when no stand-in fits its height in the band. Species with no honest stand-in stay oaks. C, growing trees to fit the site, is noted as a later lane. Unreal is open again for this lane.
+- **Challenged:** the Norway maple tops out near 14 m, so most of the site's maples will draw as oaks until C grows taller ones. The lane measures that share.
+- **Fallback:** a rule file with the plain species lists and no `form_sigma` gives tm's build.
