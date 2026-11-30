@@ -35,6 +35,10 @@ def old_choose(height_m, bounds_m, u):
     return np.where(count > 0, drawn, nearest)
 
 
+def default_mix():
+    return [(m["below_m"], m["weights"]) for m in default_rules()["trees"]["mix"]]
+
+
 def two_rows(w0, w1, n):
     # row 0 holds variants of 10 and 12 m, row 1 one of 11 m. an 11 m tree has ratios 1.1, 0.917 and 1.0,
     # all three inside 0.8 to 1.25
@@ -111,9 +115,13 @@ def test_one_row_with_candidates_is_drawn_exactly_as_before_the_mix():
 
 def test_both_rows_live_but_only_one_with_candidates_uses_the_old_formula():
     # 25 m under the default band: pack A is 1.405, out. grown S4 1.425 out, V5 1.278 out, V6 1.158, S7b
-    # 1.007, S8b 0.901 in. three candidates of one row: floor(u * 3) picks V6, S7b, S8b in turn
-    with use_rules(default_rules()):
-        p = P.place(np.full(3, 25.0), ["oak"] * 3, np.zeros(3), np.zeros(3), 1, lambda e, n: np.zeros_like(e))
+    # 1.007, S8b 0.901 in. three candidates of one row: floor(u * 3) picks V6, S7b, S8b in turn. with no
+    # form term, which lane tl adds on top
+    rules = default_rules()
+    rules["trees"].pop("form_sigma")
+    with use_rules(rules):
+        p = P.place(np.full(3, 25.0), np.full(3, 5.0), ["oak"] * 3, np.zeros(3), np.zeros(3), 1,
+                    lambda e, n: np.zeros_like(e))
         u, _ = P.draws(1, 3)
     order = ["grown_oak_v6", "grown_oak_s7b", "grown_oak_s8b"]
     want = [order[min(int(x * 3), 2)] for x in u]
@@ -129,10 +137,11 @@ def test_the_mix_changes_with_height_at_below_m():
         w = A.row_weights(np.array([9.99, 10.0, 30.0]), ["oak", "oak", "pine"])
         rows = A.rows_in_use()
     print(w)
-    assert w.tolist() == [[1.0, 0.0], [0.5, 2.0], [0.5, 2.0]]
+    # the stand-in rows (beech, maple, pine) have no weight in this mix, so they are 0 for every tree
+    assert w.tolist() == [[1.0, 0.0, 0.0, 0.0, 0.0], [0.5, 2.0, 0.0, 0.0, 0.0], [0.5, 2.0, 0.0, 0.0, 0.0]]
     assert rows == ["english_oak", "grown_oak"]
     # back to the default after the block
-    assert A.MIX == [(None, {"english_oak": 1.0, "grown_oak": 1.0})] and A.SCALE_BAND == (0.8, 1.25)
+    assert A.MIX == default_mix() and A.SCALE_BAND == (0.8, 1.25)
 
 
 def test_a_row_at_weight_0_everywhere_is_left_out_of_build_json():
@@ -144,7 +153,7 @@ def test_a_row_at_weight_0_everywhere_is_left_out_of_build_json():
     assert [a["asset"] for a in block] == ["english_oak"] * 4
     assert [p["asset"] for p in packs] == ["english_oak"]
     default = A.assets_block()
-    assert len(default) == 12 and A.packs_block(default)[1]["date"] == "2026-11-29"
+    assert len(default) == 24 and A.packs_block(default)[1]["date"] == "2026-11-29"
 
 
 def bad(edit):
@@ -156,7 +165,7 @@ def bad(edit):
 @pytest.mark.parametrize("edit, key", [
     (lambda t: t["mix"][0]["weights"].update(ghost=1.0), "trees.mix.0.weights.ghost"),
     (lambda t: t["mix"][0]["weights"].update(grown_oak=-1.0), "trees.mix.0.weights.grown_oak"),
-    (lambda t: t["mix"][0]["weights"].update(english_oak=0.0, grown_oak=0.0), "trees.mix.0.weights"),
+    (lambda t: t["mix"][0].update(weights={"english_oak": 0.0, "grown_oak": 0.0}), "trees.mix.0.weights"),
     (lambda t: t["mix"].insert(0, {"below_m": 20.0, "weights": {"english_oak": 1.0}}) or
      t["mix"].insert(1, {"below_m": 15.0, "weights": {"english_oak": 1.0}}), "trees.mix.1.below_m"),
     (lambda t: t["mix"].insert(0, {"below_m": None, "weights": {"english_oak": 1.0}}), "trees.mix.0.below_m"),
@@ -192,7 +201,7 @@ def test_a_file_with_no_trees_section_takes_the_defaults():
         assert A.rows_in_use() == ["english_oak"]
         with use_rules(d):
             print(A.rows_in_use(), A.SCALE_BAND)
-            assert A.rows_in_use() == ["english_oak", "grown_oak"] and A.SCALE_BAND == (0.8, 1.25)
+            assert A.rows_in_use() == list(A.ASSETS) and A.SCALE_BAND == (0.8, 1.25)
 
 
 def strip(d, drop=("sha256", "data_sha256", "tools", "request_sha256")):

@@ -49,7 +49,7 @@ def test_several_candidates_are_drawn_from_by_the_draw():
 def test_a_tree_taller_than_every_variant_gets_the_nearest_and_a_scale_over_the_band():
     # 40 m under the default mix and band 0.8 to 1.25: no candidate, the tallest grown oak S8b at 1.441 is
     # nearest to 1 by ratio, never clamped
-    p = P.place([40.0], ["oak"], [0.0], [0.0], 1, flat)
+    p = P.place([40.0], [8.0], ["oak"], [0.0], [0.0], 1, flat)
     print(p)
     assert p.variant.tolist() == ["grown_oak_s8b"]
     assert abs(p.scale[0] - 40.0 / 27.75) < 1e-12 and p.scale[0] > A.SCALE_BAND[1]
@@ -57,7 +57,7 @@ def test_a_tree_taller_than_every_variant_gets_the_nearest_and_a_scale_over_the_
 
 def test_a_tree_shorter_than_every_variant_gets_the_shortest_and_a_scale_under_the_band():
     # 4 m: ratios 0.144 to 0.473, D is nearest to 1 by ratio (grown V1 is 0.336)
-    p = P.place([4.0], ["oak"], [0.0], [0.0], 1, flat)
+    p = P.place([4.0], [1.0], ["oak"], [0.0], [0.0], 1, flat)
     print(p)
     assert p.variant.tolist() == ["english_oak_d"]
     assert abs(p.scale[0] - 4.0 / 8.45) < 1e-12 and p.scale[0] < A.SCALE_BAND[0]
@@ -74,9 +74,9 @@ def test_nearest_is_measured_as_a_ratio_not_a_difference():
 def test_same_seed_same_table_and_another_seed_another_draw():
     h = np.full(200, 14.0)
     z = np.zeros(200)
-    a = P.place(h, ["oak"] * 200, z, z, 1, flat)
-    b = P.place(h, ["oak"] * 200, z, z, 1, flat)
-    c = P.place(h, ["oak"] * 200, z, z, 2, flat)
+    a = P.place(h, 0.2 * h, ["oak"] * 200, z, z, 1, flat)
+    b = P.place(h, 0.2 * h, ["oak"] * 200, z, z, 1, flat)
+    c = P.place(h, 0.2 * h, ["oak"] * 200, z, z, 2, flat)
     # 14 m in 0.8 to 1.25: pack B 0.933 and C 1.0695, grown V1 1.175, V2 1.006 and S3 0.863. five variants
     print(set(a.variant), a.yaw_deg.min(), a.yaw_deg.max())
     assert (a.variant == b.variant).all() and (a.yaw_deg == b.yaw_deg).all()
@@ -129,9 +129,12 @@ def test_triangles_clamped_reads_the_landscapes_triangles_and_holds_at_the_edge(
     assert np.allclose(got, [1.0, 3.0, 0.0, 4.0])
 
 
-def test_the_asset_table_maps_every_species_to_both_oaks():
+def test_the_asset_table_maps_every_species_to_both_oaks_and_three_to_their_own_first():
     assert set(A.SPECIES_ROWS) == set(T.SPECIES)
-    assert all(rows == ["english_oak", "grown_oak"] for rows in A.SPECIES_ROWS.values())
+    own = {"maple": "norway_maple", "beech": "european_beech", "pine": "baltic_pine"}
+    for s, groups in A.SPECIES_GROUPS.items():
+        want = [[own[s]], ["english_oak", "grown_oak"]] if s in own else [["english_oak", "grown_oak"]]
+        assert groups == want, s
     assert [h for _, h in A.variants_of("english_oak")] == BOUNDS.tolist()
     assert [h for _, h in A.variants_of("grown_oak")] == GROWN
 
@@ -145,7 +148,7 @@ def test_bounds_come_from_the_patch_table_or_are_null():
     assert trees_assets_fields("nowhere", whole_site=False)["bounds"] is None  # no row
     # the switch on: the whole site, whatever the patch table says
     assert trees_assets_fields("hocking_hills", whole_site=True)["bounds"] is None
-    assert len(patch["assets"]) == 12
+    assert len(patch["assets"]) == 24
 
 
 def good_assets():
