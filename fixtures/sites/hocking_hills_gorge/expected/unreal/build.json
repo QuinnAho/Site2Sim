@@ -204,8 +204,8 @@
   ],
   "trees": {
     "file": "unreal/trees.csv",
-    "sha256": "7853493cf5011dc74d1a566063b882b3755915bca6ef02c679b59454838b3521",
-    "count": 201,
+    "sha256": "23379d195a6b61433ee546a656ca1c3d25508a1c64fe14dbe23daa90d10dc32d",
+    "count": 202,
     "columns": [
       "id",
       "origin",
@@ -250,6 +250,54 @@
         "asset": "english_oak",
         "path": "/Game/Megaplant_Library/Tree_English_Oak/Tree_English_Oak_Forest_01/Tree_English_Oak_Forest_01_D",
         "bounds_height_m": 8.45
+      },
+      {
+        "variant": "grown_oak_v1",
+        "asset": "grown_oak",
+        "path": "/Game/Sites/_grown/set2/V1",
+        "bounds_height_m": 11.91
+      },
+      {
+        "variant": "grown_oak_v2",
+        "asset": "grown_oak",
+        "path": "/Game/Sites/_grown/set2/V2",
+        "bounds_height_m": 13.92
+      },
+      {
+        "variant": "grown_oak_s3",
+        "asset": "grown_oak",
+        "path": "/Game/Sites/_grown/set3/S3",
+        "bounds_height_m": 16.22
+      },
+      {
+        "variant": "grown_oak_s4",
+        "asset": "grown_oak",
+        "path": "/Game/Sites/_grown/set3/S4",
+        "bounds_height_m": 17.55
+      },
+      {
+        "variant": "grown_oak_v5",
+        "asset": "grown_oak",
+        "path": "/Game/Sites/_grown/set2/V5",
+        "bounds_height_m": 19.56
+      },
+      {
+        "variant": "grown_oak_v6",
+        "asset": "grown_oak",
+        "path": "/Game/Sites/_grown/set2/V6",
+        "bounds_height_m": 21.59
+      },
+      {
+        "variant": "grown_oak_s7b",
+        "asset": "grown_oak",
+        "path": "/Game/Sites/_grown/set3/S7b",
+        "bounds_height_m": 24.82
+      },
+      {
+        "variant": "grown_oak_s8b",
+        "asset": "grown_oak",
+        "path": "/Game/Sites/_grown/set3/S8b",
+        "bounds_height_m": 27.75
       }
     ],
     "bounds": null,

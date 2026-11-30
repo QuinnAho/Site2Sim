@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "land-use rules (land_use.json)",
-  "description": "which paint layer each map class paints, which surface each paint layer shows, and which scatter assets sit on which layers. layer names are checked against surfaces.table by the loader.",
+  "description": "which paint layer each map class paints, which surface each paint layer shows, and which scatter assets sit on which layers, and the tree mix. layer names are checked against surfaces.table by the loader.",
   "type": "object",
   "additionalProperties": false,
   "required": ["surfaces", "ground_material", "scatter"],
@@ -106,6 +106,72 @@
               "cull_m": {"$ref": "#/$defs/range"},
               "weight": {"$ref": "#/$defs/range"},
               "sink_cm": {"type": "number", "minimum": 0}
+            }
+          }
+        }
+      }
+    },
+    "trees": {
+      "type": "object",
+      "description": "the tree assets, the rows each species draws from, the scale band and the mix by height. optional: a file without it takes the default file's. row names in species and mix are checked against assets by the loader.",
+      "additionalProperties": false,
+      "required": ["assets", "species", "scale_band", "mix"],
+      "properties": {
+        "_about": {"type": "string"},
+        "assets": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {"pattern": "^[a-z0-9_]+$"},
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["title", "seller", "listing", "published", "date", "source", "license", "variants"],
+            "properties": {
+              "title": {"type": "string", "minLength": 1},
+              "seller": {"type": "string", "minLength": 1},
+              "listing": {"type": "string", "minLength": 1},
+              "published": {"$ref": "#/$defs/date"},
+              "date": {"$ref": "#/$defs/date"},
+              "source": {"type": "string", "minLength": 1},
+              "license": {"type": "string", "minLength": 1},
+              "variants": {
+                "type": "object",
+                "minProperties": 1,
+                "propertyNames": {"pattern": "^[a-z0-9_]+$"},
+                "additionalProperties": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["path", "height_m"],
+                  "properties": {
+                    "path": {"type": "string", "pattern": "^/Game/"},
+                    "height_m": {"type": "number", "exclusiveMinimum": 0}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "species": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string"}}
+        },
+        "scale_band": {
+          "type": "array",
+          "items": {"type": "number", "exclusiveMinimum": 0},
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "mix": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["below_m", "weights"],
+            "properties": {
+              "below_m": {"oneOf": [{"type": "null"}, {"type": "number", "exclusiveMinimum": 0}]},
+              "weights": {"type": "object", "minProperties": 1, "additionalProperties": {"type": "number", "minimum": 0}}
             }
           }
         }

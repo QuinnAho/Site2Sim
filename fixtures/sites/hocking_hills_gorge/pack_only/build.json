@@ -1,0 +1,693 @@
+{
+  "schema_version": "0.7.0",
+  "site_id": "hocking_hills_gorge",
+  "request_sha256": "1857f17fd87eb5f26fb100359e753bc073d48f75d7805333995e4115bef3eed0",
+  "engine_axes": "X east, Y south, Z up, centimetres",
+  "landscape": {
+    "components": 1,
+    "sections": 2,
+    "quads_per_section": 63,
+    "vertices": 127
+  },
+  "scale_cm": {
+    "x": 100.0,
+    "y": 100.0,
+    "z": 20.0
+  },
+  "location_cm": {
+    "x": -6300.0,
+    "y": -6300.0,
+    "z": 25938.31558227539
+  },
+  "rotation_deg": {
+    "pitch": 0.0,
+    "yaw": 0.0,
+    "roll": 0.0
+  },
+  "heightmap": {
+    "file": "unreal/height.png",
+    "sha256": "4b8df730ad8da67fa97561963a2f7c0743d253466800c0d0bcbc07544b5c6dc2",
+    "width": 127,
+    "height": 127,
+    "bit_depth": 16,
+    "row0": "north",
+    "col0": "west",
+    "flip_x": false,
+    "flip_y": false
+  },
+  "height_encoding": {
+    "z0_m": 259.3831558227539,
+    "scale_z": 20,
+    "mid_value": 32768,
+    "steps_per_scale": 128,
+    "step_cm": 0.15625,
+    "min_m": 208.18315582275392,
+    "max_m": 310.5815933227539,
+    "formula": "height_m = z0_m + (value - mid_value) * scale_z / steps_per_scale / 100"
+  },
+  "vertical_datum": "NAVD88",
+  "paint_layers": [
+    {
+      "id": 1,
+      "name": "forest_floor",
+      "file": "unreal/layer_forest_floor.png",
+      "sha256": "2f3c969cf18805085a7d607ec20a152a0baee89ac47e6fe149fa7c26e3b68d2a",
+      "bit_depth": 8,
+      "row0": "north",
+      "col0": "west",
+      "weights_sum": 255,
+      "colour": "#3b5a2a",
+      "surface": {
+        "scan_id": "ulzoadon",
+        "title": "Fallen Oak Leaves",
+        "scan_size_m": 4.0,
+        "projection": "top",
+        "listing": "https://www.fab.com/listings/ef487f44-ccdf-4fa0-a2a2-b0a02e0ac9bc",
+        "published": "2026-11-07",
+        "source": "Fab, Quixel Megascans",
+        "license": "Fab Professional license, free listing",
+        "date": "2026-11-27"
+      }
+    },
+    {
+      "id": 2,
+      "name": "grass",
+      "file": "unreal/layer_grass.png",
+      "sha256": "f730b010ff85bb1c782983a855dd90605e077c6b14453bc035c328986252b045",
+      "bit_depth": 8,
+      "row0": "north",
+      "col0": "west",
+      "weights_sum": 255,
+      "colour": "#8fbf4a",
+      "surface": {
+        "scan_id": "oilpq0",
+        "title": "Uncut Grass",
+        "scan_size_m": 1.0,
+        "projection": "top",
+        "listing": "https://www.fab.com/listings/22dd0fcd-ee19-4da3-a546-8aca1b227484",
+        "published": "2026-11-06",
+        "source": "Fab, Quixel Megascans",
+        "license": "Fab Professional license, free listing",
+        "date": "2026-11-27"
+      }
+    },
+    {
+      "id": 3,
+      "name": "bare_soil",
+      "file": "unreal/layer_bare_soil.png",
+      "sha256": "e2db28254e8bcc7df05820db9a479cf1460ca984bbfbde356113d217a3c02bce",
+      "bit_depth": 8,
+      "row0": "north",
+      "col0": "west",
+      "weights_sum": 255,
+      "colour": "#a0805a",
+      "surface": {
+        "scan_id": "sgekddoa",
+        "title": "Soil Mud",
+        "scan_size_m": 2.0,
+        "projection": "top",
+        "listing": "https://www.fab.com/listings/01a37c9a-d12d-4ec4-8add-2a2c244efabd",
+        "published": "2026-11-05",
+        "source": "Fab, Quixel Megascans",
+        "license": "Fab Professional license, free listing",
+        "date": "2026-11-27"
+      }
+    },
+    {
+      "id": 4,
+      "name": "rock",
+      "file": "unreal/layer_rock.png",
+      "sha256": "6a3a9ab0549b64a5b7369b9290ec1bc3d1aa52a49d4e4777f12f970aa32c01d6",
+      "bit_depth": 8,
+      "row0": "north",
+      "col0": "west",
+      "weights_sum": 255,
+      "colour": "#8c8c8c",
+      "surface": {
+        "scan_id": "wgoradh",
+        "title": "Rock Cliff",
+        "scan_size_m": 2.0,
+        "projection": "world_axes",
+        "listing": "https://www.fab.com/listings/6ae4a321-fb8c-4f67-b223-f540c5974b36",
+        "published": "2026-11-06",
+        "source": "Fab, Quixel Megascans",
+        "license": "Fab Professional license, free listing",
+        "date": "2026-11-27"
+      }
+    },
+    {
+      "id": 5,
+      "name": "gravel",
+      "file": "unreal/layer_gravel.png",
+      "sha256": "e2db28254e8bcc7df05820db9a479cf1460ca984bbfbde356113d217a3c02bce",
+      "bit_depth": 8,
+      "row0": "north",
+      "col0": "west",
+      "weights_sum": 255,
+      "colour": "#c8b98c",
+      "surface": {
+        "scan_id": "tkbhfjyaw",
+        "title": "Gravel Floor",
+        "scan_size_m": 2.0,
+        "projection": "top",
+        "listing": "https://www.fab.com/listings/537dfa49-6fd1-4f55-8026-b485676b075f",
+        "published": "2026-11-06",
+        "source": "Fab, Quixel Megascans",
+        "license": "Fab Professional license, free listing",
+        "date": "2026-11-27"
+      }
+    },
+    {
+      "id": 6,
+      "name": "asphalt",
+      "file": "unreal/layer_asphalt.png",
+      "sha256": "e2db28254e8bcc7df05820db9a479cf1460ca984bbfbde356113d217a3c02bce",
+      "bit_depth": 8,
+      "row0": "north",
+      "col0": "west",
+      "weights_sum": 255,
+      "colour": "#303030",
+      "surface": {
+        "scan_id": "tkjlddjcw",
+        "title": "Fine Asphalt",
+        "scan_size_m": 2.0,
+        "projection": "top",
+        "listing": "https://www.fab.com/listings/ac4e926c-aea5-4595-9e4c-1f9c609cd999",
+        "published": "2026-11-06",
+        "source": "Fab, Quixel Megascans",
+        "license": "Fab Professional license, free listing",
+        "date": "2026-11-27"
+      }
+    },
+    {
+      "id": 7,
+      "name": "water_bed",
+      "file": "unreal/layer_water_bed.png",
+      "sha256": "e2db28254e8bcc7df05820db9a479cf1460ca984bbfbde356113d217a3c02bce",
+      "bit_depth": 8,
+      "row0": "north",
+      "col0": "west",
+      "weights_sum": 255,
+      "colour": "#2f5f8f",
+      "surface": {
+        "scan_id": "peDhI20",
+        "title": "Soil Mud",
+        "scan_size_m": 2.0,
+        "projection": "top",
+        "listing": "https://www.fab.com/listings/594f71d6-43c3-4b09-ba18-325a92f323ff",
+        "published": "2026-11-06",
+        "source": "Fab, Quixel Megascans",
+        "license": "Fab Professional license, free listing",
+        "date": "2026-11-27"
+      }
+    }
+  ],
+  "trees": {
+    "file": "unreal/trees.csv",
+    "sha256": "7853493cf5011dc74d1a566063b882b3755915bca6ef02c679b59454838b3521",
+    "count": 201,
+    "columns": [
+      "id",
+      "origin",
+      "x_cm",
+      "y_cm",
+      "z_cm",
+      "height_cm",
+      "crown_radius_cm",
+      "species",
+      "variant",
+      "yaw_deg",
+      "scale",
+      "base_z_cm",
+      "trunk_x_cm",
+      "trunk_y_cm",
+      "trunk_base_z_cm",
+      "lean_deg",
+      "lean_toward_deg",
+      "rule"
+    ],
+    "assets": [
+      {
+        "variant": "english_oak_a",
+        "asset": "english_oak",
+        "path": "/Game/Megaplant_Library/Tree_English_Oak/Tree_English_Oak_Forest_01/Tree_English_Oak_Forest_01_A",
+        "bounds_height_m": 17.79
+      },
+      {
+        "variant": "english_oak_b",
+        "asset": "english_oak",
+        "path": "/Game/Megaplant_Library/Tree_English_Oak/Tree_English_Oak_Forest_01/Tree_English_Oak_Forest_01_B",
+        "bounds_height_m": 15.01
+      },
+      {
+        "variant": "english_oak_c",
+        "asset": "english_oak",
+        "path": "/Game/Megaplant_Library/Tree_English_Oak/Tree_English_Oak_Forest_01/Tree_English_Oak_Forest_01_C",
+        "bounds_height_m": 13.09
+      },
+      {
+        "variant": "english_oak_d",
+        "asset": "english_oak",
+        "path": "/Game/Megaplant_Library/Tree_English_Oak/Tree_English_Oak_Forest_01/Tree_English_Oak_Forest_01_D",
+        "bounds_height_m": 8.45
+      }
+    ],
+    "bounds": null,
+    "units": "X east, Y south, Z up, centimetres. z is the ground under the tree"
+  },
+  "scatter": {
+    "classes": [
+      {
+        "class": "lady_fern",
+        "scan_id": "wdvlditia",
+        "title": "Lady Fern",
+        "listing": "https://www.fab.com/listings/3eead001-af7f-4b65-afcc-89c368f089bc",
+        "published": "2026-11-06",
+        "layers": [
+          "forest_floor"
+        ],
+        "branch": "clusters_on_trees",
+        "density_param": "ClutterDensity",
+        "density_per_m2": 0.1,
+        "scale": [
+          0.5,
+          0.9
+        ],
+        "slope_max_deg": 35.0,
+        "cull_m": [
+          100.0,
+          200.0
+        ],
+        "weight": [
+          0.5,
+          1.0
+        ],
+        "sink_cm": 0.0,
+        "source": "Fab, Quixel Megascans",
+        "license": "Fab Professional license, free listing",
+        "date": "2026-11-27"
+      },
+      {
+        "class": "bracken_fern",
+        "scan_id": "seEoW",
+        "title": "Bracken Fern",
+        "listing": "https://www.fab.com/listings/b4bf4ef7-f341-48ee-b851-c3297909485d",
+        "published": "2026-11-06",
+        "layers": [
+          "forest_floor"
+        ],
+        "branch": "clusters_on_trees",
+        "density_param": "ClutterDensity",
+        "density_per_m2": 0.1,
+        "scale": [
+          0.6,
+          1.0
+        ],
+        "slope_max_deg": 35.0,
+        "cull_m": [
+          100.0,
+          200.0
+        ],
+        "weight": [
+          0.5,
+          1.0
+        ],
+        "sink_cm": 0.0,
+        "source": "Fab, Quixel Megascans",
+        "license": "Fab Professional license, free listing",
+        "date": "2026-11-27"
+      },
+      {
+        "class": "oak_branch",
+        "scan_id": "wd0pcgibw",
+        "title": "Oak Tree Branch",
+        "listing": "https://www.fab.com/listings/953581bd-9d41-4769-9f73-ecc010ca135e",
+        "published": "2026-11-06",
+        "layers": [
+          "forest_floor"
+        ],
+        "branch": "clusters_on_trees",
+        "density_param": "DebrisDensity",
+        "density_per_m2": 0.05,
+        "scale": [
+          0.5,
+          1.0
+        ],
+        "slope_max_deg": 40.0,
+        "cull_m": [
+          100.0,
+          200.0
+        ],
+        "weight": [
+          0.5,
+          1.0
+        ],
+        "sink_cm": 0.0,
+        "source": "Fab, Quixel Megascans",
+        "license": "Fab Professional license, free listing",
+        "date": "2026-11-27"
+      },
+      {
+        "class": "leaf_pile",
+        "scan_id": "rbtpO",
+        "title": "Dead Leaves",
+        "listing": "https://www.fab.com/listings/1b8a6ba2-0883-468c-8bdf-b46b93babe59",
+        "published": "2026-11-05",
+        "layers": [
+          "forest_floor"
+        ],
+        "branch": "clusters_on_trees",
+        "density_param": "DebrisDensity",
+        "density_per_m2": 0.15,
+        "scale": [
+          0.5,
+          1.0
+        ],
+        "slope_max_deg": 35.0,
+        "cull_m": [
+          64.0,
+          128.0
+        ],
+        "weight": [
+          0.5,
+          1.0
+        ],
+        "sink_cm": 0.0,
+        "source": "Fab, Quixel Megascans",
+        "license": "Fab Professional license, free listing",
+        "date": "2026-11-27"
+      },
+      {
+        "class": "mossy_stones",
+        "scan_id": "tliiadmva",
+        "title": "Mossy Stones Pack",
+        "listing": "https://www.fab.com/listings/f6c02c9f-fed3-4e77-b71c-9124a8981e93",
+        "published": "2026-11-07",
+        "layers": [
+          "forest_floor"
+        ],
+        "branch": "clusters_on_trees",
+        "density_param": "DebrisDensity",
+        "density_per_m2": 0.1,
+        "scale": [
+          0.7,
+          1.3
+        ],
+        "slope_max_deg": 45.0,
+        "cull_m": [
+          200.0,
+          400.0
+        ],
+        "weight": [
+          0.5,
+          1.0
+        ],
+        "sink_cm": 3.0,
+        "source": "Fab, Quixel Megascans",
+        "license": "Fab Professional license, free listing",
+        "date": "2026-11-27"
+      },
+      {
+        "class": "sandstone_boulder",
+        "scan_id": "vd3ffgp",
+        "title": "Sandstone Boulder",
+        "listing": "https://www.fab.com/listings/87b23d7e-5250-441f-aea7-d94dda164d19",
+        "published": "2026-11-06",
+        "layers": [
+          "rock",
+          "bare_soil"
+        ],
+        "branch": "rocks",
+        "density_param": "RockDensity",
+        "density_per_m2": 0.0005,
+        "scale": [
+          0.8,
+          1.4
+        ],
+        "slope_max_deg": 60.0,
+        "cull_m": [
+          200.0,
+          400.0
+        ],
+        "weight": [
+          0.5,
+          1.0
+        ],
+        "sink_cm": 20.0,
+        "source": "Fab, Quixel Megascans",
+        "license": "Fab Professional license, free listing",
+        "date": "2026-11-27"
+      },
+      {
+        "class": "small_sandstone",
+        "scan_id": "vmiibgl",
+        "title": "Small Sandstone",
+        "listing": "https://www.fab.com/listings/5928d71d-32d6-4b4d-bd97-daffbcbd404a",
+        "published": "2026-11-06",
+        "layers": [
+          "rock",
+          "bare_soil"
+        ],
+        "branch": "rocks",
+        "density_param": "RockDensity",
+        "density_per_m2": 0.003,
+        "scale": [
+          0.7,
+          1.5
+        ],
+        "slope_max_deg": 55.0,
+        "cull_m": [
+          200.0,
+          400.0
+        ],
+        "weight": [
+          0.5,
+          1.0
+        ],
+        "sink_cm": 5.0,
+        "source": "Fab, Quixel Megascans",
+        "license": "Fab Professional license, free listing",
+        "date": "2026-11-27"
+      },
+      {
+        "class": "pebbles",
+        "scan_id": "vdkjab2iw",
+        "title": "Small Stones Pack",
+        "listing": "https://www.fab.com/listings/40e4d6ab-ea19-4f41-a981-cd1e7d8c67ec",
+        "published": "2026-11-06",
+        "layers": [
+          "rock",
+          "bare_soil"
+        ],
+        "branch": "rocks",
+        "density_param": "RockDensity",
+        "density_per_m2": 0.05,
+        "scale": [
+          0.8,
+          1.5
+        ],
+        "slope_max_deg": 45.0,
+        "cull_m": [
+          64.0,
+          128.0
+        ],
+        "weight": [
+          0.5,
+          1.0
+        ],
+        "sink_cm": 0.0,
+        "source": "Fab, Quixel Megascans",
+        "license": "Fab Professional license, free listing",
+        "date": "2026-11-27"
+      },
+      {
+        "class": "concrete_chips",
+        "scan_id": "rhlxZ",
+        "title": "Concrete Rubble",
+        "listing": "https://www.fab.com/listings/b056e89c-d9dc-4ff6-bf04-45049a8bef52",
+        "published": "2026-11-06",
+        "layers": [
+          "gravel",
+          "asphalt"
+        ],
+        "branch": "edges",
+        "density_param": "RubbleDensity",
+        "density_per_m2": 0.2,
+        "scale": [
+          0.7,
+          1.4
+        ],
+        "slope_max_deg": 15.0,
+        "cull_m": [
+          64.0,
+          128.0
+        ],
+        "weight": [
+          0.2,
+          0.8
+        ],
+        "sink_cm": 0.0,
+        "source": "Fab, Quixel Megascans",
+        "license": "Fab Professional license, free listing",
+        "date": "2026-11-27"
+      },
+      {
+        "class": "asphalt_chunk",
+        "scan_id": "tlemci1hw",
+        "title": "Asphalt Rubble",
+        "listing": "https://www.fab.com/listings/42ef1f39-7c7b-4edc-bbfb-cb27895e912c",
+        "published": "2026-11-06",
+        "layers": [
+          "gravel",
+          "asphalt"
+        ],
+        "branch": "edges",
+        "density_param": "RubbleDensity",
+        "density_per_m2": 0.1,
+        "scale": [
+          0.7,
+          1.4
+        ],
+        "slope_max_deg": 15.0,
+        "cull_m": [
+          64.0,
+          128.0
+        ],
+        "weight": [
+          0.2,
+          0.8
+        ],
+        "sink_cm": 0.0,
+        "source": "Fab, Quixel Megascans",
+        "license": "Fab Professional license, free listing",
+        "date": "2026-11-27"
+      },
+      {
+        "class": "reed_grass",
+        "scan_id": "slBjG",
+        "title": "Reed Grass",
+        "listing": "https://www.fab.com/listings/7be376a0-f032-4e45-8c6b-9d3ee80b5fb6",
+        "published": "2026-11-06",
+        "layers": [
+          "water_bed"
+        ],
+        "branch": "water_edge",
+        "density_param": "WaterEdgeDensity",
+        "density_per_m2": 0.3,
+        "scale": [
+          0.7,
+          1.2
+        ],
+        "slope_max_deg": 10.0,
+        "cull_m": [
+          100.0,
+          200.0
+        ],
+        "weight": [
+          0.2,
+          0.8
+        ],
+        "sink_cm": 0.0,
+        "source": "Fab, Quixel Megascans",
+        "license": "Fab Professional license, free listing",
+        "date": "2026-11-27"
+      },
+      {
+        "class": "grass_clumps",
+        "scan_id": "rbdoo",
+        "title": "Grass Clumps",
+        "listing": "https://www.fab.com/listings/d22b2fc3-9389-4d39-894c-5369a7e49ddf",
+        "published": "2026-11-07",
+        "layers": [
+          "grass"
+        ],
+        "branch": "grass",
+        "density_param": "GrassDensity",
+        "density_per_m2": 3.0,
+        "scale": [
+          0.8,
+          1.2
+        ],
+        "slope_max_deg": 30.0,
+        "cull_m": [
+          50.0,
+          100.0
+        ],
+        "weight": [
+          0.5,
+          1.0
+        ],
+        "sink_cm": 0.0,
+        "source": "Fab, Quixel Megascans",
+        "license": "Fab Professional license, free listing",
+        "date": "2026-11-27"
+      },
+      {
+        "class": "tall_grass",
+        "scan_id": "rbEkI",
+        "title": "Tall Grass",
+        "listing": "https://www.fab.com/listings/d0e4e978-f881-4cc0-865e-faeb15ec70b9",
+        "published": "2026-11-07",
+        "layers": [
+          "grass"
+        ],
+        "branch": "grass",
+        "density_param": "GrassDensity",
+        "density_per_m2": 1.0,
+        "scale": [
+          0.8,
+          1.2
+        ],
+        "slope_max_deg": 30.0,
+        "cull_m": [
+          50.0,
+          100.0
+        ],
+        "weight": [
+          0.5,
+          1.0
+        ],
+        "sink_cm": 0.0,
+        "source": "Fab, Quixel Megascans",
+        "license": "Fab Professional license, free listing",
+        "date": "2026-11-27"
+      }
+    ],
+    "branches": [
+      "clusters_on_trees",
+      "rocks",
+      "edges",
+      "water_edge"
+    ],
+    "parameters": {
+      "Seed": 1,
+      "ClutterDensity": 1.0,
+      "DebrisDensity": 1.0,
+      "RockDensity": 1.0,
+      "RubbleDensity": 1.0,
+      "WaterEdgeDensity": 1.0,
+      "GrassDensity": 1.0,
+      "CullScale": 1.0
+    },
+    "patch": null
+  },
+  "checkpoints": {
+    "file": "unreal/checkpoints.json",
+    "sha256": "86ebba5cba9b58a5c2cab5193e2688b24e64b91f2d193f9a46a3d9f73139fccc",
+    "heights": 100,
+    "weights": 20
+  },
+  "start": {
+    "location_cm": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 27718.78433227539
+    },
+    "yaw_deg": -90.0,
+    "ground_cm": 27518.78433227539,
+    "vertex": {
+      "col": 63,
+      "row": 63
+    }
+  }
+}

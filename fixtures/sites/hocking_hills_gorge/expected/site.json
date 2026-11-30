@@ -1194,15 +1194,15 @@
     "method": "detected: local maxima of the canopy smoothed with a gaussian, in a window that grows with height, flats collapsed to one top. filled: seeded blue noise inside canopy, off ribbons, water and buildings, up to a target number of canopy trees per hectare per forest group",
     "seed": 1,
     "file": "layers/trees.parquet",
-    "sha256": "bdb9f822761186d4d0af87558e246b9216c7dc78cfe098fab649f5c9d85e6c76",
+    "sha256": "a2024dbb299aee3d69af8c5cf11e0083908f44cb7d3d420398e529f7cf3b19f4",
     "csv": {
       "file": "unreal/trees.csv",
-      "sha256": "7853493cf5011dc74d1a566063b882b3755915bca6ef02c679b59454838b3521"
+      "sha256": "23379d195a6b61433ee546a656ca1c3d25508a1c64fe14dbe23daa90d10dc32d"
     },
-    "count": 201,
+    "count": 202,
     "counts": {
       "detected": 81,
-      "filled": 120
+      "filled": 121
     },
     "groups": [
       {
@@ -1225,11 +1225,11 @@
       },
       "filled": {
         "min": 6.248178559265176,
-        "p10": 14.9147678230228,
-        "p50": 18.51932103465432,
-        "p90": 21.346438427115952,
+        "p10": 14.939276852684642,
+        "p50": 18.609728549039353,
+        "p90": 21.33016806727003,
         "max": 23.796666568447804,
-        "mean": 18.175529498399506
+        "mean": 18.197462322086473
       }
     },
     "species": [
@@ -1329,8 +1329,6 @@
       "STREAM_FILL": 1,
       "STREAM_SPECIES": 2,
       "STREAM_PLACE": 3,
-      "SCALE_MIN": 0.75,
-      "SCALE_MAX": 1.6,
       "TRUNK_RADIUS_M": 0.4,
       "CIRCLE_POINTS": 8,
       "SINK_CM": 10.0,
@@ -1344,15 +1342,15 @@
       "module_version": 1,
       "source": "none opened. the rules and their limits are the approaches note's (docs/02 design, nature rules approaches), from general knowledge of rim trees, not from a field or forestry source",
       "on": true,
-      "moved": 15,
+      "moved": 14,
       "moved_detected": 9,
       "unmoved": 0,
-      "dropped": 9,
-      "dropped_n5": 8,
+      "dropped": 8,
+      "dropped_n5": 7,
       "dropped_n1": 1,
-      "largest_move_m": 3.605551275463989,
-      "largest_lean_deg": 8.371792057021365,
-      "median_lean_deg": 6.009005957494525,
+      "largest_move_m": 2.9390692805018532,
+      "largest_lean_deg": 6.585361413829214,
+      "median_lean_deg": 4.763641690726178,
       "parameters": {
         "NATURE_CLIFFS_ON": true,
         "STABLE_SLOPE_MAX_DEG": 45.0,
@@ -1379,6 +1377,26 @@
         "english_oak_b",
         "english_oak_c",
         "english_oak_d"
+      ]
+    },
+    {
+      "asset": "grown_oak",
+      "title": "Megaplants: English Oak, grown with PVE",
+      "seller": "Quixel Megaplants",
+      "source": "grown with PVE from the Megaplants English Oak pack's graph, tools/site2sim-ue/v1",
+      "listing": "https://www.fab.com/listings/83642c38-7661-4df1-8629-0422e1898d26",
+      "license": "Fab Professional license, free listing",
+      "date": "2026-11-29",
+      "published": "2026-11-06",
+      "variants": [
+        "grown_oak_v1",
+        "grown_oak_v2",
+        "grown_oak_s3",
+        "grown_oak_s4",
+        "grown_oak_v5",
+        "grown_oak_v6",
+        "grown_oak_s7b",
+        "grown_oak_s8b"
       ]
     }
   ],
@@ -1644,11 +1662,11 @@
       },
       {
         "file": "layers/trees.parquet",
-        "sha256": "bdb9f822761186d4d0af87558e246b9216c7dc78cfe098fab649f5c9d85e6c76"
+        "sha256": "a2024dbb299aee3d69af8c5cf11e0083908f44cb7d3d420398e529f7cf3b19f4"
       },
       {
         "file": "unreal/trees.csv",
-        "sha256": "7853493cf5011dc74d1a566063b882b3755915bca6ef02c679b59454838b3521"
+        "sha256": "23379d195a6b61433ee546a656ca1c3d25508a1c64fe14dbe23daa90d10dc32d"
       },
       {
         "file": "unreal/height.png",
@@ -1660,7 +1678,7 @@
       },
       {
         "file": "unreal/build.json",
-        "sha256": "8f29b5425188c3babb9788c08e9cd1f04731fd6fa95025d036dbbbe7c3fc1fc5"
+        "sha256": "e5231bcd207aadcce90896b7c08605163c1748132e4f2381745cb19d9297fd0c"
       },
       {
         "file": "ATTRIBUTION.md",

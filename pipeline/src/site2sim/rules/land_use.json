@@ -520,5 +520,131 @@
         "sink_cm": 0.0
       }
     }
+  },
+  "trees": {
+    "_about": "the tree assets, which rows each species draws from, and the mix. a tree draws among the variants whose scale (its height over the variant's bounds height with foliage) is inside scale_band, each row with a candidate taking its weight's share, split evenly over its candidates. with no candidate it takes the nearest by ratio among the rows with a weight above 0. a mix row holds for trees under below_m, the last row (below_m null) for the rest. a weight left out is 0. pack only: english_oak 1, grown_oak 0, band 0.75 to 1.6.",
+    "assets": {
+      "english_oak": {
+        "title": "Megaplants: English Oak",
+        "seller": "Quixel Megaplants",
+        "listing": "https://www.fab.com/listings/83642c38-7661-4df1-8629-0422e1898d26",
+        "published": "2026-11-06",
+        "date": "2026-11-27",
+        "source": "Fab, Quixel Megaplants",
+        "license": "Fab Professional license, free listing",
+        "variants": {
+          "english_oak_a": {
+            "path": "/Game/Megaplant_Library/Tree_English_Oak/Tree_English_Oak_Forest_01/Tree_English_Oak_Forest_01_A",
+            "height_m": 17.79
+          },
+          "english_oak_b": {
+            "path": "/Game/Megaplant_Library/Tree_English_Oak/Tree_English_Oak_Forest_01/Tree_English_Oak_Forest_01_B",
+            "height_m": 15.01
+          },
+          "english_oak_c": {
+            "path": "/Game/Megaplant_Library/Tree_English_Oak/Tree_English_Oak_Forest_01/Tree_English_Oak_Forest_01_C",
+            "height_m": 13.09
+          },
+          "english_oak_d": {
+            "path": "/Game/Megaplant_Library/Tree_English_Oak/Tree_English_Oak_Forest_01/Tree_English_Oak_Forest_01_D",
+            "height_m": 8.45
+          }
+        }
+      },
+      "grown_oak": {
+        "title": "Megaplants: English Oak, grown with PVE",
+        "seller": "Quixel Megaplants",
+        "listing": "https://www.fab.com/listings/83642c38-7661-4df1-8629-0422e1898d26",
+        "published": "2026-11-06",
+        "date": "2026-11-29",
+        "source": "grown with PVE from the Megaplants English Oak pack's graph, tools/site2sim-ue/v1",
+        "license": "Fab Professional license, free listing",
+        "variants": {
+          "grown_oak_v1": {
+            "path": "/Game/Sites/_grown/set2/V1",
+            "height_m": 11.91
+          },
+          "grown_oak_v2": {
+            "path": "/Game/Sites/_grown/set2/V2",
+            "height_m": 13.92
+          },
+          "grown_oak_s3": {
+            "path": "/Game/Sites/_grown/set3/S3",
+            "height_m": 16.22
+          },
+          "grown_oak_s4": {
+            "path": "/Game/Sites/_grown/set3/S4",
+            "height_m": 17.55
+          },
+          "grown_oak_v5": {
+            "path": "/Game/Sites/_grown/set2/V5",
+            "height_m": 19.56
+          },
+          "grown_oak_v6": {
+            "path": "/Game/Sites/_grown/set2/V6",
+            "height_m": 21.59
+          },
+          "grown_oak_s7b": {
+            "path": "/Game/Sites/_grown/set3/S7b",
+            "height_m": 24.82
+          },
+          "grown_oak_s8b": {
+            "path": "/Game/Sites/_grown/set3/S8b",
+            "height_m": 27.75
+          }
+        }
+      }
+    },
+    "species": {
+      "oak": [
+        "english_oak",
+        "grown_oak"
+      ],
+      "hickory": [
+        "english_oak",
+        "grown_oak"
+      ],
+      "maple": [
+        "english_oak",
+        "grown_oak"
+      ],
+      "beech": [
+        "english_oak",
+        "grown_oak"
+      ],
+      "tulip_poplar": [
+        "english_oak",
+        "grown_oak"
+      ],
+      "hemlock": [
+        "english_oak",
+        "grown_oak"
+      ],
+      "pine": [
+        "english_oak",
+        "grown_oak"
+      ],
+      "ash_elm": [
+        "english_oak",
+        "grown_oak"
+      ],
+      "sycamore": [
+        "english_oak",
+        "grown_oak"
+      ]
+    },
+    "scale_band": [
+      0.8,
+      1.25
+    ],
+    "mix": [
+      {
+        "below_m": null,
+        "weights": {
+          "english_oak": 1.0,
+          "grown_oak": 1.0
+        }
+      }
+    ]
   }
 }
