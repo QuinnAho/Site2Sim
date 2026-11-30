@@ -28,6 +28,16 @@ Read on 2026-11-30, nothing run for this lane.
 4. **Tests offline** in `tools/site2sim-ue/tests/`: the rule parse with and without the columns, the lean and crown checks on synthetic dumps (one true PASS, one true FAIL each).
 5. **The level:** build the site from the package into its own folder `/Game/Sites/hocking_hills_lean/hocking_hills_lean` from the main checkout's kit ([[Known]]: the kit takes its project from the checkout it runs in), check with the repeat rule, and frames of three leaning trees on a gorge rim from close, side on, plus the poses of `poses/hocking_hills_trees.json`. Video memory sampled once a second, stop over 7.8 GB.
 
+## The recipe (step 0, run 2026-11-30)
+
+No 5.9 Python stub in the project (it is only written in developer mode), so the engine's own source was read instead: `FRotator3d::Quaternion` and `FQuat4d::Rotator` in `Core/Private/Math/UnrealMath.cpp`.
+
+- **Recipe:** `q = tilt * spin` as FQuat multiplies (spin first). `spin` is about +Z by the yaw. `tilt` is about the unit axis `Z x d = (-dy, dx, 0)` by `lean_deg`, with `d` the level direction trunk to crown top, which takes up to `(dx sin, dy sin, cos)`. The plain algebra holds in the left-handed level frame.
+- **Into the engine:** `q` goes to `(pitch, yaw, roll)` by `FQuat4d::Rotator`'s formula in plain Python (`tree_rules.rotator_of`), then `unreal.Rotator(roll=, pitch=, yaw=)` in a `Transform`. A tree that did not move keeps `Rotator(0, yaw, 0)` as before, with no maths on it.
+- **Probe:** `tools/ue-kit/probes/lean_probe.py` on `/Game/Sites/_probe/n1u_lean/n1u_lean`, five instances on one `InstancedSkinnedMeshComponent`, read back through `trees_dump.world_transforms`. PASS first try: up `(0.34202, 0, 0.939693)` for east and `(0, 0.34202, 0.939693)` for south, lean 19.99994 degrees (the dump's 6-place rounding), yaw undone from the tilt 0.000 off, pivot on the trunk to 0 cm, the engine's own `Rotator.quaternion()` equal to the plain Python quaternion (|dot| 1.0). Yaw 90 and yaw 0 at one lean share the up axis exactly, forwards 90.000 degrees apart, so yaw spins the tree about its own trunk.
+
+Steps 1 to 4 built on 2026-11-30: no pipeline change, `tree_rules.place_of` is the one rule, the dump carries each instance's quaternion, and the judge gained the `lean` and `crown` rules (tolerances in `s2sue.json`). The crown rule holds the top across the ground only, since the trunk stands on other ground than the crown top's. On the real table the rule's own tops land at most 0.65% of height off the measured tops. Step 5 is the orchestrator's.
+
 ## Seams
 
 - A row of data: the trunk and lean columns, and the tolerances in the judge's cfg.
