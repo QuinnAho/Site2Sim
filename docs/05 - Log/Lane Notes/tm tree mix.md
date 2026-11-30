@@ -3,7 +3,7 @@ updated: 2026-11-30
 lane: tm
 branch: tree-mix
 worktree: .wt/tm
-status: pipeline half dispatched 2026-11-30. Unreal half waits for the Unreal slot
+status: pipeline half built and gated on branch tree-mix (c23782c). Unreal half paused on the owner's word, 2026-11-30
 ---
 # Lane tm: the tree mix
 
@@ -63,3 +63,36 @@ D-051 read "the asset whose height is closest". Nearest alone would put every tr
 ## Not in this lane
 
 Trees shaped from imagery per site (a later lane, D-051). n1's Unreal half. New species assets. A partial rule file that overrides only the trees.
+
+## Result, the pipeline half
+
+Built 2026-11-30 in `.wt/tm` by an engineer agent on opus, high, and checked by the orchestrator.
+
+- `c23782c`: `PASS gate all (100.6s) - 654 tests, 11 skipped, lint clean`, rerun by the orchestrator on the committed head. `test_tree_mix.py` 21 tests, five runs green by the builder.
+- **Pack only is today.** With a pack-only rule file as the default, `trees.csv` `4351f524ffbf` and `build.json` `c7c112bc5920`, equal to main's. Through a request's `rules` key, `trees.csv` is equal and `build.json` differs only in `request_sha256`, as the key is part of the request by design. The golden fixture keeps today's outputs in `pack_only/`.
+- **The default mix on the real site**, processed and validated again by the orchestrator: `PASS validate hocking_hills - 42 checks, 37 passed`, 47,521 trees (47,497 pack only, since the cliff rules read the scale), 12 variants.
+
+| Variant | Trees | Variant | Trees |
+|---|---|---|---|
+| oak A | 12,082 | grown V1 | 918 |
+| oak B | 3,076 | grown V2 | 1,352 |
+| oak C | 1,560 | grown S3 | 2,636 |
+| oak D | 1,729 | grown S4 | 3,457 |
+| | | grown V5 | 5,483 |
+| | | grown V6 | 6,143 |
+| | | grown S7b | 5,434 |
+| | | grown S8b | 3,651 |
+
+| | Nearest fallback | Scale p10 | p50 | p90 | max |
+|---|---|---|---|---|---|
+| Default mix | 1.69% | 0.854 | 1.061 | 1.214 | 1.250 |
+| Pack only | 2.15% | 0.956 | 1.293 | 1.531 | 1.850 |
+
+- **A bad mix fails by name:** a ghost row fails naming `trees.mix.0.weights.ghost_oak`.
+- **An old package fails two checks under this code:** a copy of main's package gave `trees.seeded` (the rules give 47,521, the table has 47,497) and `unreal.trees` (the grown variants in the table, not in build.json). Processing again clears both. Goes in [[Known]] at merge.
+
+## Where the Unreal half stopped
+
+- The eight grown oaks and their skeletons (16 files) are copied from `.wt/v1` into the owner's `ue/Content/Sites/_grown/set2` and `set3`, ignored by git. Nothing has loaded them yet. Deleting the folder undoes it.
+- A second level must sit in its own folder, since a step's assets go beside its level (`common.Context.folder`): `/Game/Sites/hocking_hills_mix/hocking_hills_mix`, not beside the base level.
+- Not run: the mix level, its check and frames. The owner said no more Unreal for now (2026-11-30).
