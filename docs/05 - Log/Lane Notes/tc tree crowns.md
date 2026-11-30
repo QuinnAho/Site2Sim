@@ -26,7 +26,7 @@ Read and measured on 2026-11-30.
 3. **Each tree** gets height from the canopy at its top and crown radius `sqrt(area / pi)` from its own segment. The old crown rule and the 130 fill stay as the other module behind a switch, so the old table comes back with one setting.
 4. **Checks:** a crown cover check (the segments' union covers at least 95% of canopy cells by construction, and the table's crown discs cover a share that is reported), crown width over height inside a band per tree, the count per hectare reported. `trees.density` and its fault follow the module in use.
 5. **Measured on the real site:** trees per hectare, crown cover, crown radius and width over height p10, p50, p90, how many segments were split, the species and variant tables as lane tl gave them, scale p10 to max.
-6. **The level:** as lane tl, into its own folder `/Game/Sites/hocking_hills_crowns/hocking_hills_crowns`, check with the repeat rule, frames from `poses/hocking_hills_trees.json`, video memory sampled, stop over 7.8 GB. Frames to the owner before the merge.
+6. **The level:** as lane tl, into its own folder `/Game/Sites/hocking_hills_crowns/hocking_hills_crowns`, check with the repeat rule, frames from `poses/hocking_hills_trees.json`, video memory sampled, stop over 7.8 GB. It may merge on a green gate and the orchestrator's look at the frames, and the frames go to the owner after (D-057).
 
 ## Step 7, the count from the aerial image (go given, D-057)
 
