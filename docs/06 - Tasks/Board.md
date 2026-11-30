@@ -15,9 +15,9 @@ On D-045 and D-049, the owner's picks of 2026-11-29: diagnose the grown oaks aga
 
 **The owner flew `variety2`** on 2026-11-29, about 6 PM, and said it looks good.
 
-**Part 4 stopped after S1** on the video memory clause, 7,870 MiB, while a game also held memory on the card (`6aa13db` on `pve-variety`, `PASS gate all (99.9s) - 631 tests, 11 skipped, lint clean`, rerun by the orchestrator). S1 passed its proof: V1 at times 2 is 23.21 m with a 58.7 cm trunk, 0.96 of the FVS height for that trunk, and its leaf part scales match V1's. S3, S4, S7, S8, the frames and `variety3` wait for a card with nothing else on it ([[Known]]).
+**Part 4 ran on a clear card** (`2dc2210` on `pve-variety`, `PASS gate all (84.4s) - 631 tests, 11 skipped, lint clean`, rerun by the orchestrator). The Scale node keeps the form and the leaves' real size. S3 and S4, at times 1.27 and 1.43, have full crowns where V3 and V4 were columns. S7 and S8, at times 2 and more, read as half-leafed, since the leaf count stays the same on a crown twice as wide. Part 4b regrows them from V5's 70-cycle form with a scale of 1.2 to 1.4 ([[v1 pve variety]]).
 
-**Running:** nothing. No Unreal process is open. A leftover memory logger from part 1's session (pids 8716 and 8772) still writes `.wt/v1/.runs/v1/vram_warm.log`. It is not this session's, so the owner stops it.
+**Running:** part 4b in `.wt/v1` (builder on sonnet, medium, from `565de2d`). It starts and stops its own editor, so no other Unreal and no game on the card until it reports. A leftover memory logger from part 1's session (pids 8716 and 8772) still writes `.wt/v1/.runs/v1/vram_warm.log`. It is not this session's, so the owner stops it.
 
 **The next two steps:**
 1. Lane v1 part 4, the tall trees ([[v1 pve variety]], part 4): S3, S4, S7 and S8 grown as V1's wide young form and scaled to 16, 18, 25 and 28 m by the export path's Scale node, with S1 (V1 at times 2) as the proof that leaves keep their size. Each is checked against Bechtold's crown width and the FVS height for its trunk. Then the orchestrator looks at the frames, gates and merges, and the owner flies `variety3`.
