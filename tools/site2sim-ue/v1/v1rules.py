@@ -356,9 +356,22 @@ def ratio(a, b):
     return None if a is None or b in (None, 0) else a / b
 
 
-def set3_row(case, sets, mesh, export_sec, judged, low, frames):
+def count_assembly_nodes(text):
+    """the nodes in a Nanite assembly's text form: each carries one PartIndex. 0 for an empty text."""
+    return text.count("PartIndex=")
+
+
+def leaf_density(nodes, bounds_width_m):
+    """assembly nodes per square metre of the bounds width squared. None when either is missing or the width
+    is not above 0. a number only, no band."""
+    if nodes is None or not bounds_width_m or bounds_width_m <= 0:
+        return None
+    return nodes / (bounds_width_m ** 2)
+
+
+def set3_row(case, sets, mesh, export_sec, judged, low, frames, nodes=None):
     """one row of part 4's table: case, seed, Scale_0, height m, trunk cm, bones, skeleton W/H, bounds W/H,
-    bounds width m, Bechtold width m, width ratio, FVS height m, height ratio, low limb share, judge line,
+    bounds width m, Bechtold width m, width ratio, FVS height m, height ratio, low limb share, leaf density, judge line,
     export s, frames. mesh is the measure record, judged {"line", "width_ratio"}, low a share, frames a
     list of paths. every number is real or the word none."""
     rt = sets["rt"]
@@ -374,9 +387,10 @@ def set3_row(case, sets, mesh, export_sec, judged, low, frames):
     fh = None if trunk is None else fvs_height_m(trunk, rt)
     j = judged or {}
     g = sets.get("grower", {})
+    ld = leaf_density(nodes, bw)
     return [case, f(g.get("GrowerParams.RandomSeed"), "d"), f((sets.get("scale") or {}).get("Scale"), ".3f"),
             f(h, ".2f"), f(trunk, ".1f"), f(mesh.get("bones"), ","), f(j.get("width_ratio"), ".2f"),
             f(bounds_width_ratio(mesh), ".2f"), f(bw, ".2f"), f(cw, ".2f"), f(ratio(bw, cw), ".2f"),
-            f(fh, ".2f"), f(ratio(h, fh), ".2f"), f(low, ".2f"),
+            f(fh, ".2f"), f(ratio(h, fh), ".2f"), f(low, ".2f"), f(ld, ".2f"),
             f"`{j['line']}`" if j.get("line") else "none", f(export_sec, ".1f"),
             ", ".join(frames) or "not taken"]

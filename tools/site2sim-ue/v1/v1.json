@@ -530,7 +530,7 @@
     "limb_order": 1
   },
   "set3": {
-    "note": "part 4. the wide young form of V1 (50 cycles, length 12, Apical 0.25) reached in height by the export path's Scale node only (Scale_0, read back). Scale_0 = 0.95 x target height / 12. V1, V2, V5 and V6 in variety3 are part 3b's meshes, borrowed",
+    "note": "part 4. the wide young form of V1 (50 cycles, length 12, Apical 0.25) reached in height by the export path's Scale node only (Scale_0, read back). Scale_0 = 0.95 x target height / 12. V1, V2, V5 and V6 in variety3 are part 3b's meshes, borrowed. part 4b: S7b and S8b regrow from V5's older form (70 cycles, length 20, Apical 0.15) with Scale_0 = 0.95 x target / 19.56",
     "folder": "/Game/Sites/_grown/set3",
     "level": "/Game/Sites/_grown/set3/trees",
     "camera_label": "S2S_View_Set3",
@@ -543,8 +543,8 @@
       "S4",
       "V5",
       "V6",
-      "S7",
-      "S8"
+      "S7b",
+      "S8b"
     ],
     "borrowed": {
       "V1": "/Game/Sites/_grown/set2/V1",
@@ -571,7 +571,9 @@
       "S3": 16.0,
       "S4": 18.0,
       "S7": 25.0,
-      "S8": 28.0
+      "S8": 28.0,
+      "S7b": 25.0,
+      "S8b": 28.0
     },
     "cases": {
       "S1": {
@@ -641,6 +643,34 @@
           },
           "scale": {
             "Scale": 2.217
+          }
+        }
+      },
+      "S7b": {
+        "wiring": "grower",
+        "sets": {
+          "grower": {
+            "GrowerParams.RandomSeed": 707,
+            "GrowerParams.GrowthCycles": 70,
+            "GrowerParams.TrunkGrowth.PlantTargetLength": 20.0,
+            "GrowerParams.Phototropism.Apical": 0.15
+          },
+          "scale": {
+            "Scale": 1.214
+          }
+        }
+      },
+      "S8b": {
+        "wiring": "grower",
+        "sets": {
+          "grower": {
+            "GrowerParams.RandomSeed": 808,
+            "GrowerParams.GrowthCycles": 70,
+            "GrowerParams.TrunkGrowth.PlantTargetLength": 20.0,
+            "GrowerParams.Phototropism.Apical": 0.15
+          },
+          "scale": {
+            "Scale": 1.36
           }
         }
       }

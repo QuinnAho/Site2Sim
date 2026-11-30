@@ -329,13 +329,26 @@ def test_set3_row_worked_by_hand():
     mesh = {"height_cm": 2400.0, "trunk_width_cm": 50.0, "bones": 1709, "width_x_cm": 1000.0,
             "width_y_cm": 1100.0}
     sets = {"rt": RT, "grower": {"GrowerParams.RandomSeed": 101}, "scale": {"Scale": 1.9}}
-    row = R.set3_row("S1", sets, mesh, 80.04, {"line": "PASS S1", "width_ratio": 0.3}, 0.25, ["a.png"])
+    row = R.set3_row("S1", sets, mesh, 80.04, {"line": "PASS S1", "width_ratio": 0.3}, 0.25, ["a.png"], 625)
     print(row)
     # width 10.5 m over crown 10.31 m is 1.02, height 24.0 over 23.5 is 1.02
     assert row == ["S1", "101", "1.900", "24.00", "50.0", "1,709", "0.30", "0.44", "10.50", "10.31", "1.02",
-                   "23.47", "1.02", "0.25", "`PASS S1`", "80.0", "a.png"]
+                   "23.47", "1.02", "0.25", "5.67", "`PASS S1`", "80.0", "a.png"]
 
 
 def test_set3_row_with_nothing_says_none():
     row = R.set3_row("S1", {"rt": RT}, {}, None, None, None, [])
-    assert row == ["S1"] + ["none"] * 15 + ["not taken"]
+    assert row == ["S1"] + ["none"] * 16 + ["not taken"]
+
+
+def test_count_assembly_nodes_counts_part_index():
+    text = "(Parts=((MeshObjectPath=a),(MeshObjectPath=b)),Nodes=((PartIndex=1,T=1),(PartIndex=3,T=2),(PartIndex=0)))"
+    assert R.count_assembly_nodes(text) == 3
+    assert R.count_assembly_nodes("") == 0
+
+
+def test_leaf_density_worked_by_hand():
+    # 625 nodes over a 10.5 m wide bounds: 10.5 squared is 110.25, 625 / 110.25 is 5.669
+    assert R.leaf_density(625, 10.5) == pytest.approx(5.6689, abs=1e-3)
+    assert R.leaf_density(None, 10.5) is None
+    assert R.leaf_density(625, 0) is None

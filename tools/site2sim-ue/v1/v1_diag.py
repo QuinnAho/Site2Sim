@@ -736,11 +736,13 @@ def table3(cases):
         if case not in d["cases"]:
             # a borrowed V case: its sets are part 3b's, read from the same record
             sets = {"grower": {"GrowerParams.RandomSeed": (run.get("after") or {}).get("seed")}, "rt": rt}
+        ap = diag_dir() / f"assembly_{case}.txt"
+        nodes = R.count_assembly_nodes(ap.read_text(encoding="utf-8")) if ap.exists() else None
         rows.append(R.set3_row(case, sets, run.get("mesh") or {}, run.get("export_sec"), judged.get(case),
-                               (lows.get(case) or {}).get("share"), shots))
+                               (lows.get(case) or {}).get("share"), shots, nodes))
     head = ["Case", "Seed", "Scale_0", "Height m", "Trunk at 1.3 m cm", "Bones", "Width/height",
             "bounds W/H", "Bounds width m", "Bechtold width m", "Width ratio", "FVS height m", "Height ratio",
-            "Low limb share", "Judge", "Export s", "Frames"]
+            "Low limb share", "Leaf density", "Judge", "Export s", "Frames"]
     lines = ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
     lines += ["| " + " | ".join(r) + " |" for r in rows]
     return rows, chr(10).join(lines)
