@@ -137,8 +137,9 @@ def cliff_forest():
 
 def test_the_table_keeps_every_survivors_draws_and_numbers_the_rows_again():
     canopy, height, blocked, grid = cliff_forest()
-    on = tree_table(canopy, height, None, None, blocked, grid, 1, nature=True)
-    off = tree_table(canopy, height, None, None, blocked, grid, 1, nature=False)
+    # the tops and the fill, so there are filled trees for the rules to drop
+    on = tree_table(canopy, height, None, None, blocked, grid, 1, nature=True, crowns=False)
+    off = tree_table(canopy, height, None, None, blocked, grid, 1, nature=False, crowns=False)
     print(len(off), "trees with the rules off,", len(on), "on,", on.cliffs)
     assert on.cliffs["moved"] > 0 and on.cliffs["dropped"] > 0
     assert len(off) - len(on) == on.cliffs["dropped"]

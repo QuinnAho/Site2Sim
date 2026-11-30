@@ -107,6 +107,9 @@ FAB_MESH_ROOTS = ("/Game/Fab/Megascans/3D", "/Game/Fab/Megascans/Plants")
 # sized so the 381 trees of the example patch cover about its forest floor
 SCATTER_CLUSTER_RADIUS_M = 5.5
 SCATTER_CLUSTER_SEED = 2026
+# points the forest floor aims to copy into the patch per stored instance a class's budget holds. the weight
+# and slope filters drop some, measured at 8 to 18% on the real site, so a little over one.
+SCATTER_FLOOR_RAW_PER_BUDGET = 1.1
 # the base the per-class sampler seeds are made from
 SCATTER_SAMPLER_SEED = 4242
 # a class at least this tall at its largest scale gets collision, smaller ones none (the brief: under 1 m)

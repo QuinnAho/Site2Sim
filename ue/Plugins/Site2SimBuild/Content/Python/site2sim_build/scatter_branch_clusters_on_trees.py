@@ -4,11 +4,16 @@ onto the ground, held to its paint weights and slope, and thinned by ClutterDens
 
 from site2sim_build import scatter_graph as G
 
-INPUTS = ("ground", "trees")
+INPUTS = ("ground",)
+# the step gives each class its own cluster and its own trees (scatter_rules.floor_plan), sized to the class's
+# budget, so the count holds the density whatever the tree count
+FLOOR = True
 
 
 def add(g, inputs, plans):
     for p in plans:
+        if not p["trees"]:
+            continue
         cluster = G.table_points(g, [(x, y, 0.0, i + 1) for i, (x, y) in enumerate(p["cluster"])])
-        copied = G.inside_volume(g, G.copy_onto(g, cluster, inputs["trees"]))
+        copied = G.inside_volume(g, G.copy_onto(g, cluster, G.table_points(g, p["trees"])))
         G.finish_class(g, G.project(g, copied, inputs["ground"]), p)

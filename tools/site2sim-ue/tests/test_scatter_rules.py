@@ -2,6 +2,7 @@
 tree points, cluster and sampler numbers, cull and collision, the dump and its counts. numbers worked by
 hand."""
 import math
+import random
 import sys
 from pathlib import Path
 
@@ -179,3 +180,72 @@ def test_view_spot_prefers_a_crowd_of_trees_over_a_lone_flat_one():
     got = R.view_spot(rows, box, 2000.0, 1000.0)
     print(got)
     assert got[:2] == (3200.0, 3000.0)  # the crowd of three wins, ties go to the lower id
+
+
+# the forest floor holds its budget whatever the tree count
+
+def _grid_png(tmp_path, arr):
+    from PIL import Image
+    p = tmp_path / "g.png"
+    Image.fromarray(arr).save(p)
+    return p.read_bytes()
+
+
+def test_read_png_gray8_matches_pillow_on_every_filter(tmp_path):
+    import numpy as np
+    rng = np.random.default_rng(3)
+    arr = (rng.integers(0, 256, (40, 50)) // 2 + np.arange(50)).clip(0, 255).astype(np.uint8)
+    # pillow picks a filter per row, so noise over a gradient exercises several of them
+    w, h, rows = R.read_png_gray8(_grid_png(tmp_path, arr))
+    assert (w, h) == (50, 40)
+    assert np.array([list(r) for r in rows]).tolist() == arr.tolist()
+    assert len(R.read_png_gray8(_grid_png(tmp_path, arr), 7)[2]) == 7
+
+
+def _patch_world(tmp_path, n_trees, layer_value=255):
+    import numpy as np
+    size = 301
+    grid = np.full((size, size), layer_value, np.uint8)
+    rows = R.read_png_gray8(_grid_png(tmp_path, grid))[2]
+    box = (0.0, 30000.0, 0.0, 30000.0)
+    rng = random.Random(11)
+    trees = [(rng.uniform(0, 30000), rng.uniform(0, 30000), 0.0, i) for i in range(n_trees)]
+    return {"fl": rows}, box, trees
+
+
+def _expected_stored(c, grids, box, trees, seed):
+    """every copied point sits in range here, so the stored count is the points copied inside the patch."""
+    budget = R.class_budget(c, grids, box, (0.0, 0.0), 100.0)
+    cluster, chosen = R.floor_plan(budget, trees, box, 550.0, seed, 1.0)
+    inside = 0
+    for x, y, _, _ in chosen:
+        for dx, dy in cluster:
+            inside += box[0] <= x + dx <= box[1] and box[2] <= y + dy <= box[3]
+    return budget, inside
+
+
+@pytest.mark.parametrize("density", [0.0005, 0.05, 0.1, 0.15])
+@pytest.mark.parametrize("n_trees", [1000, 2000])
+def test_floor_count_holds_the_density_whatever_the_tree_count(tmp_path, n_trees, density):
+    cfg = s2sue.load(HERE / "s2sue.json")["scatter"]
+    tol, slack = cfg["budget_tolerance"], cfg["budget_slack_min"]
+    grids, box, trees = _patch_world(tmp_path, n_trees)
+    c = row("fern", branch="clusters_on_trees", layers=("fl",), density=density)
+    budget, got = _expected_stored(c, grids, box, trees, R.class_seed("fern", 2026))
+    print(n_trees, density, round(budget), got)
+    assert budget == pytest.approx(density * 301 * 301)
+    # edge clusters lose a share outside the patch, so the bound is the judge's own tolerance
+    assert abs(got - budget) <= max(tol * budget, slack)
+
+
+def test_floor_subset_repeats_with_the_seed_and_changes_with_another():
+    box = (0.0, 100.0, 0.0, 100.0)
+    trees = [(float(i % 10 * 10), float(i // 10 * 10), 0.0, i) for i in range(100)]
+    a = R.floor_plan(7.3, trees, box, 550.0, 5, 1.0)
+    b = R.floor_plan(7.3, trees, box, 550.0, 5, 1.0)
+    c = R.floor_plan(7.3, trees, box, 550.0, 6, 1.0)
+    assert a == b and a[1] != c[1]
+    # 7.3 points over 100 trees is 0.073 each: a cluster of one on about seven trees
+    assert len(a[0]) == 1 and 2 <= len(a[1]) <= 15
+    assert R.floor_plan(0.0, trees, box, 550.0, 5, 1.0) == ([], [])
+    assert R.floor_plan(5.0, [], box, 550.0, 5, 1.0) == ([], [])

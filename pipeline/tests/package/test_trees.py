@@ -136,9 +136,10 @@ def small_forest():
 
 def test_same_seed_same_table_other_seed_moves_only_the_fill_and_species():
     canopy, height, blocked, grid = small_forest()
-    a = tree_table(canopy, height, None, None, blocked, grid, 1)
-    b = tree_table(canopy, height, None, None, blocked, grid, 1)
-    c = tree_table(canopy, height, None, None, blocked, grid, 2)
+    # the tops and the fill: the crown module has no fill (test_tree_crowns.py)
+    a = tree_table(canopy, height, None, None, blocked, grid, 1, crowns=False)
+    b = tree_table(canopy, height, None, None, blocked, grid, 1, crowns=False)
+    c = tree_table(canopy, height, None, None, blocked, grid, 2, crowns=False)
     det_a, det_c = a.origin == 0, c.origin == 0
     print(len(a), "trees,", int(det_a.sum()), "detected;", len(c), "with seed 2")
     assert csv_text(a) == csv_text(b)
@@ -150,7 +151,7 @@ def test_same_seed_same_table_other_seed_moves_only_the_fill_and_species():
 
 def test_filled_trees_avoid_the_road_and_keep_the_spacing():
     canopy, height, blocked, grid = small_forest()
-    t = tree_table(canopy, height, None, None, blocked, grid, 3)
+    t = tree_table(canopy, height, None, None, blocked, grid, 3, crowns=False)
     filled = t.origin == 1
     xy = np.column_stack([t.east, t.north])
     d = np.hypot(*(xy[:, None, :] - xy[None, :, :]).transpose(2, 0, 1))

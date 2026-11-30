@@ -11,11 +11,15 @@ dependencies = [
     "pillow>=11.0",
     "pyproj>=3.7",
     "rasterio>=1.4",
+    "scikit-image>=0.25",
     "scipy>=1.18.1",
     "shapely>=2.0",
 ]
 
 [dependency-groups]
+crowns = [
+    "deepforest>=2.1,<2.2",
+]
 dev = [
     "pytest>=8.3",
     "ruff>=0.8",
