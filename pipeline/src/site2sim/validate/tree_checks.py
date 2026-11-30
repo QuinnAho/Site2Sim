@@ -14,7 +14,8 @@ from scipy import spatial, stats
 
 from site2sim.checks.registry import Outcome, no_result
 from site2sim.frames.engine_coords import site_to_engine
-from site2sim.process import moisture, species_landform, tree_fill
+from site2sim.process import crown_tuning as CT
+from site2sim.process import moisture, species_landform, tree_crowns, tree_fill
 from site2sim.process import nature_cliffs as NC
 from site2sim.process import nature_tuning as NT
 from site2sim.process import tree_tuning as TT
@@ -56,6 +57,16 @@ def blocked_cells(pkg: SitePackage) -> np.ndarray:
 
 def layer(pkg: SitePackage, lid: str):
     return pkg.rasters[lid][0] if pkg.has_layer(lid) else None
+
+
+def crowns_used(pkg: SitePackage) -> bool:
+    """the package's tree table came from the crown module, not the tops and the fill."""
+    return pkg.manifest["trees"].get("module") == tree_crowns.NAME
+
+
+def crowns_of(pkg: SitePackage) -> tree_crowns.Crowns:
+    """the crowns the crown module gives from the package's own canopy and blocked cells."""
+    return tree_crowns.delineate(layer(pkg, "canopy"), blocked_cells(pkg), pkg.request.pitch_m)
 
 
 @REGISTRY.check(
@@ -120,13 +131,24 @@ def heights(pkg: SitePackage) -> Outcome:
 
 
 @REGISTRY.check(
-    "trees.filled_clear", "no filled tree stands on a road or track ribbon, a car park, water or a building",
+    "trees.filled_clear", "no filled tree (with the crown module, no tree in leftover canopy) stands on a "
+    "road or track ribbon, a car park, water or a building",
     stage="gating", threshold=0, unit="trees",
 )
 def filled_clear(pkg: SitePackage) -> Outcome:
     if "trees" not in pkg.manifest or "ground" not in pkg.manifest:
         return NONE
     t = pkg.trees
+    if crowns_used(pkg):
+        # the crown module puts trees on ribbons only where the canopy map shows a top: any other tree on a
+        # blocked cell is a leftover tree that ignored the mask
+        cr = crowns_of(pkg)
+        r, c = cells_of(pkg, t["east_m"], t["north_m"])
+        cell = r * layer(pkg, "canopy").shape[1] + c
+        placed = ~np.isin(cell, cr.tops[~cr.gap])
+        on = int((blocked_cells(pkg)[r, c] & placed).sum())
+        note = f"{on} of {int(placed.sum())} leftover-canopy trees on a ribbon, water or a building"
+        return Outcome(on == 0, on, note)
     filled = t["origin"] == "filled"
     r, c = cells_of(pkg, t["east_m"][filled], t["north_m"][filled])
     on = int(blocked_cells(pkg)[r, c].sum())
@@ -135,13 +157,24 @@ def filled_clear(pkg: SitePackage) -> Outcome:
 
 @REGISTRY.check(
     "trees.density", "the stand's tree count is the target density per forest group times its canopy area, "
-    "or the detected count where that is more, within 5 percent",
+    "or the detected count where that is more, within 5 percent. with the crown module, the number of crowns "
+    "the canopy gives, within 5 percent",
     stage="gating", threshold=T.TREE_DENSITY_TOL, unit="share",
 )
 def density(pkg: SitePackage) -> Outcome:
     if "trees" not in pkg.manifest:
         return NONE
     t = pkg.trees
+    if crowns_used(pkg):
+        canopy = layer(pkg, "canopy")
+        ha = float((canopy >= TT.MIN_TREE_M).sum()) * pkg.request.pitch_m**2 / 10_000
+        want = len(crowns_of(pkg).tops)
+        dropped = int(pkg.manifest["trees"].get("nature", {}).get("dropped", 0))
+        got = len(t["origin"]) + dropped
+        off = abs(got - want) / max(want, 1)
+        note = (f"{got} trees ({dropped} of them dropped by the cliff rules) for {want} crowns on "
+                f"{ha:.1f} ha of canopy ({got / max(ha, 1e-9):.0f} per ha)")
+        return Outcome(off <= T.TREE_DENSITY_TOL, off, note)
     canopy = layer(pkg, "canopy")
     ft = layer(pkg, "forest_type")
     group = forest_group(ft if ft is not None else np.zeros(canopy.shape, np.int64), layer(pkg, "biome"))
@@ -205,7 +238,7 @@ def rebuild(pkg: SitePackage, seed: int, **over):
     args = (layer(pkg, "canopy"), pkg.height(), layer(pkg, "forest_type"), layer(pkg, "biome"),
             blocked_cells(pkg), site_grid(pkg.request))
     kw = {"moisture_layer": layer(pkg, "moisture"), "streams": stream_cells(pkg) if on else None,
-          "species_rule": on, **over}
+          "species_rule": on, "crowns": crowns_used(pkg), **over}
     return tree_table(*args, seed, **kw)
 
 
@@ -240,6 +273,84 @@ def seeded(pkg: SitePackage) -> Outcome:
     note = (f"{len(a)} trees rebuilt with seed {seed}. with seed {seed + 1} the detected stay and "
             f"{changed * 100:.0f}% of their species change")
     return Outcome(not problems, measured, _first(problems, note), TREES)
+
+
+def crown_problems(height: np.ndarray, radius: np.ndarray, cover: float) -> tuple[list[str], dict]:
+    """pure: what is wrong with a crown table. height and radius per tree in metres, cover the share of
+    canopy cells inside a crown."""
+    problems = []
+    cap = tree_crowns.cap_radius(height)
+    over = int((radius > cap + CT.RADIUS_TOL_M).sum())
+    if over:
+        problems.append(f"{over} crowns are wider than their cap, min({CT.CAP_RADIUS_PER_HEIGHT} x height, "
+                        f"{TT.CROWN_MAX_M} m)")
+    wh = 2 * radius / np.maximum(height, 1e-9)
+    lo, hi = CT.WIDTH_PER_HEIGHT_BAND
+    out = int(((wh < lo) | (wh > hi + CT.RADIUS_TOL_M)).sum())
+    if out:
+        problems.append(f"{out} crowns have a width over height outside {lo} to {hi}")
+    if cover < CT.COVER_MIN:
+        problems.append(f"the crowns cover {cover * 100:.1f}% of the canopy cells, under "
+                        f"{CT.COVER_MIN * 100:g}%")
+
+    def pct(a):
+        return [round(float(v), 3) for v in np.percentile(a, [10, 50, 90])] if len(a) else None
+    return problems, {"cover": round(cover, 4), "radius_p10_p50_p90_m": pct(radius),
+                      "width_per_height_p10_p50_p90": pct(wh), "over_cap": over, "outside_band": out}
+
+
+@REGISTRY.check(
+    "trees.crowns", "the crown module: the crowns rebuilt from the package's canopy cover at least the cover "
+    "floor of the canopy cells, every tree's crown radius is inside its cap and its width over height inside "
+    "the band, and the table's crown discs' cover is reported",
+    stage="gating", threshold=CT.COVER_MIN, unit="share",
+)
+def crowns(pkg: SitePackage) -> Outcome:
+    if "trees" not in pkg.manifest or "ground" not in pkg.manifest:
+        return NONE
+    if not crowns_used(pkg):
+        return no_result("no result: the tops and the fill made this tree table, not the crown module")
+    t = pkg.trees
+    canopy = layer(pkg, "canopy")
+    cr = crowns_of(pkg)
+    ok = canopy >= TT.MIN_TREE_M
+    cover = float((cr.labels > 0).sum() / max(int(ok.sum()), 1))
+    problems, m = crown_problems(np.asarray(t["height_m"], np.float64), np.asarray(t["crown_radius_m"],
+                                 np.float64), cover)
+    m["disc_cover"] = round(disc_cover(t["east_m"], t["north_m"], t["crown_radius_m"], ok, pkg), 4)
+    ha = float(ok.sum()) * pkg.request.pitch_m**2 / 10_000
+    m["per_ha"] = round(len(t["origin"]) / max(ha, 1e-9), 1)
+    note = (f"{len(t['origin'])} crowns, {m['per_ha']} per ha, segments cover {cover * 100:.1f}% and discs "
+            f"{m['disc_cover'] * 100:.1f}% of the canopy cells, radius p10 p50 p90 "
+            f"{m['radius_p10_p50_p90_m']} m")
+    return Outcome(not problems, cover, _first(problems, note), TREES)
+
+
+def disc_cover(east, north, radius, canopy_ok: np.ndarray, pkg: SitePackage) -> float:
+    """the share of canopy cells whose centre is inside some tree's crown disc."""
+    tr = site_grid(pkg.request).transform
+    return disc_cover_grid(np.asarray(east, np.float64), np.asarray(north, np.float64),
+                           np.asarray(radius, np.float64), canopy_ok, tr)
+
+
+def disc_cover_grid(east, north, radius, canopy_ok: np.ndarray, tr) -> float:
+    """pure: as disc_cover, on a grid of north-up transform tr."""
+    rows, cols = canopy_ok.shape
+    pitch = abs(tr.a)
+    c0 = np.floor((east - tr.c) / tr.a).astype(np.int64)
+    r0 = np.floor((north - tr.f) / tr.e).astype(np.int64)
+    inside = np.zeros(canopy_ok.shape, bool)
+    k_of = np.ceil(radius / pitch).astype(np.int64)
+    for k in np.unique(k_of):
+        sel = np.flatnonzero(k_of == k)
+        dy, dx = (v.ravel() for v in np.mgrid[-k : k + 1, -k : k + 1])
+        rr, cc = r0[sel, None] + dy, c0[sel, None] + dx
+        ce = tr.c + (cc + 0.5) * tr.a
+        cn = tr.f + (rr + 0.5) * tr.e
+        hit = (np.hypot(ce - east[sel, None], cn - north[sel, None]) <= radius[sel, None]) & (
+            (rr >= 0) & (rr < rows) & (cc >= 0) & (cc < cols))
+        inside[rr[hit], cc[hit]] = True
+    return float(inside[canopy_ok].mean()) if canopy_ok.any() else 0.0
 
 
 @REGISTRY.check(
@@ -351,7 +462,7 @@ def cliffs(pkg: SitePackage) -> Outcome:
     scale = np.array([float(r[head.index("scale")]) for r in body])
     args = (layer(pkg, "canopy"), pkg.height(), layer(pkg, "forest_type"), layer(pkg, "biome"),
             blocked_cells(pkg), site_grid(pkg.request))
-    off = tree_table(*args, pkg.request.seed, nature=False, species_rule=False)
+    off = tree_table(*args, pkg.request.seed, nature=False, species_rule=False, crowns=crowns_used(pkg))
     off_top = np.column_stack([off.east, off.north])[off.origin == 0]
     problems, m = cliff_problems(t, scale, layer(pkg, "slope"), site_grid(pkg.request).transform, off_top,
                                  len(off), block)

@@ -391,7 +391,9 @@ def filled_trees_on_road(folder: Path) -> None:
     tr = grid.transform
 
     def move(d):
+        # with the crown module nothing is filled, so every seventh tree stands in for the leftover trees
         filled = [i for i, o in enumerate(d["origin"]) if o == "filled"]
+        filled = filled or list(range(0, len(d["origin"]), 7))
         for i, (r, c) in zip(filled, cells, strict=False):
             d["east_m"][i] = tr.c + (c + 0.5) * tr.a
             d["north_m"][i] = tr.f + (r + 0.5) * tr.e
@@ -401,11 +403,19 @@ def filled_trees_on_road(folder: Path) -> None:
 
 
 def filled_trees_dropped(folder: Path) -> None:
+    # the fill that never ran. with the crown module nothing is filled, so every second crown is lost
     def drop(d):
         keep = [i for i, o in enumerate(d["origin"]) if o == "detected"]
+        if len(keep) == len(d["origin"]):
+            keep = keep[::2]
         for k in d:
             d[k] = [d[k][i] for i in keep]
     _change_trees(folder, drop)
+
+
+def crown_radius_doubled(folder: Path) -> None:
+    # a diameter written as the radius
+    _change_trees(folder, lambda d: d.__setitem__("crown_radius_m", [r * 2 for r in d["crown_radius_m"]]))
 
 
 def trees_csv_north_as_y(folder: Path) -> None:
@@ -603,7 +613,10 @@ FAULTS = [
           tree_height_doubled),
     Fault("filled_trees_on_road", "filled trees dropped on a road or the lake", ("trees.filled_clear",),
           filled_trees_on_road),
-    Fault("filled_trees_dropped", "a fill that never ran", ("trees.density",), filled_trees_dropped),
+    Fault("filled_trees_dropped", "a fill that never ran, or half the crowns lost", ("trees.density",),
+          filled_trees_dropped),
+    Fault("crown_radius_doubled", "a crown diameter written as its radius", ("trees.crowns",),
+          crown_radius_doubled),
     Fault("trees_csv_north_as_y", "north written as unreal +y, a mirrored forest", ("unreal.trees_csv",),
           trees_csv_north_as_y),
     Fault("tree_species_reshuffled", "species not drawn from the seed", ("trees.seeded",),

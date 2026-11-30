@@ -35,3 +35,39 @@ An independent crown count from NAIP checks step 1. First a short comparison, wr
 ## Later
 
 The layer under the canopy (378 trees per ha in Ohio field data, mostly sub-canopy), sized from inventory data: research on FIA and TreeMap runs beside this lane. Lidar canopy heights against Meta's (x7).
+
+## Result, steps 1 to 5 (2026-11-30)
+
+**Built.** `process/tree_crowns.py` is the crown module in the trees slot, numbers in `process/crown_tuning.py`, each marked a starting value. The switch is `crown_tuning.CROWNS_ON` (on), and `tree_table(..., crowns=False)` gives the tops plus the fill. Recipe as research section 5, with three changes found on the way:
+
+- **Smoothing sigma 1.0, not 1.5.** At 1.5 the top of a lower crown beside a taller one was lost (a test caught it). 1.0 is today's value.
+- **Leftover canopy.** After the cap, the leftover is one web between crowns, not a patch per gap, so "one tree per patch at its highest cell" gave 1 tree per round. A leftover tree is now a cell that is the highest leftover cell within its own crown cap, 16 rounds. A leftover tree whose crown comes out under 0.4 of its cap is dropped, and a cell cut for being low (under 0.45 of its tree) seeds no tree, since it is that crown's own edge.
+- **Cover floor 0.90, not 95%.** The cap's low cut and the dropped slivers leave about 5% of canopy cells bare. 16 rounds gave 94.6%, 32 gave 94.7%. The check `trees.crowns` holds 0.90 as a floor that catches a broken step.
+
+**Reuse check.** On a 240 x 240 grid of 220 made-up crowns with known truth, same markers: scikit-image `watershed` put 96.5% of canopy cells in their own crown, scipy `watershed_ift` 66.3% with one segment taking 25% of the canopy. scikit-image 0.26.0 is added as a dependency.
+
+**Checks.** `trees.crowns` (gating): segments rebuilt from the package cover the floor, every radius inside min(0.25 h, 8 m), width over height in 0.02 to 0.5, and the discs' cover reported. `trees.density` and `trees.filled_clear` follow the module (crown count within 5%, no leftover tree on a ribbon, water or building). Fault `crown_radius_doubled` added, `filled_trees_dropped` and `filled_trees_on_road` work on a crown table too.
+
+**Old side.** With the switch off, the real site's table is byte-equal to the package main built (47,520 rows, csv sha256 5c1a5018), and the golden gorge's to main's csv (202 rows, e33a8899, a test).
+
+**Real site** (re-processed on main 08842dd plus this lane, `PASS validate hocking_hills - 48 checks, 43 passed`):
+
+| | before (tops + fill) | after (crowns) |
+|---|---|---|
+| trees | 47,520 | 93,128 |
+| per ha of canopy | 43.4 detected + 85.7 filled = 129.0 | 252.9 (15,620 canopy tops, 77,508 leftover) |
+| crown discs' cover of canopy cells | 46.9% by a raster of the discs (51% in the note above, summed) | 75.1% |
+| segments' cover | none | 94.4% |
+| crown radius p10 / p50 / p90 | 2.35 / 3.32 / 4.69 m | 1.78 / 2.99 / 5.05 m |
+| width over height p10 / p50 / p90 | 0.25 / 0.39 / 0.40 | 0.23 / 0.31 / 0.46 |
+| scale p10 / p50 / p90 / max | 0.84 / 1.03 / 1.20 / 1.53 | 0.84 / 1.02 / 1.20 / 1.51 |
+
+Steps: 15,963 tops, 494 merged by the saddle rule, 10,624 segments too wide, 137 split into 151 more tops, 77,508 leftover trees, 17,698 leftover slivers dropped. Species: oak 39.7%, hickory 17.5%, maple 15.3%, beech 9.9%, tulip poplar 9.0%, pine 7.0%, hemlock 1.4%, ash and elm 0.1%, sycamore 0.1%. All 24 variants in use, the top five english_oak_a 22.5%, grown_oak_v6 11.8%, s7b 11.0%, v5 9.7%, s8b 5.8%.
+
+**Cap.** No table radius passes its cap, and no segment cell lies past the cap distance from its top. On a 1 m grid the cells inside a radius add up to a bit more than pi r^2, so 2,466 segments have sqrt(area / pi) over the cap by up to 0.34 m before the radius is clipped to it.
+
+**Watch.** 93,128 trees is twice the 47,870 that lane 2e built at a 4.6 GB peak. Step 6 needs the 7.8 GB stop.
+
+**Golden fixture.** `expected/layers/trees.parquet`, `unreal/trees.csv`, `unreal/build.json` and `site.json` were made again. Nothing else in it changed.
+
+**Outside the lane.** `tests/package/test_tree_mix.py` popped `form_sigma` from the cached default rules, which leaked into later tests. It now pops from a copy. Its pack-only test runs with the crown module off, as main's table did.

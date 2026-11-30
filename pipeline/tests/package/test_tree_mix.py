@@ -13,7 +13,7 @@ import numpy as np
 import pytest
 from pkg_helpers import GOLDEN, golden_sites
 
-from site2sim.process import run_process
+from site2sim.process import crown_tuning, run_process
 from site2sim.process import tree_assets as A
 from site2sim.process import tree_place as P
 from site2sim.process.land_use_rules import RulesError, default_rules, load_rules, rules_problems, use_rules
@@ -117,7 +117,8 @@ def test_both_rows_live_but_only_one_with_candidates_uses_the_old_formula():
     # 25 m under the default band: pack A is 1.405, out. grown S4 1.425 out, V5 1.278 out, V6 1.158, S7b
     # 1.007, S8b 0.901 in. three candidates of one row: floor(u * 3) picks V6, S7b, S8b in turn. with no
     # form term, which lane tl adds on top
-    rules = default_rules()
+    # a copy: default_rules is cached, and popping from it would leak into every later test
+    rules = copy.deepcopy(default_rules())
     rules["trees"].pop("form_sigma")
     with use_rules(rules):
         p = P.place(np.full(3, 25.0), np.full(3, 5.0), ["oak"] * 3, np.zeros(3), np.zeros(3), 1,
@@ -212,10 +213,12 @@ def strip(d, drop=("sha256", "data_sha256", "tools", "request_sha256")):
     return d
 
 
-def test_a_pack_only_file_gives_the_golden_trees_and_build_as_before_the_mix(tmp_path):
+def test_a_pack_only_file_gives_the_golden_trees_and_build_as_before_the_mix(tmp_path, monkeypatch):
     # pack_only/ holds the golden site's trees.csv and build.json as main built them before lane tm, and the
     # pack-only rule file (english_oak 1, grown_oak 0, band 0.75 to 1.6). the
-    # request's rules key changes request_sha256 by design, so that one field is left out of the build
+    # request's rules key changes request_sha256 by design, so that one field is left out of the build.
+    # they were the tops and the fill, so the crown module is switched off (lane tc)
+    monkeypatch.setattr(crown_tuning, "CROWNS_ON", False)
     req = json.loads((GOLDEN / "request.json").read_text(encoding="utf-8"))
     req["rules"] = str(PACK_ONLY / "rules.json")
     f = tmp_path / "request.json"

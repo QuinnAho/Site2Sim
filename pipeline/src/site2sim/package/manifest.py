@@ -214,7 +214,16 @@ def tree_assets_block(trees: dict) -> list[dict]:
 
 
 def trees_block(t, seed: int) -> dict:
-    from site2sim.process import nature_cliffs, nature_tuning, species, tree_fill, tree_tops, tree_tuning
+    from site2sim.process import (
+        crown_tuning,
+        nature_cliffs,
+        nature_tuning,
+        species,
+        tree_crowns,
+        tree_fill,
+        tree_tops,
+        tree_tuning,
+    )
     from site2sim.process import trees as step
 
     tab = t.table
@@ -226,12 +235,19 @@ def trees_block(t, seed: int) -> dict:
         p = np.percentile(a, [10, 50, 90])
         return {"min": float(a.min()), "p10": float(p[0]), "p50": float(p[1]), "p90": float(p[2]),
                 "max": float(a.max()), "mean": float(a.mean())}
+    if tab.crowns is not None:
+        # the crown module: no fill, and its own counts and numbers in a block of their own
+        made = {"module": tree_crowns.NAME, "module_version": tree_crowns.VERSION,
+                "crowns": {**tab.crowns, "parameters": tuning_snapshot(crown_tuning)}}
+        method = tree_crowns.METHOD
+    else:
+        made = {"module": tree_tops.NAME, "module_version": tree_tops.VERSION,
+                "fill_module": {"name": tree_fill.NAME, "version": tree_fill.VERSION}}
+        method = step.METHOD
     return {
-        "module": tree_tops.NAME,
-        "module_version": tree_tops.VERSION,
-        "fill_module": {"name": tree_fill.NAME, "version": tree_fill.VERSION},
+        **made,
         "species_module": {"name": species.NAME, "version": species.VERSION},
-        "method": step.METHOD,
+        "method": method,
         "seed": seed,
         "file": step.TREES_FILE,
         "sha256": t.sha256,

@@ -23,6 +23,7 @@ from site2sim.process import nature_tuning as N
 from site2sim.process import slope as slope_layer
 from site2sim.process import species as sp
 from site2sim.process import species_landform as landform
+from site2sim.process import tree_crowns as crowns_mod
 from site2sim.process import tree_fill as fill
 from site2sim.process import tree_place as place
 from site2sim.process import tree_tops as tops
@@ -82,6 +83,8 @@ class TreeTable:
     imi: np.ndarray | None = None
     ruled: np.ndarray | None = None
     landform: dict | None = None
+    # the crown module's counts when it made the table, None when the tops and the fill did
+    crowns: dict | None = None
 
     def __len__(self) -> int:
         return len(self.origin)
@@ -96,28 +99,39 @@ def cell_centres(idx: np.ndarray, grid: SiteGrid) -> np.ndarray:
 def tree_table(canopy: np.ndarray, height: np.ndarray, forest_type: np.ndarray | None,
                biome: np.ndarray | None, blocked: np.ndarray, grid: SiteGrid, seed: int,
                nature: bool | None = None, moisture_layer: np.ndarray | None = None,
-               streams: np.ndarray | None = None, species_rule: bool | None = None) -> TreeTable:
+               streams: np.ndarray | None = None, species_rule: bool | None = None,
+               crowns: bool | None = None) -> TreeTable:
     """nature runs the cliff rules, nature_tuning.NATURE_CLIFFS_ON when None. species_rule runs picker 2
     (landform.enabled when None) on the surviving trees, with the package's moisture layer (made from the
-    height when None) and a mask of the cells near a flowline."""
+    height when None) and a mask of the cells near a flowline. crowns makes one tree per crown
+    (tree_crowns.py, crown_tuning.CROWNS_ON when None), and False the detected tops plus the fill."""
     pitch = abs(grid.transform.a)
-    det = tops.find_tops(canopy, pitch)
     ft = forest_type if forest_type is not None else np.zeros(canopy.shape, np.int64)
     group = sp.forest_group(ft, biome)
     canopy_ok = canopy >= T.MIN_TREE_M
-    q = fill.quotas(group, canopy_ok, det, pitch)
-    rng = np.random.default_rng([seed, T.STREAM_FILL])
-    filled = fill.place(canopy_ok & ~blocked, group, det, {g: v["need"] for g, v in q.items()}, pitch, rng)
-    det_xy = cell_centres(det, grid)
-    # the jitter never takes a tree past the outer vertices, which are the site square's edge
-    edge = cell_centres(np.array([0, grid.rows * grid.cols - 1]), grid)
-    fill_xy = np.clip(cell_centres(filled, grid) + fill.jitter(len(filled), rng), edge.min(axis=0),
-                      edge.max(axis=0))
     c = canopy.ravel().astype(np.float64)
-    det_h, fill_h = c[det], fill.heights(c[filled], rng)
-    xy = np.vstack([det_xy, fill_xy])
-    # detected crowns see only detected trees, so another seed's fill never changes them
-    crown = np.concatenate([tops.crowns(det_xy, det_h, det_xy), tops.crowns(fill_xy, fill_h, xy)])
+    crown_counts = None
+    if crowns_mod.enabled(crowns):
+        cr = crowns_mod.delineate(canopy, blocked, pitch)
+        det, filled, crown_counts = cr.tops, np.zeros(0, np.int64), cr.counts
+        q = crowns_mod.group_counts(group, canopy_ok, det, pitch)
+        det_xy = cell_centres(det, grid)
+        xy, crown, det_h, fill_h = det_xy, cr.radius, c[det], np.zeros(0)
+    else:
+        det = tops.find_tops(canopy, pitch)
+        q = fill.quotas(group, canopy_ok, det, pitch)
+        rng = np.random.default_rng([seed, T.STREAM_FILL])
+        filled = fill.place(canopy_ok & ~blocked, group, det, {g: v["need"] for g, v in q.items()}, pitch,
+                            rng)
+        det_xy = cell_centres(det, grid)
+        # the jitter never takes a tree past the outer vertices, which are the site square's edge
+        edge = cell_centres(np.array([0, grid.rows * grid.cols - 1]), grid)
+        fill_xy = np.clip(cell_centres(filled, grid) + fill.jitter(len(filled), rng), edge.min(axis=0),
+                          edge.max(axis=0))
+        det_h, fill_h = c[det], fill.heights(c[filled], rng)
+        xy = np.vstack([det_xy, fill_xy])
+        # detected crowns see only detected trees, so another seed's fill never changes them
+        crown = np.concatenate([tops.crowns(det_xy, det_h, det_xy), tops.crowns(fill_xy, fill_h, xy)])
     cells = np.concatenate([det, filled])
     groups = group.ravel()[cells]
     kinds = np.concatenate([np.zeros(len(det), np.int8), np.ones(len(filled), np.int8)])
@@ -156,7 +170,7 @@ def tree_table(canopy: np.ndarray, height: np.ndarray, forest_type: np.ndarray |
         variant=pl.variant[k], yaw_deg=pl.yaw_deg[k], scale=pl.scale[k], base=base[k],
         trunk_east=cl.trunk_east[k], trunk_north=cl.trunk_north[k], trunk_base=trunk_base[k],
         lean_deg=cl.lean_deg[k], lean_toward_deg=cl.lean_toward_deg[k], rule=cl.rule[k],
-        cliffs={"on": bool(on), **cliffs.summary(cl, kinds)}, **extra,
+        cliffs={"on": bool(on), **cliffs.summary(cl, kinds)}, crowns=crown_counts, **extra,
     )
 
 
