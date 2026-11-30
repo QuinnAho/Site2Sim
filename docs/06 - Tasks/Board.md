@@ -13,16 +13,16 @@ On D-045 and D-049, the owner's picks of 2026-11-29: diagnose the grown oaks aga
 
 **Handoff, 2026-11-30, second.** The owner flew `variety3`: trees are good for now. Lane v1 part 4 is on main (`9bf2682`, `PASS gate all (93.1s) - 641 tests, 3 skipped, lint clean`). The Scale node holds to about times 1.4, and more height comes from growth cycles ([[v1 pve variety]], parts 4 and 4b). New calls: the tree mix (D-051) and bringing the layers together, with the ground plants as the next big gap (D-052).
 
-**Running (2026-11-30, about 1:30 AM):** three research agents on the most realistic ground for the site: dynamic grass and cover, the ground surface, and placement from site data. **No Unreal for now,** on the owner's word (2026-11-30).
+**Running:** nothing. **No Unreal for now,** on the owner's word (2026-11-30).
 
 **The next three steps (go given in D-051 and D-052):**
 1. Done 2026-11-30: the base site level is built, checked and framed (Devlog). Frames in `.runs/reprocess-2026-11-30/frames/`.
 2. Lane tm, the tree mix (D-051, [[tm tree mix]]): the pipeline half is gated on branch `tree-mix`. The Unreal half (a second level `hocking_hills_mix`, its check and frames) is paused with Unreal.
-3. Lane gp, the ground plants (D-052, [[gp ground plants]]): the note is written on [[Ground Plants Library]]. Five picks wait on the owner, below.
+3. The ground layer (D-052): lane note [[gp ground plants]] and [[Realistic Ground - Approaches]]. Picks wait on the owner, below.
 
 ## Waiting on the owner
 
-0. **Lane gp, five picks** ([[gp ground plants]]): the route (A: grass types for dense cover plus a PCG branch for ferns and low shrubs, recommended), moisture and canopy deciding the mix, 2f folded in, about 8 new free Quixel installs, and widening to the whole ground layer by terrain (mud, talus, stream stones, moss on wet rock, from Megascans), as the owner asked.
+0. **The whole ground layer, five picks** ([[Realistic Ground - Approaches]], from three research notes of 2026-11-30, on the owner's ask): one lane for surface, debris and plants (lane gp widened), the surface stack, grass types plus a PCG plant branch, a later downwash proof, and who labels check points. Lane gp's own picks ([[gp ground plants]]) fold into these.
 0. **Lane tm, one call taken for the owner to overrule** ([[tm tree mix]]): trees draw inside a scale band of 0.8 to 1.25 by source weight, not the single nearest asset, so a 23 to 26 m stretch is not all one tree.
 0. **Later: Substrate and fog screen space scattering where needed.** Raised by the owner on 2026-11-29. Substrate is already on in the project (`r.Substrate=True`). FSSS is real in 5.9: `r.Fog.ScreenSpaceScattering`, asked for by the height fog's own switch (`FogSeparateComposition.cpp:28-81`, read, not run). Where each earns its frame cost, such as leaves, wet rock or morning haze in the gorge, is a research note to write. Not started, and no go yet.
 0. **Later: the owner's notes on the grown branches** (2026-11-29, after the v1 merge, not urgent). Some branch angles look odd, and branches should generally rise above 45 degrees. Part 4 now measures it: the share of order 1 limbs under 45 degrees runs 0.06 to 0.44 over V1 to V8, higher on the 70-cycle trees, with no band yet. The branch also does not blend into the trunk where it joins: no collar or smooth junction. Read the PVE mesher's junction settings first, then test. Best folded into v1 part 4 or the per-species rules.

@@ -26,7 +26,7 @@ This vault is the project's memory. Every session reads this note and [[Board]] 
 ## Map of the vault
 
 - **01 - Spec**: [[Spec Site2Sim]] and [[Research Site2Sim]]. The owner's two documents.
-- **02 - Design**: [[Architecture]] (the target), [[Roadmap]] (the order), [[Validation]] (the proof), [[Third Party]] (outside software), and [[Architecture - Approaches]] (the first calls and their state). [[Closer Layer - Approaches]] is the open pick on the layer after the height map, and [[Scatter Step - Approaches]] the open pick on the ground scatter.
+- **02 - Design**: [[Architecture]] (the target), [[Roadmap]] (the order), [[Validation]] (the proof), [[Third Party]] (outside software), and [[Architecture - Approaches]] (the first calls and their state). [[Closer Layer - Approaches]] is the open pick on the layer after the height map, and [[Scatter Step - Approaches]] the open pick on the ground scatter, and [[Realistic Ground - Approaches]] the open picks on the whole ground layer.
 - **03 - Research**: one recipe note per topic. Start at [[Research Index]].
 - **04 - Workflow**: [[How We Work]], the desk and loop modes, lanes and the gate.
 - **05 - Log**: [[Decision Log]], [[Devlog]], lane notes, and reports for the owner under `Reports`.
