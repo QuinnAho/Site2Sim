@@ -466,3 +466,9 @@ Append-only. Read the tail, never the whole note.
 - **What happened:** the owner said one lane for the whole ground layer (D-053) and to merge the trees (D-054). Lane tm is on main, and the owner's package was processed again with the mix. The owner wants the mix inferred from the location, an open call on the Board.
 - **Evidence:** run by the orchestrator. `bbe6ca2`: `PASS gate all (91.7s) - 662 tests, 3 skipped, lint clean`. `PASS validate hocking_hills - 42 checks, 37 passed`, 47,521 trees on 12 variants, `trees.csv` equal to the branch's.
 - **Not verified:** a grown oak in any site level. Unreal is paused.
+
+### 3:20 AM, Nov 30  Lane tl: the tree mix follows the location
+
+- **What happened:** the owner said Unreal is back, do A and B and note C (D-055). Each species now draws its own stand-in first (beech, maple, pine) and falls back to the oaks for sizes no stand-in reaches, and a form term picks variants whose width over height fits the tree's crown. 24 variants were measured in the owner's project, which also proved the grown oaks load there. The trees level was built in its own folder beside main's and framed. Beech draws as itself for 84% of its trees, pine 65%, maple 38%, since the Norway maple tops out near 15 m.
+- **Evidence:** builder on opus, high, checked by the orchestrator. `f393f04`: `PASS gate all (88.7s) - 666 tests, 11 skipped, lint clean`. `PASS s2sue check (78.7s)`, 47,520 trees on 24 variants, repeat ok. Video memory peaks 5,088 MiB in the build and 6,208 in frames. The orchestrator looked at the frames: pale beech trunks among the oaks at eye level, fuller crowns from above.
+- **Not verified:** the owner's look. Crown widths are still the rule's estimate, capped at 0.40 of height.

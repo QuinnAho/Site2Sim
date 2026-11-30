@@ -13,15 +13,16 @@ On D-045 and D-049, the owner's picks of 2026-11-29: diagnose the grown oaks aga
 
 **Handoff, 2026-11-30, second.** The owner flew `variety3`: trees are good for now. Lane v1 part 4 is on main (`9bf2682`, `PASS gate all (93.1s) - 641 tests, 3 skipped, lint clean`). The Scale node holds to about times 1.4, and more height comes from growth cycles ([[v1 pve variety]], parts 4 and 4b). New calls: the tree mix (D-051) and bringing the layers together, with the ground plants as the next big gap (D-052).
 
-**Running:** lane tl, the tree mix by location (D-055, [[tl trees by location]]), in `.wt/tl`. Unreal is open again for it.
+**Running:** nothing. No Unreal process is open.
 
 **The next three steps (go given in D-051 and D-052):**
 1. Done 2026-11-30: the base site level is built, checked and framed (Devlog). Frames in `.runs/reprocess-2026-11-30/frames/`.
-2. Lane tl (D-055): trees by form and species, measured, built into its own level and framed. It also proves tm's grown oaks in the site level. C, growing trees to fit the site, is noted in its lane note for later.
+2. Lane tl (D-055) is built, checked and framed, waiting on the owner's look. It also proved tm's grown oaks load in the owner's project. C, growing trees to fit the site (tall maples first), is noted for later.
 3. The ground layer (D-052): lane note [[gp ground plants]] and [[Realistic Ground - Approaches]]. Picks wait on the owner, below.
 
 ## Waiting on the owner
 
+0. **Lane tl: look, then merge yes or no** ([[tl trees by location]]). Built and checked on branch `tree-location` (`f393f04`, gate PASS). Frames in `.runs/tl-frames/`. Fly it: `/Game/Sites/hocking_hills_trees/hocking_hills_trees`, main's level beside it unchanged.
 0. **The whole ground layer, four picks left** ([[Realistic Ground - Approaches]]): one lane is taken (D-053). Open: the surface stack, grass types plus a PCG plant branch, a later downwash proof, and who labels check points. No build has its go yet.
 0. **Later: Substrate and fog screen space scattering where needed.** Raised by the owner on 2026-11-29. Substrate is already on in the project (`r.Substrate=True`). FSSS is real in 5.9: `r.Fog.ScreenSpaceScattering`, asked for by the height fog's own switch (`FogSeparateComposition.cpp:28-81`, read, not run). Where each earns its frame cost, such as leaves, wet rock or morning haze in the gorge, is a research note to write. Not started, and no go yet.
 0. **Later: the owner's notes on the grown branches** (2026-11-29, after the v1 merge, not urgent). Some branch angles look odd, and branches should generally rise above 45 degrees. Part 4 now measures it: the share of order 1 limbs under 45 degrees runs 0.06 to 0.44 over V1 to V8, higher on the 70-cycle trees, with no band yet. The branch also does not blend into the trunk where it joins: no collar or smooth junction. Read the PVE mesher's junction settings first, then test. Best folded into v1 part 4 or the per-species rules.
