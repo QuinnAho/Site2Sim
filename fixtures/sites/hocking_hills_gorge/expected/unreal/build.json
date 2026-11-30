@@ -204,7 +204,7 @@
   ],
   "trees": {
     "file": "unreal/trees.csv",
-    "sha256": "23379d195a6b61433ee546a656ca1c3d25508a1c64fe14dbe23daa90d10dc32d",
+    "sha256": "e33a8899df1473a8523c73366f1a6f5344b1cfd5dfc59a4ce96d5c79dafdaf63",
     "count": 202,
     "columns": [
       "id",
@@ -298,6 +298,78 @@
         "asset": "grown_oak",
         "path": "/Game/Sites/_grown/set3/S8b",
         "bounds_height_m": 27.75
+      },
+      {
+        "variant": "european_beech_a",
+        "asset": "european_beech",
+        "path": "/Game/Megaplant_Library/Tree_European_Beech/Tree_European_Beech_01/Tree_European_Beech_01_A",
+        "bounds_height_m": 26.22
+      },
+      {
+        "variant": "european_beech_b",
+        "asset": "european_beech",
+        "path": "/Game/Megaplant_Library/Tree_European_Beech/Tree_European_Beech_01/Tree_European_Beech_01_B",
+        "bounds_height_m": 20.76
+      },
+      {
+        "variant": "european_beech_c",
+        "asset": "european_beech",
+        "path": "/Game/Megaplant_Library/Tree_European_Beech/Tree_European_Beech_01/Tree_European_Beech_01_C",
+        "bounds_height_m": 7.94
+      },
+      {
+        "variant": "european_beech_d",
+        "asset": "european_beech",
+        "path": "/Game/Megaplant_Library/Tree_European_Beech/Tree_European_Beech_01/Tree_European_Beech_01_D",
+        "bounds_height_m": 5.76
+      },
+      {
+        "variant": "norway_maple_a",
+        "asset": "norway_maple",
+        "path": "/Game/Megaplant_Library/Tree_Norway_Maple/Tree_Norway_Maple_Forest_01/Tree_Norway_Maple_Forest_01_A",
+        "bounds_height_m": 12.91
+      },
+      {
+        "variant": "norway_maple_b",
+        "asset": "norway_maple",
+        "path": "/Game/Megaplant_Library/Tree_Norway_Maple/Tree_Norway_Maple_Forest_01/Tree_Norway_Maple_Forest_01_B",
+        "bounds_height_m": 15.3
+      },
+      {
+        "variant": "norway_maple_c",
+        "asset": "norway_maple",
+        "path": "/Game/Megaplant_Library/Tree_Norway_Maple/Tree_Norway_Maple_Forest_01/Tree_Norway_Maple_Forest_01_C",
+        "bounds_height_m": 6.16
+      },
+      {
+        "variant": "norway_maple_d",
+        "asset": "norway_maple",
+        "path": "/Game/Megaplant_Library/Tree_Norway_Maple/Tree_Norway_Maple_Forest_01/Tree_Norway_Maple_Forest_01_D",
+        "bounds_height_m": 2.58
+      },
+      {
+        "variant": "baltic_pine_a",
+        "asset": "baltic_pine",
+        "path": "/Game/Megaplant_Library/Tree_Baltic_Pine/Tree_Baltic_Pine_01/Tree_Baltic_Pine_01_A",
+        "bounds_height_m": 27.26
+      },
+      {
+        "variant": "baltic_pine_b",
+        "asset": "baltic_pine",
+        "path": "/Game/Megaplant_Library/Tree_Baltic_Pine/Tree_Baltic_Pine_01/Tree_Baltic_Pine_01_B",
+        "bounds_height_m": 29.96
+      },
+      {
+        "variant": "baltic_pine_c",
+        "asset": "baltic_pine",
+        "path": "/Game/Megaplant_Library/Tree_Baltic_Pine/Tree_Baltic_Pine_01/Tree_Baltic_Pine_01_C",
+        "bounds_height_m": 14.61
+      },
+      {
+        "variant": "baltic_pine_d",
+        "asset": "baltic_pine",
+        "path": "/Game/Megaplant_Library/Tree_Baltic_Pine/Tree_Baltic_Pine_01/Tree_Baltic_Pine_01_D",
+        "bounds_height_m": 12.0
       }
     ],
     "bounds": null,

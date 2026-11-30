@@ -79,8 +79,9 @@ def rules_problems(doc) -> list[tuple[str, str]]:
 def tree_problems(t: dict) -> list[tuple[str, str]]:
     """the trees section's cross checks, on a section that fits the schema: every row named in species
     and mix is in assets, a variant name is used once, the band runs forward, below_m rises to a last row
-    of null, no mix row is all 0, and every species has a row with a weight above 0 in every mix row.
-    pure."""
+    of null, no mix row is all 0, every species has a row with a weight above 0 in every mix row, no row is
+    in two of one species' groups, and with form_sigma every variant of a row in use has a width. pure."""
+    from site2sim.process.tree_assets import groups_of
     from site2sim.process.tree_tuning import SPECIES
 
     out = []
@@ -95,10 +96,18 @@ def tree_problems(t: dict) -> list[tuple[str, str]]:
     lo, hi = t["scale_band"]
     if lo > hi:
         out.append(("trees.scale_band", f"{t['scale_band']} runs backwards"))
-    for s, names in t["species"].items():
-        for i, r in enumerate(names):
-            if r not in t["assets"]:
-                out.append((f"trees.species.{s}.{i}", f"{r!r} is not a row in trees.assets ({known})"))
+    species = {s: groups_of(e) for s, e in t["species"].items()}
+    for s, entry in t["species"].items():
+        grouped = bool(entry) and isinstance(entry[0], list)
+        seen_in: dict[str, int] = {}
+        for gi, g in enumerate(species[s]):
+            for i, r in enumerate(g):
+                key = f"trees.species.{s}.{gi}.{i}" if grouped else f"trees.species.{s}.{i}"
+                if r not in t["assets"]:
+                    out.append((key, f"{r!r} is not a row in trees.assets ({known})"))
+                elif r in seen_in:
+                    out.append((key, f"{r!r} is also in group {seen_in[r]}"))
+                seen_in.setdefault(r, gi)
     for s in SPECIES:
         if s not in t["species"]:
             out.append((f"trees.species.{s}", f"species {s!r} has no rows"))
@@ -120,9 +129,18 @@ def tree_problems(t: dict) -> list[tuple[str, str]]:
         if not any(w > 0 for w in m["weights"].values()):
             out.append((f"trees.mix.{i}.weights", "every weight is 0"))
             continue
-        for s, names in t["species"].items():
+        for s, groups in species.items():
+            names = [r for g in groups for r in g]
             if not any(m["weights"].get(r, 0) > 0 for r in names):
                 out.append((f"trees.species.{s}", f"no row of {names} has a weight above 0 in trees.mix.{i}"))
+    if t.get("form_sigma") is not None:
+        for r, a in t["assets"].items():
+            if not any(m["weights"].get(r, 0) > 0 for m in mix):
+                continue
+            for v, x in a["variants"].items():
+                if "width_m" not in x:
+                    out.append((f"trees.assets.{r}.variants.{v}.width_m",
+                                f"{v!r} has no width, and form_sigma weights by width over height"))
     return out
 
 

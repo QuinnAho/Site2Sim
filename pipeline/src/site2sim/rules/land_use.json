@@ -522,7 +522,7 @@
     }
   },
   "trees": {
-    "_about": "the tree assets, which rows each species draws from, and the mix. a tree draws among the variants whose scale (its height over the variant's bounds height with foliage) is inside scale_band, each row with a candidate taking its weight's share, split evenly over its candidates. with no candidate it takes the nearest by ratio among the rows with a weight above 0. a mix row holds for trees under below_m, the last row (below_m null) for the rest. a weight left out is 0. pack only: english_oak 1, grown_oak 0, band 0.75 to 1.6.",
+    "_about": "the tree assets, which rows each species draws from, the mix and the form term. a tree draws among the variants whose scale (its height over the variant's bounds height with foliage) is inside scale_band, in the first of its species' groups that has one, each row with a candidate taking its weight's share, split evenly over its candidates. with form_sigma, each candidate's share is times exp(-(ln(r_v / r_t) / form_sigma)^2), r_v the variant's width over height and r_t the tree's crown width over height. with no candidate in any group it takes the nearest by ratio among all its rows with a weight above 0. a mix row holds for trees under below_m, the last row (below_m null) for the rest. a weight left out is 0. a plain list of rows is one group. pack only: english_oak 1, every other row 0, band 0.75 to 1.6, no form_sigma.",
     "assets": {
       "english_oak": {
         "title": "Megaplants: English Oak",
@@ -535,19 +535,23 @@
         "variants": {
           "english_oak_a": {
             "path": "/Game/Megaplant_Library/Tree_English_Oak/Tree_English_Oak_Forest_01/Tree_English_Oak_Forest_01_A",
-            "height_m": 17.79
+            "height_m": 17.79,
+            "width_m": 4.23
           },
           "english_oak_b": {
             "path": "/Game/Megaplant_Library/Tree_English_Oak/Tree_English_Oak_Forest_01/Tree_English_Oak_Forest_01_B",
-            "height_m": 15.01
+            "height_m": 15.01,
+            "width_m": 5.43
           },
           "english_oak_c": {
             "path": "/Game/Megaplant_Library/Tree_English_Oak/Tree_English_Oak_Forest_01/Tree_English_Oak_Forest_01_C",
-            "height_m": 13.09
+            "height_m": 13.09,
+            "width_m": 6.09
           },
           "english_oak_d": {
             "path": "/Game/Megaplant_Library/Tree_English_Oak/Tree_English_Oak_Forest_01/Tree_English_Oak_Forest_01_D",
-            "height_m": 8.45
+            "height_m": 8.45,
+            "width_m": 3.21
           }
         }
       },
@@ -562,35 +566,136 @@
         "variants": {
           "grown_oak_v1": {
             "path": "/Game/Sites/_grown/set2/V1",
-            "height_m": 11.91
+            "height_m": 11.91,
+            "width_m": 5.49
           },
           "grown_oak_v2": {
             "path": "/Game/Sites/_grown/set2/V2",
-            "height_m": 13.92
+            "height_m": 13.92,
+            "width_m": 4.74
           },
           "grown_oak_s3": {
             "path": "/Game/Sites/_grown/set3/S3",
-            "height_m": 16.22
+            "height_m": 16.22,
+            "width_m": 6.71
           },
           "grown_oak_s4": {
             "path": "/Game/Sites/_grown/set3/S4",
-            "height_m": 17.55
+            "height_m": 17.55,
+            "width_m": 7.27
           },
           "grown_oak_v5": {
             "path": "/Game/Sites/_grown/set2/V5",
-            "height_m": 19.56
+            "height_m": 19.56,
+            "width_m": 7.23
           },
           "grown_oak_v6": {
             "path": "/Game/Sites/_grown/set2/V6",
-            "height_m": 21.59
+            "height_m": 21.59,
+            "width_m": 7.19
           },
           "grown_oak_s7b": {
             "path": "/Game/Sites/_grown/set3/S7b",
-            "height_m": 24.82
+            "height_m": 24.82,
+            "width_m": 9.6
           },
           "grown_oak_s8b": {
             "path": "/Game/Sites/_grown/set3/S8b",
-            "height_m": 27.75
+            "height_m": 27.75,
+            "width_m": 9.35
+          }
+        }
+      },
+      "european_beech": {
+        "title": "Megaplants: European Beech",
+        "seller": "Quixel Megaplants",
+        "listing": "https://www.fab.com/listings/cefe5722-9c31-4aa2-9ee2-e5426610d5e6",
+        "published": "2026-11-07",
+        "date": "2026-11-29",
+        "source": "Fab, Quixel Megaplants",
+        "license": "Fab Professional license, free listing",
+        "variants": {
+          "european_beech_a": {
+            "path": "/Game/Megaplant_Library/Tree_European_Beech/Tree_European_Beech_01/Tree_European_Beech_01_A",
+            "height_m": 26.22,
+            "width_m": 13.35
+          },
+          "european_beech_b": {
+            "path": "/Game/Megaplant_Library/Tree_European_Beech/Tree_European_Beech_01/Tree_European_Beech_01_B",
+            "height_m": 20.76,
+            "width_m": 11.62
+          },
+          "european_beech_c": {
+            "path": "/Game/Megaplant_Library/Tree_European_Beech/Tree_European_Beech_01/Tree_European_Beech_01_C",
+            "height_m": 7.94,
+            "width_m": 4.68
+          },
+          "european_beech_d": {
+            "path": "/Game/Megaplant_Library/Tree_European_Beech/Tree_European_Beech_01/Tree_European_Beech_01_D",
+            "height_m": 5.76,
+            "width_m": 3.29
+          }
+        }
+      },
+      "norway_maple": {
+        "title": "Megaplants: Norway Maple Forest",
+        "seller": "Quixel Megaplants",
+        "listing": "https://www.fab.com/listings/e789ad04-cf79-4973-adb0-85c794d77144",
+        "published": "2026-11-07",
+        "date": "2026-11-29",
+        "source": "Fab, Quixel Megaplants",
+        "license": "Fab Professional license, free listing",
+        "variants": {
+          "norway_maple_a": {
+            "path": "/Game/Megaplant_Library/Tree_Norway_Maple/Tree_Norway_Maple_Forest_01/Tree_Norway_Maple_Forest_01_A",
+            "height_m": 12.91,
+            "width_m": 7.06
+          },
+          "norway_maple_b": {
+            "path": "/Game/Megaplant_Library/Tree_Norway_Maple/Tree_Norway_Maple_Forest_01/Tree_Norway_Maple_Forest_01_B",
+            "height_m": 15.3,
+            "width_m": 6.71
+          },
+          "norway_maple_c": {
+            "path": "/Game/Megaplant_Library/Tree_Norway_Maple/Tree_Norway_Maple_Forest_01/Tree_Norway_Maple_Forest_01_C",
+            "height_m": 6.16,
+            "width_m": 3.41
+          },
+          "norway_maple_d": {
+            "path": "/Game/Megaplant_Library/Tree_Norway_Maple/Tree_Norway_Maple_Forest_01/Tree_Norway_Maple_Forest_01_D",
+            "height_m": 2.58,
+            "width_m": 1.56
+          }
+        }
+      },
+      "baltic_pine": {
+        "title": "Megaplants: Baltic Pine",
+        "seller": "Quixel Megaplants",
+        "listing": "https://www.fab.com/listings/a2b04e81-5075-479f-a9d2-4940022f330a",
+        "published": "2026-11-06",
+        "date": "2026-11-29",
+        "source": "Fab, Quixel Megaplants",
+        "license": "Fab Professional license, free listing",
+        "variants": {
+          "baltic_pine_a": {
+            "path": "/Game/Megaplant_Library/Tree_Baltic_Pine/Tree_Baltic_Pine_01/Tree_Baltic_Pine_01_A",
+            "height_m": 27.26,
+            "width_m": 10.32
+          },
+          "baltic_pine_b": {
+            "path": "/Game/Megaplant_Library/Tree_Baltic_Pine/Tree_Baltic_Pine_01/Tree_Baltic_Pine_01_B",
+            "height_m": 29.96,
+            "width_m": 9.28
+          },
+          "baltic_pine_c": {
+            "path": "/Game/Megaplant_Library/Tree_Baltic_Pine/Tree_Baltic_Pine_01/Tree_Baltic_Pine_01_C",
+            "height_m": 14.61,
+            "width_m": 5.24
+          },
+          "baltic_pine_d": {
+            "path": "/Game/Megaplant_Library/Tree_Baltic_Pine/Tree_Baltic_Pine_01/Tree_Baltic_Pine_01_D",
+            "height_m": 12.0,
+            "width_m": 4.28
           }
         }
       }
@@ -605,12 +710,22 @@
         "grown_oak"
       ],
       "maple": [
-        "english_oak",
-        "grown_oak"
+        [
+          "norway_maple"
+        ],
+        [
+          "english_oak",
+          "grown_oak"
+        ]
       ],
       "beech": [
-        "english_oak",
-        "grown_oak"
+        [
+          "european_beech"
+        ],
+        [
+          "english_oak",
+          "grown_oak"
+        ]
       ],
       "tulip_poplar": [
         "english_oak",
@@ -621,8 +736,13 @@
         "grown_oak"
       ],
       "pine": [
-        "english_oak",
-        "grown_oak"
+        [
+          "baltic_pine"
+        ],
+        [
+          "english_oak",
+          "grown_oak"
+        ]
       ],
       "ash_elm": [
         "english_oak",
@@ -637,12 +757,16 @@
       0.8,
       1.25
     ],
+    "form_sigma": 0.25,
     "mix": [
       {
         "below_m": null,
         "weights": {
           "english_oak": 1.0,
-          "grown_oak": 1.0
+          "grown_oak": 1.0,
+          "european_beech": 1.0,
+          "norway_maple": 1.0,
+          "baltic_pine": 1.0
         }
       }
     ]

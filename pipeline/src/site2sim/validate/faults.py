@@ -316,7 +316,7 @@ def _trees(folder: Path) -> tuple[dict, dict]:
 def _csv(d: dict, north_sign: float = -1.0) -> str:
     # the placement columns come from the placement rules on the table's own columns, on flat ground at the
     # row's own ground, so a fault in the old columns leaves the placement a true one
-    pl = place.place(d["height_m"], d["species"], d["east_m"], d["north_m"], seed=1,
+    pl = place.place(d["height_m"], d["crown_radius_m"], d["species"], d["east_m"], d["north_m"], seed=1,
                      ground_at=lambda e, n: np.asarray(d["ground_m"], np.float64))
     # the trunk columns are the table's own, the trunk's base the placement's on that flat ground
     lines = [",".join(CSV_COLUMNS)]

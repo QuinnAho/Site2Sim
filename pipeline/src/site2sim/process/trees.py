@@ -125,7 +125,7 @@ def tree_table(canopy: np.ndarray, height: np.ndarray, forest_type: np.ndarray |
     heights = np.concatenate([det_h, fill_h])
     # the placement draws from its own stream, so nothing above moves
     ground_at = lambda e, n: place.triangles_clamped(height, grid.transform, e, n)  # noqa: E731
-    pl = place.place(heights, [T.SPECIES[s] for s in species], xy[:, 0], xy[:, 1], seed, ground_at)
+    pl = place.place(heights, crown, [T.SPECIES[s] for s in species], xy[:, 0], xy[:, 1], seed, ground_at)
     # the cliff rules run on the full table after every draw, so a tree that survives keeps its own
     on = N.NATURE_CLIFFS_ON if nature is None else nature
     if on:

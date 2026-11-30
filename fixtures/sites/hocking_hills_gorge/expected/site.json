@@ -1197,7 +1197,7 @@
     "sha256": "a2024dbb299aee3d69af8c5cf11e0083908f44cb7d3d420398e529f7cf3b19f4",
     "csv": {
       "file": "unreal/trees.csv",
-      "sha256": "23379d195a6b61433ee546a656ca1c3d25508a1c64fe14dbe23daa90d10dc32d"
+      "sha256": "e33a8899df1473a8523c73366f1a6f5344b1cfd5dfc59a4ce96d5c79dafdaf63"
     },
     "count": 202,
     "counts": {
@@ -1397,6 +1397,54 @@
         "grown_oak_v6",
         "grown_oak_s7b",
         "grown_oak_s8b"
+      ]
+    },
+    {
+      "asset": "european_beech",
+      "title": "Megaplants: European Beech",
+      "seller": "Quixel Megaplants",
+      "source": "Fab, Quixel Megaplants",
+      "listing": "https://www.fab.com/listings/cefe5722-9c31-4aa2-9ee2-e5426610d5e6",
+      "license": "Fab Professional license, free listing",
+      "date": "2026-11-29",
+      "published": "2026-11-07",
+      "variants": [
+        "european_beech_a",
+        "european_beech_b",
+        "european_beech_c",
+        "european_beech_d"
+      ]
+    },
+    {
+      "asset": "norway_maple",
+      "title": "Megaplants: Norway Maple Forest",
+      "seller": "Quixel Megaplants",
+      "source": "Fab, Quixel Megaplants",
+      "listing": "https://www.fab.com/listings/e789ad04-cf79-4973-adb0-85c794d77144",
+      "license": "Fab Professional license, free listing",
+      "date": "2026-11-29",
+      "published": "2026-11-07",
+      "variants": [
+        "norway_maple_a",
+        "norway_maple_b",
+        "norway_maple_c",
+        "norway_maple_d"
+      ]
+    },
+    {
+      "asset": "baltic_pine",
+      "title": "Megaplants: Baltic Pine",
+      "seller": "Quixel Megaplants",
+      "source": "Fab, Quixel Megaplants",
+      "listing": "https://www.fab.com/listings/a2b04e81-5075-479f-a9d2-4940022f330a",
+      "license": "Fab Professional license, free listing",
+      "date": "2026-11-29",
+      "published": "2026-11-06",
+      "variants": [
+        "baltic_pine_a",
+        "baltic_pine_b",
+        "baltic_pine_c",
+        "baltic_pine_d"
       ]
     }
   ],
@@ -1666,7 +1714,7 @@
       },
       {
         "file": "unreal/trees.csv",
-        "sha256": "23379d195a6b61433ee546a656ca1c3d25508a1c64fe14dbe23daa90d10dc32d"
+        "sha256": "e33a8899df1473a8523c73366f1a6f5344b1cfd5dfc59a4ce96d5c79dafdaf63"
       },
       {
         "file": "unreal/height.png",
@@ -1678,7 +1726,7 @@
       },
       {
         "file": "unreal/build.json",
-        "sha256": "e5231bcd207aadcce90896b7c08605163c1748132e4f2381745cb19d9297fd0c"
+        "sha256": "c578a401c1f5b7b782dcf6d9a1f9f3fc229567b6b980719f6a5886f3f6c9828d"
       },
       {
         "file": "ATTRIBUTION.md",
