@@ -54,6 +54,7 @@ Research passes on 2026-11-27: eleven notes at kickoff, two more that morning, e
 | [[Gorge Walls and Recess Caves]] | Leave the landscape as measured, dress walls with Quixel rock placed along wall lines and held within 0.5 m by a ray check, and cut named caves only, marked inferred | Read through. Nothing run |
 | [[Tree Crown Detectors]] | Our NAIP is 0.3 m native, and the 1 m site raster throws that away. Every open detector is trained at 10 cm or finer. Conditional pick DeepForest (MIT code and weights) on the 0.3 m read, behind a hand-count gate. OAM-TCD weights are non-commercial, detectree2 has no Windows route | Read, not run. Live NAIP catalog query by the agent |
 | [[Understory from Inventory]] | Under-canopy stems come from FIA plot tables pooled by forest type, not from TreeMap cells. Southeast Ohio oak-hickory holds about 1,290 stems per hectare under 28 cm, 63 to 79 percent of the small ones overtopped. About 405,000 stems on the site is the real cost question | Read, not run: the counts come from five small requests to the FIA estimate service |
+| [[Tree Memory Budget]] | Per instance the engine holds a few hundred bytes and bone batches are per asset, so the measured 24 KiB per added tree is unexplained. Split memory by owner first with `stat SkinningSceneExtension`, `stat NaniteStreaming` and `rhi.DumpResourceMemory`. Then put under-canopy trees on static Nanite meshes with a cull distance | Read, not run: engine source and Epic's Nanite Foliage page |
 
 ## What changes the spec
 
