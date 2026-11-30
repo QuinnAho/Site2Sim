@@ -593,3 +593,15 @@ Newest last. A changed decision gets a new entry, and the old one is marked supe
 - **The reading:** lane tl ([[tl trees by location]]). A: each tree draws the variants whose width over height fits its own crown. B: each species draws its own stand-in first (maple to Norway maple, beech to European beech, pine to Baltic pine), and falls back to the oaks when no stand-in fits its height in the band. Species with no honest stand-in stay oaks. C, growing trees to fit the site, is noted as a later lane. Unreal is open again for this lane.
 - **Challenged:** the Norway maple tops out near 14 m, so most of the site's maples will draw as oaks until C grows taller ones. The lane measures that share.
 - **Fallback:** a rule file with the plain species lists and no `form_sigma` gives tm's build.
+
+## D-056 Tree density and scale follow the canopy, and the ground's score layers start
+
+- **Status:** said by the owner, 2026-11-30.
+- **What was said:** tree density and scaling should match what the canopy and the aerial imagery show. Yes to merging lane tl, a tree crowns lane, and research on FIA and TreeMap. Then go on to the ground, its research being done.
+- **The reading:**
+  1. Lane tl is on main (`cecf1dd`).
+  2. Lane tc ([[tc tree crowns]]): one tree per crown from a watershed of the canopy map, each with its measured height and crown width. Today's crowns cover 51% of the canopy. An independent count from the imagery needs an install (PyTorch) and waits for a yes.
+  3. Research on FIA and TreeMap for the trees under the canopy, read only.
+  4. The ground layer's step 1 only: the four score layers in the pipeline ([[gp ground plants]]). Picks 2 to 4 of [[Realistic Ground - Approaches]] are still open, and every Unreal step of the ground waits on them.
+- **Challenged:** nothing.
+- **Fallback:** the old crown rule and the 130 fill stay as a module behind a switch.

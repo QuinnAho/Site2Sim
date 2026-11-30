@@ -42,6 +42,20 @@ Read on 2026-11-30, nothing run for this lane.
 
 **5. Widen to the whole ground layer.** The owner asked on 2026-11-30: rock, mud and the rest by terrain too, from Megascans. Today the ground has 7 Megascans surfaces by mask and a rocks branch (sandstone boulders, small stones, pebbles on `rock` and `bare_soil`). Missing, all set by the terrain: mud or wet soil in wet hollows and at stream and lake edges, talus under cliffs (S8), stones in stream beds, moss on wet rock. Recommendation: one lane. Plants, mud and debris read one set of terrain classes from the height layer (dry ridge, mesic slope, wet hollow, cliff foot, stream edge), so they agree where they meet. Mud as a new paint layer costs the ground material samplers (16 at most, `s2sue.json`), so measure it first. Megascans for every piece, free only.
 
+## Step 1, the score layers (go given, D-056)
+
+Pipeline only, no Unreal. Needed whatever picks 2 to 4 of [[Realistic Ground - Approaches]] become. Recipe: that note's score table and [[Ground Placement from Site Data]], section 4.
+
+1. **Four score layers** in the package, each one module in its own slot file, on the site grid, 0 to 1 or classes, recorded in the manifest with source, method and module version:
+   - `light`: gap, edge, closed from the canopy height (a gap is canopy under `MIN_TREE_M`, an edge within a tuning distance of one).
+   - `wet`: the moisture index (`process/moisture.py`, made by default from now on, while rule n2's species stay off), raised within a stream buffer from the mapped flowlines and waterbodies.
+   - `steep`: slope and roughness from the 1 m terrain, in classes: flat, slope, talus band (25 to 40 degrees), cliff (over 40).
+   - `open_ground`: NAIP NDVI, only on gap cells, in classes grass, bare, rock.
+2. **Thresholds in tuning,** each marked as a starting value, none sourced for Hocking Hills.
+3. **Checks:** each layer on the grid, in range, with its share per class printed. A check that every class shows on the real site.
+4. **Measured on the real site:** the share of each class, and the cross table of light against wet.
+5. **Not touched:** the paint layers, the ground material, the scatter. Nothing reads the scores yet.
+
 ## Scope, if A is picked
 
 1. **Pipeline:** a `ground_plants` section in the rule file (lane r1's pattern): rows of plant, asset, paint layers, moisture classes, density per m2, canopy response, scale range, slope limit, cull distance. The moisture layer in the default path. Checks: every row's asset is listed with source, date and license, and the densities add up per layer.
