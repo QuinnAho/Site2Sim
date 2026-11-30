@@ -1,9 +1,9 @@
 ---
-updated: 2026-11-29
+updated: 2026-11-30
 lane: v1
 branch: pve-variety
 worktree: .wt/v1
-status: merged 2026-11-29 after part 3b (D-049). the owner flew variety2 and said it looks good. part 4, the tall trees through the Scale node, is running
+status: merged 2026-11-29 after part 3b (D-049), and again 2026-11-30 after parts 4 and 4b. the owner flew variety2 and said it looks good. variety3 waits on the owner's flight
 ---
 # Lane v1: tree variety grown with PVE
 

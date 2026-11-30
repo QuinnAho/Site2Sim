@@ -436,3 +436,9 @@ Append-only. Read the tail, never the whole note.
 - **What happened:** the owner saw the editor warn that cached lighting in Lumen and the real-time sky capture would be clipped. The engine source says `r.EyeAdaptation.CachedLightingPreExposure` defaults to 4, which covers exposure up to 12, and lane 2c's sun runs at EV100 12.5. The owner said yes to 8 in the project config (D-050).
 - **Evidence:** a probe in a fresh editor read 8, `LastSetBy: ProjectSetting`, on main (`PASS uekit run (26.3s)`), and 4 on `.wt/v1` before it took the line (`FAIL uekit run (22.1s)`). `PASS gate all (90.2s) - 631 tests, 3 skipped, lint clean`. `.wt/v1` was fast-forwarded to main.
 - **Not verified:** that the warning is gone on screen. The probe was a scratch script and is not in the repo.
+
+### 12:30 AM, Nov 30  Lane v1 part 4: the tall oaks through the Scale node
+
+- **What happened:** the owner flew `variety2` and said it looks good. Part 4 regrew the four weak oaks. The export path's Scale node keeps the form, thickens the trunk and keeps the leaves at real size, so S3 and S4 (times 1.27 and 1.43 on V1's young form) got full crowns. At times 2 the crown went see-through, since the leaf count stays the same, so S7b and S8b grew from V5's 70-cycle form at times 1.21 and 1.36. A first run stopped on video memory while a game held 4.5 GB of the card ([[Known]]).
+- **Evidence:** run by builders on sonnet, medium, and checked by the orchestrator. `327f825`: `PASS gate all (84.0s) - 633 tests, 11 skipped, lint clean`, pack verify PASS. Main after the merge at `9bf2682`: `PASS gate all (93.1s) - 641 tests, 3 skipped, lint clean`. Frames in `.wt/v1/.runs/v1/set3/`.
+- **Not verified:** the owner's flight of `variety3`, a leaf size in metres (the leaf check reads part scales), and bands for leaf density and the limbs under 45 degrees.
