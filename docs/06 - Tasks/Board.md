@@ -13,11 +13,11 @@ On D-045 and D-049, the owner's picks of 2026-11-29: diagnose the grown oaks aga
 
 **Handoff, 2026-11-30, second.** The owner flew `variety3`: trees are good for now. Lane v1 part 4 is on main (`9bf2682`, `PASS gate all (93.1s) - 641 tests, 3 skipped, lint clean`). The Scale node holds to about times 1.4, and more height comes from growth cycles ([[v1 pve variety]], parts 4 and 4b). New calls: the tree mix (D-051) and bringing the layers together, with the ground plants as the next big gap (D-052).
 
-**Running:** nothing. No Unreal process is open. The old part 1 memory logger was stopped on the owner's word.
+**Running (2026-11-30, about 1 AM):** lane tm's pipeline half in `.wt/tm` (an engineer agent, [[tm tree mix]]), and research on the free ground plants for step 3. The Unreal slot is held by an editor for another project, not started by a session here, so the site build waits for it to close.
 
 **The next three steps (go given in D-051 and D-052):**
-1. Re-process the owner's site package (it predates n1, g1 and r1), then build the whole site level with every layer on, and take frames. This is the base the rest lands on.
-2. Lane tm, the tree mix (D-051): grow the eight grown oaks (V1, V2, S3, S4, V5, V6, S7b, S8b) in the owner's project from the committed v1 script, add a mix control (weights per source and by height, default a mix) to `pipeline/src/site2sim/process/tree_assets.py` and the build, pick the asset closest in height, then rebuild the site level and frame it. Needs its lane note first.
+1. Build the whole site level with every layer on, and take frames. This is the base the rest lands on. The package is re-processed (Devlog, 12:30 AM Nov 30), and the build waits for the Unreal slot.
+2. Lane tm, the tree mix (D-051, [[tm tree mix]]): the mix control in the rule file, then the eight grown oaks copied from `.wt/v1` into the owner's project at their own paths, a second level `hocking_hills_mix`, and frames. The pipeline half is running.
 3. A lane note for the ground plants (D-052): grass, weeds, ferns and low plants as one layer, from 2d's scatter and 2f's grass. Research what the free Quixel library has first.
 
 ## Waiting on the owner

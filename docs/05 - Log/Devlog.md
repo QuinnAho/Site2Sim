@@ -442,3 +442,9 @@ Append-only. Read the tail, never the whole note.
 - **What happened:** the owner flew `variety2` and said it looks good. Part 4 regrew the four weak oaks. The export path's Scale node keeps the form, thickens the trunk and keeps the leaves at real size, so S3 and S4 (times 1.27 and 1.43 on V1's young form) got full crowns. At times 2 the crown went see-through, since the leaf count stays the same, so S7b and S8b grew from V5's 70-cycle form at times 1.21 and 1.36. A first run stopped on video memory while a game held 4.5 GB of the card ([[Known]]).
 - **Evidence:** run by builders on sonnet, medium, and checked by the orchestrator. `327f825`: `PASS gate all (84.0s) - 633 tests, 11 skipped, lint clean`, pack verify PASS. Main after the merge at `9bf2682`: `PASS gate all (93.1s) - 641 tests, 3 skipped, lint clean`. Frames in `.wt/v1/.runs/v1/set3/`.
 - **Not verified:** the owner's flight of `variety3`, a leaf size in metres (the leaf check reads part scales), and bands for leaf density and the limbs under 45 degrees.
+
+### 12:30 AM, Nov 30  The site package re-processed with n1, g1 and r1
+
+- **What happened:** step 1 of D-052. The owner's package predated the cliff rules, the world anchor and the rule file, so it was processed again from the raw windows on disk. Only the tree table changed: 373 trees dropped by the cliff rules (47,870 to 47,497), 684 moved, and six new trunk and lean columns. Height, masks and paint layers hash the same as before. The site level build waits: an editor for another project held the Unreal slot.
+- **Evidence:** run by the orchestrator. `process` 35.3 s, `validate`: `PASS validate hocking_hills - 42 checks, 37 passed` (roads 1.6 m off the imagery over its starting value, four with no result, as before). Old hashes and files in `.runs/reprocess-2026-11-30/before/`.
+- **Not verified:** the site level built from it.
