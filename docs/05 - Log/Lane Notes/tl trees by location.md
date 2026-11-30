@@ -3,7 +3,7 @@ updated: 2026-11-30
 lane: tl
 branch: tree-location
 worktree: .wt/tl
-status: lane note written 2026-11-30, go given (D-055)
+status: built 2026-11-30, steps 1 to 3 done, frames to the owner before the merge
 ---
 # Lane tl: the tree mix follows the location
 
@@ -45,3 +45,47 @@ Noted, not in this lane (D-055). Grow new variants so the set covers the site's 
 ## Not in this lane
 
 Measuring real crown widths from the canopy map (the crown width stays the rule's). Turning rule n2 on. Hemlock, hickory, tulip poplar and sycamore assets.
+
+## Result
+
+Built 2026-11-30 in `.wt/tl` by an engineer agent, branch `tree-location`.
+
+**Step 1, measured.** `tools/site2sim-ue/tl_measure.py` through `uekit.py run`, nothing saved. The first load (beech A) took 1.2 s, all 24 took 16 s, video memory stayed at 905 MiB. Every grown oak is within 0.03% of the table's height. Height / width with foliage, metres:
+
+| Variant | A | B | C | D |
+|---|---|---|---|---|
+| pack oak | 17.79 / 4.23 | 15.01 / 5.43 | 13.09 / 6.09 | 8.45 / 3.21 |
+| beech | 26.22 / 13.35 | 20.76 / 11.62 | 7.94 / 4.68 | 5.76 / 3.29 |
+| maple | 12.91 / 7.06 | 15.30 / 6.71 | 6.16 / 3.41 | 2.58 / 1.56 |
+| pine | 27.26 / 10.32 | 29.96 / 9.28 | 14.61 / 5.24 | 12.00 / 4.28 |
+
+Grown oaks: V1 11.91 / 5.49, V2 13.92 / 4.74, S3 16.22 / 6.71, S4 17.55 / 7.27, V5 19.56 / 7.23, V6 21.59 / 7.19, S7b 24.82 / 9.60, S8b 27.75 / 9.35. The beech and maple run wider (0.44 to 0.61 width over height) than any crown the rule gives (0.40 at most).
+
+**Step 2, the pipeline.** Preference groups and the form term as scoped, `form_sigma` 0.25. The pack-only fixture is still equal, and the golden fixture's expected trees, build and site.json were made again. `PASS gate all (85.3s) - 664 tests, 13 skipped, lint clean`. `test_tree_location.py` 12 tests, five runs green. Real site: `PASS validate hocking_hills - 42 checks, 37 passed`, 47,520 trees on 24 variants.
+
+| Species | Trees | Own stand-in | Oak | Nearest |
+|---|---|---|---|---|
+| oak | 19,289 | | 100% | 1.6% |
+| hickory | 8,291 | | 100% | 1.6% |
+| maple | 7,116 | 38.1% | 61.9% | 0.7% |
+| beech | 4,663 | 84.0% | 16.0% | 0.7% |
+| tulip poplar | 4,285 | | 100% | 2.0% |
+| pine | 3,268 | 64.7% | 35.3% | 1.5% |
+| hemlock, ash and elm, sycamore | 608 | | 100% | 3.6% |
+
+| | Nearest fallback | Scale p10 | p50 | p90 | max |
+|---|---|---|---|---|---|
+| tl | 1.43% | 0.839 | 1.028 | 1.204 | 1.532 |
+| main (tm) | 1.69% | 0.854 | 1.061 | 1.214 | 1.250 |
+
+Trees per variant: pack oak A 6,020, B 2,886, C 1,056, D 1,400. Grown V1 664, V2 1,169, S3 2,366, S4 3,189, V5 5,483, V6 6,327, S7b 5,093, S8b 3,124. Beech A 1,577, B 2,142, C 103, D 95. Maple A 270, B 2,291, C 117, D 35. Pine A 956, B 264, C 708, D 185.
+
+The max scale 1.53 is 25 maples near 4 m that take maple D (2.58 m): no variant of maple or oak is in the band there, and maple D is the nearest by size.
+
+**Shape follows the tree.** Mean variant width over height per decile of the tree's crown width over height (0.215 up to 0.410): tl 0.313, 0.320, 0.350, 0.377, 0.391, 0.407, 0.398, 0.390, 0.390, 0.411. Main 0.329 to 0.369 with no trend. Correlation 0.40 against 0.13, mean |ln(r_v / r_t)| 0.167 against 0.223. The top half of the deciles sit at the rule's cap of 0.40, so they cannot spread further.
+
+**Step 3, the level.** From the main checkout, into `/Game/Sites/hocking_hills_trees/hocking_hills_trees`. Build 152 s, rebuild 147 s. `PASS s2sue check (78.7s) - PASS trees: 47520 instances in 24 variants, count ok, place ok, height ok, ground ok, repeat ok, PASS scatter: ... repeat ok, PASS full weights ...`. Frames 124 s, 7 frames, first try. Video memory peak 5,088 MiB in the build, 6,208 MiB in frames.
+
+**The look (agent's read, for the owner to judge).** At eye level pale smooth beech trunks now stand among the darker oak ones, so the forest reads less like one tree. From above the crowns vary in tone and shape, with a narrow pine crown among the broadleaves on the car-park island.
+
+Not verified: the owner has not seen the frames. Crown widths are still the rule's, not measured (out of scope), so the form term only works below the 0.40 cap.
