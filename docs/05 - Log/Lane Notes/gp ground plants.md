@@ -3,7 +3,7 @@ updated: 2026-11-30
 lane: gp
 branch: ground-plants
 worktree: .wt/gp
-status: lane note written 2026-11-30. Four picks wait on the owner. Nothing built
+status: lane note written 2026-11-30. Five picks wait on the owner. Nothing built
 ---
 # Lane gp: the ground plants
 
@@ -40,6 +40,8 @@ Read on 2026-11-30, nothing run for this lane.
 
 **4. Installs.** About 8 new free Quixel listings: the four ferns and forbs above, the sedge, one moss, Wild Grass, Elder. Installed through the editor's Fab tool, nothing in git. The go for free Quixel installs is D-040. Recommendation: install these 8, and leave the gaps for a grown-plant route later.
 
+**5. Widen to the whole ground layer.** The owner asked on 2026-11-30: rock, mud and the rest by terrain too, from Megascans. Today the ground has 7 Megascans surfaces by mask and a rocks branch (sandstone boulders, small stones, pebbles on `rock` and `bare_soil`). Missing, all set by the terrain: mud or wet soil in wet hollows and at stream and lake edges, talus under cliffs (S8), stones in stream beds, moss on wet rock. Recommendation: one lane. Plants, mud and debris read one set of terrain classes from the height layer (dry ridge, mesic slope, wet hollow, cliff foot, stream edge), so they agree where they meet. Mud as a new paint layer costs the ground material samplers (16 at most, `s2sue.json`), so measure it first. Megascans for every piece, free only.
+
 ## Scope, if A is picked
 
 1. **Pipeline:** a `ground_plants` section in the rule file (lane r1's pattern): rows of plant, asset, paint layers, moisture classes, density per m2, canopy response, scale range, slope limit, cull distance. The moisture layer in the default path. Checks: every row's asset is listed with source, date and license, and the densities add up per layer.
@@ -50,4 +52,4 @@ Read on 2026-11-30, nothing run for this lane.
 
 ## Not in this lane
 
-Shrubs over 2 m and the sub-canopy layer (S3, S10). Mosses on cliff walls (the gorge wall route). Plants grown with PVE for the gaps. Wind on grass types.
+Shrubs over 2 m and the sub-canopy layer (S3, S10). Mosses on cliff walls and recess caves (the gorge wall route), unless pick 5 takes them. Plants grown with PVE for the gaps. Wind on grass types.

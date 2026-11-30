@@ -18,11 +18,11 @@ On D-045 and D-049, the owner's picks of 2026-11-29: diagnose the grown oaks aga
 **The next three steps (go given in D-051 and D-052):**
 1. Build the whole site level with every layer on, and take frames. This is the base the rest lands on. The package is re-processed (Devlog, 12:30 AM Nov 30), and the build waits for the Unreal slot.
 2. Lane tm, the tree mix (D-051, [[tm tree mix]]): the mix control in the rule file, then the eight grown oaks copied from `.wt/v1` into the owner's project at their own paths, a second level `hocking_hills_mix`, and frames. The pipeline half is running.
-3. Lane gp, the ground plants (D-052, [[gp ground plants]]): the note is written on [[Ground Plants Library]]. Four picks wait on the owner, below.
+3. Lane gp, the ground plants (D-052, [[gp ground plants]]): the note is written on [[Ground Plants Library]]. Five picks wait on the owner, below.
 
 ## Waiting on the owner
 
-0. **Lane gp, four picks** ([[gp ground plants]]): the route (A: grass types for dense cover plus a PCG branch for ferns and low shrubs, recommended), moisture and canopy deciding the mix, 2f folded in, and about 8 new free Quixel installs.
+0. **Lane gp, five picks** ([[gp ground plants]]): the route (A: grass types for dense cover plus a PCG branch for ferns and low shrubs, recommended), moisture and canopy deciding the mix, 2f folded in, about 8 new free Quixel installs, and widening to the whole ground layer by terrain (mud, talus, stream stones, moss on wet rock, from Megascans), as the owner asked.
 0. **Lane tm, one call taken for the owner to overrule** ([[tm tree mix]]): trees draw inside a scale band of 0.8 to 1.25 by source weight, not the single nearest asset, so a 23 to 26 m stretch is not all one tree.
 0. **Later: Substrate and fog screen space scattering where needed.** Raised by the owner on 2026-11-29. Substrate is already on in the project (`r.Substrate=True`). FSSS is real in 5.9: `r.Fog.ScreenSpaceScattering`, asked for by the height fog's own switch (`FogSeparateComposition.cpp:28-81`, read, not run). Where each earns its frame cost, such as leaves, wet rock or morning haze in the gorge, is a research note to write. Not started, and no go yet.
 0. **Later: the owner's notes on the grown branches** (2026-11-29, after the v1 merge, not urgent). Some branch angles look odd, and branches should generally rise above 45 degrees. Part 4 now measures it: the share of order 1 limbs under 45 degrees runs 0.06 to 0.44 over V1 to V8, higher on the 70-cycle trees, with no band yet. The branch also does not blend into the trunk where it joins: no collar or smooth junction. Read the PVE mesher's junction settings first, then test. Best folded into v1 part 4 or the per-species rules.
