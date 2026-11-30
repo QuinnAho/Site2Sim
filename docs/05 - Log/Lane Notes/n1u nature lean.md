@@ -3,7 +3,7 @@ updated: 2026-11-30
 lane: n1u
 branch: nature-lean
 worktree: .wt/n1u
-status: lane note written 2026-11-30 in the night run. Go given (D-041). Waits on lane tc's merge and a free Unreal slot
+status: built and checked 2026-11-30 (daa275c), level framed by the orchestrator. Waits on the owner's look before merge
 ---
 # Lane n1u: the lean in the level
 
@@ -37,6 +37,13 @@ No 5.9 Python stub in the project (it is only written in developer mode), so the
 - **Probe:** `tools/ue-kit/probes/lean_probe.py` on `/Game/Sites/_probe/n1u_lean/n1u_lean`, five instances on one `InstancedSkinnedMeshComponent`, read back through `trees_dump.world_transforms`. PASS first try: up `(0.34202, 0, 0.939693)` for east and `(0, 0.34202, 0.939693)` for south, lean 19.99994 degrees (the dump's 6-place rounding), yaw undone from the tilt 0.000 off, pivot on the trunk to 0 cm, the engine's own `Rotator.quaternion()` equal to the plain Python quaternion (|dot| 1.0). Yaw 90 and yaw 0 at one lean share the up axis exactly, forwards 90.000 degrees apart, so yaw spins the tree about its own trunk.
 
 Steps 1 to 4 built on 2026-11-30: no pipeline change, `tree_rules.place_of` is the one rule, the dump carries each instance's quaternion, and the judge gained the `lean` and `crown` rules (tolerances in `s2sue.json`). The crown rule holds the top across the ground only, since the trunk stands on other ground than the crown top's. On the real table the rule's own tops land at most 0.65% of height off the measured tops. Step 5 is the orchestrator's.
+
+## Result, step 5 (2026-11-30, the orchestrator)
+
+- **The level,** from a local integration branch in the main checkout (`integrate-n1u`, main plus this branch), from main's package (92,020 trees, 888 moved, 337 of them detected and leaning): `/Game/Sites/hocking_hills_lean/hocking_hills_lean`. `PASS s2sue build (155.7s)`, rebuilt, then `PASS s2sue check (88.7s) - PASS trees: 92020 instances in 24 variants, count ok, place ok, lean ok, crown ok, height ok, ground ok, repeat ok, PASS scatter: 13620 instances in 11 classes, ... repeat ok, PASS full weights ...`.
+- **Frames:** `PASS s2sue frames (112.7s)`, 3 frames from `tools/site2sim-ue/poses/hocking_hills_lean.json` (the three detected leaners with the largest lean times height, 50 m apart, side on from 1.1 heights). Video memory peak 7,331 MiB.
+- **The look:** `lean_tree_42005` shows a rim oak leaning about 13 degrees out over the gorge, and it reads natural. `lean_tree_84432` sits inside the branches and shows little. `lean_tree_34542` shows the rim but no clear lean. Verdict: works, one good frame. Better poses would stand off the rim on the gorge side.
+- **Not merged:** D-057's merge on the orchestrator's look covered only that night's batch, so this lane waits for the owner's eyes.
 
 ## Seams
 
