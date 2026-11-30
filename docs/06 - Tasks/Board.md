@@ -16,15 +16,15 @@ On D-051 to D-056, the owner's calls of 2026-11-30: bring the layers together, t
 **Running:** nothing. No Unreal process is open. Nothing was dispatched for the three steps below: the session was handed off first.
 
 **The next three steps (go given in D-056), dispatch in parallel, all start in the pipeline:**
-1. Lane tc, one tree per crown ([[tc tree crowns]]): engineer, opus, high, in `.wt/tc` on branch `tree-crowns`. Its Unreal step runs from the main checkout's kit (the kit takes its project from the checkout it runs in, [[Known]]).
+1. Lane tc, one tree per crown ([[tc tree crowns]]): engineer, opus, high, in `.wt/tc` on branch `tree-crowns`. The image count has its install (D-057): compare the open tree crown detectors first, write the pick, then install. Its Unreal step runs from the main checkout's kit (the kit takes its project from the checkout it runs in, [[Known]]).
 2. Lane gp step 1, the four score layers ([[gp ground plants]], step 1): engineer, sonnet, medium, in `.wt/gp` on branch `ground-scores`. No Unreal.
 3. Research on FIA and TreeMap for the trees under the canopy: researcher, sonnet, medium. Species shares, sizes and density per forest type for southeast Ohio, licence, resolution, how to place them under the crowns. Writes `docs/03 - Research/Understory from Inventory.md` (give it the absolute path: agents write where the session stands).
 
-tc and gp both regenerate the golden fixture's expected files. Merge one, then process the other again before its merge.
+tc and gp both regenerate the golden fixture's expected files. Merge one, then process the other again before its merge. This batch may merge on a green gate and the orchestrator's look at the frames (D-057), with the frames listed for the owner after.
 
 ## Waiting on the owner
 
-0. **A count of tree crowns from the aerial image: install PyTorch for DeepForest, yes or no** ([[tc tree crowns]]). A few GB, inside the repo's environment.
+0. **Later: some trees still look unnatural** (the owner, 2026-11-30, after flying the trees level: it looks good, revisit later). Which trees is not said yet. Ask when it comes back.
 0. **The whole ground layer, four picks left** ([[Realistic Ground - Approaches]]): one lane is taken (D-053) and step 1 has its go (D-056). Open before any Unreal step: the surface stack, grass types plus a PCG plant branch, a later downwash proof, and who labels check points.
 0. **Later: Substrate and fog screen space scattering where needed.** Raised by the owner on 2026-11-29. Substrate is already on in the project (`r.Substrate=True`). FSSS is real in 5.9: `r.Fog.ScreenSpaceScattering`, asked for by the height fog's own switch (`FogSeparateComposition.cpp:28-81`, read, not run). Where each earns its frame cost, such as leaves, wet rock or morning haze in the gorge, is a research note to write. Not started, and no go yet.
 0. **Later: the owner's notes on the grown branches** (2026-11-29, after the v1 merge, not urgent). Some branch angles look odd, and branches should generally rise above 45 degrees. Part 4 now measures it: the share of order 1 limbs under 45 degrees runs 0.06 to 0.44 over V1 to V8, higher on the 70-cycle trees, with no band yet. The branch also does not blend into the trunk where it joins: no collar or smooth junction. Read the PVE mesher's junction settings first, then test. Best folded into v1 part 4 or the per-species rules.

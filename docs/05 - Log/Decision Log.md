@@ -605,3 +605,14 @@ Newest last. A changed decision gets a new entry, and the old one is marked supe
   4. The ground layer's step 1 only: the four score layers in the pipeline ([[gp ground plants]]). Picks 2 to 4 of [[Realistic Ground - Approaches]] are still open, and every Unreal step of the ground waits on them.
 - **Challenged:** nothing.
 - **Fallback:** the old crown rule and the 130 fill stay as a module behind a switch.
+
+## D-057 The trees level looks good, the image count gets its install, and this batch may merge
+
+- **Status:** said by the owner, 2026-11-30, after flying the trees level of lane tl.
+- **What was said:** yes to the install, but make sure it is the best implementation first. The fly-around looks good. Some trees still look unnatural, to revisit later. Things can be merged in.
+- **The reading:**
+  1. The crown count from the aerial image may install PyTorch into the repo's environment, after a short comparison picks the tool (DeepForest against the other open tree crown detectors) and the pick is written in [[tc tree crowns]] with its reasons.
+  2. Lane tl stays merged. The unnatural trees go on the Board as a later item, with no detail yet on which ones.
+  3. Lane tc, gp step 1 and the understory research may merge on a green gate and the orchestrator's look at the frames, with the frames listed for the owner after. Read as covering this batch, not later lanes.
+- **Challenged:** nothing.
+- **Fallback:** the count stays out of the gate, so removing the dependency group undoes it.

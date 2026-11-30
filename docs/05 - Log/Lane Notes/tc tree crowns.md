@@ -28,9 +28,9 @@ Read and measured on 2026-11-30.
 5. **Measured on the real site:** trees per hectare, crown cover, crown radius and width over height p10, p50, p90, how many segments were split, the species and variant tables as lane tl gave them, scale p10 to max.
 6. **The level:** as lane tl, into its own folder `/Game/Sites/hocking_hills_crowns/hocking_hills_crowns`, check with the repeat rule, frames from `poses/hocking_hills_trees.json`, video memory sampled, stop over 7.8 GB. Frames to the owner before the merge.
 
-## Waiting on the owner
+## Step 7, the count from the aerial image (go given, D-057)
 
-**A count from the aerial image.** An independent count from NAIP with an open tree crown detector (DeepForest is the common one, MIT licence) would check step 1. It needs PyTorch, an install of a few GB, so it waits for a yes.
+An independent crown count from NAIP checks step 1. First a short comparison, written here with links: DeepForest (MIT, trained on aerial RGB of US forests) against the other open tree crown detectors (detectree2 and any newer one found), on licence, input bands and resolution, accuracy reported on broadleaf forest, install size and CPU-only speed. Then install the pick into the repo's environment as its own dependency group, kept out of the default path and out of the gate's needs. Run it on a few 200 m tiles of the site, and compare its count and crown sizes with the segments.
 
 ## Later
 
