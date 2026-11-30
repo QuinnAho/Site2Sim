@@ -176,5 +176,25 @@ def test_the_switch_picks_the_module():
     on = tree_table(*args, crowns=True)
     off = tree_table(*args, crowns=False)
     print("on", len(on), on.crowns, "off", len(off), int((off.origin == 1).sum()), "filled")
-    assert on.crowns is not None and (on.origin == 0).all() and on.crowns["trees"] == len(on)
+    # the leftover-round trees are deduced, so they are marked filled, and the top finder's are detected
+    assert on.crowns is not None and on.crowns["trees"] == len(on)
+    assert int((on.origin == 1).sum()) == on.crowns["gap_tops"] and (on.origin == 0).any()
     assert off.crowns is None and (off.origin == 1).any()
+
+
+def test_a_leftover_tree_on_a_70_degree_face_is_dropped_and_a_top_finder_tree_is_not():
+    # the same stand on a ground that rises 2.75 m a metre (70 degrees) everywhere: no stable ground is
+    # in reach, so the cliff rules drop every leftover tree and leave the top finder's tree where it is
+    y, x = np.mgrid[0:60, 0:60]
+    a = np.where(np.hypot(y - 30, x - 30) <= 25, 12.0, 0.0).astype(np.float32)
+    a[30, 30] = 13.0
+    ground = (250.0 + x * np.tan(np.radians(70.0))).astype(np.float32)
+    grid = SiteGrid(60, 60, Affine(1.0, 0, -30.0, 0, -1.0, 30.0), "EPSG:32617")
+    args = (a, ground, None, None, np.zeros(a.shape, bool), grid, 1)
+    flat = tree_table(*args, crowns=True, nature=False)
+    cliff = tree_table(*args, crowns=True, nature=True)
+    print("rules off", len(flat), int((flat.origin == 1).sum()), "leftover; rules on", len(cliff))
+    assert (flat.origin == 1).sum() > 5 and (flat.origin == 0).any()
+    assert len(cliff) == int((flat.origin == 0).sum()) and (cliff.origin == 0).all()
+    assert cliff.cliffs["dropped"] == int((flat.origin == 1).sum())
+    assert (cliff.rule == 2).all()  # the top finder's trees stay put, marked unmoved

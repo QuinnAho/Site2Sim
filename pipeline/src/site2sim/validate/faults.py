@@ -403,11 +403,12 @@ def filled_trees_on_road(folder: Path) -> None:
 
 
 def filled_trees_dropped(folder: Path) -> None:
-    # the fill that never ran. with the crown module nothing is filled, so every second crown is lost
+    # the fill that never ran. with the crown module few trees are filled, so every second crown is lost
     def drop(d):
         keep = [i for i, o in enumerate(d["origin"]) if o == "detected"]
-        if len(keep) == len(d["origin"]):
-            keep = keep[::2]
+        if len(keep) > 0.9 * len(d["origin"]):
+            # the crown module fills little: a drop of only the leftover trees would hide inside the tolerance
+            keep = list(range(0, len(d["origin"]), 2))
         for k in d:
             d[k] = [d[k][i] for i in keep]
     _change_trees(folder, drop)

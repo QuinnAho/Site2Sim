@@ -362,7 +362,8 @@ def _delineate(canopy: np.ndarray, blocked: np.ndarray, pitch_m: float) -> Crown
 
 def group_counts(group: np.ndarray, canopy_ok: np.ndarray, idx: np.ndarray, pitch_m: float) -> dict:
     """per forest group, as tree_fill.quotas lays it out: the canopy area, the crowns per hectare found, and
-    target and detected both the crown count, since nothing is filled."""
+    target and detected both the crown count, need 0. the leftover-round crowns count here, and the table
+    marks them filled."""
     ha_per_cell = pitch_m * pitch_m / 10_000
     codes, cells = np.unique(group[canopy_ok], return_counts=True)
     det = dict(zip(*np.unique(group.ravel()[idx], return_counts=True), strict=True))

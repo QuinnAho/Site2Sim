@@ -62,6 +62,10 @@ The layer under the canopy (378 trees per ha in Ohio field data, mostly sub-cano
 | width over height p10 / p50 / p90 | 0.25 / 0.39 / 0.40 | 0.23 / 0.31 / 0.46 |
 | scale p10 / p50 / p90 / max | 0.84 / 1.03 / 1.20 / 1.53 | 0.84 / 1.02 / 1.20 / 1.51 |
 
+**Fix, leftover trees are filled (verifier find).** The 77,508 leftover-round trees were marked detected, so the cliff rules never dropped them and 467 trunks stood on faces over 60 degrees (main 36). They are now origin `filled`, the top finder's and split tops stay `detected`, and the cliff rules treat them as the old fill.
+**Real site after the fix.** 92,020 trees (15,620 detected, 76,400 filled), 249.9 per ha, crown discs cover 74.6% and segments 94.4%. Cliff rules 888 moved, 25 unmoved, 1,108 dropped, and 20 trunks stand on slope over 60 degrees (25 over 45). `PASS validate hocking_hills`.
+**Checks that followed.** `trees.density` is still the crown count within 5% with the drops added back. `trees.seeded` no longer asks the leftover trees to move with the seed. Fault `filled_trees_dropped` halves the table when dropping the filled alone would hide inside the density tolerance.
+
 Steps: 15,963 tops, 494 merged by the saddle rule, 10,624 segments too wide, 137 split into 151 more tops, 77,508 leftover trees, 17,698 leftover slivers dropped. Species: oak 39.7%, hickory 17.5%, maple 15.3%, beech 9.9%, tulip poplar 9.0%, pine 7.0%, hemlock 1.4%, ash and elm 0.1%, sycamore 0.1%. All 24 variants in use, the top five english_oak_a 22.5%, grown_oak_v6 11.8%, s7b 11.0%, v5 9.7%, s8b 5.8%.
 
 **Cap.** No table radius passes its cap, and no segment cell lies past the cap distance from its top. On a 1 m grid the cells inside a radius add up to a bit more than pi r^2, so 2,466 segments have sqrt(area / pi) over the cap by up to 0.34 m before the radius is clipped to it.

@@ -135,6 +135,9 @@ def tree_table(canopy: np.ndarray, height: np.ndarray, forest_type: np.ndarray |
     cells = np.concatenate([det, filled])
     groups = group.ravel()[cells]
     kinds = np.concatenate([np.zeros(len(det), np.int8), np.ones(len(filled), np.int8)])
+    if crown_counts is not None:
+        # a top the leftover rounds added is deduced, as the old fill was, so the cliff rules treat it so
+        kinds = cr.gap.astype(np.int8)
     species = sp.draw(groups, np.random.default_rng([seed, T.STREAM_SPECIES]))
     heights = np.concatenate([det_h, fill_h])
     # the placement draws from its own stream, so nothing above moves

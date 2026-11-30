@@ -266,7 +266,8 @@ def seeded(pkg: SitePackage) -> Outcome:
     da, db = a.origin == 0, b.origin == 0
     if not (np.array_equal(a.cell[da], b.cell[db]) and np.array_equal(a.crown[da], b.crown[db])):
         problems.append(f"seed {seed + 1} moves the detected trees")
-    if (~da).any() and np.array_equal(a.cell[~da][:100], b.cell[~db][:100]):
+    # the crown module's leftover trees come from the canopy, not the seed, so they stay where they are
+    if (~da).any() and not crowns_used(pkg) and np.array_equal(a.cell[~da][:100], b.cell[~db][:100]):
         problems.append(f"seed {seed + 1} leaves the filled trees where they were")
     changed = 1.0 - float(np.mean(a.species[da] == b.species[db])) if da.any() else 0.0
     measured = {"rows": len(a), "seed": seed, "detected_species_changed_by_next_seed": round(changed, 4)}

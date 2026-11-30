@@ -1614,15 +1614,15 @@
     "method": "one tree per crown: tops as local maxima of the gaussian-smoothed canopy in a window that grows with height, a marker watershed of the inverted canopy inside the canopy cells, segments merged at high saddles, too wide ones split, each crown capped by a share of its height, and canopy left over given a tree at its highest cell. height is the canopy at the top, crown radius sqrt(area / pi)",
     "seed": 1,
     "file": "layers/trees.parquet",
-    "sha256": "cb56b3387588556e0395141f740156dceb2abbfca50ed5e1d00897fc84d7a414",
+    "sha256": "569a0267c7133129b5b1211b7f0d5e0027568fd5dc416d0331263e7066bbc9d6",
     "csv": {
       "file": "unreal/trees.csv",
-      "sha256": "de9d00b6dfce58cc80d1167dc806ea6583172e601be96fe17ac2b5dfc1c0d22a"
+      "sha256": "31ce452acbe4f71c430aaac99960e0e8100e03dfc40fe0463abeb959e58ee6ab"
     },
-    "count": 419,
+    "count": 397,
     "counts": {
-      "detected": 419,
-      "filled": 0
+      "detected": 78,
+      "filled": 319
     },
     "groups": [
       {
@@ -1636,14 +1636,21 @@
     ],
     "height_m": {
       "detected": {
-        "min": 10.458562850952148,
-        "p10": 15.994729995727539,
-        "p50": 21.0,
-        "p90": 23.848687744140623,
+        "min": 17.043975830078125,
+        "p10": 20.0,
+        "p50": 23.0,
+        "p90": 25.0,
         "max": 27.76131820678711,
-        "mean": 20.228646228307756
+        "mean": 22.908988365760216
       },
-      "filled": null
+      "filled": {
+        "min": 10.458562850952148,
+        "p10": 15.450021743774414,
+        "p50": 20.0,
+        "p90": 22.201369094848634,
+        "max": 26.0,
+        "mean": 19.652418851105022
+      }
     },
     "species": [
       "oak",
@@ -1755,15 +1762,15 @@
       "module_version": 1,
       "source": "none opened. the rules and their limits are the approaches note's (docs/02 design, nature rules approaches), from general knowledge of rim trees, not from a field or forestry source",
       "on": true,
-      "moved": 32,
-      "moved_detected": 32,
-      "unmoved": 6,
-      "dropped": 0,
-      "dropped_n5": 0,
-      "dropped_n1": 0,
+      "moved": 16,
+      "moved_detected": 9,
+      "unmoved": 0,
+      "dropped": 22,
+      "dropped_n5": 19,
+      "dropped_n1": 3,
       "largest_move_m": 2.8284271247461903,
-      "largest_lean_deg": 8.023852074865346,
-      "median_lean_deg": 4.430604093797554,
+      "largest_lean_deg": 6.585361413829214,
+      "median_lean_deg": 4.763641690726178,
       "parameters": {
         "NATURE_CLIFFS_ON": true,
         "STABLE_SLOPE_MAX_DEG": 45.0,
@@ -2023,7 +2030,7 @@
       "python": "3.13.2",
       "gdal": "3.12.2",
       "proj": "9.8.1",
-      "lock_sha256": "60aaa249bcfe097910a8355515ff88cb5b4f7d3d9e80440934a2f11947d74328"
+      "lock_sha256": "d3ae9140b4ea79b558ec4e4350533f7b73246ae7d7f79e61201e1a8724705aff"
     },
     "outputs": [
       {
@@ -2148,11 +2155,11 @@
       },
       {
         "file": "layers/trees.parquet",
-        "sha256": "cb56b3387588556e0395141f740156dceb2abbfca50ed5e1d00897fc84d7a414"
+        "sha256": "569a0267c7133129b5b1211b7f0d5e0027568fd5dc416d0331263e7066bbc9d6"
       },
       {
         "file": "unreal/trees.csv",
-        "sha256": "de9d00b6dfce58cc80d1167dc806ea6583172e601be96fe17ac2b5dfc1c0d22a"
+        "sha256": "31ce452acbe4f71c430aaac99960e0e8100e03dfc40fe0463abeb959e58ee6ab"
       },
       {
         "file": "unreal/height.png",
@@ -2164,7 +2171,7 @@
       },
       {
         "file": "unreal/build.json",
-        "sha256": "d19bf8c6fd9b2df8a1da3cfc7574bedde8808b59db4ec8d97a880cf890da2f50"
+        "sha256": "bd3d5b8edb02769eb181d93b50b86531595c6d61632d4f2282bdf7a471fcde9d"
       },
       {
         "file": "ATTRIBUTION.md",
