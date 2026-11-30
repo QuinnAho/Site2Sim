@@ -578,3 +578,20 @@ From the pack graph at the preset, wiring `grower`, as V5: `GrowthCycles` 70, `P
 3. Add a leaf density column for every set3 tree and V1 to V8 where the dumps allow it: leaf nodes from the Nanite assembly text over the bounds width squared. A number only, no band.
 
 Checks and stop clause as part 4: `nvidia-smi` under 1,500 MiB before the start, pack verify before and after, gate bare on the final commit. Time box 45 minutes from the editor start. Stop and report if a tree's height is more than 6 percent off its target.
+
+### Part 4b result
+
+One editor session (`x4_start.py editor`, warm in 22.7 s) after card 840 MiB, no Unreal running and `PASS v1 pack verify - all hashes match`. Run: `PASS v1 set3 run` for S7b and S8b (heights 24.82 m and 27.75 m, 0.7 and 0.9 percent under their 25 and 28 targets, so no stop), `PASS v1 set3 judge - 2 cases, 2 pass the band`, `PASS v1 set3 level`, `PASS v1 set3 frames` (4 frames, one try each, in `.runs/v1/set3/frames/`), `PASS v1 set3 variety` (grown 8, pack 8, camera `S2S_View_Variety3`, grown row V1, V2, S3, S4, V5, V6, S7b, S8b), `PASS v1 set3 rowframes` (`row_grown.png`, `row_pack.png`). The first variety try timed out on the MCP while the editor was still busy and passed on a second call. Leaf probes ran for 15 trees. The editor was stopped by `uekit.py editor --stop` (it needed the kill after no quit), no Unreal process left, `PASS v1 pack verify - all hashes match` after. Peak video memory 5,479 MiB (3 s sampler `vram_4b.log`, the run's own S7b reading 5,479, S8b 5,026). Code: `count_assembly_nodes` and `leaf_density` with tests (`39 passed` five times), a Leaf density column in `set3_row`, the S7b and S8b cases and `variety_cases` in `v1.json`.
+
+Both trees grown from seed 707 and 808, 70 cycles, length 20, Apical 0.15, with `Scale_0` 1.214 and 1.360 (0.95 x target / 19.56), read back as set.
+
+**Leaf density** is assembly nodes (every `PartIndex` in the Nanite assembly text, leaf twigs and branch parts together) over bounds width squared, per m squared. A number only. Where a column reads none the dump was not available.
+
+| Case | Seed | Scale_0 | Height m | Trunk at 1.3 m cm | Bones | Width/height | bounds W/H | Bounds width m | Bechtold width m | Width ratio | FVS height m | Height ratio | Low limb share | Leaf density | Judge | Export s | Frames |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| S7b | 707 | 1.214 | 24.82 | 52.2 | 3,668 | 0.32 | 0.39 | 9.60 | 10.68 | 0.90 | 23.68 | 1.05 | 0.33 | 11.45 | `PASS /Game/Sites/_grown/set3/S7b: 14 measures inside their bands` | 97.2 | .runs/v1/set3/frames/S7b_side.png, S7b_turned.png |
+| S8b | 808 | 1.360 | 27.75 | 59.3 | 2,910 | 0.25 | 0.34 | 9.35 | 11.88 | 0.79 | 24.27 | 1.14 | 0.13 | 9.77 | `PASS /Game/Sites/_grown/set3/S8b: 14 measures inside their bands` | 74.7 | .runs/v1/set3/frames/S8b_side.png, S8b_turned.png |
+
+Leaf density for the rest, with width ratio: V1 20.52, V2 23.81, V3 24.29, V4 25.71, V5 16.99, V6 20.93, V7 24.91, V8 25.91 (the 70 cycle V5 to V8 at 17 to 26), S1 6.71, S3 14.29, S4 11.57, S7 7.53, S8 4.52. S7b and S8b are 11.45 and 9.77, against 7.53 and 4.52 for S7 and S8 (1.5 and 2.2 times as dense), still under V5's 16.99 and S3's 14.29.
+
+**Not verified:** any look at the frames or the level beyond that none is blank, a leaf count by foliage type (nodes include branch parts), the density of S7b and S8b against a real crown, the restore file after the forced quit.
