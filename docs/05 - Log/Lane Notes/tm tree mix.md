@@ -3,7 +3,7 @@ updated: 2026-11-30
 lane: tm
 branch: tree-mix
 worktree: .wt/tm
-status: pipeline half built and gated on branch tree-mix (c23782c). Unreal half paused on the owner's word, 2026-11-30
+status: merged 2026-11-30 on the owner's word (D-054), bbe6ca2. Unreal half not run, paused on the owner's word
 ---
 # Lane tm: the tree mix
 
@@ -96,3 +96,7 @@ Built 2026-11-30 in `.wt/tm` by an engineer agent on opus, high, and checked by 
 - The eight grown oaks and their skeletons (16 files) are copied from `.wt/v1` into the owner's `ue/Content/Sites/_grown/set2` and `set3`, ignored by git. Nothing has loaded them yet. Deleting the folder undoes it.
 - A second level must sit in its own folder, since a step's assets go beside its level (`common.Context.folder`): `/Game/Sites/hocking_hills_mix/hocking_hills_mix`, not beside the base level.
 - Not run: the mix level, its check and frames. The owner said no more Unreal for now (2026-11-30).
+
+## Merged
+
+On the owner's word, 2026-11-30 (D-054). Main after the merge at `bbe6ca2`: `PASS gate all (91.7s) - 662 tests, 3 skipped, lint clean`. Main's package processed again with the mix: `PASS validate hocking_hills - 42 checks, 37 passed`, `trees.csv` `6fb93b0140a8`, equal to the branch's. Not seen: any grown oak in a site level.

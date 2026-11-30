@@ -567,3 +567,21 @@ Newest last. A changed decision gets a new entry, and the old one is marked supe
 - **What was said:** start to bring things together. Grass, weeds and ground plants are a big fidelity layer that is missing, so note it.
 - **The reading:** the next work builds one site level with every layer on: the re-processed package (it predates n1, g1 and r1), terrain, ground material, light, ground scatter, the tree mix (D-051), then the blending pass and n1's Unreal half. The ground plant layer (grass, weeds, ferns, low plants) gets its own lane note, growing out of 2d's scatter and 2f's grass.
 - **Challenged:** nothing.
+
+## D-053 One lane for the whole ground layer
+
+- **Status:** said by the owner, 2026-11-30, on pick 1 of [[Realistic Ground - Approaches]].
+- **What was said:** one lane is fine.
+- **The reading:** lane gp widens to the whole ground layer: the surface, the things lying on it (litter, talus, stream stones) and the things growing on it (grass, sedge, moss, ferns, forbs), placed by one set of scores. Picks 2 to 5 of the approaches note are still open, and no build has its go yet. Unreal stays paused on the owner's word of the same day.
+- **Challenged:** nothing.
+- **Fallback:** split it again into plants and surface.
+
+## D-054 Lane tm merged, and the tree mix should follow the location
+
+- **Status:** said by the owner, 2026-11-30, after the tm result.
+- **What was said:** merge the trees into main. On the mix: it should be inferred from the location, or have some mechanism for that.
+- **The reading:**
+  1. Lane tm is on main (`bbe6ca2`). The default build now draws from the pack and grown oaks inside the 0.8 to 1.25 band. Merged without frames of the mix in a site level, since Unreal is paused. The eight grown oaks sit in the owner's project, copied from `.wt/v1`, and nothing has loaded them there yet.
+  2. The fixed weights per source stay as the user's override. How the location should choose the tree is an open call, written on the [[Board]]: what each tree carries today is its height from the canopy model, a crown width from a rule (0.2 times height, narrowed by its neighbours), and a species from the forest type map that every species still draws as an oak.
+- **Challenged:** the merge comes before anyone has seen a grown oak in the site level. If one fails to load, `step_trees` fails naming its path. A pack-only rule file gives the old build.
+- **Fallback:** the pack-only rule file in `fixtures/sites/hocking_hills_gorge/pack_only/rules.json`, named by a request's `rules` key.

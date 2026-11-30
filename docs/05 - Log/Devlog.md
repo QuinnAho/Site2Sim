@@ -460,3 +460,9 @@ Append-only. Read the tail, never the whole note.
 - **What happened:** the owner asked for research on the most realistic ground for the site, dynamic grass included, and for rock and mud by terrain too, with no more Unreal for now. Three research agents on sonnet, medium, read in parallel: ground cover and wind, the surface, and placement from site data. The orchestrator merged them into [[Realistic Ground - Approaches]]: three layers (surface, things lying on it, things growing on it) placed by light, wet, steep and open-ground scores, with five picks for the owner.
 - **Evidence:** three notes in `docs/03 - Research/`. Two Fab listings and the ground material's surface names were checked by the orchestrator. Frames of the base level in `.runs/reprocess-2026-11-30/frames/` back the "what today's frames show" list.
 - **Not verified:** any cost on the 8 GB card, Hocking Hills cover numbers (none found), and the gated talks (Far Cry 5, Horizon, Red Dead Redemption 2).
+
+### 2:20 AM, Nov 30  Lane tm merged
+
+- **What happened:** the owner said one lane for the whole ground layer (D-053) and to merge the trees (D-054). Lane tm is on main, and the owner's package was processed again with the mix. The owner wants the mix inferred from the location, an open call on the Board.
+- **Evidence:** run by the orchestrator. `bbe6ca2`: `PASS gate all (91.7s) - 662 tests, 3 skipped, lint clean`. `PASS validate hocking_hills - 42 checks, 37 passed`, 47,521 trees on 12 variants, `trees.csv` equal to the branch's.
+- **Not verified:** a grown oak in any site level. Unreal is paused.
