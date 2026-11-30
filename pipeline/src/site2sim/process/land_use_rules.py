@@ -1,9 +1,10 @@
 """the land-use rule file: one json that says which paint layer each map class paints, which surface
-each layer shows, and which scatter assets sit on which layers.
+each layer shows, which scatter assets sit on which layers, and which tree assets each species draws from.
 
 the default ships inside the package (rules/land_use.json). a request can name its own copy. the three
-tuning modules (ground_tuning, surface_tuning, scatter_tuning) read their tables from here, so every
-importer keeps working. thresholds and ramps are not here, they stay in code.
+tuning modules (ground_tuning, surface_tuning, scatter_tuning) and the tree table (tree_assets) read their
+tables from here, so every importer keeps working. a file with no trees section takes the default's.
+thresholds and ramps are not here, they stay in code.
 
 load_rules reads and checks a file and says which file and which key broke. use_rules applies a checked
 rules dict to the tuning modules for the length of a with block and puts the default back after.
@@ -70,7 +71,59 @@ def rules_problems(doc) -> list[tuple[str, str]]:
                 out.append((f"scatter.classes.{cname}.{key}", f"{row[key]} runs backwards"))
         if row["weight"][1] > 1:
             out.append((f"scatter.classes.{cname}.weight", f"{row['weight']} is above 1"))
+    if "trees" in doc:
+        out += tree_problems(doc["trees"])
     return sorted(out)
+
+
+def tree_problems(t: dict) -> list[tuple[str, str]]:
+    """the trees section's cross checks, on a section that fits the schema: every row named in species
+    and mix is in assets, a variant name is used once, the band runs forward, below_m rises to a last row
+    of null, no mix row is all 0, and every species has a row with a weight above 0 in every mix row.
+    pure."""
+    from site2sim.process.tree_tuning import SPECIES
+
+    out = []
+    rows = list(t["assets"])
+    known = ", ".join(rows)
+    seen: dict[str, str] = {}
+    for r, a in t["assets"].items():
+        for v in a["variants"]:
+            if v in seen:
+                out.append((f"trees.assets.{r}.variants.{v}", f"{v!r} is also a variant of {seen[v]!r}"))
+            seen.setdefault(v, r)
+    lo, hi = t["scale_band"]
+    if lo > hi:
+        out.append(("trees.scale_band", f"{t['scale_band']} runs backwards"))
+    for s, names in t["species"].items():
+        for i, r in enumerate(names):
+            if r not in t["assets"]:
+                out.append((f"trees.species.{s}.{i}", f"{r!r} is not a row in trees.assets ({known})"))
+    for s in SPECIES:
+        if s not in t["species"]:
+            out.append((f"trees.species.{s}", f"species {s!r} has no rows"))
+    mix = t["mix"]
+    last = None
+    for i, m in enumerate(mix):
+        below = m["below_m"]
+        if below is None and i != len(mix) - 1:
+            out.append((f"trees.mix.{i}.below_m", "null before the last row, only the last holds the rest"))
+        elif below is not None and i == len(mix) - 1:
+            out.append((f"trees.mix.{i}.below_m", f"{below} on the last row, which must be null"))
+        if below is not None:
+            if last is not None and below <= last:
+                out.append((f"trees.mix.{i}.below_m", f"{below} does not rise past {last}"))
+            last = below
+        for r in m["weights"]:
+            if r not in t["assets"]:
+                out.append((f"trees.mix.{i}.weights.{r}", f"{r!r} is not a row in trees.assets ({known})"))
+        if not any(w > 0 for w in m["weights"].values()):
+            out.append((f"trees.mix.{i}.weights", "every weight is 0"))
+            continue
+        for s, names in t["species"].items():
+            if not any(m["weights"].get(r, 0) > 0 for r in names):
+                out.append((f"trees.species.{s}", f"no row of {names} has a weight above 0 in trees.mix.{i}"))
+    return out
 
 
 def check_rules(doc, label: str) -> dict:
@@ -104,12 +157,14 @@ def rules_sha256(path: Path) -> str:
 
 
 def apply_rules(rules: dict) -> None:
-    """put these rules into the three tuning modules, in place, so a name imported earlier sees them."""
-    from site2sim.process import ground_tuning, scatter_tuning, surface_tuning
+    """put these rules into the tuning modules and the tree table, in place, so a name imported earlier
+    sees them."""
+    from site2sim.process import ground_tuning, scatter_tuning, surface_tuning, tree_assets
 
     ground_tuning.apply(rules)
     surface_tuning.apply(rules)
     scatter_tuning.apply(rules)
+    tree_assets.apply(rules)
 
 
 def package_rules(folder: Path, block: dict | None) -> dict | None:

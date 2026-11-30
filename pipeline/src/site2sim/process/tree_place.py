@@ -1,10 +1,13 @@
 """the placement rules for a tree: which variant, how it is turned, how big, and where its base sits.
 
 pure functions on arrays, seeded by the request's seed and the tree's id. the engine step only places what
-these decide (lane 2e). numbers are in tree_tuning, the assets in tree_assets.
+these decide (lane 2e). numbers are in tree_tuning, the assets, band and mix in tree_assets.
 
-  variant  the variants whose scale would be inside SCALE_MIN to SCALE_MAX are the candidates, and one is
-           drawn. with none, the variant whose scale is nearest 1, measured as a ratio
+  variant  the candidates are the variants of the tree's species rows with a weight above 0 at its height
+           and a scale inside the rule file's band. each row with a candidate takes its weight's share,
+           split evenly over its candidates in table order, and the draw picks by the running sum. one row
+           with candidates is drawn as floor(u * count), as before the mix (lane tm). with none, the
+           variant nearest scale 1 by ratio among the rows with a weight above 0
   scale    the row's height over the variant's bounds height, exact, never clamped
   yaw      uniform, 0 to 360 degrees
   base     the lowest ground over the trunk's footprint (a circle of TRUNK_RADIUS_M times the scale, read at
@@ -30,15 +33,35 @@ def draws(seed: int, n: int) -> tuple[np.ndarray, np.ndarray]:
     return u[:, 0], u[:, 1] * 360.0
 
 
-def choose_variant(height_m: np.ndarray, bounds_m: np.ndarray, u: np.ndarray) -> np.ndarray:
-    """the index into bounds_m for each tree. u is each tree's draw in [0, 1)."""
-    ratio = np.asarray(height_m, np.float64)[:, None] / np.asarray(bounds_m, np.float64)[None, :]
-    cand = (ratio >= T.SCALE_MIN) & (ratio <= T.SCALE_MAX)
+def choose_variant(height_m: np.ndarray, bounds_m: np.ndarray, u: np.ndarray, band: tuple[float, float],
+                   row_of: np.ndarray | None = None, weights: np.ndarray | None = None) -> np.ndarray:
+    """the index into bounds_m for each tree. u is each tree's draw in [0, 1). row_of[j] is variant j's row
+    (default one row), weights[i, r] tree i's weight for row r (default 1). a tree needs a row with a weight
+    above 0."""
+    h = np.asarray(height_m, np.float64)
+    bounds = np.asarray(bounds_m, np.float64)
+    row_of = np.zeros(len(bounds), np.int64) if row_of is None else np.asarray(row_of, np.int64)
+    n_rows = int(row_of.max()) + 1 if len(row_of) else 0
+    weights = np.ones((len(h), n_rows)) if weights is None else np.asarray(weights, np.float64)
+    ratio = h[:, None] / bounds[None, :]
+    live = weights[:, row_of] > 0
+    cand = live & (ratio >= band[0]) & (ratio <= band[1])
     count = cand.sum(axis=1)
+    per_row = np.zeros((len(h), n_rows), np.int64)
+    for r in range(n_rows):
+        per_row[:, r] = cand[:, row_of == r].sum(axis=1)
+    # one row with candidates: the draw as it was before the mix, so a pack-only build stays byte for byte
     pick = np.minimum((u * count).astype(np.int64), np.maximum(count - 1, 0)) + 1
-    drawn = np.argmax(cand & (np.cumsum(cand, axis=1) == pick[:, None]), axis=1)
-    nearest = np.argmin(np.abs(np.log(ratio)), axis=1)
-    return np.where(count > 0, drawn, nearest)
+    single = np.argmax(cand & (np.cumsum(cand, axis=1) == pick[:, None]), axis=1)
+    # several: each row's weight share split evenly over its candidates, picked by the running sum
+    share = np.where(per_row > 0, weights, 0.0)
+    share = share / np.maximum(share.sum(axis=1, keepdims=True), np.finfo(np.float64).tiny)
+    p = np.where(cand, share[:, row_of] / np.maximum(per_row[:, row_of], 1), 0.0)
+    under = cand & (np.asarray(u, np.float64)[:, None] < np.cumsum(p, axis=1))
+    last = cand.shape[1] - 1 - np.argmax(cand[:, ::-1], axis=1)  # a sum a hair under 1 takes the last one
+    multi = np.where(under.any(axis=1), np.argmax(under, axis=1), last)
+    nearest = np.argmin(np.where(live, np.abs(np.log(ratio)), np.inf), axis=1)
+    return np.where(count == 0, nearest, np.where((per_row > 0).sum(axis=1) == 1, single, multi))
 
 
 def triangles_clamped(data: np.ndarray, tr, east, north) -> np.ndarray:
@@ -78,25 +101,20 @@ class Placement:
     base_m: np.ndarray
 
 
-def place(height_m, species: list[str], east, north, seed: int, ground_at: Callable,
-          species_asset: dict | None = None, assets: dict | None = None) -> Placement:
-    """variant, yaw, scale and base for every tree, row i being tree id i."""
-    species_asset = A.SPECIES_ASSET if species_asset is None else species_asset
-    assets = A.ASSETS if assets is None else assets
+def place(height_m, species: list[str], east, north, seed: int, ground_at: Callable) -> Placement:
+    """variant, yaw, scale and base for every tree, row i being tree id i, from the tree table in force."""
     height_m = np.asarray(height_m, np.float64)
     n = len(height_m)
     u, yaw = draws(seed, n)
-    names = np.empty(n, dtype=object)
-    scale = np.zeros(n)
-    which = np.array([species_asset[s] for s in species], dtype=object) if n else np.empty(0, object)
-    for asset, row in assets.items():
-        m = which == asset
-        if not m.any():
-            continue
-        keys = list(row["variants"])
-        bounds = np.array([row["variants"][k][1] for k in keys])
-        idx = choose_variant(height_m[m], bounds, u[m])
-        names[m] = np.array(keys, dtype=object)[idx]
-        scale[m] = height_m[m] / bounds[idx]
+    rows = list(A.ASSETS)
+    keys = [v for r in rows for v in A.ASSETS[r]["variants"]]
+    bounds = np.array([x["height_m"] for r in rows for x in A.ASSETS[r]["variants"].values()])
+    row_of = np.array([i for i, r in enumerate(rows) for _ in A.ASSETS[r]["variants"]], np.int64)
+    if n:
+        idx = choose_variant(height_m, bounds, u, A.SCALE_BAND, row_of, A.row_weights(height_m, species))
+        names = np.array(keys, dtype=object)[idx]
+        scale = height_m / bounds[idx]
+    else:
+        names, scale = np.empty(0, dtype=object), np.zeros(0)
     base = base_height_m(ground_at, east, north, scale) if n else np.zeros(0)
     return Placement(names, yaw, scale, base)

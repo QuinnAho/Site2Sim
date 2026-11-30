@@ -1,6 +1,7 @@
 """lane 2e: the placement rules worked by hand, the asset check, the bounds and a 0.5.0 package.
 
-bounds heights are the oak's four variants: A 17.79, B 15.01, C 13.09, D 8.45 m.
+bounds heights are the oak's four variants: A 17.79, B 15.01, C 13.09, D 8.45 m. the single-row picks run
+on the band of lane 2e, 0.75 to 1.6. the mix and today's band are in test_tree_mix.py (lane tm).
 """
 
 import copy
@@ -22,6 +23,8 @@ from site2sim.validate.faults import rehash
 from site2sim.validate.tree_place_checks import asset_problems, row_problems, trees
 
 BOUNDS = np.array([17.79, 15.01, 13.09, 8.45])
+BAND = (0.75, 1.6)
+GROWN = [11.91, 13.92, 16.22, 17.55, 19.56, 21.59, 24.82, 27.75]
 
 
 def flat(e, n):
@@ -30,7 +33,7 @@ def flat(e, n):
 
 def test_one_candidate_is_the_variant_and_the_scale_is_exact():
     # 25 m: ratios 1.405, 1.666, 1.910, 2.959, so only A is within 0.75 to 1.6
-    got = P.choose_variant(np.array([25.0]), BOUNDS, np.array([0.9]))
+    got = P.choose_variant(np.array([25.0]), BOUNDS, np.array([0.9]), BAND)
     print(got, 25.0 / BOUNDS[got])
     assert got.tolist() == [0]
     assert abs(25.0 / BOUNDS[0] - 1.4053) < 1e-4
@@ -38,32 +41,33 @@ def test_one_candidate_is_the_variant_and_the_scale_is_exact():
 
 def test_several_candidates_are_drawn_from_by_the_draw():
     # 14 m: ratios 0.787 (A), 0.933 (B), 1.0695 (C), 1.657 (D). three candidates, floor(u * 3)
-    got = P.choose_variant(np.array([14.0] * 3), BOUNDS, np.array([0.0, 0.5, 0.99]))
+    got = P.choose_variant(np.array([14.0] * 3), BOUNDS, np.array([0.0, 0.5, 0.99]), BAND)
     print(got)
     assert got.tolist() == [0, 1, 2]
 
 
 def test_a_tree_taller_than_every_variant_gets_the_nearest_and_a_scale_over_the_band():
-    # 30 m: no candidate. nearest to 1 by ratio is A at 1.686, never clamped
-    p = P.place([30.0], ["oak"], [0.0], [0.0], 1, flat)
+    # 40 m under the default mix and band 0.8 to 1.25: no candidate, the tallest grown oak S8b at 1.441 is
+    # nearest to 1 by ratio, never clamped
+    p = P.place([40.0], ["oak"], [0.0], [0.0], 1, flat)
     print(p)
-    assert p.variant.tolist() == ["english_oak_a"]
-    assert abs(p.scale[0] - 30.0 / 17.79) < 1e-12 and p.scale[0] > T.SCALE_MAX
+    assert p.variant.tolist() == ["grown_oak_s8b"]
+    assert abs(p.scale[0] - 40.0 / 27.75) < 1e-12 and p.scale[0] > A.SCALE_BAND[1]
 
 
-def test_a_tree_shorter_than_every_variant_gets_the_shortest_and_a_scale_under_0_75():
-    # 4 m: ratios 0.225 to 0.473, D is nearest to 1 by ratio
+def test_a_tree_shorter_than_every_variant_gets_the_shortest_and_a_scale_under_the_band():
+    # 4 m: ratios 0.144 to 0.473, D is nearest to 1 by ratio (grown V1 is 0.336)
     p = P.place([4.0], ["oak"], [0.0], [0.0], 1, flat)
     print(p)
     assert p.variant.tolist() == ["english_oak_d"]
-    assert abs(p.scale[0] - 4.0 / 8.45) < 1e-12 and p.scale[0] < 0.75
+    assert abs(p.scale[0] - 4.0 / 8.45) < 1e-12 and p.scale[0] < A.SCALE_BAND[0]
 
 
 def test_nearest_is_measured_as_a_ratio_not_a_difference():
     # 2.4 m against 6 m and 1.5 m: ratios 0.4 and 1.6. by difference 6 m is 3.6 away and 1.5 m is 0.9
     # away, so the difference picks 1.5 too. 4 m against 1 m and 9 m: ratios 4 and 0.444. by difference
     # 9 m is 5 away and 1 m is 3 away (picks 1 m), by ratio log(4) = 1.39 and log(.444) = 0.81 picks 9 m
-    idx = P.choose_variant(np.array([4.0]), np.array([1.0, 9.0]), np.array([0.0]))
+    idx = P.choose_variant(np.array([4.0]), np.array([1.0, 9.0]), np.array([0.0]), BAND)
     assert idx.tolist() == [1]
 
 
@@ -73,10 +77,11 @@ def test_same_seed_same_table_and_another_seed_another_draw():
     a = P.place(h, ["oak"] * 200, z, z, 1, flat)
     b = P.place(h, ["oak"] * 200, z, z, 1, flat)
     c = P.place(h, ["oak"] * 200, z, z, 2, flat)
+    # 14 m in 0.8 to 1.25: pack B 0.933 and C 1.0695, grown V1 1.175, V2 1.006 and S3 0.863. five variants
     print(set(a.variant), a.yaw_deg.min(), a.yaw_deg.max())
     assert (a.variant == b.variant).all() and (a.yaw_deg == b.yaw_deg).all()
     assert not (a.yaw_deg == c.yaw_deg).all()
-    assert len(set(a.variant)) == 3 and a.yaw_deg.min() >= 0 and a.yaw_deg.max() < 360
+    assert len(set(a.variant)) == 5 and a.yaw_deg.min() >= 0 and a.yaw_deg.max() < 360
 
 
 def test_tree_i_keeps_its_draw_when_the_table_grows():
@@ -124,10 +129,11 @@ def test_triangles_clamped_reads_the_landscapes_triangles_and_holds_at_the_edge(
     assert np.allclose(got, [1.0, 3.0, 0.0, 4.0])
 
 
-def test_the_asset_table_maps_every_species_to_the_oak():
-    assert set(A.SPECIES_ASSET) == set(T.SPECIES)
-    assert set(A.SPECIES_ASSET.values()) == {"english_oak"}
+def test_the_asset_table_maps_every_species_to_both_oaks():
+    assert set(A.SPECIES_ROWS) == set(T.SPECIES)
+    assert all(rows == ["english_oak", "grown_oak"] for rows in A.SPECIES_ROWS.values())
     assert [h for _, h in A.variants_of("english_oak")] == BOUNDS.tolist()
+    assert [h for _, h in A.variants_of("grown_oak")] == GROWN
 
 
 def test_bounds_come_from_the_patch_table_or_are_null():
@@ -139,7 +145,7 @@ def test_bounds_come_from_the_patch_table_or_are_null():
     assert trees_assets_fields("nowhere", whole_site=False)["bounds"] is None  # no row
     # the switch on: the whole site, whatever the patch table says
     assert trees_assets_fields("hocking_hills", whole_site=True)["bounds"] is None
-    assert len(patch["assets"]) == 4
+    assert len(patch["assets"]) == 12
 
 
 def good_assets():

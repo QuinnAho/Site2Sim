@@ -66,10 +66,7 @@ STREAM_SPECIES = 2
 STREAM_PLACE = 3
 # the species picker of lane n2 (process/species_landform.py)
 STREAM_LANDFORM = 4
-# a tree asset is scaled inside this band if any variant allows it. the top is wider than the bottom: the
-# owner wants more variety and is fine with thicker trunks, so a tall tree can take a smaller variant
-SCALE_MIN = 0.75
-SCALE_MAX = 1.6
+# the scale band and the asset mix are in the land-use rule file's trees section (lane tm, tree_assets.py)
 # the trunk's footprint is a circle of this radius at scale 1. the base is the lowest ground under it,
 # read at the centre and at this many points round the circle
 TRUNK_RADIUS_M = 0.4

@@ -28,7 +28,8 @@ def main():
     fx_dir, out = Path(sys.argv[1]), Path(sys.argv[2])
     fx = json.loads((fx_dir / "fixture.json").read_text(encoding="utf-8"))
     n, pitch = fx["vertices"], fx["pitch_m"]
-    assets = tree_assets.assets_block()
+    # the oak's four variants only, so the fixture stays what it was when the default mix gained the grown row
+    assets = [a for a in tree_assets.assets_block() if a["asset"] == "english_oak"]
     rows = []
     for k, (e, nn) in enumerate((e, nn) for nn in NORTH_M for e in EAST_M):
         a = assets[k % len(assets)]
