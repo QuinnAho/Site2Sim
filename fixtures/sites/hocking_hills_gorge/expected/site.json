@@ -559,6 +559,397 @@
         "height"
       ],
       "method": "horn 3 x 3 gradient of the height layer, edges extended linearly"
+    },
+    {
+      "id": "moisture",
+      "file": "layers/moisture.tif",
+      "sha256": "680cb02fd7b79a5e79d52b6cc609b67fa0b54c884291470f91cdb8c210914223",
+      "data_sha256": "204fffad3fe5f225f82c564f8e867d0203ff55750ca12a6b9ac0f3a6f93b478a",
+      "module": "moisture",
+      "module_version": 1,
+      "dtype": "float32",
+      "units": "index 0 to 100, higher is wetter",
+      "resampling": "none",
+      "empty_cells": 0,
+      "stats": {
+        "min": 0.43630436062812805,
+        "max": 54.62546157836914,
+        "mean": 17.988097348346013
+      },
+      "datum_operation": {
+        "from_crs": "EPSG:26917",
+        "description": "Inverse of UTM zone 17N + NAD83 to WGS 84 (1) + axis order change (2D) + unknown",
+        "accuracy_m": 4.0,
+        "steps": [
+          {
+            "name": "Inverse of UTM zone 17N",
+            "accuracy_m": -1.0
+          },
+          {
+            "name": "NAD83 to WGS 84 (1)",
+            "accuracy_m": 4.0
+          },
+          {
+            "name": "axis order change (2D)",
+            "accuracy_m": -1.0
+          },
+          {
+            "name": "unknown",
+            "accuracy_m": -1.0
+          }
+        ],
+        "pipeline": "+proj=pipeline +step +inv +proj=utm +zone=17 +ellps=GRS80 +step +proj=tmerc +lat_0=39.42392 +lon_0=-82.54772 +k=1 +x_0=0 +y_0=0 +ellps=WGS84",
+        "better_but_unavailable": [
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (18) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (6) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (55) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (40) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (56) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (17) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (51) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (49) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (26) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (31) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (57) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (22) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (37) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (24) + axis order change (2D) + unknown"
+        ],
+        "proj_network": false,
+        "proj_version": "9.8.1"
+      },
+      "raw": {
+        "slot": "elevation",
+        "module": "usgs_3dep",
+        "module_version": 1,
+        "file": "raw/elevation/elevation.tif",
+        "record": "raw/elevation/fetch.json"
+      },
+      "source": {
+        "name": "USGS 3DEP 1 m DEM",
+        "address": [
+          "https://tnmaccess.nationalmap.gov/api/v1/products?datasets=Digital%20Elevation%20Model%20%28DEM%29%201%20meter&bbox=-82.548637%2C39.423208%2C-82.546803%2C39.424632&max=50&outputFormat=JSON",
+          "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/OH_Statewide_Phase2_2020_B20/TIFF/USGS_1M_17_x36y437_OH_Statewide_Phase2_2020_B20.tif"
+        ],
+        "release": "2023-11-02",
+        "license": "public domain",
+        "license_url": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
+        "credit": "U.S. Geological Survey, 3D Elevation Program (3DEP) 1 m DEM",
+        "accuracy": "not stated in the tile metadata, which points to the original project metadata and reports"
+      },
+      "derived_from": [
+        "height"
+      ],
+      "method": "integrated moisture index from the height layer: block mean to a 10 m grid, sinks under 2 m filled, 0.50 hillshade (sun azimuth 22.5, altitude 45), 0.35 d8 flow accumulation (log, capped), 0.15 curvature (logistic), bilinear back to the site grid. iverson 1997, peters 2026"
+    },
+    {
+      "id": "light",
+      "file": "layers/light.tif",
+      "sha256": "d837b2a558427372d90dffdce3669bba64510fd4f4e870f3b30c0e550cf5f972",
+      "data_sha256": "91330b8b541d527cdcdb50432c5c5d5e0b7a204b082cbdb4e77d47024b052411",
+      "module": "score_light",
+      "module_version": 1,
+      "dtype": "uint8",
+      "units": "class: 0 gap, 1 edge, 2 closed",
+      "resampling": "none",
+      "empty_cells": 0,
+      "stats": {
+        "min": 0.0,
+        "max": 2.0,
+        "mean": 1.987227974455949
+      },
+      "datum_operation": {
+        "from_crs": "EPSG:3857",
+        "description": "Inverse of Popular Visualisation Pseudo-Mercator + axis order change (2D) + unknown",
+        "accuracy_m": 0.0,
+        "steps": [
+          {
+            "name": "Inverse of Popular Visualisation Pseudo-Mercator",
+            "accuracy_m": -1.0
+          },
+          {
+            "name": "axis order change (2D)",
+            "accuracy_m": -1.0
+          },
+          {
+            "name": "unknown",
+            "accuracy_m": -1.0
+          }
+        ],
+        "pipeline": "+proj=pipeline +step +inv +proj=webmerc +lat_0=0 +lon_0=0 +x_0=0 +y_0=0 +ellps=WGS84 +step +proj=tmerc +lat_0=39.42392 +lon_0=-82.54772 +k=1 +x_0=0 +y_0=0 +ellps=WGS84",
+        "better_but_unavailable": [],
+        "proj_network": false,
+        "proj_version": "9.8.1"
+      },
+      "raw": {
+        "slot": "canopy",
+        "module": "meta_chm_v2",
+        "module_version": 1,
+        "file": "raw/canopy/canopy.tif",
+        "record": "raw/canopy/fetch.json"
+      },
+      "source": {
+        "name": "Meta and WRI Canopy Height Maps v2 (CHMv2)",
+        "address": [
+          "https://dataforgood-fb-data.s3.amazonaws.com/forests/v2/global/dinov3_global_chm_v2_ml3/chm/0320010303.tif"
+        ],
+        "release": "2026, per-pixel imagery dates are in the metadata geojson of each tile",
+        "license": "CC BY 4.0",
+        "license_url": "https://creativecommons.org/licenses/by/4.0/",
+        "credit": "Meta and World Resources Institute (WRI) - 2026. Version 2 High Resolution Canopy Height Maps (CHMv2). Source imagery for CHM (c) 2016 Vantor. Licensed CC BY 4.0, changes: window cut, nothing else",
+        "accuracy": "not stated on the registry page, the paper says it underestimates the upper tail of canopy height"
+      },
+      "derived_from": [
+        "canopy"
+      ],
+      "method": "from the canopy height: gap is under 3.0 m, edge is a closed cell within 10.0 m of a gap, the rest closed. starting values, none sourced for the site"
+    },
+    {
+      "id": "wet",
+      "file": "layers/wet.tif",
+      "sha256": "c89b76f6203e36539ba853d3a833ba69b0114c55bd98572b250fa418a45b15c5",
+      "data_sha256": "84c4d81b2342bd99294a4d7152bcf833150b0f4334843495b94bc151f7fa1ef1",
+      "module": "score_wet",
+      "module_version": 1,
+      "dtype": "float32",
+      "units": "score 0 to 1, higher is wetter",
+      "resampling": "none",
+      "empty_cells": 0,
+      "stats": {
+        "min": 0.004363043699413538,
+        "max": 0.5462546348571777,
+        "mean": 0.1798809733882676
+      },
+      "datum_operation": {
+        "from_crs": "EPSG:26917",
+        "description": "Inverse of UTM zone 17N + NAD83 to WGS 84 (1) + axis order change (2D) + unknown",
+        "accuracy_m": 4.0,
+        "steps": [
+          {
+            "name": "Inverse of UTM zone 17N",
+            "accuracy_m": -1.0
+          },
+          {
+            "name": "NAD83 to WGS 84 (1)",
+            "accuracy_m": 4.0
+          },
+          {
+            "name": "axis order change (2D)",
+            "accuracy_m": -1.0
+          },
+          {
+            "name": "unknown",
+            "accuracy_m": -1.0
+          }
+        ],
+        "pipeline": "+proj=pipeline +step +inv +proj=utm +zone=17 +ellps=GRS80 +step +proj=tmerc +lat_0=39.42392 +lon_0=-82.54772 +k=1 +x_0=0 +y_0=0 +ellps=WGS84",
+        "better_but_unavailable": [
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (18) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (6) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (55) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (40) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (56) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (17) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (51) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (49) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (26) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (31) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (57) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (22) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (37) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (24) + axis order change (2D) + unknown"
+        ],
+        "proj_network": false,
+        "proj_version": "9.8.1"
+      },
+      "raw": {
+        "slot": "elevation",
+        "module": "usgs_3dep",
+        "module_version": 1,
+        "file": "raw/elevation/elevation.tif",
+        "record": "raw/elevation/fetch.json"
+      },
+      "source": {
+        "name": "USGS 3DEP 1 m DEM",
+        "address": [
+          "https://tnmaccess.nationalmap.gov/api/v1/products?datasets=Digital%20Elevation%20Model%20%28DEM%29%201%20meter&bbox=-82.548637%2C39.423208%2C-82.546803%2C39.424632&max=50&outputFormat=JSON",
+          "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/OH_Statewide_Phase2_2020_B20/TIFF/USGS_1M_17_x36y437_OH_Statewide_Phase2_2020_B20.tif"
+        ],
+        "release": "2023-11-02",
+        "license": "public domain",
+        "license_url": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
+        "credit": "U.S. Geological Survey, 3D Elevation Program (3DEP) 1 m DEM",
+        "accuracy": "not stated in the tile metadata, which points to the original project metadata and reports"
+      },
+      "derived_from": [
+        "moisture"
+      ],
+      "method": "the moisture index over 100, plus 0.3 within 15.0 m of a mapped flowline or waterbody (the vector files hydrography wrote), capped at 1. starting values, none sourced for the site"
+    },
+    {
+      "id": "steep",
+      "file": "layers/steep.tif",
+      "sha256": "edd8ede96a545c82f5611f436df51be2351fbed1b4abf2ebf5edf8fb04fb5a99",
+      "data_sha256": "7bd7a1a1b509badada5e7c4e7fc2ae8b463b2a1e54a07deeac59c2864a00812a",
+      "module": "score_steep",
+      "module_version": 1,
+      "dtype": "uint8",
+      "units": "class: 0 flat, 1 slope, 2 talus, 3 cliff",
+      "resampling": "none",
+      "empty_cells": 0,
+      "stats": {
+        "min": 0.0,
+        "max": 3.0,
+        "mean": 1.3016306032612066
+      },
+      "datum_operation": {
+        "from_crs": "EPSG:26917",
+        "description": "Inverse of UTM zone 17N + NAD83 to WGS 84 (1) + axis order change (2D) + unknown",
+        "accuracy_m": 4.0,
+        "steps": [
+          {
+            "name": "Inverse of UTM zone 17N",
+            "accuracy_m": -1.0
+          },
+          {
+            "name": "NAD83 to WGS 84 (1)",
+            "accuracy_m": 4.0
+          },
+          {
+            "name": "axis order change (2D)",
+            "accuracy_m": -1.0
+          },
+          {
+            "name": "unknown",
+            "accuracy_m": -1.0
+          }
+        ],
+        "pipeline": "+proj=pipeline +step +inv +proj=utm +zone=17 +ellps=GRS80 +step +proj=tmerc +lat_0=39.42392 +lon_0=-82.54772 +k=1 +x_0=0 +y_0=0 +ellps=WGS84",
+        "better_but_unavailable": [
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (18) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (6) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (55) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (40) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (56) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (17) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (51) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (49) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (26) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (31) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (57) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (22) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (37) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (24) + axis order change (2D) + unknown"
+        ],
+        "proj_network": false,
+        "proj_version": "9.8.1"
+      },
+      "raw": {
+        "slot": "elevation",
+        "module": "usgs_3dep",
+        "module_version": 1,
+        "file": "raw/elevation/elevation.tif",
+        "record": "raw/elevation/fetch.json"
+      },
+      "source": {
+        "name": "USGS 3DEP 1 m DEM",
+        "address": [
+          "https://tnmaccess.nationalmap.gov/api/v1/products?datasets=Digital%20Elevation%20Model%20%28DEM%29%201%20meter&bbox=-82.548637%2C39.423208%2C-82.546803%2C39.424632&max=50&outputFormat=JSON",
+          "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/OH_Statewide_Phase2_2020_B20/TIFF/USGS_1M_17_x36y437_OH_Statewide_Phase2_2020_B20.tif"
+        ],
+        "release": "2023-11-02",
+        "license": "public domain",
+        "license_url": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
+        "credit": "U.S. Geological Survey, 3D Elevation Program (3DEP) 1 m DEM",
+        "accuracy": "not stated in the tile metadata, which points to the original project metadata and reports"
+      },
+      "derived_from": [
+        "slope"
+      ],
+      "method": "from the 1 m terrain slope: flat under 10.0 degrees, talus from 25.0 to 40.0, cliff over 40.0, slope between. starting values, none sourced for the site"
+    },
+    {
+      "id": "open_ground",
+      "file": "layers/open_ground.tif",
+      "sha256": "c467d97a32629d178a3c75a904b77bdbc837225f5c0582612a65a99b46215490",
+      "data_sha256": "9575d4eaf8b0833e33840a3fab4d8c852116c9870c5eb96d63eff65ca5db428c",
+      "module": "score_open",
+      "module_version": 1,
+      "dtype": "uint8",
+      "units": "class: 1 grass, 2 bare, 3 rock, 4 water, 0 no data (not a gap)",
+      "resampling": "none",
+      "empty_cells": 0,
+      "stats": {
+        "min": 0.0,
+        "max": 1.0,
+        "mean": 0.000248000496000992
+      },
+      "datum_operation": {
+        "from_crs": "EPSG:26917",
+        "description": "Inverse of UTM zone 17N + NAD83 to WGS 84 (1) + axis order change (2D) + unknown",
+        "accuracy_m": 4.0,
+        "steps": [
+          {
+            "name": "Inverse of UTM zone 17N",
+            "accuracy_m": -1.0
+          },
+          {
+            "name": "NAD83 to WGS 84 (1)",
+            "accuracy_m": 4.0
+          },
+          {
+            "name": "axis order change (2D)",
+            "accuracy_m": -1.0
+          },
+          {
+            "name": "unknown",
+            "accuracy_m": -1.0
+          }
+        ],
+        "pipeline": "+proj=pipeline +step +inv +proj=utm +zone=17 +ellps=GRS80 +step +proj=tmerc +lat_0=39.42392 +lon_0=-82.54772 +k=1 +x_0=0 +y_0=0 +ellps=WGS84",
+        "better_but_unavailable": [
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (18) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (6) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (55) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (40) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (56) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (17) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (51) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (49) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (26) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (31) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (57) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (22) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (37) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (24) + axis order change (2D) + unknown"
+        ],
+        "proj_network": false,
+        "proj_version": "9.8.1"
+      },
+      "raw": {
+        "slot": "imagery",
+        "module": "naip_usgs",
+        "module_version": 1,
+        "file": "raw/imagery/imagery.tif",
+        "record": "raw/imagery/fetch.json"
+      },
+      "source": {
+        "name": "USGS National Map NAIP imagery",
+        "address": [
+          "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer",
+          "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/query?geometry=%7B%22xmin%22%3A+-82.5486374712478%2C+%22ymin%22%3A+39.42320843580573%2C+%22xmax%22%3A+-82.5468025287522%2C+%22ymax%22%3A+39.42463156048917%2C+%22spatialReference%22%3A+%7B%22wkid%22%3A+4326%7D%7D&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&where=Category%3D1&outFields=OBJECTID%2CName%2CYear%2Cresolution_value%2Cband_count%2Cprojection_name%2Cprojection_zone%2Cdatum%2Cacquisition_date&returnGeometry=false&f=json"
+        ],
+        "release": "2023-05-25",
+        "license": "public domain (U.S. government imagery), credit to the U.S. Geological Survey is asked",
+        "license_url": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
+        "credit": "NAIP imagery of the USDA Farm Service Agency, courtesy of the U.S. Geological Survey, The National Map: Orthoimagery",
+        "accuracy": "not stated by the service, which gives the pixel size and acquisition date of each item only"
+      },
+      "derived_from": [
+        "imagery",
+        "canopy"
+      ],
+      "method": "NDVI of the aerial image on gap cells (canopy under 3.0 m): under 0.05 rock, under 0.2 bare, else grass, but a cell the ground step calls water is water. every other cell is 0. starting values, none sourced for the site"
     }
   ],
   "vectors": [
@@ -681,7 +1072,7 @@
   ],
   "attribution": {
     "file": "ATTRIBUTION.md",
-    "sha256": "0cb8b9c048ac978aaa1a1d8fa55a71e9bb7cc0d25dfa0dcea37e0c9921b98f40"
+    "sha256": "ad88a0eaaf833ba004a5a880208eb8114e4fe0010efefdd0b79ab83ae0d2f0de"
   },
   "classes": [
     {
@@ -1585,7 +1976,12 @@
         "imagery": "average",
         "biome": "nearest",
         "forest_type": "nearest",
-        "slope": "none"
+        "slope": "none",
+        "moisture": "none",
+        "light": "none",
+        "wet": "none",
+        "steep": "none",
+        "open_ground": "none"
       },
       "height_encoding": {
         "z0_m": 259.3831558227539,
@@ -1639,6 +2035,26 @@
       {
         "file": "layers/slope.tif",
         "sha256": "5e2bcb8ebe68e3840318151cfd5fa48efe9294d825a099a4f454263f1c514a86"
+      },
+      {
+        "file": "layers/moisture.tif",
+        "sha256": "680cb02fd7b79a5e79d52b6cc609b67fa0b54c884291470f91cdb8c210914223"
+      },
+      {
+        "file": "layers/light.tif",
+        "sha256": "d837b2a558427372d90dffdce3669bba64510fd4f4e870f3b30c0e550cf5f972"
+      },
+      {
+        "file": "layers/wet.tif",
+        "sha256": "c89b76f6203e36539ba853d3a833ba69b0114c55bd98572b250fa418a45b15c5"
+      },
+      {
+        "file": "layers/steep.tif",
+        "sha256": "edd8ede96a545c82f5611f436df51be2351fbed1b4abf2ebf5edf8fb04fb5a99"
+      },
+      {
+        "file": "layers/open_ground.tif",
+        "sha256": "c467d97a32629d178a3c75a904b77bdbc837225f5c0582612a65a99b46215490"
       },
       {
         "file": "layers/vectors/flowlines.parquet",
@@ -1730,7 +2146,7 @@
       },
       {
         "file": "ATTRIBUTION.md",
-        "sha256": "0cb8b9c048ac978aaa1a1d8fa55a71e9bb7cc0d25dfa0dcea37e0c9921b98f40"
+        "sha256": "ad88a0eaaf833ba004a5a880208eb8114e4fe0010efefdd0b79ab83ae0d2f0de"
       }
     ]
   },
@@ -1745,6 +2161,11 @@
       "layers/forest_type.tif",
       "layers/forest_type.classes.json",
       "layers/slope.tif",
+      "layers/moisture.tif",
+      "layers/light.tif",
+      "layers/wet.tif",
+      "layers/steep.tif",
+      "layers/open_ground.tif",
       "layers/vectors/flowlines.parquet",
       "layers/vectors/waterbodies.parquet",
       "layers/surface_forest_floor.tif",

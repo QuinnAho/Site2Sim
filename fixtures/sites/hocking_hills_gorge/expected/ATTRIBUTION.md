@@ -4,7 +4,7 @@ Generated from the source block of every layer in site.json. Do not edit by hand
 
 ## USGS 3DEP 1 m DEM
 
-- Layers: height, slope
+- Layers: height, slope, moisture, wet, steep
 - License: public domain
 - License terms: https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits
 - Credit: U.S. Geological Survey, 3D Elevation Program (3DEP) 1 m DEM
@@ -12,7 +12,7 @@ Generated from the source block of every layer in site.json. Do not edit by hand
 
 ## Meta and WRI Canopy Height Maps v2 (CHMv2)
 
-- Layers: canopy
+- Layers: canopy, light
 - License: CC BY 4.0
 - License terms: https://creativecommons.org/licenses/by/4.0/
 - Credit: Meta and World Resources Institute (WRI) - 2026. Version 2 High Resolution Canopy Height Maps (CHMv2). Source imagery for CHM (c) 2016 Vantor. Licensed CC BY 4.0, changes: window cut, nothing else
@@ -20,7 +20,7 @@ Generated from the source block of every layer in site.json. Do not edit by hand
 
 ## USGS National Map NAIP imagery
 
-- Layers: imagery
+- Layers: imagery, open_ground
 - License: public domain (U.S. government imagery), credit to the U.S. Geological Survey is asked
 - License terms: https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits
 - Credit: NAIP imagery of the USDA Farm Service Agency, courtesy of the U.S. Geological Survey, The National Map: Orthoimagery

@@ -77,7 +77,8 @@ def test_frame_and_provenance(package):
     assert f["geoid_offset_m"] is None and f["geoid_offset_reason"]
     assert f["grid"]["transform"] == [1.0, 0.0, -11.0, 0.0, -1.0, 11.0]
     outs = {o["file"]: o["sha256"] for o in m["provenance"]["outputs"]}
-    assert sorted(outs) == ["ATTRIBUTION.md", "layers/height.tif", "layers/slope.tif", "unreal/build.json",
+    assert sorted(outs) == ["ATTRIBUTION.md", "layers/height.tif", "layers/moisture.tif",
+                            "layers/slope.tif", "layers/steep.tif", "layers/wet.tif", "unreal/build.json",
                             "unreal/checkpoints.json", "unreal/height.png"]
     for rel, h in outs.items():
         assert file_sha256(package / rel) == h

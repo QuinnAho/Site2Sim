@@ -40,6 +40,7 @@ from site2sim.process import (
     checkpoint_tuning,
     ground_tuning,
     scatter_tuning,
+    score_tuning,
     species_landform,
     surface_tuning,
 )
@@ -70,9 +71,18 @@ LAYERS = {
     "forest_type": "site2sim.process.forest_type",
     "slope": "site2sim.process.slope",
     "moisture": "site2sim.process.moisture",
+    "light": "site2sim.process.score_light",
+    "wet": "site2sim.process.score_wet",
+    "steep": "site2sim.process.score_steep",
+    "open_ground": "site2sim.process.score_open",
 }
-# derived layers built only when their rule's switch is on, so a package with it off is as it was
-SWITCHED = {"moisture": species_landform.enabled}
+# derived layers built only when their switch is on, so a package with it off is as it was. moisture is
+# also built when rule n2 is on, which needs it. the four scores follow score_tuning.enabled alone
+SWITCHED = {
+    "moisture": lambda: score_tuning.enabled() or species_landform.enabled(),
+    "light": score_tuning.enabled, "wet": score_tuning.enabled,
+    "steep": score_tuning.enabled, "open_ground": score_tuning.enabled,
+}
 # layers a package cannot be without
 REQUIRED = ("height",)
 # slots only checks read (rung v1). process builds nothing from them, it only lists them in site.json
@@ -187,11 +197,22 @@ def make_layer(site: Path, stage: Path, req: Request, layer_id: str) -> LayerOut
     return lay
 
 
-def make_derived(stage: Path, req: Request, layer_id: str, built: dict[str, LayerOut]) -> LayerOut:
+def make_derived(stage: Path, req: Request, layer_id: str, built: dict[str, LayerOut],
+                 vectors: list[VectorOut] | None = None, water: np.ndarray | None = None) -> LayerOut:
     mod = importlib.import_module(LAYERS[layer_id])
     rule: DerivedRule = mod.RULE
     first = built[rule.inputs[0]]
-    data = mod.derive({i: built[i].layer.data for i in rule.inputs}, req.pitch_m)
+    extra = {}
+    if water is not None:
+        extra["water"] = water
+    if hasattr(mod, "stream_zone"):  # the wet score also reads the hydrography vectors
+        grid = site_grid(req)
+        geoms = []
+        for v in vectors or []:
+            if v.vf.id in mod.VECTOR_IDS:
+                geoms += list(shapely.from_wkb(v.vf.table.column("geometry").to_numpy()))
+        extra["zone"] = mod.stream_zone(geoms, (grid.rows, grid.cols), grid.transform)
+    data = mod.derive({i: built[i].layer.data for i in rule.inputs}, req.pitch_m, **extra)
     n_empty = int(np.count_nonzero(~np.isfinite(data)))
     if n_empty:
         raise ProcessError(f"layer {layer_id}: {n_empty} cells came out empty, so nothing is written")
@@ -234,16 +255,33 @@ def make_vectors(site: Path, stage: Path, req: Request, source_id: str) -> list[
     return outs
 
 
-def build_layers(site: Path, stage: Path, req: Request) -> list[LayerOut]:
+def build_layers(site: Path, stage: Path, req: Request,
+                 vectors: list[VectorOut] | None = None) -> list[LayerOut]:
     built: dict[str, LayerOut] = {}
     for lid, modname in LAYERS.items():
-        rule = importlib.import_module(modname).RULE
+        mod = importlib.import_module(modname)
+        rule = mod.RULE
+        if getattr(mod, "AFTER_GROUND", False):
+            continue  # built once the ground step has run, see after_ground
         if isinstance(rule, DerivedRule):
             if all(i in built for i in rule.inputs) and SWITCHED.get(lid, lambda: True)():
-                built[lid] = make_derived(stage, req, lid, built)
+                built[lid] = make_derived(stage, req, lid, built, vectors)
         elif rule.slot in req.modules or lid in REQUIRED:
             built[lid] = make_layer(site, stage, req, lid)
     return list(built.values())
+
+
+def after_ground(stage: Path, req: Request, built: dict[str, LayerOut], ground) -> list[LayerOut]:
+    """the derived layers that read the ground step's water, built once it has run."""
+    water_id = next(s["id"] for s in ground_tuning.SURFACES if s["name"] == "water_bed")
+    water = ground.classes == water_id
+    out = []
+    for lid, modname in LAYERS.items():
+        rule = importlib.import_module(modname).RULE
+        if (getattr(importlib.import_module(modname), "AFTER_GROUND", False)
+                and all(i in built for i in rule.inputs) and SWITCHED.get(lid, lambda: True)()):
+            out.append(make_derived(stage, req, lid, built, water=water))
+    return out
 
 
 def reference_entries(site: Path, req: Request) -> list[dict]:
@@ -341,12 +379,12 @@ def _run_process(req: Request, root: Path | None, rules_file: Path | None) -> Pr
     if not (site / RAW_DIR).is_dir():
         raise ProcessError(f"{site} has no {RAW_DIR}/ folder, run fetch first")
     with staged(site) as stage:
-        layers = build_layers(site, stage, req)
         vectors = [
             v for sid, modname in VECTORS.items()
             if importlib.import_module(modname).RULE.slot in req.modules
             for v in make_vectors(site, stage, req, sid)
         ]
+        layers = build_layers(site, stage, req, vectors)
         built = {lay.rule.layer: lay for lay in layers}
         grid = site_grid(req)
         ground = None
@@ -357,6 +395,7 @@ def _run_process(req: Request, root: Path | None, rules_file: Path | None) -> Pr
                                              list(built["imagery"].rule.bands))
             ground = ground_step.write_ground(stage, ground, grid)
             ground.seconds = time.perf_counter() - t0
+            layers += after_ground(stage, req, built, ground)
         trees = None
         if ground is not None:
             t0 = time.perf_counter()
@@ -364,7 +403,7 @@ def _run_process(req: Request, root: Path | None, rules_file: Path | None) -> Pr
                        for n in ("forest_type", "biome")}
             moist = built["moisture"].layer.data if "moisture" in built else None
             streams = None
-            if moist is not None:
+            if moist is not None and species_landform.enabled():
                 lines = next((v.vf for v in vectors if v.vf.id == "flowlines"), None)
                 wkb = [] if lines is None else lines.table.column("geometry").to_numpy()
                 geoms = list(shapely.from_wkb(wkb))
@@ -372,7 +411,7 @@ def _run_process(req: Request, root: Path | None, rules_file: Path | None) -> Pr
             table = tree_step.tree_table(
                 built["canopy"].layer.data, built["height"].layer.data, classes["forest_type"],
                 classes["biome"], ground.blocked, grid, req.seed, moisture_layer=moist, streams=streams,
-                species_rule=moist is not None,
+                species_rule=species_landform.enabled(),
             )
             trees = tree_step.write_trees(stage, table, grid)
             trees.seconds = time.perf_counter() - t0

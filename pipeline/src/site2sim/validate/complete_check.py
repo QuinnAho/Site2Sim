@@ -51,6 +51,14 @@ def expected_outputs(slots: set[str], layer_rules: dict, vector_rules: dict,
     return out
 
 
+def switched_on(m: dict) -> frozenset:
+    """the switched layers the package was built with: the scores when it lists one, moisture also when
+    rule n2 ran."""
+    scores = any(lay["id"] == "light" for lay in m.get("layers", []))
+    n2 = "species" in m.get("trees", {}).get("nature", {})
+    return frozenset(k for k in SWITCHED if scores or (n2 and k == "moisture"))
+
+
 def listed_outputs(m: dict) -> set[str]:
     """every file site.json lists as built. a file on disk the manifest forgot still counts as missing."""
     g = m.get("ground", {})
@@ -82,7 +90,7 @@ def rules() -> tuple[dict, dict]:
 def layers_complete(pkg: SitePackage) -> Outcome:
     layer_rules, vector_rules = rules()
     # rule n2's switch is on when the package's tree block says it ran
-    on = frozenset(SWITCHED) if "species" in pkg.manifest.get("trees", {}).get("nature", {}) else frozenset()
+    on = switched_on(pkg.manifest)
     want = expected_outputs(set(pkg.request.modules), layer_rules, vector_rules, switched_on=on)
     gone = missing(want, listed_outputs(pkg.manifest), lambda f: pkg.path(f).is_file())
     if gone:
