@@ -18,8 +18,8 @@ from site2sim.validate import exit_code, run_validate
 from site2sim.validate import tuning as T
 from site2sim.validate.sampling import diff_fields
 
-FLOAT_LAYERS = ["height", "canopy", "slope"]
-CODE_LAYERS = ["imagery", "biome", "forest_type"]
+FLOAT_LAYERS = ["height", "canopy", "slope", "moisture", "wet"]
+CODE_LAYERS = ["imagery", "biome", "forest_type", "light", "steep", "open_ground"]
 OUTPUTS = [
     *[f"layers/{lid}.tif" for lid in FLOAT_LAYERS + CODE_LAYERS],
     "layers/biome.classes.json", "layers/forest_type.classes.json",

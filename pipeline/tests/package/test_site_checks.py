@@ -65,6 +65,8 @@ def test_the_ids_of_steps_1_to_4(results):
         "unreal.scatter",
         # lane 2e, where each tree stands and how big
         "unreal.trees",
+        # lane gp step 1, the ground score layers
+        "scores.light", "scores.wet", "scores.steep", "scores.open_ground", "scores.classes_present",
     ]
 
 
