@@ -557,3 +557,24 @@ Width ratio and height ratio are the mesh over Bechtold and FVS for its own trun
 **Video memory:** the run's sampler 7,870 MiB, the separate 3 s sampler `vram_p4.log` 7,811 MiB. The card was at 7,568 MiB with the editor idle after the export, so this card total sits near the limit with the editor open and the first export alone passes it. Whether the later exports would have passed the limit was not tried.
 
 **Not verified:** any look at the trees or frames beyond that none is blank, a leaf size in metres (S1 only by part scales), whether the first session's limit would have held with the game open, the restore file after the quits.
+
+> [!note] Orchestrator review of part 4, 2026-11-29
+> - Gate on `2dc2210`: `PASS gate all (84.4s) - 631 tests, 11 skipped, lint clean`. `PASS v1 pack verify - all hashes match`. No Unreal left running.
+> - Frames looked at, old against new (`.runs/v1/set3/sheet_compare_side.png`, `sheet_compare_turned.png`, `row_grown.png`). **Works:** S3 and S4, at times 1.27 and 1.43, have full oval crowns where V3 and V4 were columns. **Not yet:** S1, S7 and S8, at times 1.9 to 2.2, read as half-leafed. The limbs spread like an oak, but the sky shows through the crown.
+> - **The cause, measured:** the Scale node keeps the leaves at their real size and keeps their count (S1 626 leaf nodes against V1's 618), so a crown twice as wide holds about a quarter of the leaves per square metre. The judge measures the skeleton only, so it passes them.
+> - **The rule that follows:** the Scale node holds up to about times 1.4. More height than that comes from more growth cycles, which add twigs, then a modest scale.
+
+## Part 4b: the two tallest from the older form
+
+From the pack graph at the preset, wiring `grower`, as V5: `GrowthCycles` 70, `PlantTargetLength` 20, `Phototropism.Apical` 0.15. V5 grew to 19.56 m with a 40.1 cm trunk and bounds W/H 0.37. `Scale_0` is 0.95 times the target over 19.56. Exports to `/Game/Sites/_grown/set3/<case>`.
+
+| Case | Seed | `Scale_0` | Target height m | Replaces |
+|---|---|---|---|---|
+| S7b | 707 | 1.214 | 25 | S7 |
+| S8b | 808 | 1.360 | 28 | S8 |
+
+1. Both exports in one editor session, the same columns as part 4, two frames each.
+2. Rebuild `/Game/Sites/_grown/variety3` with the grown row V1, V2, S3, S4, V5, V6, S7b, S8b, the rest as before, and its two row frames.
+3. Add a leaf density column for every set3 tree and V1 to V8 where the dumps allow it: leaf nodes from the Nanite assembly text over the bounds width squared. A number only, no band.
+
+Checks and stop clause as part 4: `nvidia-smi` under 1,500 MiB before the start, pack verify before and after, gate bare on the final commit. Time box 45 minutes from the editor start. Stop and report if a tree's height is more than 6 percent off its target.
