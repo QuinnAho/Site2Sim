@@ -71,3 +71,20 @@ Steps: 15,963 tops, 494 merged by the saddle rule, 10,624 segments too wide, 137
 **Golden fixture.** `expected/layers/trees.parquet`, `unreal/trees.csv`, `unreal/build.json` and `site.json` were made again. Nothing else in it changed.
 
 **Outside the lane.** `tests/package/test_tree_mix.py` popped `form_sigma` from the cached default rules, which leaked into later tests. It now pops from a copy. Its pack-only test runs with the crown module off, as main's table did.
+
+## Result, step 7, the image count (2026-11-30)
+
+**Install.** DeepForest 2.1.0 with torch 2.15.0+cpu, in the `uv` group `crowns` (`uv sync --group crowns`), out of the default path: a plain `uv sync` drops it and the gate passes without it. The environment grew to 1.7 GB. Weights and caches go to `cache/` in the repo. The comparison against the other detectors is [[Tree Crown Detectors]], so it is not repeated here.
+
+**Run.** `uv run --group crowns python -m site2sim.checks.crown_count ../sites/hocking_hills ../.runs/tc`, 13.4 min on CPU. Four 200 m tiles picked from the canopy, slope and height layers, the raw 0.3 m NAIP warped onto the site grid, DeepForest's default model at the native 0.3 m and at a 3x upsample. Overlays in `.runs/tc/crowns_<tile>_x1.png` and `_x3.png`: segment outlines yellow, DeepForest boxes magenta.
+
+| tile (site grid m, west south east north) | cover, slope, canopy | segments, median diameter | DeepForest x1 | DeepForest x3 |
+|---|---|---|---|---|
+| gorge slope (-608.5, -191.5, -408.5, 8.5) | 0.95, 24.7 deg, 19.7 m | 912, 5.9 m | 153, 10.2 m | 1,441, 2.4 m |
+| ridge (791.5, 8.5, 991.5, 208.5) | 1.00, 8.6 deg, 21.5 m | 900, 6.5 m | 87, 8.7 m | 1,903, 2.4 m |
+| mixed edge (-8.5, 808.5, 191.5, 1008.5) | 0.51, 8.7 deg, 17.1 m | 646, 5.0 m | 114, 9.3 m | 927, 2.4 m |
+| dense canopy (591.5, 8.5, 791.5, 208.5) | 1.00, 9.6 deg, 24.3 m | 664, 7.8 m | 48, 8.3 m | 1,897, 2.4 m |
+
+**Read.** Uncalibrated, with no hand count. At 0.3 m DeepForest finds 5 to 14 times fewer crowns than the segments, with boxes about 1.5 times wider, and covers only part of each tile. At 3x it boxes branch texture, 2.4 m boxes everywhere. Neither is a usable count here, as the research expected for a model trained near 10 cm. The segment outlines sit on the crowns seen in the image in the x1 overlays, which is the one useful thing this shows. A hand count of 30 crowns, or a finer image, is still the way to calibrate (research option 3 or 4).
+
+**Step 6** did not run: an Unreal editor was open on the dev PC.
