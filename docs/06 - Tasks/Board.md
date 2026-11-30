@@ -9,21 +9,23 @@ Phase: stage 2, the level, on the first site: Hocking Hills, Ohio (D-016). Stage
 
 ## In progress
 
-On D-045 and D-049, the owner's picks of 2026-11-29: diagnose the grown oaks against nature's rules, learn from the packs, and install every free Quixel tree. Lane D is parked (D-043).
+On D-051 to D-056, the owner's calls of 2026-11-30: bring the layers together, trees that follow the location, and the ground layer.
 
-**Handoff, 2026-11-30, second.** The owner flew `variety3`: trees are good for now. Lane v1 part 4 is on main (`9bf2682`, `PASS gate all (93.1s) - 641 tests, 3 skipped, lint clean`). The Scale node holds to about times 1.4, and more height comes from growth cycles ([[v1 pve variety]], parts 4 and 4b). New calls: the tree mix (D-051) and bringing the layers together, with the ground plants as the next big gap (D-052).
+**Handoff, 2026-11-30, third.** Done this session, all on main and pushed: the package re-processed and the base site level built, checked and framed; lane tm, the pack and grown oak mix (`bbe6ca2`); lane tl, trees by species and form (`cecf1dd`, after it `PASS gate all (95.8s) - 674 tests, 3 skipped, lint clean`); research on ground plants and on realistic ground, with [[Realistic Ground - Approaches]]; lane notes tc and gp step 1 (`f69df1f`). Main's package was processed again after tl and validates. Main's own level `/Game/Sites/hocking_hills/hocking_hills` was built before tm and tl, so it shows pack oaks only. The trees level `/Game/Sites/hocking_hills_trees/hocking_hills_trees` shows tl.
 
-**Running:** nothing. No Unreal process is open.
+**Running:** nothing. No Unreal process is open. Nothing was dispatched for the three steps below: the session was handed off first.
 
-**The next three steps (go given in D-051 and D-052):**
-1. Done 2026-11-30: the base site level is built, checked and framed (Devlog). Frames in `.runs/reprocess-2026-11-30/frames/`.
-2. Lane tl (D-055) is built, checked and framed, waiting on the owner's look. It also proved tm's grown oaks load in the owner's project. C, growing trees to fit the site (tall maples first), is noted for later.
-3. The ground layer (D-052): lane note [[gp ground plants]] and [[Realistic Ground - Approaches]]. Picks wait on the owner, below.
+**The next three steps (go given in D-056), dispatch in parallel, all start in the pipeline:**
+1. Lane tc, one tree per crown ([[tc tree crowns]]): engineer, opus, high, in `.wt/tc` on branch `tree-crowns`. Its Unreal step runs from the main checkout's kit (the kit takes its project from the checkout it runs in, [[Known]]).
+2. Lane gp step 1, the four score layers ([[gp ground plants]], step 1): engineer, sonnet, medium, in `.wt/gp` on branch `ground-scores`. No Unreal.
+3. Research on FIA and TreeMap for the trees under the canopy: researcher, sonnet, medium. Species shares, sizes and density per forest type for southeast Ohio, licence, resolution, how to place them under the crowns. Writes `docs/03 - Research/Understory from Inventory.md` (give it the absolute path: agents write where the session stands).
+
+tc and gp both regenerate the golden fixture's expected files. Merge one, then process the other again before its merge.
 
 ## Waiting on the owner
 
-0. **Lane tl: look, then merge yes or no** ([[tl trees by location]]). Built and checked on branch `tree-location` (`f393f04`, gate PASS). Frames in `.runs/tl-frames/`. Fly it: `/Game/Sites/hocking_hills_trees/hocking_hills_trees`, main's level beside it unchanged.
-0. **The whole ground layer, four picks left** ([[Realistic Ground - Approaches]]): one lane is taken (D-053). Open: the surface stack, grass types plus a PCG plant branch, a later downwash proof, and who labels check points. No build has its go yet.
+0. **A count of tree crowns from the aerial image: install PyTorch for DeepForest, yes or no** ([[tc tree crowns]]). A few GB, inside the repo's environment.
+0. **The whole ground layer, four picks left** ([[Realistic Ground - Approaches]]): one lane is taken (D-053) and step 1 has its go (D-056). Open before any Unreal step: the surface stack, grass types plus a PCG plant branch, a later downwash proof, and who labels check points.
 0. **Later: Substrate and fog screen space scattering where needed.** Raised by the owner on 2026-11-29. Substrate is already on in the project (`r.Substrate=True`). FSSS is real in 5.9: `r.Fog.ScreenSpaceScattering`, asked for by the height fog's own switch (`FogSeparateComposition.cpp:28-81`, read, not run). Where each earns its frame cost, such as leaves, wet rock or morning haze in the gorge, is a research note to write. Not started, and no go yet.
 0. **Later: the owner's notes on the grown branches** (2026-11-29, after the v1 merge, not urgent). Some branch angles look odd, and branches should generally rise above 45 degrees. Part 4 now measures it: the share of order 1 limbs under 45 degrees runs 0.06 to 0.44 over V1 to V8, higher on the 70-cycle trees, with no band yet. The branch also does not blend into the trunk where it joins: no collar or smooth junction. Read the PVE mesher's junction settings first, then test. Best folded into v1 part 4 or the per-species rules.
 0. **Later: drone video, other video and photos as an input.** Raised by the owner on 2026-11-29: once real footage is in the loop, how does it go into the pipeline? Ideas to weigh, nothing decided: a new fetch module that takes a user's video or photo set and records it in the manifest as user-supplied, with its source, date and license. Uses could include a reference for tree species and form, ground truth for validation (rung V3 labels, or frames of the level set beside real frames from the same pose), and terrain or objects by photogrammetry. The flight log readers and the two public flights in `data/` are the starting point. Related: the user-supplied heightmap or photo idea from [[NWIRO Prior Art]]. Not started, and no go yet.
@@ -36,7 +38,7 @@ On D-045 and D-049, the owner's picks of 2026-11-29: diagnose the grown oaks aga
 0. **Grass and the parameter names** were taken as recommended in [[Scatter Step - Approaches]], not confirmed. A word changes either.
 1. **Experiment x4, a second pass: go or later.** For the frame cost on the 8 GB card and a clean wind proof.
 3. **A lidar canopy check on the tree heights (x7): go or later.** The heights come from a model's estimate that reads tall canopy short, and nothing has checked them.
-4. **The remote branches `terrain`, `x10`, `ground`, `rock-b`, `world-anchor`, `nature-cliffs` and `land-use-rules`: delete them, yes or leave.** All seven are fully on main. Locally, the worktrees of merged lanes `.wt/2c`, `.wt/2d`, `.wt/2e`, `.wt/tf` and `.wt/n2` still hold their run records, frames and built levels (2c alone is 3.8 GB), and `.wt/2e` has the probe level `/Game/Sites/_probe/t2e_fixture`: remove them, yes or leave (`.wt/n2` holds the one package built with rule n2 on, with its `moisture.tif`). `pve-wind` with `.wt/x4` stays for x4's second pass.
+4. **The remote branches `terrain`, `x10`, `ground`, `rock-b`, `world-anchor`, `nature-cliffs` and `land-use-rules`: delete them, yes or leave.** All seven are fully on main. Locally, the worktrees of merged lanes `.wt/2c`, `.wt/2d`, `.wt/2e`, `.wt/tf`, `.wt/n2`, and since 2026-11-30 the merged `.wt/tm` and `.wt/tl` (each with a processed package), still hold their run records, frames and built levels (2c alone is 3.8 GB), and `.wt/2e` has the probe level `/Game/Sites/_probe/t2e_fixture`: remove them, yes or leave (`.wt/n2` holds the one package built with rule n2 on, with its `moisture.tif`). `pve-wind` with `.wt/x4` stays for x4's second pass.
 5. **The shader cache (D-025, D-026).** The system drive has room again. Whether launches now keep their shaders is not checked.
 6. **The closer layer: six picks** in [[Closer Layer - Approaches]] (D-022).
 7. **Smaller calls:** the Android file server plugin stays off (D-012), the README's wording while the flight side is parked, a license for the repo, a look at [[Architecture]], [[Roadmap]] and [[Validation]], the ground surfaces table (D-018, tree density is in the first item), who labels points for rung V3, a leftover scratch folder `s2s-scratch` at the top of the data drive, and the Visual Studio update for any C++ (D-009).
