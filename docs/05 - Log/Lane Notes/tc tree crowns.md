@@ -3,7 +3,7 @@ updated: 2026-11-30
 lane: tc
 branch: tree-crowns
 worktree: .wt/tc
-status: lane note written 2026-11-30, go given (D-056)
+status: merged 2026-11-30 (c5bb212), level built, checked and framed by the orchestrator. Frames to the owner
 ---
 # Lane tc: one tree per crown
 
@@ -91,4 +91,13 @@ Steps: 15,963 tops, 494 merged by the saddle rule, 10,624 segments too wide, 137
 
 **Read.** Uncalibrated, with no hand count. At 0.3 m DeepForest finds 5 to 14 times fewer crowns than the segments, with boxes about 1.5 times wider, and covers only part of each tile. At 3x it boxes branch texture, 2.4 m boxes everywhere. Neither is a usable count here, as the research expected for a model trained near 10 cm. The segment outlines sit on the crowns seen in the image in the x1 overlays, which is the one useful thing this shows. A hand count of 30 crowns, or a finer image, is still the way to calibrate (research option 3 or 4).
 
-**Step 6** did not run: an Unreal editor was open on the dev PC.
+**Step 6** did not run in the builder's session: an Unreal editor was open on the dev PC.
+
+## Result, step 6 and the fixes (2026-11-30, the orchestrator)
+
+- **A verifier with held-back checks** (sonnet, medium) found the leftover-round trees all marked `detected`, so the cliff rule never dropped them: 467 trunks on faces over 60 degrees against main's 36. Fixed in `3e21c54`: those trees are `filled` now. Real site: 92,020 trees (15,620 detected, 76,400 filled), 249.9 per ha of canopy, crown discs 74.6%. Cliff rules: 888 moved, 25 unmoved, 1,108 dropped. Trunks over 60 degrees: 20. The verifier's other checks passed: heights equal the raw canopy at the top, no two tops under 2 m, every crown inside the cap, two runs byte-identical, the switch off gives main's table byte for byte, 97.5% of 40 held-back synthetic crowns found.
+- **The first level build** failed the scatter count: the forest floor copies a cluster onto every tree, so its plants doubled with the trees (lady fern 7,432 against a budget of 2,759). Fixed in `de70aee`: each class's cluster is sized from its budget over the trees in the patch, on a seeded subset of trees when the share is fractional.
+- **The level,** from an integration branch in the main checkout, since the fix is plugin code: `/Game/Sites/hocking_hills_crowns/hocking_hills_crowns`. `PASS s2sue build (155.0s)`, rebuild `PASS s2sue build (149.3s)`, `PASS s2sue check (84.5s) - PASS trees: 92020 instances in 24 variants, count ok, place ok, height ok, ground ok, repeat ok, PASS scatter: 13620 instances in 11 classes, weights ok, ground ok, counts ok, repeat ok, PASS full weights ...`. `PASS s2sue frames (128.6s)`, 7 frames in `.runs/tc-level/frames/`. Video memory peak 5,939 MiB in build and check, 7,263 MiB in frames (lane tl: 6,208), with about 1,840 MiB held by other apps before the run.
+- **The look:** from 120 m and 300 m the forest is a closed canopy, as in the aerial image, where lane tl showed bare ground between trees (side by side in `.runs/tc-level/cmp_*.png`). Under the canopy at eye level it is dark: right for a closed summer forest, made darker by the fixed exposure for open sun. Verdict: works.
+- **Gate on the merge:** `PASS gate all (112.5s) - 718 tests, 3 skipped, lint clean`.
+- **Known limits:** a crown wider than 0.25 of its height is cut by the cap and its leftover filled by more trees, so a very wide crown becomes several (the verifier's synthetic set gave 79 trees for 40 crowns, every crown found). 233 detected tops stand on roads, gravel or buildings, as on main before this lane (236).

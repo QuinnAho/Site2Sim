@@ -13,11 +13,13 @@ On D-051 to D-056, the owner's calls of 2026-11-30: bring the layers together, t
 
 **Handoff, 2026-11-30, third.** Done this session, all on main and pushed: the package re-processed and the base site level built, checked and framed; lane tm, the pack and grown oak mix (`bbe6ca2`); lane tl, trees by species and form (`cecf1dd`, after it `PASS gate all (95.8s) - 674 tests, 3 skipped, lint clean`); research on ground plants and on realistic ground, with [[Realistic Ground - Approaches]]; lane notes tc and gp step 1 (`f69df1f`). Main's package was processed again after tl and validates. Main's own level `/Game/Sites/hocking_hills/hocking_hills` was built before tm and tl, so it shows pack oaks only. The trees level `/Game/Sites/hocking_hills_trees/hocking_hills_trees` shows tl.
 
-**Running (night run, 2026-11-30 from 3:25 AM, loop):** lane tc ([[tc tree crowns]]): engineer, opus, high, in `.wt/tc` on branch `tree-crowns`, built from [[Crown Delineation from Canopy Height]] and [[Tree Crown Detectors]]. It merges main before its final gate. An editor for another project holds the Unreal slot, so tc's level step runs only if that editor closes.
+**Running (night run, 2026-11-30 from 3:25 AM, loop):** lane n1u, the lean in the level ([[n1u nature lean]], go D-041): engineer, opus, high, in `.wt/n1u` on branch `nature-lean`, steps 0 to 4. The orchestrator runs its level step from an integration branch after, as for tc ([[Known]]).
 
-**Done tonight, in the [[Devlog]]:** gp step 1 merged (`b8336ca`), and three research notes. The understory research is done: [[Understory from Inventory]].
+**Done tonight, in the [[Devlog]]:** three research notes, gp step 1 merged (`b8336ca`), lane tc merged with its level built, checked and framed (`c5bb212`). Main's package was processed again after both and equals the tc level's.
 
-**Ready when the Unreal slot is free:** lane n1u, the lean in the level ([[n1u nature lean]], go D-041), after tc merges. The blending pass (go D-041, D-043) is option S1 of [[Realistic Ground - Approaches]], so its lane note waits on that note's pick 2 (S1 then S2, or S1 only).
+**Frames for the owner (D-057, merged on the orchestrator's look):** fly `/Game/Sites/hocking_hills_crowns/hocking_hills_crowns` beside lane tl's `/Game/Sites/hocking_hills_trees/hocking_hills_trees`. Or open `.runs/tc-level/cmp_forest_above_300m.png` (tl left, tc right), then `.runs/tc-level/frames/`. The crown overlays on the aerial image: `.wt/tc/.runs/tc/crowns_dense_canopy_x1.png`.
+
+**Next with a go, not started:** the blending pass (go D-041, D-043) is option S1 of [[Realistic Ground - Approaches]], so its lane note waits on that note's pick 2 (S1 then S2, or S1 only).
 
 ## Waiting on the owner
 
