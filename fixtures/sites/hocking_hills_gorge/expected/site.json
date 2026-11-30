@@ -876,7 +876,7 @@
       "module": "score_open",
       "module_version": 1,
       "dtype": "uint8",
-      "units": "class: 1 grass, 2 bare, 3 rock, 0 no data (not a gap)",
+      "units": "class: 1 grass, 2 bare, 3 rock, 4 water, 0 no data (not a gap)",
       "resampling": "none",
       "empty_cells": 0,
       "stats": {
@@ -949,7 +949,7 @@
         "imagery",
         "canopy"
       ],
-      "method": "NDVI of the aerial image on gap cells (canopy under 3.0 m): under 0.05 rock, under 0.2 bare, else grass. every other cell is 0. starting values, none sourced for the site"
+      "method": "NDVI of the aerial image on gap cells (canopy under 3.0 m): under 0.05 rock, under 0.2 bare, else grass, but a cell the ground step calls water is water. every other cell is 0. starting values, none sourced for the site"
     }
   ],
   "vectors": [

@@ -198,11 +198,13 @@ def make_layer(site: Path, stage: Path, req: Request, layer_id: str) -> LayerOut
 
 
 def make_derived(stage: Path, req: Request, layer_id: str, built: dict[str, LayerOut],
-                 vectors: list[VectorOut] | None = None) -> LayerOut:
+                 vectors: list[VectorOut] | None = None, water: np.ndarray | None = None) -> LayerOut:
     mod = importlib.import_module(LAYERS[layer_id])
     rule: DerivedRule = mod.RULE
     first = built[rule.inputs[0]]
     extra = {}
+    if water is not None:
+        extra["water"] = water
     if hasattr(mod, "stream_zone"):  # the wet score also reads the hydrography vectors
         grid = site_grid(req)
         geoms = []
@@ -257,13 +259,29 @@ def build_layers(site: Path, stage: Path, req: Request,
                  vectors: list[VectorOut] | None = None) -> list[LayerOut]:
     built: dict[str, LayerOut] = {}
     for lid, modname in LAYERS.items():
-        rule = importlib.import_module(modname).RULE
+        mod = importlib.import_module(modname)
+        rule = mod.RULE
+        if getattr(mod, "AFTER_GROUND", False):
+            continue  # built once the ground step has run, see after_ground
         if isinstance(rule, DerivedRule):
             if all(i in built for i in rule.inputs) and SWITCHED.get(lid, lambda: True)():
                 built[lid] = make_derived(stage, req, lid, built, vectors)
         elif rule.slot in req.modules or lid in REQUIRED:
             built[lid] = make_layer(site, stage, req, lid)
     return list(built.values())
+
+
+def after_ground(stage: Path, req: Request, built: dict[str, LayerOut], ground) -> list[LayerOut]:
+    """the derived layers that read the ground step's water, built once it has run."""
+    water_id = next(s["id"] for s in ground_tuning.SURFACES if s["name"] == "water_bed")
+    water = ground.classes == water_id
+    out = []
+    for lid, modname in LAYERS.items():
+        rule = importlib.import_module(modname).RULE
+        if (getattr(importlib.import_module(modname), "AFTER_GROUND", False)
+                and all(i in built for i in rule.inputs) and SWITCHED.get(lid, lambda: True)()):
+            out.append(make_derived(stage, req, lid, built, water=water))
+    return out
 
 
 def reference_entries(site: Path, req: Request) -> list[dict]:
@@ -377,6 +395,7 @@ def _run_process(req: Request, root: Path | None, rules_file: Path | None) -> Pr
                                              list(built["imagery"].rule.bands))
             ground = ground_step.write_ground(stage, ground, grid)
             ground.seconds = time.perf_counter() - t0
+            layers += after_ground(stage, req, built, ground)
         trees = None
         if ground is not None:
             t0 = time.perf_counter()

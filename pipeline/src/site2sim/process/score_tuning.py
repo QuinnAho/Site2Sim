@@ -43,6 +43,6 @@ STEEP_CLIFF_MIN_DEG = 40.0
 # open ground: NDVI = (nir - red) / (nir + red) on NAIP, only on gap cells. code 0 is no data (not a gap).
 # the thresholds are starting values: NDVI under ROCK_MAX is rock, under GRASS_MIN is bare, else grass
 OPEN_NODATA = 0
-OPEN_CLASSES = ("grass", "bare", "rock")  # codes 1, 2, 3
+OPEN_CLASSES = ("grass", "bare", "rock", "water")  # codes 1, 2, 3, 4
 OPEN_NDVI_ROCK_MAX = 0.05
 OPEN_NDVI_GRASS_MIN = 0.2

@@ -158,3 +158,16 @@ def test_score_checks_pass_and_fail_on_the_built_package(sites):
     assert not r.passed and "open_ground.bare" in r.evidence
     # a package without scores has nothing to check
     assert C.light(SitePackage(off)).no_result
+
+
+def test_open_water_over_low_ndvi_is_water_not_rock():
+    # a gap of 4 cells with the same low NDVI (100, 100 gives 0). the two on the left are mapped water, so
+    # they read water (4), the two on the right read rock (3). a water cell under canopy stays no data
+    red = np.full((1, 5), 100, np.uint8)
+    img = np.stack([red, red, red, red])
+    can = np.array([[0.0, 0.0, 0.0, 0.0, 30.0]])
+    water = np.array([[True, True, False, False, True]])
+    out = O.open_classes(img, can, water)
+    print(out)
+    assert out.tolist() == [[O.WATER, O.WATER, O.ROCK, O.ROCK, S.OPEN_NODATA]]
+    assert O.open_classes(img, can).tolist() == [[O.ROCK] * 4 + [S.OPEN_NODATA]]
