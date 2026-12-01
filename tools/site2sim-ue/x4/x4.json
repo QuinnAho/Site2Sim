@@ -42,5 +42,22 @@
              "limits": {"execute_sec": 240, "export_sec": 280}},
   "poses": {"near_distance_cm": 3000.0, "near_height_frac": 0.55, "ground_eye_cm": 200.0,
             "ground_pitch": 8.0, "ground_yaw": 45.0, "high_z_cm": 200000.0, "fov": 60.0,
-            "width": 1280, "height": 720}
+            "width": 1280, "height": 720},
+  "memory": {
+    "levels": [
+      {"name": "trees_47520", "path": "/Game/Sites/hocking_hills_trees/hocking_hills_trees", "trees": 47520},
+      {"name": "crowns_92020", "path": "/Game/Sites/hocking_hills_crowns/hocking_hills_crowns", "trees": 92020}
+    ],
+    "poses_file": "tools/site2sim-ue/poses/hocking_hills_trees.json",
+    "poses": ["forest_above_120m", "scatter_eye_forest_floor"],
+    "stat_groups": ["SkinningSceneExtension", "NaniteStreaming"],
+    "owners": ["DynamicWind", "Nanite", "GPUScene"],
+    "rhi_show": 40,
+    "command_wait_sec": 3.0,
+    "ref_pose_settle_sec": 20.0,
+    "log_stable_polls": 3,
+    "log_poll_sec": 0.5,
+    "runs_dir": ".runs/x4/memory",
+    "log_file": "ue/Saved/Logs/Site2Sim.log"
+  }
 }

@@ -1,0 +1,293 @@
+#!/usr/bin/env python3
+"""x4 step 8: what holds video memory on the tree levels. measures, does not judge, the build does not change.
+
+python tools/site2sim-ue/x4/x4_8_memory.py [--dry] [--summarize <stamp>]
+needs an editor the kit started (x4_start.py editor), and a GPU nobody else is using. --dry prints the plan
+and touches nothing. --summarize re-parses a saved run folder with no editor.
+
+for each level (47,520 then 92,020 trees), each pose, with r.InstancedSkinnedMeshes.ForceRefPose 0 and then 1:
+load, move, settle (x4_5's engine_measure, which also runs the CSV profiler for GPUMem/LocalUsedMB), then run
+the commands below and save each command's slice of the editor log to
+.runs/x4/memory/<stamp>/<level>/<pose>/refpose<0|1>/<command>.txt. ForceRefPose is set back to 0 at the end.
+
+how each command's output reaches a file (no screen reading):
+- stat dumpframe, stat dumpnonframe: UE_LOGF(LogStats, Log, ...) in Core/Private/Stats/StatsCommand.cpp
+  (DumpHistoryFrame line 271-, DumpNonFrame line 336-), value text from FStatsUtils::DebugPrint,
+  Core/Private/Stats/StatsData.cpp:1863. The group itself must be on (`stat <Group>`), it draws on screen
+  and writes nothing to the log, the dump commands are what write to the log.
+- rhi.DumpResourceMemory: BufferedOutput.CategorizedLogf, then RedirectTo(OutputDevice), RHI/Private/RHI.cpp
+  lines 896-1048 and 1054-1112. Only under RHI_ENABLE_RESOURCE_INFO (RHI.cpp:548 to 1147).
+- rhi.DumpMemory: OutputDevice.Logf, RHI.cpp:101-130, only under #if STATS, and it lists only the RHI stat
+  group's memory stats.
+- execute_console_command goes through ProcessUserConsoleInput(*Command, *GLog, World)
+  (Engine/Private/KismetSystemLibrary.cpp:577), so every output device above is the log.
+the host reads ue/Saved/Logs/<project>.log from the size it had before the command.
+MB in the engine's own text is MiB (divided by 1024*1024), and this file keeps it as MiB.
+"""
+import argparse
+import json
+import re
+import sys
+import time
+
+import x4common as C
+
+MEM_KEY = "GPUMem/LocalUsedMB"
+
+# one stat line as DebugPrint writes it: "<value>  -  <description> - <short name> - <group> - <category>"
+STAT_LINE = re.compile(r"(?:Log\w+:\s+|^\s*)(-?\d[\d.]*)(MB|ms)?(?:\s*\(\s*\d+\))?\s+-\s+(.+?)\s*$")
+RHI_ENTRY = re.compile(r"Name: (.*?) - Type: (.*?) - Size: ([\d.]+) MB - Flags: (.*?) - Owner: (.*?)\s*$")
+RHI_SHOWN = re.compile(r"Shown (-?\d+) entries(?: with name (.*?))?\. Size: ([\d.]+)/([\d.]+) MB")
+RHI_TOTAL = re.compile(r"Total tracked resource size: ([\d.]+) MB")
+RHI_COUNTS = re.compile(r"Tracked RHIResources \((\d+) total with info, (\d+) total tracked\)")
+DUMPMEM_TOTAL = re.compile(r"([\d.]+)MB total")
+
+
+def parse_stat_lines(text):
+    """stat dump text to a list of {value, unit, desc, group}. value is a float, MB values stay MiB."""
+    out = []
+    for line in text.splitlines():
+        m = STAT_LINE.search(line)
+        if not m:
+            continue
+        parts = [p.strip() for p in m.group(3).split(" - ")]
+        group = next((p for p in parts if p.startswith("STATGROUP_")), None)
+        out.append({"value": float(m.group(1)), "unit": m.group(2), "desc": parts[0], "group": group})
+    return out
+
+
+def stat_values(text, group=None):
+    """description to value, for the lines of one stat group (name without the STATGROUP_ prefix)."""
+    want = f"STATGROUP_{group}" if group else None
+    return {r["desc"]: r["value"] for r in parse_stat_lines(text) if want is None or r["group"] == want}
+
+
+def parse_rhi_resources(text):
+    """rhi.DumpResourceMemory text: matched count, listed sum, and the Shown line's sizes in MiB."""
+    entries = [{"name": m.group(1), "type": m.group(2), "mib": float(m.group(3)), "owner": m.group(5)}
+               for m in map(RHI_ENTRY.search, text.splitlines()) if m]
+    shown = next((m for m in map(RHI_SHOWN.search, text.splitlines()) if m), None)
+    total = next((m for m in map(RHI_TOTAL.search, text.splitlines()) if m), None)
+    counts = next((m for m in map(RHI_COUNTS.search, text.splitlines()) if m), None)
+    return {
+        "listed": len(entries),
+        "listed_mib": round(sum(e["mib"] for e in entries), 3),
+        "matched": int(shown.group(1)) if shown else None,
+        "shown_mib": float(shown.group(3)) if shown else None,
+        "of_total_mib": float(shown.group(4)) if shown else None,
+        "all_tracked_mib": float(total.group(1)) if total else None,
+        "tracked_resources": int(counts.group(2)) if counts else None,
+        "top": sorted(entries, key=lambda e: -e["mib"])[:5],
+    }
+
+
+def parse_dump_memory(text):
+    """rhi.DumpMemory text: the RHI stat group's memory items and the total, MiB."""
+    total = next((m for m in map(DUMPMEM_TOTAL.search, text.splitlines()) if m), None)
+    items = {r["desc"]: r["value"] for r in parse_stat_lines(text) if r["unit"] == "MB"}
+    return {"items": items, "total_mib": float(total.group(1)) if total else None}
+
+
+def commands(m):
+    """the ordered (file name, console command) list for one pose."""
+    cmds = [("skinning_dumpframe", "stat dumpframe -ms=0"),
+            ("nanite_dumpnonframe", "stat dumpnonframe NaniteStreaming")]
+    for o in m["owners"]:
+        cmds.append((f"rhi_{o}_list", f"rhi.DumpResourceMemory {m['rhi_show']} Name={o}"))
+        cmds.append((f"rhi_{o}_summary", f"rhi.DumpResourceMemory summary Name={o}"))
+    cmds.append(("rhi_dumpmemory", "rhi.DumpMemory"))
+    return cmds
+
+
+def parse_run(files, m):
+    """parsed numbers for one (level, pose, refpose) from its saved slices, plus the names that gave nothing.
+
+    files: command name to text, or missing.
+    """
+    res, missing = {}, []
+    skin = stat_values(files.get("skinning_dumpframe", ""), "SkinningSceneExtension")
+    res["skinning"] = skin
+    if not skin:
+        missing.append("skinning_dumpframe: no SkinningSceneExtension lines")
+    nan = stat_values(files.get("nanite_dumpnonframe", ""), "NaniteStreaming")
+    res["nanite"] = nan
+    if "Total Pool Size (MB)" not in nan:
+        missing.append("nanite_dumpnonframe: no Total Pool Size (MB) line")
+    res["rhi_owners"] = {}
+    for o in m["owners"]:
+        lst = parse_rhi_resources(files.get(f"rhi_{o}_list", ""))
+        summ = parse_rhi_resources(files.get(f"rhi_{o}_summary", ""))
+        res["rhi_owners"][o] = {"mib": summ["shown_mib"], "resources": summ["matched"],
+                                "of_all_tracked_mib": summ["of_total_mib"], "top": lst["top"]}
+        if summ["shown_mib"] is None:
+            missing.append(f"rhi_{o}_summary: no Shown line")
+        elif not summ["matched"]:
+            missing.append(f"rhi_{o}_summary: Name={o} matched 0 resources")
+        if not lst["listed"]:
+            missing.append(f"rhi_{o}_list: no resource lines")
+    dm = parse_dump_memory(files.get("rhi_dumpmemory", ""))
+    res["rhi_dumpmemory"] = dm
+    if dm["total_mib"] is None:
+        missing.append("rhi_dumpmemory: no total line")
+    return res, missing
+
+
+def gpu_means(csv_lines):
+    """the CSV profiler's Unreal-own video memory columns, mean over the window."""
+    import x4_5_measure as M
+
+    return M.csv_means(csv_lines) if csv_lines else {}
+
+
+# engine side, runs inside the editor
+
+async def engine_command(cmd, wait_sec):
+    import asyncio as aio
+
+    import unreal
+
+    world = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
+    unreal.SystemLibrary.execute_console_command(world, cmd)
+    await aio.sleep(wait_sec)
+    return True
+
+
+def read_log_from(path, offset, polls, poll_sec):
+    """bytes of the log after offset, once its size stops growing."""
+    last, same = -1, 0
+    while same < polls:
+        size = path.stat().st_size if path.exists() else 0
+        same = same + 1 if size == last else 0
+        last = size
+        time.sleep(poll_sec)
+    with open(path, "rb") as f:
+        f.seek(offset)
+        return f.read(max(0, last - offset)).decode("utf-8", errors="replace")
+
+
+def plan(t, stamp):
+    m = t["memory"]
+    root = C.ROOT / m["runs_dir"] / stamp
+    rows = []
+    for lv in m["levels"]:
+        for mode in (0, 1):
+            for pose in m["poses"]:
+                d = root / lv["name"] / pose / f"refpose{mode}"
+                rows.append((lv, pose, mode, d))
+    return m, root, rows
+
+
+def summarize(t, root):
+    m = t["memory"]
+    out, fails = {"levels": {}}, []
+    meta = json.loads((root / "run.json").read_text(encoding="utf-8")) if (root / "run.json").exists() else {}
+    out["card_before_editor_mb"] = meta.get("card_before_editor_mb")
+    for lv in m["levels"]:
+        lvl = out["levels"].setdefault(lv["name"], {"trees": lv["trees"], "poses": {}})
+        for pose in m["poses"]:
+            for mode in (0, 1):
+                d = root / lv["name"] / pose / f"refpose{mode}"
+                files = {f.stem: f.read_text(encoding="utf-8", errors="replace") for f in d.glob("*.txt")} \
+                    if d.exists() else {}
+                res, missing = parse_run(files, m)
+                gpf = d / "gpu.json"
+                gp = json.loads(gpf.read_text(encoding="utf-8")) if gpf.exists() else {}
+                res["card_at_pose_mb"] = gp.get("vram_used_mb")
+                res["unreal_local_used_mb"] = gp.get(MEM_KEY)
+                if res["unreal_local_used_mb"] is None:
+                    missing.append(f"gpu: no {MEM_KEY} in the CSV profiler file")
+                if res["card_at_pose_mb"] is None:
+                    missing.append("gpu: no nvidia-smi reading")
+                tag = f"{lv['name']} {pose} refpose{mode}"
+                fails += [f"{tag} {x}" for x in missing]
+                lvl["poses"].setdefault(pose, {})[f"refpose{mode}"] = res
+    (root / "memory.json").write_text(json.dumps(out, indent=2), encoding="utf-8")
+    n = sum(len(v["poses"]) * 2 for v in out["levels"].values())
+    if fails:
+        print(f"FAIL x4 memory - {len(fails)} gaps over {n} runs")
+        for f in fails:
+            print("  no numbers:", f)
+        return 1
+    print(f"PASS x4 memory - {n} runs, every command gave numbers, {root / 'memory.json'}")
+    return 0
+
+
+def run(t, stamp):
+    m, root, rows = plan(t, stamp)
+    pj = json.loads((C.ROOT / m["poses_file"]).read_text(encoding="utf-8"))
+    poses = {p["name"]: p for p in pj["poses"]}
+    log = C.ROOT / m["log_file"]
+    bl = C.ROOT / ".runs/x4/gpu_baseline.txt"
+    root.mkdir(parents=True, exist_ok=True)
+    card_before = int(bl.read_text().split()[0]) if bl.exists() else C.gpu_memory_mb()[0]
+    (root / "run.json").write_text(json.dumps({
+        "card_before_editor_mb": card_before,
+        "card_before_source": "gpu_baseline.txt" if bl.exists() else "nvidia-smi at script start"}),
+        encoding="utf-8")
+    import x4_5_measure as M
+
+    mm = t["measure"]
+    with C.session() as s:
+        try:
+            last_mode = None
+            for lv, pose, mode, d in rows:
+                d.mkdir(parents=True, exist_ok=True)
+                if mode != last_mode:
+                    C.call_engine(s, "x4_8_memory", "engine_command",
+                                  f"r.InstancedSkinnedMeshes.ForceRefPose {mode}",
+                                  m["ref_pose_settle_sec"] * mode)
+                    last_mode = mode
+                r = C.call_engine(s, "x4_5_measure", "engine_measure", lv["path"], poses[pose],
+                                  t["perf_cvars"], mm["warmup_sec"], mm["seconds"],
+                                  [f"r.InstancedSkinnedMeshes.ForceRefPose {mode}"])
+                means = M.csv_means(r.pop("csv_lines")) if r.get("csv") else {}
+                r.pop("tick_ms", None)
+                (d / "gpu.json").write_text(json.dumps({**r, **{k: v for k, v in means.items()}}, indent=2),
+                                            encoding="utf-8")
+                for g in m["stat_groups"]:
+                    C.call_engine(s, "x4_8_memory", "engine_command", f"stat {g}", m["command_wait_sec"])
+                for name, cmd in commands(m):
+                    off = log.stat().st_size if log.exists() else 0
+                    C.call_engine(s, "x4_8_memory", "engine_command", cmd, m["command_wait_sec"])
+                    text = read_log_from(log, off, m["log_stable_polls"], m["log_poll_sec"])
+                    (d / f"{name}.txt").write_text(f"# {cmd}\n{text}", encoding="utf-8")
+                    print(f"{lv['name']} {pose} refpose{mode} {name}: {len(text)} chars")
+                for g in m["stat_groups"]:
+                    C.call_engine(s, "x4_8_memory", "engine_command", f"stat {g}", 0.5)
+        finally:
+            C.call_engine(s, "x4_8_memory", "engine_command", "r.InstancedSkinnedMeshes.ForceRefPose 0", 0.5)
+    return summarize(t, root)
+
+
+def dry(t, stamp):
+    m, root, rows = plan(t, stamp)
+    print(f"dry run, nothing touched. run folder {root}")
+    print(f"log read from {C.ROOT / m['log_file']}")
+    for lv, pose, mode, d in rows:
+        print(f"{lv['name']} ({lv['trees']} trees) {lv['path']} pose {pose} ForceRefPose {mode}")
+        mm = t['measure']
+        print(f"  settle: engine_measure {mm['warmup_sec']} s, csv profiler {mm['seconds']} s,"
+              f" then {m['command_wait_sec']} s per command")
+        for g in m["stat_groups"]:
+            print(f"  console: stat {g}  (group on, screen only)")
+        for name, cmd in commands(m):
+            print(f"  console: {cmd}  ->  {d / (name + '.txt')}")
+    print(f"then ForceRefPose 0, parse into {root / 'memory.json'}")
+    return 0
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--dry", action="store_true")
+    ap.add_argument("--summarize", metavar="STAMP")
+    args = ap.parse_args(argv)
+    t = C.tuning()
+    if args.summarize:
+        return summarize(t, C.ROOT / t["memory"]["runs_dir"] / args.summarize)
+    if args.dry:
+        return dry(t, "<stamp>")
+    return run(t, C.stamp())
+
+
+if __name__ == "__main__":
+    sys.exit(main())
