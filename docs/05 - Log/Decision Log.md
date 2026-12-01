@@ -625,3 +625,15 @@ Newest last. A changed decision gets a new entry, and the old one is marked supe
 - **Challenged:** nothing.
 - **Fallback:** a table without the trunk columns builds as before, and trees the cliff rule did not move keep their exact transform.
 
+## D-059 Measure the tree memory, and the ground's surface and plants are picked
+
+- **Status:** said by the owner, 2026-11-30, on four few-word picks.
+- **What was said:** go now on the memory measurement. S1 then S2 for the surface. G1 plus P for the plants. The check points are labelled later.
+- **The reading:**
+  1. Step 1 of x4's second pass: find what holds video memory on the tc level, by the method in [[Tree Memory Budget]], sections 5 and 6. A measurement only, the build does not change.
+  2. Picks 2 and 3 of [[Realistic Ground - Approaches]] are taken. Lane gp's steps 2 (the surface, S1 then S2, which is also the blending pass of D-041 and D-043) and 3 (grass types with material wind, and a PCG plant branch by score) may start, one Unreal lane at a time, with frames to the owner before each merge.
+  3. Pick 4, the downwash proof, was not asked and stays later. Pick 5, who labels, stays open, so rung V3 waits.
+  4. The measurement goes first, since step 3 adds plants on a card the trees already fill.
+- **Challenged:** the old peaks of 7,263 to 7,331 MiB were read with nvidia-smi for the whole card, so they include every other program on it. The measurement reads Unreal's own share as well.
+- **Fallback:** none needed for the measurement. Each ground step stays on its branch until the owner looks.
+

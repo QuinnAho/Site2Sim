@@ -11,18 +11,19 @@ Phase: stage 2, the level, on the first site: Hocking Hills, Ohio (D-016). Stage
 
 On D-051 to D-056, the owner's calls of 2026-11-30: bring the layers together, trees that follow the location, and the ground layer.
 
-**Running:** nothing. No Unreal process is open and no agent runs. Every lane of the night run is merged (D-057, D-058), details in the [[Devlog]].
+**Running (2026-11-30, evening, desk):** two agents, no Unreal. One writes the memory measurement script in `.wt/tmem` on branch `tree-memory`. One drafts gp step 2's plan in [[gp ground plants]]. Every lane of the night run is merged (D-057, D-058), details in the [[Devlog]].
 
 **Frames for the owner (tc, merged on D-057):** fly `/Game/Sites/hocking_hills_crowns/hocking_hills_crowns` beside lane tl's `/Game/Sites/hocking_hills_trees/hocking_hills_trees`. Or open `.runs/tc-level/cmp_forest_above_300m.png` (tl left, tc right), then `.runs/tc-level/frames/`. The crown outlines on the aerial image: `.wt/tc/.runs/tc/crowns_dense_canopy_x1.png`.
 
-**The next two steps, both waiting on the owner:**
-1. Measure what holds video memory on the tc level (the first measurement in [[Tree Memory Budget]], section 5): it peaked at 7,263 to 7,331 MiB of 8,192 in frames. This is part of x4's second pass, which waits on a go. Needed before any more trees or plants.
-2. The ground's Unreal steps, once the owner answers the picks in [[Realistic Ground - Approaches]]. The blending pass (go D-041, D-043) is that note's option S1, so its lane note waits on pick 2.
+**The next steps (D-059):**
+1. Measure what holds video memory on the tc level ([[Tree Memory Budget]], sections 5 and 6). Go given. The old peaks of 7,263 to 7,331 MiB were for the whole card, other programs included. The Unreal run waits for a free GPU: a game held 5.7 GB of the card at 10:51 PM.
+2. Lane gp step 2, the surface: S1 then S2, with the blending pass folded in. Its plan is being drafted.
+3. Lane gp step 3, grass types with material wind plus the PCG plant branch (G1 plus P). After the measurement, since it adds plants.
 
 ## Waiting on the owner
 
 0. **Later: some trees still look unnatural** (the owner, 2026-11-30, after flying the trees level: it looks good, revisit later). Which trees is not said yet. Ask when it comes back.
-0. **The whole ground layer, four picks left** ([[Realistic Ground - Approaches]]): one lane is taken (D-053) and step 1 has its go (D-056). Open before any Unreal step: the surface stack, grass types plus a PCG plant branch, a later downwash proof, and who labels check points.
+0. **The ground layer, two picks left** ([[Realistic Ground - Approaches]]): picks 1 to 3 are taken (D-053, D-059). The downwash proof stays later (not asked). Who labels the check points is later, so rung V3 waits.
 0. **Later: Substrate and fog screen space scattering where needed.** Raised by the owner on 2026-11-29. Substrate is already on in the project (`r.Substrate=True`). FSSS is real in 5.9: `r.Fog.ScreenSpaceScattering`, asked for by the height fog's own switch (`FogSeparateComposition.cpp:28-81`, read, not run). Where each earns its frame cost, such as leaves, wet rock or morning haze in the gorge, is a research note to write. Not started, and no go yet.
 0. **Later: the owner's notes on the grown branches** (2026-11-29, after the v1 merge, not urgent). Some branch angles look odd, and branches should generally rise above 45 degrees. Part 4 now measures it: the share of order 1 limbs under 45 degrees runs 0.06 to 0.44 over V1 to V8, higher on the 70-cycle trees, with no band yet. The branch also does not blend into the trunk where it joins: no collar or smooth junction. Read the PVE mesher's junction settings first, then test. Best folded into v1 part 4 or the per-species rules.
 0. **Later: drone video, other video and photos as an input.** Raised by the owner on 2026-11-29: once real footage is in the loop, how does it go into the pipeline? Ideas to weigh, nothing decided: a new fetch module that takes a user's video or photo set and records it in the manifest as user-supplied, with its source, date and license. Uses could include a reference for tree species and form, ground truth for validation (rung V3 labels, or frames of the level set beside real frames from the same pose), and terrain or objects by photogrammetry. The flight log readers and the two public flights in `data/` are the starting point. Related: the user-supplied heightmap or photo idea from [[NWIRO Prior Art]]. Not started, and no go yet.
@@ -33,7 +34,7 @@ On D-051 to D-056, the owner's calls of 2026-11-30: bring the layers together, t
 0. **For a paid plugin (D-040):** bundling Quixel files is likely not allowed, and each user fetching their own copy fits the license text but is unconfirmed. Asking Epic in writing is the owner's call.
 0. **Geometry detail added by hand (D-034): go or later.** The other two follow-ups from the look at the ground have their go (D-041, D-043) and are one lane under Next. The criteria are in [[Experiments]].
 0. **Grass and the parameter names** were taken as recommended in [[Scatter Step - Approaches]], not confirmed. A word changes either.
-1. **Experiment x4, a second pass: go or later.** For the frame cost on the 8 GB card and a clean wind proof.
+1. **Experiment x4, the rest of the second pass: go or later.** The memory measurement has its go (D-059). The frame cost and a clean wind proof wait.
 3. **A lidar canopy for the trees: go or later.** Was x7, the lidar check on tree heights. Research of 2026-11-30 ([[Crown Delineation from Canopy Height]], section 4): the Ohio statewide lidar of 2021 (QL1, about 17 points per m2, leaf-off, public domain) covers the site and is in the public EPT bucket, about 750 MB for the site. Recommended: a second canopy module in the same slot, real heights and real crown positions in place of the model's estimate. One to two lanes, and it adds laspy and lazrs. Leaf-off returns may thin deciduous crowns, which the lane measures.
 3. **The trees under the canopy: go or later.** Research of 2026-11-30 ([[Understory from Inventory]]): a stand table from FIA plots in 12 southeast Ohio counties by forest type, minus the crowns tc finds. About 1,300 stems per ha under the canopy, about 405,000 on the site, so the frame cost on the 8 GB card is the risk. About two days of work. Recommended after tc merges, with a cap on the count and a frame cost measure first.
 4. **The remote branches `terrain`, `x10`, `ground`, `rock-b`, `world-anchor`, `nature-cliffs` and `land-use-rules`: delete them, yes or leave.** All seven are fully on main. Locally, the worktrees of merged lanes `.wt/2c`, `.wt/2d`, `.wt/2e`, `.wt/tf`, `.wt/n2`, and since 2026-11-30 the merged `.wt/tm` and `.wt/tl` (each with a processed package), still hold their run records, frames and built levels (2c alone is 3.8 GB), and `.wt/2e` has the probe level `/Game/Sites/_probe/t2e_fixture`: remove them, yes or leave (`.wt/n2` holds the one package built with rule n2 on, with its `moisture.tif`). `pve-wind` with `.wt/x4` stays for x4's second pass. Since the night of 2026-11-30, also merged: `ground-scores` (`.wt/gp`) and `tree-crowns` (`.wt/tc`, which holds the DeepForest group's 2 GB environment and the crown overlays), and the local branch `integrate-tc`. Since D-058, also `nature-lean` (`.wt/n1u`) and the local branch `integrate-n1u`.
@@ -45,12 +46,12 @@ Standing unless the owner objects: "the owner" as the public wording, and the ki
 
 ## Next, not started
 
-The Unreal queue after D-045, in order: 2f, then the blending pass.
+The Unreal queue, in order: the memory measurement, gp step 2, gp step 3.
 
 | Lane | What | Unreal | Blocked by |
 |---|---|---|---|
-| 2f | Grass on by default, and more Fab assets for variety, free Quixel only (D-038, D-040). Proposed to fold into lane gp | yes | the owner's word on gp's pick 3 |
-| blend | The blending pass with the displacement tuning, one lane (D-041, D-043). Recipes: [[Ground Blending State of the Art]], [[Nanite Displacement and Tessellation]] | yes | its lane note. Go given |
+| gp 2 | The surface, S1 then S2. Folds in the blending pass with the displacement tuning (D-041, D-043). Recipes: [[Ground Blending State of the Art]], [[Nanite Displacement and Tessellation]] | yes | its plan in [[gp ground plants]], being drafted |
+| gp 3 | Grass types on by default with material wind, and ferns and forbs as a PCG branch by score (G1 plus P). Folds in 2f (D-038, D-040), free Quixel only | yes | the memory measurement, then its plan |
 | n2 on | Turn rule n2 on by default (merged off, D-047). It changes only the species column, so it shows once species other than oak have assets ([[n2 nature species]]) | no | the owner's word, best with the species map |
 | 2 | The rest of milestone 2: the georeference, the level's own checks and frames | yes | a lane note and the owner's go |
 | x4 | A second pass of PVE trees and wind, for the frame cost and the wind proof ([[x4 pve trees and wind]]). HLOD and distance proxies are the lead for the cost ([[Geo Plugin Prior Art]], last section) | yes | the owner's go |
