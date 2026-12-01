@@ -1,5 +1,6 @@
 """reads what the tree step placed off a loaded level: each tagged component's variant and every instance's
-row id, place, yaw, scale and the ground traced under it. writes trees_judge.py's dump. judges nothing.
+row id, place, yaw, rotation, scale and the ground traced under it. writes trees_judge.py's dump. judges
+nothing.
 """
 
 import unreal
@@ -49,11 +50,11 @@ def read(top, bottom):
             tfs = world_transforms(c)
             n = len(tfs)
             for i, t in enumerate(tfs):
-                loc, yaw = t.translation, t.rotation.rotator().yaw
+                loc, q = t.translation, t.rotation
                 gz, what = ground(world, loc.x, loc.y, top, bottom)
                 hit_by[what] = hit_by.get(what, 0) + 1
-                instances.append(R.dump_row(data[i * k + T.TREE_ID_SLOT], v, loc.x, loc.y, loc.z, yaw,
-                                            t.scale3d.x, gz))
+                instances.append(R.dump_row(data[i * k + T.TREE_ID_SLOT], v, loc.x, loc.y, loc.z,
+                                            q.rotator().yaw, t.scale3d.x, gz, (q.x, q.y, q.z, q.w)))
             asset = c.get_editor_property("skinned_asset")
             tp = c.get_transform_provider()
             facts.append({"actor": actor.get_actor_label(), "variant": v, "instances": n,

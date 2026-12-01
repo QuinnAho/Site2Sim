@@ -61,7 +61,7 @@ def test_tiles_group_by_tile_and_variant_sorted_by_id_inside_the_box_only():
     print(g)
     assert list(g) == [((0, 0), "english_oak_a"), ((1, 0), "english_oak_a"), ((1, 0), "english_oak_d")]
     assert [t[0] for t in g[((0, 0), "english_oak_a")]] == [2, 5]
-    assert g[((1, 0), "english_oak_a")] == [(4, 999.0, -1.0, 100.0, 10.0, 1.0)]
+    assert g[((1, 0), "english_oak_a")] == [(4, 999.0, -1.0, 100.0, 0.0, 10.0, 0.0, 1.0)]
     assert R.counts(g) == {"english_oak_a": 3, "english_oak_d": 1}
     # with no box the tree at (5000, 5000) is placed too, in tile (6, 6)
     assert ((6, 6), "english_oak_a") in R.tiles(rows, None, ORIGIN, TILE, R.variants(TREES))

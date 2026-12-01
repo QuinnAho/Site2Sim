@@ -1,0 +1,76 @@
+{
+ "site_id": "hocking_hills",
+ "units": "engine cm and degrees, X east, Y south, Z up",
+ "how": "lane n1u: three detected trees the cliff rule moved, the largest lean times height, at least 50 m apart, seen side on from 1.1 heights away, read off trees.csv",
+ "poses": [
+  {
+   "name": "lean_tree_42005",
+   "why": "side on to tree 42005, 13.1 degrees lean, 25.0 m tall, grown_oak_s7b, camera 1.1 heights off on the open side",
+   "target_cm": {
+    "x": -40371.4,
+    "y": -9785.6,
+    "z": 24930.3
+   },
+   "location": {
+    "x": -42305.0,
+    "y": -7663.3,
+    "z": 25180.3
+   },
+   "rotation": {
+    "pitch": -4.98,
+    "yaw": -47.66,
+    "roll": 0.0
+   },
+   "fov": 60,
+   "mode": "Lit",
+   "width": 1280,
+   "height": 720
+  },
+  {
+   "name": "lean_tree_84432",
+   "why": "side on to tree 84432, 12.2 degrees lean, 25.0 m tall, grown_oak_s7b, camera 1.1 heights off on the open side",
+   "target_cm": {
+    "x": -40292.8,
+    "y": 89367.9,
+    "z": 27384.3
+   },
+   "location": {
+    "x": -38045.9,
+    "y": 87580.6,
+    "z": 27634.3
+   },
+   "rotation": {
+    "pitch": -4.98,
+    "yaw": 141.5,
+    "roll": 0.0
+   },
+   "fov": 60,
+   "mode": "Lit",
+   "width": 1280,
+   "height": 720
+  },
+  {
+   "name": "lean_tree_34542",
+   "why": "side on to tree 34542, 12.5 degrees lean, 23.0 m tall, grown_oak_s7b, camera 1.1 heights off on the open side",
+   "target_cm": {
+    "x": -36754.9,
+    "y": -25474.5,
+    "z": 26063.7
+   },
+   "location": {
+    "x": -39086.9,
+    "y": -24234.0,
+    "z": 26293.7
+   },
+   "rotation": {
+    "pitch": -4.98,
+    "yaw": -28.01,
+    "roll": 0.0
+   },
+   "fov": 60,
+   "mode": "Lit",
+   "width": 1280,
+   "height": 720
+  }
+ ]
+}
