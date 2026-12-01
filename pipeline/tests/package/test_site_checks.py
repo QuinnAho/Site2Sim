@@ -67,6 +67,8 @@ def test_the_ids_of_steps_1_to_4(results):
         "unreal.trees",
         # lane gp step 1, the ground score layers
         "scores.light", "scores.wet", "scores.steep", "scores.open_ground", "scores.classes_present",
+        # lane gp step 2, the wet image for the ground material
+        "unreal.wet",
     ]
 
 

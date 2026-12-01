@@ -24,7 +24,8 @@ OUTPUTS = [
     *[f"layers/{lid}.tif" for lid in FLOAT_LAYERS + CODE_LAYERS],
     "layers/biome.classes.json", "layers/forest_type.classes.json",
     "layers/vectors/flowlines.parquet", "layers/vectors/waterbodies.parquet",
-    "unreal/height.png", "unreal/build.json", "unreal/checkpoints.json", "ATTRIBUTION.md", "site.json",
+    "unreal/height.png", "unreal/build.json", "unreal/checkpoints.json", "unreal/wet.png", "ATTRIBUTION.md",
+    "site.json",
     *[f"layers/surface_{n}.tif" for n in NAMES], "layers/surface_class.tif",
     *[f"unreal/layer_{n}.png" for n in NAMES], "layers/trees.parquet", "unreal/trees.csv",
 ]
@@ -161,7 +162,7 @@ def test_older_manifests_and_build_files_still_fit(golden):
         m.pop(k, None)
     b = load(golden / "unreal/build.json")
     b["schema_version"] = "0.1.0"
-    for k in ("paint_layers", "trees", "checkpoints", "start", "scatter"):
+    for k in ("paint_layers", "trees", "checkpoints", "start", "scatter", "wet"):
         b.pop(k)
     errs = schema_errors(m, SITE_SCHEMA) + schema_errors(b, BUILD_SCHEMA)
     print(errs)

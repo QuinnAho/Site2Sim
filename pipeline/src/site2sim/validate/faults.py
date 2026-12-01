@@ -57,6 +57,8 @@ def rehash(folder: Path) -> None:
         b["trees"]["sha256"] = file_sha256(folder / b["trees"]["file"])
     if "checkpoints" in b:
         b["checkpoints"]["sha256"] = file_sha256(folder / b["checkpoints"]["file"])
+    if "wet" in b:
+        b["wet"]["sha256"] = file_sha256(folder / b["wet"]["file"])
     write_json(folder / BUILD_JSON, b)
     m = read_json(folder / MANIFEST)
     for lay in m["layers"]:
@@ -504,6 +506,22 @@ def checkpoint_height_off(folder: Path) -> None:
     rehash(folder)
 
 
+def wet_png_flipped(folder: Path) -> None:
+    # the wet image written upside down, as a writer that forgets the north-up row order gives
+    p = Path(folder) / "unreal/wet.png"
+    write_png8(p, np.flipud(read_png8(p)).copy())
+    rehash(folder)
+
+
+def wet_png_wrong_size(folder: Path) -> None:
+    # the wet image one row and one column short of the paint layers, with build.json's size kept honest
+    p = Path(folder) / "unreal/wet.png"
+    img = read_png8(p)[:-1, :-1].copy()
+    write_png8(p, img)
+    _edit_json(folder, BUILD_JSON, lambda b: b["wet"].update(width=img.shape[1], height=img.shape[0]))
+    rehash(folder)
+
+
 def start_at_origin(folder: Path) -> None:
     # the player start left at the engine origin, under the terrain, as a build file without it gives
     _edit_json(folder, BUILD_JSON, lambda b: b["start"]["location_cm"].update(x=0.0, y=0.0, z=0.0))
@@ -626,6 +644,9 @@ FAULTS = [
           ("trees.cliffs",), cliff_trunks_left_on_face),
     Fault("checkpoint_height_off", "a checkpoint height that is not the image's", ("unreal.checkpoints",),
           checkpoint_height_off),
+    Fault("wet_png_flipped", "the wet image upside down", ("unreal.wet",), wet_png_flipped),
+    Fault("wet_png_wrong_size", "the wet image off the paint layers' size", ("unreal.wet",),
+          wet_png_wrong_size),
     Fault("start_at_origin", "a player start under the ground", ("unreal.build_matches",), start_at_origin),
     Fault("surface_on_wrong_layer", "two layers' surfaces swapped, roads that look like grass",
           ("unreal.surfaces",), surface_on_wrong_layer),

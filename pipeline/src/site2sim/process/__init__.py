@@ -47,6 +47,7 @@ from site2sim.process import (
 from site2sim.process import ground as ground_step
 from site2sim.process import trees as tree_step
 from site2sim.process.checkpoints import pick_checkpoints, start_block
+from site2sim.process.engine_wet import write_wet
 from site2sim.process.land_use_rules import RulesError, load_rules, use_rules
 from site2sim.process.site_grid import (
     DerivedRule,
@@ -330,8 +331,9 @@ def checkpoints_block(doc: dict, sha256: str) -> dict:
 
 
 def make_engine_files(stage: Path, req: Request, height: LayerOut, extra: dict | None = None,
-                      weights=None) -> EngineOut:
-    """height.png, checkpoints.json and build.json. weights are the paint layers in table order, or None."""
+                      weights=None, wet=None) -> EngineOut:
+    """height.png, checkpoints.json, wet.png and build.json. weights are the paint layers in table order,
+    or None. wet is the wet layer's array, or None for no wet.png and no wet block."""
     d = height.layer.data
     enc = encoding_for_relief(float(d.min()), float(d.max()))
     png = stage / HEIGHT_PNG
@@ -348,6 +350,9 @@ def make_engine_files(stage: Path, req: Request, height: LayerOut, extra: dict |
     write_json(cp, doc)
     build["checkpoints"] = checkpoints_block(doc, file_sha256(cp))
     build["start"] = start_block(values, build)
+    wet_entry = write_wet(stage, wet)
+    if wet_entry:
+        build["wet"] = wet_entry
     write_json(stage / BUILD_JSON, build)
     return EngineOut(enc, build, file_sha256(png), file_sha256(stage / BUILD_JSON), file_sha256(cp))
 
@@ -416,7 +421,8 @@ def _run_process(req: Request, root: Path | None, rules_file: Path | None) -> Pr
             trees = tree_step.write_trees(stage, table, grid)
             trees.seconds = time.perf_counter() - t0
         engine = make_engine_files(stage, req, layers[0], engine_extra(ground, trees, req.site_id),
-                                   ground.weights if ground is not None else None)
+                                   ground.weights if ground is not None else None,
+                                   next((lay.layer.data for lay in layers if lay.rule.layer == "wet"), None))
         credits = [(lay.rule.layer, lay.record["source"]) for lay in layers]
         credits += [(v.vf.id, v.record["source"]) for v in vectors]
         if rules_file is not None:
