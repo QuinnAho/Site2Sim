@@ -11,15 +11,11 @@ Phase: stage 2, the level, on the first site: Hocking Hills, Ohio (D-016). Stage
 
 On D-051 to D-056, the owner's calls of 2026-11-30: bring the layers together, trees that follow the location, and the ground layer.
 
-**Handoff, 2026-11-30, night run (loop, 3:25 to 6:40 AM).** Done, on main and pushed: four research notes ([[Crown Delineation from Canopy Height]], [[Tree Crown Detectors]], [[Understory from Inventory]], [[Tree Memory Budget]]); gp step 1, the four ground score layers (`b8336ca`); lane tc, one tree per crown, with its level built, checked and framed (`c5bb212`, `PASS gate all (112.5s) - 718 tests, 3 skipped, lint clean`). Main's package was processed again and equals the tc level's. Details in the [[Devlog]].
-
-**Running:** nothing. No Unreal process is open and no agent runs.
-
-**Merged after the owner's look (D-058):** lane n1u, the lean in the level (`7d61436`). Level `/Game/Sites/hocking_hills_lean/hocking_hills_lean` ([[n1u nature lean]]). The local branch `integrate-n1u` is left over.
+**Running:** nothing. No Unreal process is open and no agent runs. Every lane of the night run is merged (D-057, D-058), details in the [[Devlog]].
 
 **Frames for the owner (tc, merged on D-057):** fly `/Game/Sites/hocking_hills_crowns/hocking_hills_crowns` beside lane tl's `/Game/Sites/hocking_hills_trees/hocking_hills_trees`. Or open `.runs/tc-level/cmp_forest_above_300m.png` (tl left, tc right), then `.runs/tc-level/frames/`. The crown outlines on the aerial image: `.wt/tc/.runs/tc/crowns_dense_canopy_x1.png`.
 
-**The next three steps:**
+**The next two steps, both waiting on the owner:**
 1. Measure what holds video memory on the tc level (the first measurement in [[Tree Memory Budget]], section 5): it peaked at 7,263 to 7,331 MiB of 8,192 in frames. This is part of x4's second pass, which waits on a go. Needed before any more trees or plants.
 2. The ground's Unreal steps, once the owner answers the picks in [[Realistic Ground - Approaches]]. The blending pass (go D-041, D-043) is that note's option S1, so its lane note waits on pick 2.
 
@@ -40,7 +36,7 @@ On D-051 to D-056, the owner's calls of 2026-11-30: bring the layers together, t
 1. **Experiment x4, a second pass: go or later.** For the frame cost on the 8 GB card and a clean wind proof.
 3. **A lidar canopy for the trees: go or later.** Was x7, the lidar check on tree heights. Research of 2026-11-30 ([[Crown Delineation from Canopy Height]], section 4): the Ohio statewide lidar of 2021 (QL1, about 17 points per m2, leaf-off, public domain) covers the site and is in the public EPT bucket, about 750 MB for the site. Recommended: a second canopy module in the same slot, real heights and real crown positions in place of the model's estimate. One to two lanes, and it adds laspy and lazrs. Leaf-off returns may thin deciduous crowns, which the lane measures.
 3. **The trees under the canopy: go or later.** Research of 2026-11-30 ([[Understory from Inventory]]): a stand table from FIA plots in 12 southeast Ohio counties by forest type, minus the crowns tc finds. About 1,300 stems per ha under the canopy, about 405,000 on the site, so the frame cost on the 8 GB card is the risk. About two days of work. Recommended after tc merges, with a cap on the count and a frame cost measure first.
-4. **The remote branches `terrain`, `x10`, `ground`, `rock-b`, `world-anchor`, `nature-cliffs` and `land-use-rules`: delete them, yes or leave.** All seven are fully on main. Locally, the worktrees of merged lanes `.wt/2c`, `.wt/2d`, `.wt/2e`, `.wt/tf`, `.wt/n2`, and since 2026-11-30 the merged `.wt/tm` and `.wt/tl` (each with a processed package), still hold their run records, frames and built levels (2c alone is 3.8 GB), and `.wt/2e` has the probe level `/Game/Sites/_probe/t2e_fixture`: remove them, yes or leave (`.wt/n2` holds the one package built with rule n2 on, with its `moisture.tif`). `pve-wind` with `.wt/x4` stays for x4's second pass. Since the night of 2026-11-30, also merged: `ground-scores` (`.wt/gp`) and `tree-crowns` (`.wt/tc`, which holds the DeepForest group's 2 GB environment and the crown overlays), and the local branch `integrate-tc`.
+4. **The remote branches `terrain`, `x10`, `ground`, `rock-b`, `world-anchor`, `nature-cliffs` and `land-use-rules`: delete them, yes or leave.** All seven are fully on main. Locally, the worktrees of merged lanes `.wt/2c`, `.wt/2d`, `.wt/2e`, `.wt/tf`, `.wt/n2`, and since 2026-11-30 the merged `.wt/tm` and `.wt/tl` (each with a processed package), still hold their run records, frames and built levels (2c alone is 3.8 GB), and `.wt/2e` has the probe level `/Game/Sites/_probe/t2e_fixture`: remove them, yes or leave (`.wt/n2` holds the one package built with rule n2 on, with its `moisture.tif`). `pve-wind` with `.wt/x4` stays for x4's second pass. Since the night of 2026-11-30, also merged: `ground-scores` (`.wt/gp`) and `tree-crowns` (`.wt/tc`, which holds the DeepForest group's 2 GB environment and the crown overlays), and the local branch `integrate-tc`. Since D-058, also `nature-lean` (`.wt/n1u`) and the local branch `integrate-n1u`.
 5. **The shader cache (D-025, D-026).** The system drive has room again. Whether launches now keep their shaders is not checked.
 6. **The closer layer: six picks** in [[Closer Layer - Approaches]] (D-022).
 7. **Smaller calls:** the Android file server plugin stays off (D-012), the README's wording while the flight side is parked, a license for the repo, a look at [[Architecture]], [[Roadmap]] and [[Validation]], the ground surfaces table (D-018, tree density is in the first item), who labels points for rung V3, a leftover scratch folder `s2s-scratch` at the top of the data drive, and the Visual Studio update for any C++ (D-009).
@@ -49,14 +45,13 @@ Standing unless the owner objects: "the owner" as the public wording, and the ki
 
 ## Next, not started
 
-The Unreal queue after D-045, in order: 2f, the blending pass, then n1's Unreal half. Re-process the owner's site package first: it predates n1, g1 and r1.
+The Unreal queue after D-045, in order: 2f, then the blending pass.
 
 | Lane | What | Unreal | Blocked by |
 |---|---|---|---|
 | 2f | Grass on by default, and more Fab assets for variety, free Quixel only (D-038, D-040). Proposed to fold into lane gp | yes | the owner's word on gp's pick 3 |
 | blend | The blending pass with the displacement tuning, one lane (D-041, D-043). Recipes: [[Ground Blending State of the Art]], [[Nanite Displacement and Tessellation]] | yes | its lane note. Go given |
 | n2 on | Turn rule n2 on by default (merged off, D-047). It changes only the species column, so it shows once species other than oak have assets ([[n2 nature species]]) | no | the owner's word, best with the species map |
-| n1u | n1's Unreal half: each moved tree placed at its trunk with its lean, from build.json's trunk and lean columns ([[n1 nature cliffs]]) | yes | its lane note. Go given (D-041) |
 | 2 | The rest of milestone 2: the georeference, the level's own checks and frames | yes | a lane note and the owner's go |
 | x4 | A second pass of PVE trees and wind, for the frame cost and the wind proof ([[x4 pve trees and wind]]). HLOD and distance proxies are the lead for the cost ([[Geo Plugin Prior Art]], last section) | yes | the owner's go |
 | 1c | Rung V3 of [[Validation]]: the ground masks against points labelled by eye and kept away from the builder | no | who labels the points, the owner's call |
