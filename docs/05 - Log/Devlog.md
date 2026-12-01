@@ -497,3 +497,8 @@ Append-only. Read the tail, never the whole note.
 - **What happened:** lane n1u places a tree the cliff rule moved at its trunk and leans it toward its measured crown top. A probe level proved the tilt's direction in 5.9 first (20 degrees east came back as up axis 0.342, 0, 0.940). The judge checks the lean and the crown over its top, and every other tree keeps its exact transform. The orchestrator built and framed the level from an integration branch. Not merged: the merge on the orchestrator's look covered only the night's first batch. Research on what holds video memory: per instance the engine keeps little, so the step from 47,520 to 92,020 trees (about 24 KiB a tree) is not explained by the structs and needs a measurement.
 - **Evidence:** builder on opus, high. `114d7be` on `nature-lean`: `PASS gate all (113.3s) - 727 tests, 11 skipped, lint clean`. `PASS s2sue check (88.7s)` with `lean ok, crown ok, repeat ok` on 92,020 trees, 337 leaning. `PASS s2sue frames (112.7s)`, video memory peak 7,331 MiB. [[n1u nature lean]], [[Tree Memory Budget]].
 - **Not verified:** the owner's look. Two of the three lean poses show little, so better poses are needed. Any memory measurement.
+
+### Nov 30, after the night run  Lane n1u merged
+
+- **What happened:** the owner looked at the night's result and said to merge it. Lane n1u is on main (D-058).
+- **Evidence:** `7d61436`: `PASS gate all (168.0s) - 735 tests, 3 skipped, lint clean`.

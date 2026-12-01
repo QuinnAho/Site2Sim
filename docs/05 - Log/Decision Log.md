@@ -616,3 +616,12 @@ Newest last. A changed decision gets a new entry, and the old one is marked supe
   3. Lane tc, gp step 1 and the understory research may merge on a green gate and the orchestrator's look at the frames, with the frames listed for the owner after. Read as covering this batch, not later lanes.
 - **Challenged:** nothing.
 - **Fallback:** the count stays out of the gate, so removing the dependency group undoes it.
+
+## D-058 Lane n1u merged
+
+- **Status:** said by the owner, 2026-11-30, after the night run's report.
+- **What was said:** the result looks a lot better, merge it in.
+- **The reading:** lane n1u, the only lane of the night still on its branch, is on main. The trees level (lane tc) was already merged under D-057.
+- **Challenged:** nothing.
+- **Fallback:** a table without the trunk columns builds as before, and trees the cliff rule did not move keep their exact transform.
+

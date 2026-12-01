@@ -15,14 +15,13 @@ On D-051 to D-056, the owner's calls of 2026-11-30: bring the layers together, t
 
 **Running:** nothing. No Unreal process is open and no agent runs.
 
-**Built, waiting on the owner's look:** lane n1u, the lean in the level, on branch `nature-lean` (`114d7be`, gate green), level `/Game/Sites/hocking_hills_lean/hocking_hills_lean`, frames in `.runs/tc-level/lean_frames/` ([[n1u nature lean]], result section). D-057's merge on the orchestrator's look covered only the night's first batch. To merge on the owner's OK: `git merge --no-ff nature-lean` on main, gate, push. The local branch `integrate-n1u` already holds that merge, tested.
+**Merged after the owner's look (D-058):** lane n1u, the lean in the level (`7d61436`). Level `/Game/Sites/hocking_hills_lean/hocking_hills_lean` ([[n1u nature lean]]). The local branch `integrate-n1u` is left over.
 
 **Frames for the owner (tc, merged on D-057):** fly `/Game/Sites/hocking_hills_crowns/hocking_hills_crowns` beside lane tl's `/Game/Sites/hocking_hills_trees/hocking_hills_trees`. Or open `.runs/tc-level/cmp_forest_above_300m.png` (tl left, tc right), then `.runs/tc-level/frames/`. The crown outlines on the aerial image: `.wt/tc/.runs/tc/crowns_dense_canopy_x1.png`.
 
 **The next three steps:**
-1. The owner's look at n1u, then merge it.
-2. Measure what holds video memory on the tc level (the first measurement in [[Tree Memory Budget]], section 5): it peaked at 7,263 to 7,331 MiB of 8,192 in frames. This is part of x4's second pass, which waits on a go. Needed before any more trees or plants.
-3. The ground's Unreal steps, once the owner answers the picks in [[Realistic Ground - Approaches]]. The blending pass (go D-041, D-043) is that note's option S1, so its lane note waits on pick 2.
+1. Measure what holds video memory on the tc level (the first measurement in [[Tree Memory Budget]], section 5): it peaked at 7,263 to 7,331 MiB of 8,192 in frames. This is part of x4's second pass, which waits on a go. Needed before any more trees or plants.
+2. The ground's Unreal steps, once the owner answers the picks in [[Realistic Ground - Approaches]]. The blending pass (go D-041, D-043) is that note's option S1, so its lane note waits on pick 2.
 
 ## Waiting on the owner
 

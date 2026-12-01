@@ -3,7 +3,7 @@ updated: 2026-11-30
 lane: n1u
 branch: nature-lean
 worktree: .wt/n1u
-status: built and checked 2026-11-30 (daa275c), level framed by the orchestrator. Waits on the owner's look before merge
+status: merged 2026-11-30 (7d61436) after the owner's look (D-058)
 ---
 # Lane n1u: the lean in the level
 
