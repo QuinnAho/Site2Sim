@@ -11,13 +11,13 @@ Phase: stage 2, the level, on the first site: Hocking Hills, Ohio (D-016). Stage
 
 On D-051 to D-056, the owner's calls of 2026-11-30: bring the layers together, trees that follow the location, and the ground layer.
 
-**Running (2026-11-30, evening, desk):** one agent, no Unreal. It writes the wet score as `unreal/wet.png` for gp step 2 in `.wt/gp2` on branch `ground-surface`. gp step 2's plan is in [[gp ground plants]]. Every lane of the night run is merged (D-057, D-058), details in the [[Devlog]].
+**Running:** nothing. The wet texture for gp step 2 is built on branch `ground-surface` (`.wt/gp2`) and waits there for step 2's frames. Every lane of the night run is merged (D-057, D-058), details in the [[Devlog]].
 
 **Frames for the owner (tc, merged on D-057):** fly `/Game/Sites/hocking_hills_crowns/hocking_hills_crowns` beside lane tl's `/Game/Sites/hocking_hills_trees/hocking_hills_trees`. Or open `.runs/tc-level/cmp_forest_above_300m.png` (tl left, tc right), then `.runs/tc-level/frames/`. The crown outlines on the aerial image: `.wt/tc/.runs/tc/crowns_dense_canopy_x1.png`.
 
 **The next steps (D-059):**
 1. Measure what holds video memory on the tc level ([[Tree Memory Budget]], sections 5 and 6). Go given. The old peaks of 7,263 to 7,331 MiB were for the whole card, other programs included. The script is on main (`c610e51`, x4 step 8, `--dry` lists its 8 runs). Its Unreal run waits: at 11:00 PM another project's 5.8 editor opened on MCP port 8000, the kit's own port.
-2. Lane gp step 2, the surface: S1 then S2, with the blending pass folded in, one Unreal lane. Plan in [[gp ground plants]]. The wet texture, Python only, goes first.
+2. Lane gp step 2, the surface: S1 then S2, with the blending pass folded in, one Unreal lane. Plan in [[gp ground plants]]. The wet texture is built on its branch. Next, the Unreal part, after the measurement.
 3. Lane gp step 3, grass types with material wind plus the PCG plant branch (G1 plus P). After the measurement, since it adds plants.
 
 ## Waiting on the owner
