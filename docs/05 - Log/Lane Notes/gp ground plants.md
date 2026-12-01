@@ -56,6 +56,36 @@ Pipeline only, no Unreal. Needed whatever picks 2 to 4 of [[Realistic Ground - A
 4. **Measured on the real site:** the share of each class, and the cross table of light against wet.
 5. **Not touched:** the paint layers, the ground material, the scatter. Nothing reads the scores yet.
 
+## Step 2, the surface (picked D-059)
+
+Plan only, nothing built. Read on 2026-11-30, nothing run. Edits go in `step_ground_material.py` and `tuning.py` (the build plugin's `site2sim_build/`). This is also the blending pass of D-041 and D-043.
+
+**S1, in order, from [[Ground Blending State of the Art]] (Recipe):**
+1. Macro variation: `T_Default_MacroVariation` at 40 m and 7 m per tile, 2 samples for the whole material. Base colour times lerp(0.8, 1.2, n), roughness times lerp(0.9, 1.1, n). Values only, so the mask rule holds (Recipe step 1, Q3).
+2. Distance blend: one shared far overlay faded in by camera distance, the way Rural Australia does it (Q2). No fade distance is given in any source. It is tuned from frames.
+3. Height blending: per-layer `CheapContrast` 1.5 to 3, then a noisy band `w' = w + (n - 0.5) * k * 4 * w * (1 - w)`, k about 0.5 (Recipe step 2). The band is the least certain edit.
+4. Anti-tiling on grass and forest floor only: `Texture_Bombing` in `top_layer` (Recipe step 3). The 2-sample figure is the approaches note's S1 row. The research gives bombing as about 1 sample plus a custom node.
+
+**S2:**
+- Wet: darker and shinier where `wet` is high. The values come from a published wet surface model (the porosity and water level model of Lagarde's 2013 wet surface write-ups), read and cited by the builder before the build. 0.7 colour and 0.6 roughness are placeholders only.
+- Moss on rock: a green tint by slope, rock layer only, over 40 degrees ([[Realistic Ground - Approaches]], score table). Value change, no new layer.
+- The `wet` score is a package COG today (`process/score_wet.py`). The material needs a texture. New file `unreal/wet.png`, 8 bit, written with `write_png8` (`package/unreal.py`) by a new module `process/engine_wet.py` called beside `make_engine_files`. `build.json` gets a `wet` field.
+
+**Samplers** (limit `max_samplers` 16 in `tools/site2sim-ue/s2sue.json`, own samplers only):
+- Before: 28 textures on 0 own samplers, 7 surfaces by 4 (lane 2b, owner's project).
+- After: 31 textures (macro, far overlay, wet) on 0 own samplers, if all use the shared wrap source as `step_ground_material.py:77` does. Worst case 3, still under 16.
+
+**Checks:**
+- `s2sue check` unchanged for heights and weights. The material line reads the new textures. `judge.py` and `readback.py` need the wet texture added.
+- One true FAIL: a missing `wet.png` fails the build.
+- The weight check from the research: render with flat debug colours, count pixels where a colour sits on weight 0. Must be 0.
+- Frames, before and after each of S1 and S2: `eye_forest_floor`, `eye_grass`, `eye_gravel`, `eye_rock`, `rock_wall`, `blend_grass_asphalt`, `terrain_gorge`. Two new poses, grass against leaves at 2 m and 10 m.
+- Trail brightness: the trail's base colour against the measured albedo of dry soil from a published PBR value chart, picked and cited by the builder before the build. The approaches note names no reference.
+
+**One lane or two:** one Unreal lane, two commits, frames after each. Both edit the one step file, and one Unreal process runs at a time. The `wet.png` module needs no Unreal and can go first.
+
+**Not verified:** the 40 m and 7 m tiles, the 0.8 to 1.2 and 0.9 to 1.1 ranges, contrast 1.5 to 3 and k 0.5 (research, Unreal not run). Bombing's sample count (unmeasured). The 0.7 and 0.6 wet values and the 40 degree moss (unsourced). The 31 texture count and "worst case 3" (my sum).
+
 ## Scope, if A is picked
 
 1. **Pipeline:** a `ground_plants` section in the rule file (lane r1's pattern): rows of plant, asset, paint layers, moisture classes, density per m2, canopy response, scale range, slope limit, cull distance. The moisture layer in the default path. Checks: every row's asset is listed with source, date and license, and the densities add up per layer.
