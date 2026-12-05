@@ -123,12 +123,18 @@ def vertex_uv(location_cm, scale_cm, size_px):
     return tuple(out)
 
 
-def wet_factors(wet, porosity, darkest, wet_level_max):
+def wet_level(wet, dry_below, wet_level_max):
+    """the wet level a score gives: 0 up to dry_below, then a straight ramp to wet_level_max at a score of 1.
+    the score says how wet ground tends to be, so most ground stays dry and the wettest gets the most."""
+    return saturate((wet - dry_below) / (1.0 - dry_below)) * wet_level_max
+
+
+def wet_factors(wet, porosity, darkest, wet_level_max, dry_below=0.0):
     """(albedo, roughness) multipliers at a wet score, from Lagarde's porous wet surface (2013): factor =
     lerp(1, darkest, porosity), albedo times lerp(1, factor, wet level), and gloss toward 1 by
     lerp(1, factor, 0.5 * wet level), which on roughness is a multiply by the same. the score only says how
     wet the ground tends to be, so the wet level is the score times wet_level_max."""
-    level = saturate(wet) * wet_level_max
+    level = wet_level(wet, dry_below, wet_level_max)
     factor = lerp(1.0, darkest, porosity)
     return lerp(1.0, factor, level), lerp(1.0, factor, 0.5 * level)
 

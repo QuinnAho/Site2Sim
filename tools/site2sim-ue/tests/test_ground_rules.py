@@ -271,3 +271,12 @@ def test_parallax_ratio_is_the_scans_relief_over_its_size():
     print(R.parallax_ratio(4.0, 4.0), R.parallax_ratio(4.0, 1.0))
     assert R.parallax_ratio(4.0, 4.0) == pytest.approx(0.01)
     assert R.parallax_ratio(4.0, 1.0) == pytest.approx(0.04)
+
+
+def test_wet_level_keeps_ground_under_the_dry_line_dry():
+    # dry below 0.4: a score of 0.3 gives 0, 0.7 gives 0.5, 1 gives the max
+    print(R.wet_level(0.3, 0.4, 1.0), R.wet_level(0.7, 0.4, 1.0), R.wet_level(1.0, 0.4, 0.8))
+    assert R.wet_level(0.3, 0.4, 1.0) == 0.0
+    assert R.wet_level(0.7, 0.4, 1.0) == pytest.approx(0.5)
+    assert R.wet_level(1.0, 0.4, 0.8) == pytest.approx(0.8)
+    assert 0.0 <= T.WET_DRY_BELOW < 1.0

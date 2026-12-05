@@ -138,7 +138,7 @@ BAND_MIP = 4
 # S1.4 anti-tiling on the worst repeaters: two samples of the layer at offsets that change by a noise
 # index, blended across the index's steps (Quilez, texture repetition, technique 3), with the derivatives
 # of the plain uv so the mips do not seam. offsets only, no rotation, so the normal maps stay right
-GROUND_ANTI_TILE = False
+GROUND_ANTI_TILE = True
 ANTI_TILE_LAYERS = ("grass", "forest_floor")
 ANTI_TILE_NOISE_TILES = 6.0
 ANTI_TILE_STEPS = 8.0
@@ -168,7 +168,10 @@ SURFACE_TINT = {}
 GROUND_WET = False
 WET_TEXTURE_NAME = "T_s2s_wet"
 WET_DARKEST = 0.2
-WET_LEVEL_MAX = 0.6
+WET_LEVEL_MAX = 1.0
+# the score's median on the real site is 0.34, so ground under this score stays dry and the wet level ramps
+# from here to WET_LEVEL_MAX at 1 (ground_rules.wet_level). tuned from frames, no source
+WET_DRY_BELOW = 0.4
 # porosity per paint layer, 0 to 1. Lagarde says 0.5 may be the more physical top of the scale, so soils sit
 # there. grass blades shed water, so less. a layer not named takes WET_POROSITY_DEFAULT
 WET_POROSITY = {"forest_floor": 0.5, "grass": 0.25, "bare_soil": 0.5, "rock": 0.4, "gravel": 0.5,

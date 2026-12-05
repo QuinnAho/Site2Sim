@@ -369,7 +369,10 @@ def wet_values(g, ctx, wp, tex, porosity, colour, rough):
     uv = g.op(unreal.MaterialExpressionAdd,
               g.op(unreal.MaterialExpressionMultiply, g.mask(wp, "", (True, True, False)), "", mul, ""), "", add, "")
     s = g.sample(tex.get_path_name(), None, uv, sampler=sampler_for(tex))
-    level = g.mul(g.one(unreal.MaterialExpressionSaturate, s, "R"), "", const_b=T.WET_LEVEL_MAX)
+    # ground_rules.wet_level: saturate((wet - dry) / (1 - dry)) * max
+    ramp = g.op(unreal.MaterialExpressionSubtract, s, "R", const_b=T.WET_DRY_BELOW)
+    ramp = g.one(unreal.MaterialExpressionSaturate, g.mul(ramp, "", const_b=1.0 / (1.0 - T.WET_DRY_BELOW)))
+    level = g.mul(ramp, "", const_b=T.WET_LEVEL_MAX)
     factor = g.node(unreal.MaterialExpressionLinearInterpolate, const_a=1.0, const_b=T.WET_DARKEST)
     g.wire(porosity, "", factor, "Alpha")
     albedo = g.node(unreal.MaterialExpressionLinearInterpolate, const_a=1.0)
