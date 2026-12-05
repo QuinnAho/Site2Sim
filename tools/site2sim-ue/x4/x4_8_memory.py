@@ -5,7 +5,13 @@ python tools/site2sim-ue/x4/x4_8_memory.py [--dry] [--summarize <stamp>]
 needs an editor the kit started (x4_start.py editor), and a GPU nobody else is using. --dry prints the plan
 and touches nothing. --summarize re-parses a saved run folder with no editor.
 
-for each level (47,520 then 92,020 trees), each pose, with r.InstancedSkinnedMeshes.ForceRefPose 0 and then 1:
+for each level (92,020 trees first, it was never measured, then 47,520), each pose, with
+r.InstancedSkinnedMeshes.ForceRefPose set to each value of ref_pose_modes in x4.json, default [0] only.
+the value 1 is possible by editing that list, but toggling it at 47,520 skinned instances crashed 5.9.0 on
+2026-12-05 with the assertion in SkinningSceneExtension.h, ObjectSpaceBufferOffset == INDEX_NONE ||
+ObjectSpaceBufferOffset <= (1 << 22) - 1.
+if the engine dies mid-run the finished runs are still summarized
+and the exit code is 1, with a line naming the run it died in.
 1. load the level and every World Partition actor (the trees sit in spatially loaded tile actors, a bare
    load_level loads none), the way s2sue.py's FRAME_SCRIPT does. the count is saved in gpu.json.
 2. draw the scene: one warm-up capture_frame at the pose through the frames verb's route (the editor's own
@@ -13,7 +19,7 @@ for each level (47,520 then 92,020 trees), each pose, with r.InstancedSkinnedMes
    capture.json and the image, the proof the trees were on screen.
 3. x4_5's engine_measure (CSV profiler, GPUMem/LocalUsedMB, GPUSceneInstanceCount).
 4. the commands below, and save each command's slice of the editor log to
-.runs/x4/memory/<stamp>/<level>/<pose>/refpose<0|1>/<command>.txt. ForceRefPose is set back to 0 at the end.
+.runs/x4/memory/<stamp>/<level>/<pose>/refpose<mode>/<command>.txt. ForceRefPose is set back to 0 at the end.
 
 the guard: a run whose scene instance count (the larger of GPUSceneInstanceCount and the skinning stat's
 Num Primitives) is under the level's tree count fails with an "empty scene" line, and then a DynamicWind
@@ -241,14 +247,14 @@ def plan(t, stamp):
     root = C.ROOT / m["runs_dir"] / stamp
     rows = []
     for lv in m["levels"]:
-        for mode in (0, 1):
+        for mode in m["ref_pose_modes"]:
             for pose in m["poses"]:
                 d = root / lv["name"] / pose / f"refpose{mode}"
                 rows.append((lv, pose, mode, d))
     return m, root, rows
 
 
-def summarize(t, root):
+def summarize(t, root, skip_unrun=False):
     m = t["memory"]
     out, fails = {"levels": {}}, []
     meta = json.loads((root / "run.json").read_text(encoding="utf-8")) if (root / "run.json").exists() else {}
@@ -256,8 +262,10 @@ def summarize(t, root):
     for lv in m["levels"]:
         lvl = out["levels"].setdefault(lv["name"], {"trees": lv["trees"], "poses": {}})
         for pose in m["poses"]:
-            for mode in (0, 1):
+            for mode in m["ref_pose_modes"]:
                 d = root / lv["name"] / pose / f"refpose{mode}"
+                if skip_unrun and not d.exists():
+                    continue
                 files = {f.stem: f.read_text(encoding="utf-8", errors="replace") for f in d.glob("*.txt")} \
                     if d.exists() else {}
                 gpf = d / "gpu.json"
@@ -278,7 +286,7 @@ def summarize(t, root):
                 fails += [f"{tag} {x}" for x in missing]
                 lvl["poses"].setdefault(pose, {})[f"refpose{mode}"] = res
     (root / "memory.json").write_text(json.dumps(out, indent=2), encoding="utf-8")
-    n = sum(len(v["poses"]) * 2 for v in out["levels"].values())
+    n = sum(len(r) for v in out["levels"].values() for r in v["poses"].values())
     zero = [f"{lv} {pose} refpose{k[-1]}: {o}" for lv, v in out["levels"].items()
             for pose, runs in v["poses"].items() for k, r in runs.items() for o in r["zero_matched"]]
     if fails:
@@ -308,10 +316,12 @@ def run(t, stamp):
 
     mm = t["measure"]
     fc = frame_cfg(m)
+    died = None
     with C.session() as s:
         try:
             last_mode = None
             for lv, pose, mode, d in rows:
+                died = f"{lv['name']} {pose} refpose{mode}"
                 d.mkdir(parents=True, exist_ok=True)
                 if mode != last_mode:
                     C.call_engine(s, "x4_8_memory", "engine_command",
@@ -344,9 +354,17 @@ def run(t, stamp):
                     print(f"{lv['name']} {pose} refpose{mode} {name}: {len(text)} chars")
                 for g in m["stat_groups"]:
                     C.call_engine(s, "x4_8_memory", "engine_command", f"stat {g}", 0.5)
+            died = None
+        except Exception as e:  # the engine can die mid-run, the finished runs are still summarized
+            print(f"FAIL x4 memory - the engine failed in run {died}: {type(e).__name__}: {str(e)[:200]}")
         finally:
-            C.call_engine(s, "x4_8_memory", "engine_command", "r.InstancedSkinnedMeshes.ForceRefPose 0", 0.5)
-    return summarize(t, root)
+            try:
+                C.call_engine(s, "x4_8_memory", "engine_command",
+                              "r.InstancedSkinnedMeshes.ForceRefPose 0", 0.5)
+            except Exception:
+                pass  # the editor is gone, nothing to reset
+    code = summarize(t, root, skip_unrun=died is not None)
+    return 1 if died else code
 
 
 def dry(t, stamp):

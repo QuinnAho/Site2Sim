@@ -158,3 +158,63 @@ def test_on_disk_after_pull_matches_the_plan(tmp_path, tuning, install_first):
     v.pull(s, [ROW], tmp_path, tuning)
     assert fkplan.plan_installs([ROW], fkplan.on_disk(tmp_path)) == []
     assert copy.deepcopy(ROW) == ROW
+
+
+def test_search_asks_once_per_seller(tmp_path, tuning):
+    tuning = {**tuning, "seller_ids": ["o-a", "o-b"]}
+    s = FakeSession(tmp_path, pages=[{"results": [{"listingId": "x", "free": True}]},
+                                     {"results": [{"listingId": "y", "free": True}]}])
+    got = v.search_need(s, NEED, tuning, [])
+    assert sorted(got) == ["x", "y"] and [a["sellers"] for a in calls(s, "search")] == ["o-a", "o-b"]
+
+
+def test_scout_cuts_to_the_details_cap_after_ranking(tmp_path, tuning, details, install_first):
+    by_id = {d["listingId"]: d for d in details.values()}
+    best = details["forest_floor_a"]["listingId"]
+    junk = {f"j{i}": {"listingId": f"j{i}", "title": f"Desert Sand {i}", "category": "Soil", "free": True} for i in range(5)}
+    s = FakeSession(tmp_path, details=by_id, install_first=install_first,
+                    pages=[{"results": [{**j} for j in junk.values()] + [{"listingId": best, "title": "Fallen Oak Leaves",
+                                                                            "category": "Vegetation", "free": True}]}])
+    tuning = {**tuning, "search": {**tuning["search"], "details_cap": 1}}
+    res = v.scout(s, {**NEED, "unwanted": ["desert"]}, [], tmp_path, tuning, "2026-12-05", install=False)
+    assert calls(s, "details") == [best] and res["detailed"] == 1  # the cap kept the good one, not the first
+
+
+def test_scout_names_the_install_from_the_listing_title(tmp_path, tuning, details, install_first):
+    by_id = {d["listingId"]: d for d in details.values()}
+    s = FakeSession(tmp_path, details=by_id, install_first=install_first)
+    res = v.scout(s, NEED, [], tmp_path, tuning, "2026-12-05")
+    assert calls(s, "install")[0]["title"] == "fallen_oak_leaves"
+    assert res["rows"][0]["folder"] == "fallen_oak_leaves_ulzoadon"
+
+
+def test_measure_reads_an_exported_png(tmp_path, tuning):
+    import numpy as np
+    from PIL import Image
+    p = tmp_path / "b.png"
+    Image.fromarray(np.full((64, 64, 3), 128, dtype=np.uint8)).save(p)
+    h = tmp_path / "h.png"
+    Image.fromarray((np.arange(64 * 64).reshape(64, 64) * 16).astype("uint16")).save(h)
+    s = FakeSession(tmp_path)
+    s.export_base_color = lambda kind, folder: str(p)
+    s.export_height = lambda kind, folder: str(h)
+    m = v.measure(s, {**NEED, "albedo_band": [0.1, 0.3]}, "surface", "f", tuning)
+    assert m["albedo_in_band"] is True and m["tiling"] == 0.0 and len(m["mean_lab"]) == 3
+    assert m["height_p5_p95"][0] < m["height_p5_p95"][1]
+    s.export_base_color = lambda kind, folder: None
+    assert v.measure(s, NEED, "surface", "f", tuning) == {}
+
+
+def test_a_listing_the_account_cannot_download_is_a_row_not_a_stop(tmp_path, tuning, details, install_first):
+    by_id = {d["listingId"]: d for d in details.values()}
+    s = FakeSession(tmp_path, details=by_id, install_first=install_first)
+    real = s.install
+
+    def install(args):
+        if args["listingId"] == details["forest_floor_a"]["listingId"]:
+            raise RuntimeError("tool error: Fab has no such download. Not found.")
+        return real(args)
+    s.install = install
+    res = v.scout(s, NEED, [], tmp_path, tuning, "2026-12-05")
+    assert [r["installed"] for r in res["rows"]] == [False, True]
+    assert "Not found" in res["rows"][0]["error"] and "INSTALL CALL FAILED" in v.table(res)

@@ -38,6 +38,9 @@ def hard_filter(detail, need, tuning):
         return False, "AI generated"
     if detail.get("seller") not in tuning["free_sellers"]:
         return False, f"seller {detail.get('seller')}"
+    formats = detail.get("assetFormats")
+    if formats and tuning.get("install_format") and tuning["install_format"] not in formats:
+        return False, f"formats {'+'.join(formats)}, the kit installs {tuning['install_format']}"
     least = need.get("min_scan_m") or 0
     if least > 0:
         side = parse_scan_area(detail.get("description"))
@@ -57,12 +60,14 @@ def score(detail, need, tuning, scan_m=None):
 
     def add(label, words, weight):
         nonlocal total
-        if words:
+        if words and weight:
             pts = weight * len(words)
             total += pts
             why.append(f"{label} {'+'.join(words)} {pts:+g}")
 
     add("wanted", _hits(need.get("wanted"), have), w["wanted_tag"])
+    title_words = set(WORD.findall((detail.get("title") or "").lower()))
+    add("wanted in title", _hits(need.get("wanted"), title_words), w.get("wanted_title", 0))
     add("region up", _hits(fam["up"], have), w["region_up"])
     add("region down", _hits(fam["down"], have), -w["region_down"])
     add("unwanted", _hits(need.get("unwanted"), have), -w["unwanted_tag"])
@@ -92,3 +97,25 @@ def rank(details, need, tuning):
                        "scan_m": side, "reasons": why})
     ranked.sort(key=lambda r: (-r["score"], r["title"] or "", r["listingId"]))
     return {"ranked": ranked, "rejected": rejected}
+
+
+def prerank(results, need, tuning):
+    """listing ids of search results, best first, from what a search reply holds (title, category, rating).
+
+    the search reply has no tags, so this is a cheap word score on the title, run before the details cap
+    cuts the list. a result with an unwanted word in the title goes last, never dropped.
+    """
+    w = {**tuning["weights"], **(need.get("weights") or {})}
+    fam = tuning["regions"].get(need.get("region_family"), {"up": [], "down": []})
+    cats = {c.lower() for c in need.get("categories") or []}
+    out = []
+    for r in results:
+        have = set(WORD.findall((r.get("title") or "").lower()))
+        pts = (w["wanted_tag"] * len(_hits(need.get("wanted"), have)) + w["region_up"] * len(_hits(fam["up"], have))
+               - w["region_down"] * len(_hits(fam["down"], have)) - w["unwanted_tag"] * len(_hits(need.get("unwanted"), have)))
+        if cats and (r.get("category") or "").lower() in cats:
+            pts += w["category"]
+        pts += 0.1 * (r.get("rating") or 0)
+        out.append((-pts, r.get("title") or "", r["listingId"]))
+    out.sort()
+    return [x[2] for x in out]

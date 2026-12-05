@@ -34,6 +34,11 @@ def mean_albedo(image):
     return float(mean_linear_rgb(image).mean())
 
 
+def mean_lab(image):
+    """the mean colour of an image as CIELAB (the mean is taken in linear light first)."""
+    return linear_rgb_to_lab(mean_linear_rgb(image))
+
+
 def linear_rgb_to_lab(rgb):
     xyz = (RGB2XYZ @ np.asarray(rgb, dtype=np.float64)) / D65
     f = np.where(xyz > (6 / 29) ** 3, np.cbrt(xyz), xyz / (3 * (6 / 29) ** 2) + 4 / 29)

@@ -150,3 +150,14 @@ def test_memory_frame_args():
     print(a)
     assert a["name"] == "p_warmup" and a["mode"] == "Lit" and a["route"] == "main_view"
     assert a["settle_frames"] == 64 and a["out_dir"] == "out" and a["ray_tracing"] is False
+
+
+def test_memory_plan_order_and_modes():
+    t = M.C.tuning()
+    _, _, rows = M.plan(t, "s")
+    order = [(r[0]["name"], r[1], r[2]) for r in rows]
+    print(order)
+    assert len(rows) == 4 and order[0][0] == "crowns_92020" and order[-1][0] == "trees_47520"
+    assert {r[2] for r in rows} == {0}
+    t["memory"]["ref_pose_modes"] = [0, 1]
+    assert len(M.plan(t, "s")[2]) == 8

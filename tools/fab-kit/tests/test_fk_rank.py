@@ -1,6 +1,7 @@
 """hard filters, the score and the rank. every number below was worked out by hand first."""
 import copy
 
+import fkrank
 import pytest
 from fkrank import hard_filter, rank, score
 from fkscan import parse_scan_area
@@ -76,6 +77,31 @@ def test_rank_of_nothing_is_empty():
 
 
 def test_the_real_tuning_names_every_weight_and_region(tuning):
-    assert set(tuning["weights"]) == {"wanted_tag", "region_up", "region_down", "unwanted_tag", "category", "texel"}
+    assert set(tuning["weights"]) == {"wanted_tag", "wanted_title", "region_up", "region_down", "unwanted_tag",
+                                      "category", "texel"}
     assert set(tuning["tier_px"]) == {"raw", "high", "mid", "low"}
     assert tuning["regions"]["eastern_forest"]["up"]
+
+
+def test_prerank_puts_wanted_titles_first_and_unwanted_last(tuning):
+    need = {"wanted": ["forest"], "unwanted": ["desert"], "region_family": "eastern_forest", "categories": ["Soil"]}
+    res = [{"listingId": "a", "title": "Desert Sand", "category": "Soil"},
+           {"listingId": "b", "title": "Plain Dirt", "category": "Soil"},
+           {"listingId": "c", "title": "Forest Floor", "category": "Soil"}]
+    assert fkrank.prerank(res, need, tuning) == ["c", "b", "a"]
+
+
+def test_a_listing_the_kit_cannot_install_is_rejected(tuning):
+    need = {"listing_type": "3d-model", "tier": "mid", "min_scan_m": 0}
+    d = {"listingType": "3d-model", "free": True, "licenses": [{"free": True}], "seller": "Quixel Megaplants",
+         "assetFormats": ["unreal-engine"]}
+    ok, why = hard_filter(d, need, tuning)
+    assert not ok and "unreal-engine" in why
+    assert hard_filter({**d, "assetFormats": ["gltf", "texture-set"]}, need, tuning)[0]
+
+
+def test_a_wanted_word_in_the_title_beats_the_same_word_only_in_tags(tuning):
+    need = {"wanted": ["sorrel"], "tier": "mid", "region_family": None}
+    a = {"title": "Wood Sorrel", "tags": []}
+    b = {"title": "Bilberry", "tags": ["Sorrel"]}
+    assert score(a, need, tuning)[0] > score(b, need, tuning)[0]

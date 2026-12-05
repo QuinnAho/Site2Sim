@@ -159,10 +159,11 @@
     "meadow"
    ],
    "unwanted": [
+    "arctic",
     "desert",
+    "kikuyu",
     "snow",
     "tropical",
-    "arctic",
     "tundra"
    ],
    "region_family": "eastern_forest",
@@ -227,10 +228,14 @@
     "rock"
    ],
    "unwanted": [
+    "africa",
+    "african",
+    "arctic",
+    "australian",
     "desert",
+    "shrubland",
     "snow",
     "tropical",
-    "arctic",
     "tundra"
    ],
    "region_family": "eastern_forest",
@@ -257,10 +262,14 @@
     "rock"
    ],
    "unwanted": [
+    "africa",
+    "african",
+    "arctic",
+    "australian",
     "desert",
+    "shrubland",
     "snow",
     "tropical",
-    "arctic",
     "tundra"
    ],
    "region_family": "eastern_forest",
@@ -287,10 +296,14 @@
     "boulder"
    ],
    "unwanted": [
+    "africa",
+    "african",
+    "arctic",
+    "australian",
     "desert",
+    "shrubland",
     "snow",
     "tropical",
-    "arctic",
     "tundra"
    ],
    "region_family": "eastern_forest",
