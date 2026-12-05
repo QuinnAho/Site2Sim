@@ -141,6 +141,28 @@ Unreal. It starts when step 2 hands over. Branch `ground-plants`, worktree `.wt/
 7. **Measure** video memory before and after each of 2, 4 and 5 on the level with every layer on. Stop over 7.8 GB.
 8. **Frames:** the scatter poses, a lawn pose, a dry ridge and a mesic cove at eye height, and one from 60 m up. Before and after, to the owner before any merge. The grass switch stays off by default until the owner's look, and the handover level is built with it on.
 
+## Step 4, part 1: the things lying on the ground (read as inside D-060, written 2026-12-05)
+
+Pipeline only, on `ground-cover` after the cover maps. Talus under cliffs, stones in stream beds and leaf and twig litter become more cover groups, placed by two new fields. The recipe for talus is [[Gorge Walls and Recess Caves]].
+
+1. **Two new fields**, one pure module each, on the site grid, 0 to 1, recorded in the manifest:
+   - `cliff_foot`: 1 on a cell right under a cliff cell (steep class cliff), falling to 0 at a reach in tuning (start 25 m), and 0 on any cell that is not lower than its nearest cliff cell. A cell above the wall gets nothing.
+   - `channel`: where water really runs on the measured terrain. Flow accumulation by the moisture module's multiple flow direction on a finer grid (start 2 m), a cell is channel over a catchment area in tuning (start 2 ha), then a falloff over a few metres. Kept only within a bound of the mapped flowlines and waterbodies (start 40 m), so no stream is invented. Measure and print the mean distance between the derived channel and the mapped line: [[Known]] says the mapped lines sit tens of metres off the lidar terrain.
+2. **The model gets named field factors.** A group may name any field with three factors at 0, 0.5 and 1, linear between, the way `wet` works. `cover = bound * light * wet * steep * open * each named field`.
+3. **Four groups**, all `pcg`, starting values:
+
+| Group | Layers | Field | Other factors | Installed classes |
+|---|---|---|---|---|
+| `talus_near` | rock, bare_soil, forest_floor | cliff_foot 0, 0.3, 1 | steep 0.3, 1, 1, 0.2 | sandstone boulder, small sandstone |
+| `talus_apron` | rock, bare_soil, forest_floor | cliff_foot 0, 1, 0.6 | steep 0.5, 1, 1, 0 | small sandstone, mossy stones, pebbles |
+| `stream_stones` | water_bed, bare_soil, forest_floor | channel 0, 0.6, 1 | steep 0.6, 1, 1, 0.3 | pebbles, mossy stones |
+| `litter` | forest_floor | none | light 0.2, 0.7, 1. wet 1, 0.8, 0.4. steep 1, 0.8, 0.3, 0 | leaf pile, oak branch |
+
+4. **Checks** as for the cover maps, plus: `cliff_foot` is 0 above every cliff, `channel` is 0 outside the bound, and each with one fault that fails once.
+5. **Measured on the real site:** the area of each field over 0.5, the channel's offset from the mapped lines, each group's mean cover, and the stored count per class on the patch. The patch cap rises only by what these four add.
+
+**Not in this part:** anything Unreal. Rocks sunk into the ground and sized by the field are the Unreal half's job (the row's `sink_cm` and `scale`). A water surface on the streams is its own lane.
+
 ## Scope, if A is picked
 
 1. **Pipeline:** a `ground_plants` section in the rule file (lane r1's pattern): rows of plant, asset, paint layers, moisture classes, density per m2, canopy response, scale range, slope limit, cull distance. The moisture layer in the default path. Checks: every row's asset is listed with source, date and license, and the densities add up per layer.
