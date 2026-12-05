@@ -69,6 +69,9 @@ def test_the_ids_of_steps_1_to_4(results):
         "scores.light", "scores.wet", "scores.steep", "scores.open_ground", "scores.classes_present",
         # lane gp step 2, the wet image for the ground material
         "unreal.wet",
+        # lane gp step 3 part 1, the cover maps
+        "unreal.cover", "unreal.cover_bound", "unreal.cover_shows", "unreal.cover_classes",
+        "unreal.cover_cap",
     ]
 
 

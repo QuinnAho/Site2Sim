@@ -128,6 +128,36 @@ Pipeline only, no Unreal. Branch `ground-cover`, worktree `.wt/gc`, cut from `gr
 
 **Seams:** a group is a row, a class is a row, the model is one pure file, and the packing is one file. A different placement idea, such as a learned map, replaces `ground_cover.py` and keeps the contract.
 
+**Done, the cover maps (2026-12-05, run):** branch `ground-cover`. `ground_cover.py` is the model, `engine_cover.py` writes `unreal/cover_0.png` (lawn, rough_grass, floor_fern, floor_forb as R, G, B, A) and `cover_1.png` (ridge_heath, wet_edge, moss, a spare A of 0), 8 bit on the paint layers' 2017 x 2017 grid. build.json is 0.9.0 and has the `ground_cover` block, site.json is 0.10.0 and records the module, version, method and the source, license and date of each class. Five checks (`unreal.cover`, `cover_bound`, `cover_shows`, `cover_classes`, `cover_cap`), each with a fault that turns it red once. On a copy of the real site: `PASS validate hocking_hills - 54 checks, 49 passed`.
+
+Measured on the real site (one pixel is 1 m):
+
+| Group | Route | Mean cover | Share over 0.5 |
+|---|---|---|---|
+| lawn | grass_type | 0.035 | 3.5% |
+| rough_grass | grass_type | 0.007 | 0% |
+| floor_fern | pcg | 0.568 | 58.4% |
+| floor_forb | grass_type | 0.181 | 4.6% |
+| ridge_heath | pcg | 0.278 | 12.1% |
+| wet_edge | pcg | 0.077 | 1.3% |
+| moss | grass_type | 0.310 | 21.2% |
+
+| Class (enabled) | Density at cover 1 per m2 | On the 256 m patch | On the whole site |
+|---|---|---|---|
+| grass_clumps (grass type, not stored) | 3.0 | 41,161 | 431,627 |
+| tall_grass (grass type, not stored) | 1.0 | 2,637 | 30,212 |
+| lady_fern | 0.4 | 7,184 | 923,423 |
+| wood_anemone (megaplant) | 0.5 | 4,826 | 367,589 |
+| bracken_fern | 0.3 | 2,891 | 339,353 |
+| bilberry (megaplant) | 0.3 | 2,891 | 339,353 |
+| small_balsam (megaplant) | 0.5 | 2,078 | 156,347 |
+
+The rows that are off give what-if counts on the patch: clover 41,161, wood_sorrel 19,306, violet_wood_sorrel 9,653, dense_flat_sedge 4,156, moss_clusters 18,910. Stored on the patch, the enabled `ground_plants` classes add up to 19,870, and the cap in tuning is 50,000. The grass types store nothing, but 44,000 grass tufts a patch is the number the engine's grass system has to grow near the camera. The patch is 65,536 m2 and the site's grass layer is only 4.7% of it, so lawn and rough_grass are thin on this site: tall grass has no cell over 0.5, its light factor being 0.25 in a gap, 0.5 under closed canopy and 1 only on an edge.
+
+**What changed from the starting table:** `lawn` and `rough_grass` have an `open` factor (grass 1, bare 0.4, rock 0.2, water 0), so a gap cell the NDVI calls bare or rock does not get grass. The table had none. The wood anemone is a megaplant in a `grass_type` group, so its branch is `ground_plants` and it counts as a stored instance. A class row has no `layers` of its own, it takes its group's. Densities are my starting values: the table gave none for the new rows, and the grass rows copy the scatter section's. A group with under 0.1% paint on a site is left out of `cover_shows` (the 126 m gorge fixture has 0.03% grass).
+
+**Not verified (cover maps):** every factor and density is a starting value, none looked at in Unreal. The published dates of the three Megaplants rows (2026-11-06, copied from the other Megaplants listings, not read from their pages). Clover and the four rows with no scan id are off. Nothing was seen in a frame.
+
 ## Scope, if A is picked
 
 1. **Pipeline:** a `ground_plants` section in the rule file (lane r1's pattern): rows of plant, asset, paint layers, moisture classes, density per m2, canopy response, scale range, slope limit, cull distance. The moisture layer in the default path. Checks: every row's asset is listed with source, date and license, and the densities add up per layer.

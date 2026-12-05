@@ -261,6 +261,15 @@ def build_matches(pkg: SitePackage) -> Outcome:
         from site2sim.package.unreal import read_png8
 
         want["wet"] = wet_block(read_png8(pkg.path(WET_PNG)), file_sha256(pkg.path(WET_PNG)))
+    if "ground_cover" in b:
+        # 0.9.0: the cover block from the files themselves, its pixels are judged by unreal.cover
+        from site2sim.process import engine_cover
+
+        files = b["ground_cover"]["files"]
+        if all(pkg.path(f["file"]).is_file() for f in files):
+            want["ground_cover"] = engine_cover.block_from_images(
+                b, [engine_cover.read_rgba8(pkg.path(f["file"])) for f in files],
+                [file_sha256(pkg.path(f["file"])) for f in files])
     problems += diff_fields(want, b, T.BUILD_FLOAT_TOLERANCE)
     return Outcome(not problems, len(problems), _first(problems, "matches"), "unreal/build.json")
 

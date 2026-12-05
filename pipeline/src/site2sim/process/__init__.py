@@ -47,6 +47,7 @@ from site2sim.process import (
 from site2sim.process import ground as ground_step
 from site2sim.process import trees as tree_step
 from site2sim.process.checkpoints import pick_checkpoints, start_block
+from site2sim.process.engine_cover import write_cover
 from site2sim.process.engine_wet import write_wet
 from site2sim.process.land_use_rules import RulesError, load_rules, use_rules
 from site2sim.process.site_grid import (
@@ -84,6 +85,8 @@ SWITCHED = {
     "light": score_tuning.enabled, "wet": score_tuning.enabled,
     "steep": score_tuning.enabled, "open_ground": score_tuning.enabled,
 }
+# the four score layers the cover maps are made from
+SCORE_LAYERS = ("light", "wet", "steep", "open_ground")
 # layers a package cannot be without
 REQUIRED = ("height",)
 # slots only checks read (rung v1). process builds nothing from them, it only lists them in site.json
@@ -331,9 +334,11 @@ def checkpoints_block(doc: dict, sha256: str) -> dict:
 
 
 def make_engine_files(stage: Path, req: Request, height: LayerOut, extra: dict | None = None,
-                      weights=None, wet=None) -> EngineOut:
-    """height.png, checkpoints.json, wet.png and build.json. weights are the paint layers in table order,
-    or None. wet is the wet layer's array, or None for no wet.png and no wet block."""
+                      weights=None, wet=None, scores=None) -> EngineOut:
+    """height.png, checkpoints.json, wet.png, the cover maps and build.json. weights are the paint layers
+    in table order, or None. wet is the wet layer's array, or None for no wet.png and no wet block. scores
+    are the light, wet, steep and open_ground arrays by layer id: with weights and the first three, they
+    give unreal/cover_<n>.png and the ground_cover block, and without them there is neither."""
     d = height.layer.data
     enc = encoding_for_relief(float(d.min()), float(d.max()))
     png = stage / HEIGHT_PNG
@@ -353,6 +358,11 @@ def make_engine_files(stage: Path, req: Request, height: LayerOut, extra: dict |
     wet_entry = write_wet(stage, wet)
     if wet_entry:
         build["wet"] = wet_entry
+    if scores:
+        cover_entry = write_cover(stage, build, weights, list(ground_tuning.NAMES), scores.get("light"),
+                                  scores.get("wet"), scores.get("steep"), scores.get("open_ground"))
+        if cover_entry:
+            build["ground_cover"] = cover_entry
     write_json(stage / BUILD_JSON, build)
     return EngineOut(enc, build, file_sha256(png), file_sha256(stage / BUILD_JSON), file_sha256(cp))
 
@@ -422,7 +432,9 @@ def _run_process(req: Request, root: Path | None, rules_file: Path | None) -> Pr
             trees.seconds = time.perf_counter() - t0
         engine = make_engine_files(stage, req, layers[0], engine_extra(ground, trees, req.site_id),
                                    ground.weights if ground is not None else None,
-                                   next((lay.layer.data for lay in layers if lay.rule.layer == "wet"), None))
+                                   next((lay.layer.data for lay in layers if lay.rule.layer == "wet"), None),
+                                   {lay.rule.layer: lay.layer.data for lay in layers
+                                    if lay.rule.layer in SCORE_LAYERS})
         credits = [(lay.rule.layer, lay.record["source"]) for lay in layers]
         credits += [(v.vf.id, v.record["source"]) for v in vectors]
         if rules_file is not None:

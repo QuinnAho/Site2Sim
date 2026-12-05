@@ -11,7 +11,7 @@ import json
 import shutil
 from pathlib import Path
 
-SCHEMA_VERSION = "0.9.0"
+SCHEMA_VERSION = "0.10.0"
 RULES_COPY = "land_use_rules.json"
 
 MANIFEST = "site.json"

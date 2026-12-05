@@ -1,5 +1,5 @@
 {
-  "schema_version": "0.9.0",
+  "schema_version": "0.10.0",
   "site_id": "hocking_hills_gorge",
   "request_sha256": "1857f17fd87eb5f26fb100359e753bc073d48f75d7805333995e4115bef3eed0",
   "request": {
@@ -1571,6 +1571,180 @@
       "published": "2026-11-07"
     }
   ],
+  "ground_cover": {
+    "module": "ground_cover",
+    "module_version": 1,
+    "method": "cover = bound * light[class] * wet(w) * steep[class] * open[class] per plant group, bound the group's paint layers' weights summed (0 to 1), wet linear between its factors at 0, 0.5 and 1, open used only where an open ground class is set. factors from the land-use rules' ground_cover section, starting values, none measured on a site",
+    "source": "land-use rules, ground_cover section. starting values from docs/03 Ground Placement from Site Data section 4 and Forest Structure Rules S4 and S9, none measured on a site",
+    "inputs": [
+      "light",
+      "wet",
+      "steep",
+      "open_ground",
+      "forest_floor",
+      "grass",
+      "bare_soil",
+      "rock"
+    ],
+    "classes": [
+      {
+        "class": "grass_clumps",
+        "group": "lawn",
+        "kind": "static",
+        "enabled": true,
+        "scan_id": "rbdoo",
+        "title": "Grass Clumps",
+        "source": "Fab, Quixel Megascans",
+        "listing": "https://www.fab.com/listings/d22b2fc3-9389-4d39-894c-5369a7e49ddf",
+        "license": "Fab Professional license, free listing",
+        "date": "2026-12-05",
+        "published": "2026-11-07"
+      },
+      {
+        "class": "clover",
+        "group": "lawn",
+        "kind": "static",
+        "enabled": false,
+        "scan_id": "rbDjZ",
+        "title": "Clover",
+        "source": "Fab, Quixel Megascans",
+        "listing": "https://www.fab.com/listings/85f9bb9b-e583-4e5c-9cfa-347b74ea73ca",
+        "license": "Fab Professional license, free listing",
+        "date": "2026-12-05",
+        "published": null
+      },
+      {
+        "class": "tall_grass",
+        "group": "rough_grass",
+        "kind": "static",
+        "enabled": true,
+        "scan_id": "rbEkI",
+        "title": "Tall Grass",
+        "source": "Fab, Quixel Megascans",
+        "listing": "https://www.fab.com/listings/d0e4e978-f881-4cc0-865e-faeb15ec70b9",
+        "license": "Fab Professional license, free listing",
+        "date": "2026-12-05",
+        "published": "2026-11-07"
+      },
+      {
+        "class": "lady_fern",
+        "group": "floor_fern",
+        "kind": "static",
+        "enabled": true,
+        "scan_id": "wdvlditia",
+        "title": "Lady Fern",
+        "source": "Fab, Quixel Megascans",
+        "listing": "https://www.fab.com/listings/3eead001-af7f-4b65-afcc-89c368f089bc",
+        "license": "Fab Professional license, free listing",
+        "date": "2026-12-05",
+        "published": "2026-11-06"
+      },
+      {
+        "class": "wood_sorrel",
+        "group": "floor_forb",
+        "kind": "static",
+        "enabled": false,
+        "scan_id": null,
+        "title": "Wood Sorrel",
+        "source": "Fab, Quixel Megascans",
+        "listing": "https://www.fab.com/listings/c30ed226-e544-4a10-9314-6c9601afdaec",
+        "license": "Fab Professional license, free listing",
+        "date": "2026-12-05",
+        "published": null
+      },
+      {
+        "class": "violet_wood_sorrel",
+        "group": "floor_forb",
+        "kind": "static",
+        "enabled": false,
+        "scan_id": null,
+        "title": "Violet Wood Sorrel",
+        "source": "Fab, Quixel Megascans",
+        "listing": "https://www.fab.com/listings/bdcf3408-c6bc-4541-9fd7-378848b27705",
+        "license": "Fab Professional license, free listing",
+        "date": "2026-12-05",
+        "published": null
+      },
+      {
+        "class": "wood_anemone",
+        "group": "floor_forb",
+        "kind": "megaplant",
+        "enabled": true,
+        "scan_id": "Plant_Wood_Anemone",
+        "title": "Megaplants: Wood Anemone",
+        "source": "Fab, Quixel Megaplants",
+        "listing": "https://www.fab.com/listings/636348cc-22c5-49ea-b93c-ff60af8384c7",
+        "license": "Fab Professional license, free listing",
+        "date": "2026-12-05",
+        "published": "2026-11-06"
+      },
+      {
+        "class": "bracken_fern",
+        "group": "ridge_heath",
+        "kind": "static",
+        "enabled": true,
+        "scan_id": "seEoW",
+        "title": "Bracken Fern",
+        "source": "Fab, Quixel Megascans",
+        "listing": "https://www.fab.com/listings/b4bf4ef7-f341-48ee-b851-c3297909485d",
+        "license": "Fab Professional license, free listing",
+        "date": "2026-12-05",
+        "published": "2026-11-06"
+      },
+      {
+        "class": "bilberry",
+        "group": "ridge_heath",
+        "kind": "megaplant",
+        "enabled": true,
+        "scan_id": "Plant_Bilberry",
+        "title": "Megaplants: Bilberry",
+        "source": "Fab, Quixel Megaplants",
+        "listing": "https://www.fab.com/listings/5ed2fbb3-9da1-4718-847e-5b02dd2beedc",
+        "license": "Fab Professional license, free listing",
+        "date": "2026-12-05",
+        "published": "2026-11-06"
+      },
+      {
+        "class": "dense_flat_sedge",
+        "group": "wet_edge",
+        "kind": "static",
+        "enabled": false,
+        "scan_id": null,
+        "title": "Dense Flat Sedge",
+        "source": "Fab, Quixel Megascans",
+        "listing": "https://www.fab.com/listings/5e0951cc-d00c-4a1b-9b00-9e7e33b193bb",
+        "license": "Fab Professional license, free listing",
+        "date": "2026-12-05",
+        "published": null
+      },
+      {
+        "class": "small_balsam",
+        "group": "wet_edge",
+        "kind": "megaplant",
+        "enabled": true,
+        "scan_id": "Plant_Small_Balsam",
+        "title": "Megaplants: Small Balsam",
+        "source": "Fab, Quixel Megaplants",
+        "listing": "https://www.fab.com/listings/c9ceb7a5-a730-4bc8-8f36-677a47c4ba10",
+        "license": "Fab Professional license, free listing",
+        "date": "2026-12-05",
+        "published": "2026-11-06"
+      },
+      {
+        "class": "moss_clusters",
+        "group": "moss",
+        "kind": "static",
+        "enabled": false,
+        "scan_id": null,
+        "title": "Icelandic Moss Clusters",
+        "source": "Fab, Quixel Megascans",
+        "listing": "https://www.fab.com/listings/d97d55d3-4dbb-4afd-be86-b42519f8ddb0",
+        "license": "Fab Professional license, free listing",
+        "date": "2026-12-05",
+        "published": null
+      }
+    ]
+  },
   "trees": {
     "module": "canopy_crowns",
     "module_version": 1,
@@ -2162,6 +2336,14 @@
         "sha256": "31ce452acbe4f71c430aaac99960e0e8100e03dfc40fe0463abeb959e58ee6ab"
       },
       {
+        "file": "unreal/cover_0.png",
+        "sha256": "dcadc6786ac4be7eddda0604b8d9c36cb713c17acbd3f4ffb013d61c9aa8afff"
+      },
+      {
+        "file": "unreal/cover_1.png",
+        "sha256": "8c9a18bda7fc912addd8fbfebec56a5288d0e4d3d6be50535ce84b5329c46dcd"
+      },
+      {
         "file": "unreal/height.png",
         "sha256": "4b8df730ad8da67fa97561963a2f7c0743d253466800c0d0bcbc07544b5c6dc2"
       },
@@ -2214,6 +2396,8 @@
       "layers/surface_class.tif",
       "layers/trees.parquet",
       "unreal/trees.csv",
+      "unreal/cover_0.png",
+      "unreal/cover_1.png",
       "unreal/height.png",
       "unreal/checkpoints.json",
       "unreal/build.json",
