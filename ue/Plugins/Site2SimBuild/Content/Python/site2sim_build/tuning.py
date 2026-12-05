@@ -117,10 +117,14 @@ MACRO_HUE_MIP = 6
 MACRO_HUE_TINTS = ((1.12, 1.0, 0.8), (0.88, 1.0, 1.1))
 # S1.2 distance blend: past the fade a top layer's base colour also reads its own texture this many times
 # larger, mixed in by camera distance, so a 1 m tile does not repeat into one flat colour from the air
-GROUND_DISTANCE_BLEND = False
+GROUND_DISTANCE_BLEND = True
 DISTANCE_FADE_M = (20.0, 150.0)
 DISTANCE_TILE_SCALE = 8.0
 DISTANCE_MIX = 0.5
+# and the roughness goes this far toward DISTANCE_ROUGHNESS past the fade: a far mip of a normal map is
+# flat, so a rough scan shines like a smooth one from the air
+DISTANCE_ROUGHNESS = 0.95
+DISTANCE_ROUGHNESS_MIX = 0.7
 # S1.3 height blending: the height input gets a contrast (CheapContrast's lerp(-c, 1 + c, h), saturated),
 # then a noisy band inside the weight ramp, (n - 0.5) * k * 4 * w * (1 - w) on the weight, which is 0 at
 # w = 0 and w = 1 (ground_rules.band_height_offset)

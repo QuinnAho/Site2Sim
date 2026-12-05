@@ -218,17 +218,18 @@ def top_layer(g, wp, surface, tex, noise=None, fade=None, bump=False):
     if fade is not None:
         far = g.sample(tex["base_colour"], "base_colour", g.mul(uv, "", const_b=1.0 / T.DISTANCE_TILE_SCALE))
         near = outs["base_colour"]
-        outs["base_colour"] = (g.lerp(near[0], near[1], far, "RGB", fade), "")
+        mix = g.mul(fade, "", const_b=T.DISTANCE_MIX)
+        outs["base_colour"] = (g.lerp(near[0], near[1], far, "RGB", mix), "")
     return outs
 
 
 def camera_fade(g, wp):
-    """0 near the camera, 1 past the fade, ground_rules.distance_fade times DISTANCE_MIX."""
+    """0 near the camera, 1 past the fade, ground_rules.distance_fade."""
     cam = g.node(unreal.MaterialExpressionCameraPositionWS)
     d = g.op(unreal.MaterialExpressionDistance, wp, "", cam, "")
     start, end = (m * R.CM_PER_M for m in T.DISTANCE_FADE_M)
     ramp = g.mul(g.op(unreal.MaterialExpressionSubtract, d, const_b=start), "", const_b=1.0 / (end - start))
-    return g.mul(g.one(unreal.MaterialExpressionSaturate, ramp), "", const_b=T.DISTANCE_MIX)
+    return g.one(unreal.MaterialExpressionSaturate, ramp)
 
 
 def shaped_height(g, name, height, noise):
@@ -254,11 +255,20 @@ def macro_variation(g, noise, colour, rough):
     """base colour and roughness times lerp(lo, hi, n), n the mean of two noise tiles. values only, after
     the layer blend, so no weight moves."""
     tiles = zip(T.MACRO_TILES_M, T.MACRO_CHANNELS, T.MACRO_MIPS, strict=True)
-    (a, ca), (b, cb) = (noise.at(m, ch, mip) for m, ch, mip in tiles)
-    n = g.mul(g.op(unreal.MaterialExpressionAdd, a, ca, b, cb), "", const_b=0.5)
+    reads = [noise.at(m, ch, mip) for m, ch, mip in tiles]
+    n = reads[0][0]
+    for r in reads[1:]:
+        n = g.op(unreal.MaterialExpressionAdd, n, "", r[0], r[1])
+    n = g.mul(n, "", const_b=1.0 / len(reads))
     fc, fr = g.range(n, "", T.MACRO_COLOUR_RANGE), g.range(n, "", T.MACRO_ROUGHNESS_RANGE)
     colour = (g.op(unreal.MaterialExpressionMultiply, colour[0], colour[1], fc, ""), "")
     rough = (g.op(unreal.MaterialExpressionMultiply, rough[0], rough[1], fr, ""), "")
+    # hue: a third noise moves the colour between two tints, drier and warmer one way, cooler the other
+    h, hc = noise.at(T.MACRO_HUE_TILE_M, T.MACRO_HUE_CHANNEL, T.MACRO_HUE_MIP)
+    warm, cool = (g.node(unreal.MaterialExpressionConstant3Vector, constant=unreal.LinearColor(*t, 1.0))
+                  for t in T.MACRO_HUE_TINTS)
+    tint = g.lerp(warm, "", cool, "", h, hc)
+    colour = (g.op(unreal.MaterialExpressionMultiply, colour[0], colour[1], tint, ""), "")
     return colour, rough
 
 
@@ -499,6 +509,13 @@ def run(ctx):
     elif T.GROUND_MACRO:
         final["base_colour"], final["roughness"] = macro_variation(g, noise, final["base_colour"],
                                                                    final["roughness"])
+    if fade is not None:
+        # far off, a normal map's mips average its bumps flat and the scan reads shinier than it is, so the
+        # roughness goes toward DISTANCE_ROUGHNESS past the fade (a stand-in for the lost bumps)
+        r = final["roughness"]
+        far = g.mul(fade, "", const_b=T.DISTANCE_ROUGHNESS_MIX)
+        final["roughness"] = (g.lerp(r[0], r[1], g.node(unreal.MaterialExpressionConstant,
+                                                         r=T.DISTANCE_ROUGHNESS), "", far), "")
     if wet_tex is not None and not debug:
         final["base_colour"], final["roughness"] = wet_values(
             g, ctx, wp, wet_tex, porosity_blend(g, [s[1] for s in plan]), final["base_colour"],
