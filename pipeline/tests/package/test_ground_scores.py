@@ -86,6 +86,21 @@ def test_wet_index_scaled_and_boosted_inside_the_zone():
     assert low.dtype == np.float32
 
 
+def test_lake_cells_are_exactly_wet_and_the_zone_around_is_only_boosted():
+    tr = Affine(1.0, 0, 0.0, 0, -1.0, 40.0)  # 40 x 40 cells, north up
+    pond = shapely.box(0, 0, 10, 40)  # the left 10 columns
+    lake = W.lake_mask([pond, shapely.LineString([(0, 0), (40, 40)])], (40, 40), tr)
+    zone = W.stream_zone([pond], (40, 40), tr, buffer_m=5.0)
+    imi = np.full((40, 40), 20.0)  # index 20 everywhere, so 0.2 unboosted
+    w = W.derive({"moisture": imi}, 1.0, zone=zone, lake=lake)
+    print(w[20, [0, 9, 10, 14, 15, 30]])
+    # inside the pond: 1. cell centre 14.5 is 4.5 m out: 0.2 + boost, not forced. 15.5 is 5.5 m out: 0.2
+    assert lake.sum() == 400 and w[20, 0] == 1.0 and w[20, 9] == 1.0
+    assert np.isclose(w[20, 14], 0.2 + S.WET_STREAM_BOOST) and w[20, 14] < 1.0
+    assert np.isclose(w[20, 15], 0.2) and np.isclose(w[20, 30], 0.2)
+    assert np.isclose(W.derive({"moisture": imi}, 1.0, zone=zone)[20, 0], 0.2 + S.WET_STREAM_BOOST)
+
+
 def test_stream_zone_is_the_buffer_around_a_line():
     tr = Affine(1.0, 0, 0.0, 0, -1.0, 40.0)  # 40 x 40 cells, north up
     line = shapely.LineString([(0, 20), (40, 20)])

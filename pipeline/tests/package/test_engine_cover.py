@@ -163,3 +163,13 @@ def test_the_stored_count_follows_density_and_the_patch(site):
     assert 0 < part < whole
     dense = {**block, "classes": [{**c, "density_per_m2": c["density_per_m2"] * 2} for c in block["classes"]]}
     assert C.stored_count(dense, imgs, 1.0, None) == pytest.approx(2 * whole, abs=2)
+
+
+def test_block_cap_is_written_from_the_tuning_value(monkeypatch):
+    build = {"site_id": "nowhere", "scale_cm": {"x": 100.0}, "location_cm": {"x": 0.0, "y": 0.0}}
+    imgs = [np.zeros((2, 2, 4), dtype=np.uint8) for _ in range(3)]
+    for cap in (T.STORED_CAP_PATCH, 12_345):
+        monkeypatch.setattr(T, "STORED_CAP_PATCH", cap)
+        block = E.block_from_images(build, imgs, ["0" * 64] * 3)
+        print(cap, block["stored_cap_patch"])
+        assert block["stored_cap_patch"] == cap

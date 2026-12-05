@@ -128,7 +128,10 @@ Pipeline only, no Unreal. Branch `ground-cover`, worktree `.wt/gc`, cut from `gr
 
 **Seams:** a group is a row, a class is a row, the model is one pure file, and the packing is one file. A different placement idea, such as a learned map, replaces `ground_cover.py` and keeps the contract.
 
-**Done, the cover maps (2026-12-05, run):** branch `ground-cover`. `ground_cover.py` is the model, `engine_cover.py` writes `unreal/cover_0.png` (lawn, rough_grass, floor_fern, floor_forb as R, G, B, A) and `cover_1.png` (ridge_heath, wet_edge, moss, a spare A of 0), 8 bit on the paint layers' 2017 x 2017 grid. build.json is 0.9.0 and has the `ground_cover` block, site.json is 0.10.0 and records the module, version, method and the source, license and date of each class. Five checks (`unreal.cover`, `cover_bound`, `cover_shows`, `cover_classes`, `cover_cap`), each with a fault that turns it red once. On a copy of the real site: `PASS validate hocking_hills - 54 checks, 49 passed`.
+**Done, the cover maps (2026-12-05, run):** branch `ground-cover`. `ground_cover.py` is the model, `engine_cover.py` writes `unreal/cover_0.png` (lawn, rough_grass, floor_fern, floor_forb as R, G, B, A) and `cover_1.png` (ridge_heath, wet_edge, moss, and an A of 0 that step 4 later fills with talus_near), 8 bit on the paint layers' 2017 x 2017 grid. build.json is 0.9.0 and has the `ground_cover` block, site.json is 0.10.0 and records the module, version, method and the source, license and date of each class. Five checks (`unreal.cover`, `cover_bound`, `cover_shows`, `cover_classes`, `cover_cap`), each with a fault that turns it red once. On a copy of the real site: `PASS validate hocking_hills - 54 checks, 49 passed`.
+
+**Lake fix (2026-12-05):** `score_wet.py` is version 2 and sets wet to exactly 1 inside a mapped waterbody polygon, since standing water is wet by definition. On the cells where the water_bed paint is over 0.9 the wet median went from 0.859 to 1.0, and the share at 0.9 or more from 33.1 to 94.1 percent (the rest are paint cells just outside the polygons).
+The cover groups' means hardly moved (largest change wet_edge 0.0818 to 0.0822, litter 0.5819 to 0.5817, all under 1 percent), as nothing grows on the water bed.
 
 Measured on the real site (one pixel is 1 m):
 

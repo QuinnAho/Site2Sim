@@ -216,11 +216,16 @@ def make_derived(stage: Path, req: Request, layer_id: str, built: dict[str, Laye
         extra["water"] = water
     if hasattr(mod, "stream_zone"):  # the wet score also reads the hydrography vectors
         grid = site_grid(req)
-        geoms = []
+        geoms, lakes = [], []
         for v in vectors or []:
             if v.vf.id in mod.VECTOR_IDS:
-                geoms += list(shapely.from_wkb(v.vf.table.column("geometry").to_numpy()))
+                found = list(shapely.from_wkb(v.vf.table.column("geometry").to_numpy()))
+                geoms += found
+                if v.vf.id in getattr(mod, "LAKE_IDS", ()):
+                    lakes += found
         extra["zone"] = mod.stream_zone(geoms, (grid.rows, grid.cols), grid.transform)
+        if hasattr(mod, "lake_mask"):
+            extra["lake"] = mod.lake_mask(lakes, (grid.rows, grid.cols), grid.transform)
     data = mod.derive({i: built[i].layer.data for i in rule.inputs}, req.pitch_m, **extra)
     n_empty = int(np.count_nonzero(~np.isfinite(data)))
     if n_empty:

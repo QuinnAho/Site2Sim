@@ -710,7 +710,7 @@
       "sha256": "996a16f71862edcf51047c0fa7b92434d2f077db146301eab2659740b631ebcf",
       "data_sha256": "ec6238ee1db3008e91f83816d8712bd9359ccf8c38e41677b0ac934753d37896",
       "module": "score_wet",
-      "module_version": 1,
+      "module_version": 2,
       "dtype": "float32",
       "units": "score 0 to 1, higher is wetter",
       "resampling": "none",
@@ -784,7 +784,7 @@
       "derived_from": [
         "moisture"
       ],
-      "method": "the moisture index over 100, plus 0.3 within 15.0 m of a mapped flowline or waterbody (the vector files hydrography wrote), capped at 1. starting values, none sourced for the site"
+      "method": "the moisture index over 100, plus 0.3 within 15.0 m of a mapped flowline or waterbody (the vector files hydrography wrote), capped at 1. inside a mapped waterbody polygon it is exactly 1. starting values, none sourced for the site"
     },
     {
       "id": "steep",
