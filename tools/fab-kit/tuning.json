@@ -1,0 +1,21 @@
+{
+  "free_sellers": ["Quixel Megascans", "Quixel Megaplants"],
+  "seller_ids": ["o-cbf5bbfdb340d6a839b5520cb31328", "o-ka9q9jay7xxv6ats7x2j89t7gskfk9"],
+  "install_format": "gltf",
+  "tier_px": {"raw": 8192, "high": 4096, "mid": 2048, "low": 1024},
+  "weights": {"wanted_tag": 2.0, "wanted_title": 2.0, "region_up": 1.0, "region_down": 1.0, "unwanted_tag": 3.0,
+              "category": 1.5, "texel": 1.0},
+  "texel_ref_px_per_m": 512.0,
+  "regions": {
+    "eastern_forest": {
+      "up": ["forest", "temperate", "damp", "moist", "deciduous", "woodland", "mossy", "european"],
+      "down": ["desert", "tropical", "jungle", "snow", "arctic", "tundra", "arid", "icelandic", "volcanic"]
+    }
+  },
+  "search": {"page_count": 24, "max_pages": 3, "details_cap": 40, "installs_cap": 3, "top": 3},
+  "batch": {"size": 15, "pause_sec": 30},
+  "backoff": {"sleep_sec": 30, "tries": 3},
+  "wait": {"timeout_sec": 960, "poll_sec": 5},
+  "tiling_window_frac": 0.05,
+  "bytes_cap_gb": 4
+}

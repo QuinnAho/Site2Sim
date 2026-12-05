@@ -637,3 +637,16 @@ Newest last. A changed decision gets a new entry, and the old one is marked supe
 - **Challenged:** the old peaks of 7,263 to 7,331 MiB were read with nvidia-smi for the whole card, so they include every other program on it. The measurement reads Unreal's own share as well.
 - **Fallback:** none needed for the measurement. Each ground step stays on its branch until the owner looks.
 
+## D-060 A day run on fidelity: the ground, and how assets are pulled from Quixel
+
+- **Status:** said by the owner, 2026-12-05, starting a day run on loop.
+- **What was said:** run through the day with the focus on fidelity. Great improvements are wanted in how the ground is done, and in how assets are pulled from Quixel to make the best scenes.
+- **The reading:**
+  1. Loop mode for the day. The lanes with a go run in the order of D-059: the memory measurement, then gp step 2 (the surface), then gp step 3 (grass and ground plants).
+  2. A new lane ap, the asset pull ([[ap asset pull]]): a repeatable tool in place of ad hoc searches. Read as its go, since the owner named it. Research first ([[Fab Asset Pull]]), then the build. Free Quixel only (D-040). The installs it makes are free listings for the ground layer, which D-040 and D-041 cover.
+  3. gp step 4 (litter, talus, stream stones) is read as inside the same ask, after step 3, if the day allows. It was in the order the owner took as one lane (D-053).
+  4. Everything that is seen stays on its branch with frames ready. Tools with nothing to see may merge on a green gate.
+- **Taken in loop:** the kit may take its Unreal project from an environment variable, so a lane's worktree builds in the owner's project with the lane's own plugin code. Today such a lane had to borrow the main checkout ([[Known]]).
+- **Challenged:** the installs need the Fab sign-in to hold in the editor. If the toolset asks for a sign-in, installs park for the owner. Step 4 has no go of its own: a word from the owner drops it.
+- **Fallback:** every lane stays on its branch until the owner looks.
+

@@ -90,6 +90,79 @@ Plan only, nothing built. Read on 2026-11-30, nothing run. Edits go in `step_gro
 
 **Not verified:** the 40 m and 7 m tiles, the 0.8 to 1.2 and 0.9 to 1.1 ranges, contrast 1.5 to 3 and k 0.5 (research, Unreal not run). Bombing's sample count (unmeasured). The 0.7 and 0.6 wet values and the 40 degree moss (unsourced). The 31 texture count and "worst case 3" (my sum).
 
+## Step 3, part 1: the cover maps (go D-059, written 2026-12-05)
+
+Pipeline only, no Unreal. Branch `ground-cover`, worktree `.wt/gc`, cut from `ground-surface` so build.json 0.8.0 and `wet.png` are under it.
+
+**Why a map per group:** the hard rule says no map-data logic inside the engine. So the pipeline turns the four scores and the paint layers into one density map per plant group. The grass types and the PCG branch only multiply by it.
+
+**The model.** For each group and each landscape vertex:
+
+`cover = bound * light[class] * wet(w) * steep[class] * open[class]`
+
+- `bound` is the sum of the group's paint layers' weights, 0 to 1. Cover is exactly 0 where bound is 0 (D-022: the paint layers set the bounds).
+- `light` and `steep` are one factor per class of the score. `wet` is three factors at wet 0, 0.5 and 1, linear between. `open` is optional, one factor per open ground class, used only on cells that have one.
+- Every factor is 0 to 1 and lives in the rule file. A class's density per m2 is its density at cover 1.
+
+**The contract:**
+
+1. A `ground_cover` section in `pipeline/src/site2sim/rules/land_use.json`, in lane r1's pattern, with its schema. `groups`: name, `route` (`grass_type` or `pcg`), `layers`, and the factor tables. `classes`: the scatter row's fields plus `group`, `kind` (`static` or `megaplant`) and `enabled`. A row for a listing that is not installed yet has no scan id and is not enabled. The pull tool fills it later ([[ap asset pull]]).
+2. Module `process/ground_cover.py` (pure) and `process/engine_cover.py` (the files), one file each. Maps are 8 bit on the paint layers' vertex grid, packed four groups to an RGBA image: `unreal/cover_0.png`, `cover_1.png`.
+3. build.json 0.9.0 gets a `ground_cover` block: the map files with hash and size, each group with its file and channel, route, layers and its measured mean cover, and the class rows with source, license and date. No block when the scores are off.
+4. Checks in the validator, each with one true FAIL in `validate/faults.py`: maps on the grid and in range, cover 0 wherever bound is 0, every group shows on the site, each enabled class names a listing, a published date, a source and a license, and the stored count of the `pcg` groups on the 256 m patch stays under a cap in tuning.
+5. Measured on the real site and written here: mean cover and the share over 0.5 per group, and the expected instance count per class on the patch and on the whole site.
+
+**Starting groups.** All starting values, from [[Ground Placement from Site Data]] section 4 and [[Forest Structure Rules]] S4 and S9. The builder may change them and says why.
+
+| Group | Route | Layers | Light gap, edge, closed | Wet 0, 0.5, 1 | Steep flat, slope, talus, cliff | Installed classes |
+|---|---|---|---|---|---|---|
+| `lawn` | grass_type | grass | 1, 1, 0.5 | 0.8, 1, 1 | 1, 0.8, 0.2, 0 | grass clumps, clover (off until its black leaves are explained) |
+| `rough_grass` | grass_type | grass | 0.25, 1, 0.5 | 0.3, 0.7, 1 | 1, 1, 0.3, 0 | tall grass |
+| `floor_fern` | pcg | forest_floor | 0.3, 0.8, 1 | 0.1, 1, 1 | 1, 1, 0.5, 0 | lady fern |
+| `floor_forb` | grass_type | forest_floor | 1, 0.8, 0.3 | 0.2, 1, 0.8 | 1, 0.8, 0.2, 0 | none yet (wood sorrel, violet wood sorrel to pull). Megaplants wood anemone as `megaplant` |
+| `ridge_heath` | pcg | forest_floor | 0.8, 1, 0.6 | 1, 0.3, 0 | 1, 1, 0.5, 0 | bracken fern. Megaplants bilberry as `megaplant` |
+| `wet_edge` | pcg | forest_floor, bare_soil | 1, 1, 0.7 | 0, 0.2, 1 | 1, 0.5, 0, 0 | none yet (sedge to pull). Megaplants small balsam as `megaplant` |
+| `moss` | grass_type | forest_floor, rock | 0.2, 0.6, 1 | 0, 0.5, 1 | 1, 1, 1, 1 | none yet (moss clusters to pull) |
+
+**Not in this part:** anything Unreal, the grass types, the PCG branch, the litter and talus of step 4, and a fix to the moisture blocks (only if step 2's frames show them on the ground).
+
+**Seams:** a group is a row, a class is a row, the model is one pure file, and the packing is one file. A different placement idea, such as a learned map, replaces `ground_cover.py` and keeps the contract.
+
+## Step 3, part 2: grass types and the plant branch (go D-059, planned 2026-12-05)
+
+Unreal. It starts when step 2 hands over. Branch `ground-plants`, worktree `.wt/gp3`, cut from `ground-surface` with `ground-cover` merged in. The recipe, read from the engine source and not run: [[Grass and Plants by Cover Map]].
+
+1. **Prove the map on a fixture first** (the recipe's lines 1 to 8), in an editor process, since grass needs ticks: a 64 x 64 landscape, a map with one 4 x 4 block set, one grass type. PASS is about 4 per m2 on the block and none outside it. Then change one texel and prove `grass.FlushCache` picks it up. A shifted or flipped block is the true FAIL.
+2. **`step_grass.py` reads build.json's `ground_cover`.** It imports `cover_0.png` and `cover_1.png` (no sRGB, no mips, nearest, clamp), and makes one grass type per `grass_type` group with one variety per enabled static class. The pin takes the map's channel alone, since the bound is already in the map. Density is the row's per m2 times 100 (the engine's unit is per 100 m2). Shadows rigid, world position offset off past 20 m.
+3. **Wind in the material.** List the Megascans foliage instance's parameters and its parent's function calls from Python first. Use the pack's own wind switch if there is one. One wind direction and speed in `tuning.py`.
+4. **The plant branch:** `scatter_input_cover_maps.py` and `scatter_branch_ground_plants.py`, one file each. Get Texture Data on one channel as the surface sampler's bounding shape, attribute noise, a density filter, then the existing place and spawn chain. One pass per `pcg` group, on the patch.
+5. **Megaplants** (the `megaplant` rows: bilberry, wood anemone, small balsam) as skinned instance tiles in the trees' way, end cull 60 m. Only if 1 to 4 are green, since the pack ships no static meshes.
+6. **Checks:** the scatter judge learns the cover rule: no stored instance of a group where its cover is 0, and the count within the tolerance of density times summed cover. Grass is not stored, so its check is the fixture's count plus the grass component count at two poses.
+7. **Measure** video memory before and after each of 2, 4 and 5 on the level with every layer on. Stop over 7.8 GB.
+8. **Frames:** the scatter poses, a lawn pose, a dry ridge and a mesic cove at eye height, and one from 60 m up. Before and after, to the owner before any merge. The grass switch stays off by default until the owner's look, and the handover level is built with it on.
+
+## Step 4, part 1: the things lying on the ground (read as inside D-060, written 2026-12-05)
+
+Pipeline only, on `ground-cover` after the cover maps. Talus under cliffs, stones in stream beds and leaf and twig litter become more cover groups, placed by two new fields. The recipe for talus is [[Gorge Walls and Recess Caves]].
+
+1. **Two new fields**, one pure module each, on the site grid, 0 to 1, recorded in the manifest:
+   - `cliff_foot`: 1 on a cell right under a cliff cell (steep class cliff), falling to 0 at a reach in tuning (start 25 m), and 0 on any cell that is not lower than its nearest cliff cell. A cell above the wall gets nothing.
+   - `channel`: where water really runs on the measured terrain. Flow accumulation by the moisture module's multiple flow direction on a finer grid (start 2 m), a cell is channel over a catchment area in tuning (start 2 ha), then a falloff over a few metres. Kept only within a bound of the mapped flowlines and waterbodies (start 40 m), so no stream is invented. Measure and print the mean distance between the derived channel and the mapped line: [[Known]] says the mapped lines sit tens of metres off the lidar terrain.
+2. **The model gets named field factors.** A group may name any field with three factors at 0, 0.5 and 1, linear between, the way `wet` works. `cover = bound * light * wet * steep * open * each named field`.
+3. **Four groups**, all `pcg`, starting values:
+
+| Group | Layers | Field | Other factors | Installed classes |
+|---|---|---|---|---|
+| `talus_near` | rock, bare_soil, forest_floor | cliff_foot 0, 0.3, 1 | steep 0.3, 1, 1, 0.2 | sandstone boulder, small sandstone |
+| `talus_apron` | rock, bare_soil, forest_floor | cliff_foot 0, 1, 0.6 | steep 0.5, 1, 1, 0 | small sandstone, mossy stones, pebbles |
+| `stream_stones` | water_bed, bare_soil, forest_floor | channel 0, 0.6, 1 | steep 0.6, 1, 1, 0.3 | pebbles, mossy stones |
+| `litter` | forest_floor | none | light 0.2, 0.7, 1. wet 1, 0.8, 0.4. steep 1, 0.8, 0.3, 0 | leaf pile, oak branch |
+
+4. **Checks** as for the cover maps, plus: `cliff_foot` is 0 above every cliff, `channel` is 0 outside the bound, and each with one fault that fails once.
+5. **Measured on the real site:** the area of each field over 0.5, the channel's offset from the mapped lines, each group's mean cover, and the stored count per class on the patch. The patch cap rises only by what these four add.
+
+**Not in this part:** anything Unreal. Rocks sunk into the ground and sized by the field are the Unreal half's job (the row's `sink_cm` and `scale`). A water surface on the streams is its own lane.
+
 ## Scope, if A is picked
 
 1. **Pipeline:** a `ground_plants` section in the rule file (lane r1's pattern): rows of plant, asset, paint layers, moisture classes, density per m2, canopy response, scale range, slope limit, cull distance. The moisture layer in the default path. Checks: every row's asset is listed with source, date and license, and the densities add up per layer.

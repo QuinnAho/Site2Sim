@@ -82,8 +82,27 @@ All names read in source. None run.
 
 Usable from editor Python with `unreal.SystemLibrary.execute_console_command`. A commandlet with `-AllowCommandletRendering` may not tick the scene extension for stat output: not checked, so run the first split in the editor or a game session.
 
+## Measured, 2026-12-05 (run, x4 step 8)
+
+Run in the editor on the 8 GB card, trees loaded and drawn, record `.runs/x4/memory/20261205T172829` on the dev PC. MB is the engine's MiB.
+
+| Level | Pose | Unreal's own (LocalUsed) | Whole card | Nanite | Dynamic Wind | GPU Scene | Bone transforms |
+|---|---|---|---|---|---|---|---|
+| 92,020 trees | above 120 m | 4,461 | 5,337 | 1,137 | 40.6 | 19.5 | 48 |
+| 92,020 trees | eye, forest floor | 4,730 | 5,881 | 1,137 | 40.5 | 19.5 | 48 |
+| 47,520 trees | above 120 m | 4,862 | 5,779 | 1,137 | 40.5 | 18.5 | 48 |
+| 47,520 trees | eye, forest floor | 4,830 | 6,024 | 1,138 | 40.5 | 18.5 | 48 |
+
+- **Memory does not follow the tree count.** From 47,520 to 92,020 trees only GPU Scene moved, by 1 MiB. Nanite, Dynamic Wind and the skinning buffers are flat. So the 24 KiB per added tree of section 1 was not Unreal's own share: the old numbers were whole-card readings.
+- **Fixed pools hold the card.** The ten largest resources on the 92,020 level from above: Nanite cluster page data 528, the virtual shadow physical page pool 512, Nanite candidate clusters 192, the shadow HZB pool 85, Lumen's radiance atlas 72, the virtual texture pool 65, three Lumen scene lighting targets at 64 each, Nanite visible clusters 64.
+- **The levers are pool sizes, not instance counts:** the Nanite streaming pool, the virtual shadow page pool and Lumen's targets. Putting under-canopy trees on static meshes (section 5, step 2) saves little memory by this measure, though it may still save frame time.
+- **Room for ground cover:** the highest card reading seen was 6,338 MiB with about 1,200 MiB held by other apps, against the 7.8 GB stop.
+- **A crash to avoid:** setting `r.InstancedSkinnedMeshes.ForceRefPose 1` in the live editor at 47,520 skinned instances crashed 5.9.0 on an assertion in the skinning scene extension (object space buffer offset over 22 bits). The script no longer toggles it, so what the transform provider costs is still unmeasured.
+- **Not measured:** a true peak (the watcher's log was empty), frame time, and a packaged build.
+
 ## Not verified
 
+- The lines below date from before the run of 2026-12-05. The stat and RHI commands, and the filter names, are now proven.
 - Anything run. No stat, dump or console variable was tried, and no Unreal process was started.
 - The cause of the 24 KiB per tree step. The structs above do not explain it.
 - The bone counts of our 24 PVE variants, so the bone batch size is an estimate.

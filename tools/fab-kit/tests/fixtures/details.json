@@ -1,0 +1,257 @@
+{
+ "forest_floor_a": {
+  "listingId": "ef487f44-ccdf-4fa0-a2a2-b0a02e0ac9bc",
+  "title": "Fallen Oak Leaves",
+  "seller": "Quixel Megascans",
+  "listingType": "material",
+  "category": "Vegetation",
+  "tags": [
+   "Fall",
+   "Mulch",
+   "Ground",
+   "Fallen",
+   "Leaves",
+   "Floor",
+   "Dried",
+   "Autumn",
+   "Dirt",
+   "Meadow",
+   "Forest",
+   "Devon",
+   "Jungle",
+   "Dead",
+   "Crumpled"
+  ],
+  "licenses": [
+   {
+    "name": "Personal",
+    "licenseId": "eec3bdd5-ba7a-45a8-b15d-67462b9630f6",
+    "free": true
+   },
+   {
+    "name": "Professional",
+    "licenseId": "eec3bdd5-ba7a-45a8-b15d-67462b9630f9",
+    "free": true
+   }
+  ],
+  "assetFormats": [
+   "texture-set",
+   "gltf",
+   "additional-files"
+  ],
+  "free": true,
+  "publishedAt": "2026-11-07T11:48:31.653647Z",
+  "fabUrl": "https://www.fab.com/listings/ef487f44-ccdf-4fa0-a2a2-b0a02e0ac9bc",
+  "aiTrainingForbidden": false,
+  "aiGenerated": false,
+  "description": "<p><strong>Scan Area:</strong> 4x4 m</p>"
+ },
+ "forest_floor_b": {
+  "listingId": "1c904bdc-8712-498a-882f-e5e8fff11914",
+  "title": "Forest Floor",
+  "seller": "Quixel Megascans",
+  "listingType": "material",
+  "category": "Vegetation",
+  "tags": [
+   "Ground",
+   "Dirty",
+   "Fallen",
+   "Leaves",
+   "Broadleaf",
+   "Coarse",
+   "Branch",
+   "Floor",
+   "Dried",
+   "Rough",
+   "Forest",
+   "Root",
+   "Debris",
+   "Pebble",
+   "Jungle"
+  ],
+  "licenses": [
+   {
+    "name": "Personal",
+    "licenseId": "eec3bdd5-ba7a-45a8-b15d-67462b9630f6",
+    "free": true
+   },
+   {
+    "name": "Professional",
+    "licenseId": "eec3bdd5-ba7a-45a8-b15d-67462b9630f9",
+    "free": true
+   }
+  ],
+  "assetFormats": [
+   "texture-set",
+   "gltf",
+   "additional-files"
+  ],
+  "free": true,
+  "publishedAt": "2026-11-05T19:22:14.043170Z",
+  "fabUrl": "https://www.fab.com/listings/1c904bdc-8712-498a-882f-e5e8fff11914",
+  "aiTrainingForbidden": false,
+  "aiGenerated": false,
+  "description": "<p><strong>Scan Area:</strong> 2x2 m</p>"
+ },
+ "grass_b": {
+  "listingId": "22dd0fcd-ee19-4da3-a546-8aca1b227484",
+  "title": "Uncut Grass",
+  "seller": "Quixel Megascans",
+  "listingType": "material",
+  "category": "Vegetation",
+  "tags": [
+   "Grass",
+   "Ground",
+   "Tuft",
+   "Meadow",
+   "Forest",
+   "Lush"
+  ],
+  "licenses": [
+   {
+    "name": "Personal",
+    "licenseId": "eec3bdd5-ba7a-45a8-b15d-67462b9630f6",
+    "free": true
+   },
+   {
+    "name": "Professional",
+    "licenseId": "eec3bdd5-ba7a-45a8-b15d-67462b9630f9",
+    "free": true
+   }
+  ],
+  "assetFormats": [
+   "texture-set",
+   "gltf",
+   "additional-files"
+  ],
+  "free": true,
+  "publishedAt": "2026-11-06T08:32:04.810166Z",
+  "fabUrl": "https://www.fab.com/listings/22dd0fcd-ee19-4da3-a546-8aca1b227484",
+  "aiTrainingForbidden": false,
+  "aiGenerated": false,
+  "description": "<p><strong>Scan Area:</strong> 1x1 m</p>"
+ },
+ "bare_soil_c": {
+  "listingId": "01a37c9a-d12d-4ec4-8add-2a2c244efabd",
+  "title": "Soil Mud",
+  "seller": "Quixel Megascans",
+  "listingType": "material",
+  "category": "Mud",
+  "tags": [
+   "Mud",
+   "Ground",
+   "Damp",
+   "Leaves",
+   "Rough",
+   "Soil",
+   "Clump",
+   "Muddy",
+   "Forest"
+  ],
+  "licenses": [
+   {
+    "name": "Personal",
+    "licenseId": "eec3bdd5-ba7a-45a8-b15d-67462b9630f6",
+    "free": true
+   },
+   {
+    "name": "Professional",
+    "licenseId": "eec3bdd5-ba7a-45a8-b15d-67462b9630f9",
+    "free": true
+   }
+  ],
+  "assetFormats": [
+   "texture-set",
+   "gltf",
+   "additional-files"
+  ],
+  "free": true,
+  "publishedAt": "2026-11-05T15:24:57.134791Z",
+  "fabUrl": "https://www.fab.com/listings/01a37c9a-d12d-4ec4-8add-2a2c244efabd",
+  "aiTrainingForbidden": false,
+  "aiGenerated": false,
+  "description": "<p><strong>Scan Area:</strong> 2x2 m</p>"
+ },
+ "rock_b": {
+  "listingId": "6ae4a321-fb8c-4f67-b223-f540c5974b36",
+  "title": "Rock Cliff",
+  "seller": "Quixel Megascans",
+  "listingType": "material",
+  "category": "Rock",
+  "tags": [
+   "Conifer",
+   "Mossy",
+   "Stain",
+   "Dry",
+   "Moss",
+   "Nature",
+   "Temperate",
+   "Forest",
+   "Smooth",
+   "Fungus"
+  ],
+  "licenses": [
+   {
+    "name": "Personal",
+    "licenseId": "eec3bdd5-ba7a-45a8-b15d-67462b9630f6",
+    "free": true
+   },
+   {
+    "name": "Professional",
+    "licenseId": "eec3bdd5-ba7a-45a8-b15d-67462b9630f9",
+    "free": true
+   }
+  ],
+  "assetFormats": [
+   "texture-set",
+   "gltf",
+   "additional-files"
+  ],
+  "free": true,
+  "publishedAt": "2026-11-06T14:38:41.585622Z",
+  "fabUrl": "https://www.fab.com/listings/6ae4a321-fb8c-4f67-b223-f540c5974b36",
+  "aiTrainingForbidden": false,
+  "aiGenerated": false,
+  "description": "<p><strong>Scan Area:</strong> 2x2 m</p>"
+ },
+ "gravel_b": {
+  "listingId": "537dfa49-6fd1-4f55-8026-b485676b075f",
+  "title": "Gravel Floor",
+  "seller": "Quixel Megascans",
+  "listingType": "material",
+  "category": "Debris",
+  "tags": [
+   "Small",
+   "Garden",
+   "Ground",
+   "Decorative",
+   "Pathway",
+   "Floor",
+   "Rough",
+   "Gravel"
+  ],
+  "licenses": [
+   {
+    "name": "Personal",
+    "licenseId": "eec3bdd5-ba7a-45a8-b15d-67462b9630f6",
+    "free": true
+   },
+   {
+    "name": "Professional",
+    "licenseId": "eec3bdd5-ba7a-45a8-b15d-67462b9630f9",
+    "free": true
+   }
+  ],
+  "assetFormats": [
+   "texture-set",
+   "gltf",
+   "additional-files"
+  ],
+  "free": true,
+  "publishedAt": "2026-11-06T12:49:39.739458Z",
+  "fabUrl": "https://www.fab.com/listings/537dfa49-6fd1-4f55-8026-b485676b075f",
+  "aiTrainingForbidden": false,
+  "aiGenerated": false,
+  "description": "<p><strong>Scan Area:</strong> 2x2 m</p>"
+ }
+}

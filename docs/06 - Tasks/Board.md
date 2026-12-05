@@ -1,5 +1,5 @@
 ---
-updated: 2026-11-30
+updated: 2026-12-05
 ---
 # Board
 
@@ -11,17 +11,38 @@ Phase: stage 2, the level, on the first site: Hocking Hills, Ohio (D-016). Stage
 
 On D-051 to D-056, the owner's calls of 2026-11-30: bring the layers together, trees that follow the location, and the ground layer.
 
-**Running:** nothing. The wet texture for gp step 2 is built on branch `ground-surface` (`.wt/gp2`) and waits there for step 2's frames. Every lane of the night run is merged (D-057, D-058), details in the [[Devlog]].
+**The day run of 2026-12-05 (D-060). State at 5:40 PM, written so a fresh session can take over:**
+
+Done, on main:
+- Lane ap, the asset pull: `tools/fab-kit/` with `pull` and `scout`, run for real (`72c70ad`). 30 free Quixel picks for the ground are installed in the owner's project, measured and in the 50 row catalogue. [[ap asset pull]], [[Fab Asset Pull]].
+- The memory measurement (D-059, step 1), done: Unreal's own video memory does not follow the tree count. From 47,520 to 92,020 trees only GPU Scene moved, by 1 MiB. Fixed pools hold the card: Nanite pages, the virtual shadow page pool, Lumen. The table and the levers are in [[Tree Memory Budget]], "Measured". The script is on main (`76d10c2`).
+- Research for the grass step: [[Grass and Plants by Cover Map]].
+
+Done, on a branch, gated by the orchestrator, waiting with the ground lane for the owner's look:
+- `ground-cover` (`.wt/gc`, `3fdf4f9`, 901 tests): the cover maps (11 groups in 3 images), moisture version 2 without flow streaks, and talus, stream stones and litter from two terrain fields. A verifier with its own code passed 7 of 8 checks, and its two finds are fixed: the lake now reads fully wet, and the package's cap number is current.
+
+In flight:
+- gp step 2, the surface, on `ground-surface` (`.wt/gp2`), an opus builder, in Unreal. Its plumbing lets a worktree build in the owner's project (`UEKIT_UPROJECT`, `s2sue --project`). Macro variation is in, and the first frames showed no visible gain, so it was told to push further and to fix the near white trails.
+- gp step 3 part 2, grass types and the plant branch with talus, stones and litter, on `ground-plants` (`.wt/gp3`), an opus builder, in Unreal. Started about 5:00 PM.
+
+Next three steps:
+1. Gate and look at gp step 2's frames when its builder reports, then the level to fly goes to the owner.
+2. The same for gp step 3 part 2. Its handover level has every layer on: `/Game/Sites/hocking_hills_plants/hocking_hills_plants`.
+3. One report for the owner: what to fly, what to open, and the calls under "Waiting on the owner".
+
+The Unreal slot is shared by polling ([[Known]]).
 
 **Frames for the owner (tc, merged on D-057):** fly `/Game/Sites/hocking_hills_crowns/hocking_hills_crowns` beside lane tl's `/Game/Sites/hocking_hills_trees/hocking_hills_trees`. Or open `.runs/tc-level/cmp_forest_above_300m.png` (tl left, tc right), then `.runs/tc-level/frames/`. The crown outlines on the aerial image: `.wt/tc/.runs/tc/crowns_dense_canopy_x1.png`.
 
-**The next steps (D-059):**
-1. Measure what holds video memory on the tc level ([[Tree Memory Budget]], sections 5 and 6). Go given. The old peaks of 7,263 to 7,331 MiB were for the whole card, other programs included. The script is on main (`c610e51`, x4 step 8, `--dry` lists its 8 runs). Its Unreal run waits: at 11:00 PM another project's 5.8 editor opened on MCP port 8000, the kit's own port. The owner said to run it the next day. Check that no other editor holds the port first.
-2. Lane gp step 2, the surface: S1 then S2, with the blending pass folded in, one Unreal lane. Plan in [[gp ground plants]]. The wet texture is built on its branch. Next, the Unreal part, after the measurement.
-3. Lane gp step 3, grass types with material wind plus the PCG plant branch (G1 plus P). After the measurement, since it adds plants.
+**D-059's three steps:** the measurement is done, and gp steps 2 and 3 are in flight above.
 
 ## Waiting on the owner
 
+0. **From the day run of 2026-12-05 (D-060):**
+   - The readings to confirm or drop: step 4 of the ground lane (talus, stream stones, litter) was taken as inside the ask, and the free Quixel installs for the ground were taken as covered by D-040.
+   - The aerial image's colour as a score when picking a surface: the research says it keeps D-022 as a tie-break only ([[Fab Asset Pull]], section 6). Yes or no.
+   - Three branches wait for a look before they merge: `ground-surface`, `ground-cover`, and what ap part 2 installs and picks.
+   - This session ran the whole afternoon in one orchestrator session, on the ask to run through the day. A fresh session is cheaper from here.
 0. **Later: some trees still look unnatural** (the owner, 2026-11-30, after flying the trees level: it looks good, revisit later). Which trees is not said yet. Ask when it comes back.
 0. **The ground layer, two picks left** ([[Realistic Ground - Approaches]]): picks 1 to 3 are taken (D-053, D-059). The downwash proof stays later (not asked). Who labels the check points is later, so rung V3 waits.
 0. **Later: Substrate and fog screen space scattering where needed.** Raised by the owner on 2026-11-29. Substrate is already on in the project (`r.Substrate=True`). FSSS is real in 5.9: `r.Fog.ScreenSpaceScattering`, asked for by the height fog's own switch (`FogSeparateComposition.cpp:28-81`, read, not run). Where each earns its frame cost, such as leaves, wet rock or morning haze in the gorge, is a research note to write. Not started, and no go yet.

@@ -1,0 +1,452 @@
+{
+ "about": "Needs for the ground of the Hocking Hills stand-in: plants of Ground Plants Library not yet installed, litter, talus, cobbles and three surfaces. Weights come from tools/fab-kit/tuning.json unless set here.",
+ "site": "hocking_hills",
+ "topic": "ground",
+ "weights": {},
+ "needs": [
+  {
+   "id": "ferns",
+   "serves": "cover: forest floor ferns",
+   "kind": "plant",
+   "listing_type": "3d-model",
+   "query": [
+    "fern",
+    "glade fern",
+    "lady fern",
+    "beech fern"
+   ],
+   "categories": [
+    "Plants"
+   ],
+   "wanted": [
+    "fern",
+    "forest"
+   ],
+   "unwanted": [
+    "desert",
+    "snow",
+    "tropical",
+    "arctic",
+    "tundra"
+   ],
+   "region_family": "eastern_forest",
+   "min_scan_m": 0,
+   "albedo_band": null,
+   "tier": "mid",
+   "install_count": 3,
+   "known_listings": {
+    "Silvery Glade Fern": "981de672-418c-4e86-9c98-ebf78b9004fe",
+    "Silver Lady Fern": "6a980692-8eb3-4178-a683-5ce86d8620ff",
+    "Common Fern": "082e031b-c83b-47d6-b099-fcacc7792878",
+    "Beech Fern": "00b15724-f11f-448d-8710-3167dab82cda"
+   }
+  },
+  {
+   "id": "wood_sorrel",
+   "serves": "cover: low forbs",
+   "kind": "plant",
+   "listing_type": "3d-model",
+   "query": [
+    "wood sorrel",
+    "violet wood sorrel"
+   ],
+   "categories": [
+    "Plants"
+   ],
+   "wanted": [
+    "sorrel",
+    "forest"
+   ],
+   "unwanted": [
+    "desert",
+    "snow",
+    "tropical",
+    "arctic",
+    "tundra"
+   ],
+   "region_family": "eastern_forest",
+   "min_scan_m": 0,
+   "albedo_band": null,
+   "tier": "mid",
+   "install_count": 2,
+   "known_listings": {
+    "Wood Sorrel": "c30ed226-e544-4a10-9314-6c9601afdaec",
+    "Violet Wood Sorrel": "bdcf3408-c6bc-4541-9fd7-378848b27705"
+   }
+  },
+  {
+   "id": "sedge",
+   "serves": "cover: woodland sedge",
+   "kind": "plant",
+   "listing_type": "3d-model",
+   "query": [
+    "sedge",
+    "dense flat sedge"
+   ],
+   "categories": [
+    "Plants"
+   ],
+   "wanted": [
+    "sedge",
+    "grass"
+   ],
+   "unwanted": [
+    "desert",
+    "snow",
+    "tropical",
+    "arctic",
+    "tundra"
+   ],
+   "region_family": "eastern_forest",
+   "min_scan_m": 0,
+   "albedo_band": null,
+   "tier": "mid",
+   "install_count": 1,
+   "known_listings": {
+    "Dense Flat - Sedge": "5e0951cc-d00c-4a1b-9b00-9e7e33b193bb"
+   }
+  },
+  {
+   "id": "moss_clusters",
+   "serves": "cover: moss on ground and rock",
+   "kind": "plant",
+   "listing_type": "3d-model",
+   "query": [
+    "moss clusters",
+    "moss",
+    "mossy mounds"
+   ],
+   "categories": [
+    "Plants",
+    "Rocks & Stones"
+   ],
+   "wanted": [
+    "moss",
+    "mossy",
+    "forest"
+   ],
+   "unwanted": [
+    "desert",
+    "snow",
+    "tropical",
+    "arctic",
+    "tundra"
+   ],
+   "region_family": "eastern_forest",
+   "min_scan_m": 0,
+   "albedo_band": null,
+   "tier": "mid",
+   "install_count": 3,
+   "known_listings": {
+    "Icelandic Moss Clusters": "d97d55d3-4dbb-4afd-be86-b42519f8ddb0",
+    "Mossy Mounds": "c519643b-c8d3-4d77-b05d-2bcc7ef4c064"
+   }
+  },
+  {
+   "id": "wild_grass",
+   "serves": "cover: grass in clearings",
+   "kind": "plant",
+   "listing_type": "3d-model",
+   "query": [
+    "wild grass",
+    "meadow grass"
+   ],
+   "categories": [
+    "Plants"
+   ],
+   "wanted": [
+    "grass",
+    "meadow"
+   ],
+   "unwanted": [
+    "arctic",
+    "desert",
+    "kikuyu",
+    "snow",
+    "tropical",
+    "tundra"
+   ],
+   "region_family": "eastern_forest",
+   "min_scan_m": 0,
+   "albedo_band": null,
+   "tier": "mid",
+   "install_count": 3,
+   "known_listings": {
+    "Wild Grass": "50d9a417-73ed-4132-9421-6be3d4f7432e"
+   }
+  },
+  {
+   "id": "leaf_twig_litter",
+   "serves": "scatter: leaf and twig litter",
+   "kind": "3d",
+   "listing_type": "3d-model",
+   "query": [
+    "leaf litter",
+    "twigs",
+    "sticks",
+    "dead leaves"
+   ],
+   "categories": [
+    "Trees",
+    "Plants",
+    "Debris"
+   ],
+   "wanted": [
+    "leaves",
+    "twigs",
+    "forest",
+    "debris"
+   ],
+   "unwanted": [
+    "desert",
+    "snow",
+    "tropical",
+    "arctic",
+    "tundra"
+   ],
+   "region_family": "eastern_forest",
+   "min_scan_m": 0,
+   "albedo_band": null,
+   "tier": "mid",
+   "install_count": 3
+  },
+  {
+   "id": "sandstone_talus_small",
+   "serves": "scatter: sandstone talus, fist to head size",
+   "kind": "3d",
+   "listing_type": "3d-model",
+   "query": [
+    "small sandstone",
+    "sandstone pebbles",
+    "sandstone rocks"
+   ],
+   "categories": [
+    "Rocks & Stones"
+   ],
+   "wanted": [
+    "sandstone",
+    "rock"
+   ],
+   "unwanted": [
+    "africa",
+    "african",
+    "arctic",
+    "australian",
+    "desert",
+    "shrubland",
+    "snow",
+    "tropical",
+    "tundra"
+   ],
+   "region_family": "eastern_forest",
+   "min_scan_m": 0,
+   "albedo_band": null,
+   "tier": "mid",
+   "install_count": 3
+  },
+  {
+   "id": "sandstone_talus_medium",
+   "serves": "scatter: sandstone talus, knee to waist size",
+   "kind": "3d",
+   "listing_type": "3d-model",
+   "query": [
+    "sandstone rocks",
+    "sandstone boulder",
+    "sandstone stones"
+   ],
+   "categories": [
+    "Rocks & Stones"
+   ],
+   "wanted": [
+    "sandstone",
+    "rock"
+   ],
+   "unwanted": [
+    "africa",
+    "african",
+    "arctic",
+    "australian",
+    "desert",
+    "shrubland",
+    "snow",
+    "tropical",
+    "tundra"
+   ],
+   "region_family": "eastern_forest",
+   "min_scan_m": 0,
+   "albedo_band": null,
+   "tier": "mid",
+   "install_count": 3
+  },
+  {
+   "id": "sandstone_talus_large",
+   "serves": "scatter: sandstone talus, car size",
+   "kind": "3d",
+   "listing_type": "3d-model",
+   "query": [
+    "large sandstone",
+    "sandstone boulder",
+    "sandstone cliff"
+   ],
+   "categories": [
+    "Rocks & Stones"
+   ],
+   "wanted": [
+    "sandstone",
+    "boulder"
+   ],
+   "unwanted": [
+    "africa",
+    "african",
+    "arctic",
+    "australian",
+    "desert",
+    "shrubland",
+    "snow",
+    "tropical",
+    "tundra"
+   ],
+   "region_family": "eastern_forest",
+   "min_scan_m": 0,
+   "albedo_band": null,
+   "tier": "mid",
+   "install_count": 3
+  },
+  {
+   "id": "stream_cobbles",
+   "serves": "scatter: stream cobbles",
+   "kind": "3d",
+   "listing_type": "3d-model",
+   "query": [
+    "river cobbles",
+    "rounded cobble",
+    "stream stones",
+    "river stones"
+   ],
+   "categories": [
+    "Rocks & Stones"
+   ],
+   "wanted": [
+    "cobble",
+    "river",
+    "stone"
+   ],
+   "unwanted": [
+    "desert",
+    "snow",
+    "tropical",
+    "arctic",
+    "tundra"
+   ],
+   "region_family": "eastern_forest",
+   "min_scan_m": 0,
+   "albedo_band": null,
+   "tier": "mid",
+   "install_count": 3
+  },
+  {
+   "id": "mossy_forest_floor",
+   "serves": "paint layer: mossy forest floor",
+   "kind": "surface",
+   "listing_type": "material",
+   "query": [
+    "mossy forest floor",
+    "moss ground",
+    "forest floor moss"
+   ],
+   "categories": [
+    "Vegetation",
+    "Soil"
+   ],
+   "wanted": [
+    "moss",
+    "forest",
+    "floor"
+   ],
+   "unwanted": [
+    "desert",
+    "snow",
+    "tropical",
+    "arctic",
+    "tundra"
+   ],
+   "region_family": "eastern_forest",
+   "min_scan_m": 2.0,
+   "albedo_band": [
+    0.15,
+    0.18
+   ],
+   "tier": "high",
+   "install_count": 3,
+   "note": "band is deciduous forest, 0.15 to 0.18 (Fab Asset Pull, section 3)"
+  },
+  {
+   "id": "damp_mud",
+   "serves": "paint layer: damp mud",
+   "kind": "surface",
+   "listing_type": "material",
+   "query": [
+    "damp mud",
+    "wet mud",
+    "muddy ground"
+   ],
+   "categories": [
+    "Mud",
+    "Soil"
+   ],
+   "wanted": [
+    "mud",
+    "damp",
+    "forest"
+   ],
+   "unwanted": [
+    "desert",
+    "snow",
+    "tropical",
+    "arctic",
+    "tundra"
+   ],
+   "region_family": "eastern_forest",
+   "min_scan_m": 2.0,
+   "albedo_band": null,
+   "tier": "high",
+   "install_count": 3,
+   "note": "no albedo band found for mud"
+  },
+  {
+   "id": "dirt_trail",
+   "serves": "paint layer: dirt trail",
+   "kind": "surface",
+   "listing_type": "material",
+   "query": [
+    "dirt trail",
+    "forest path",
+    "trampled dirt",
+    "trail dirt"
+   ],
+   "categories": [
+    "Soil",
+    "Dirt",
+    "Ground"
+   ],
+   "wanted": [
+    "dirt",
+    "path",
+    "forest"
+   ],
+   "unwanted": [
+    "desert",
+    "snow",
+    "tropical",
+    "arctic",
+    "tundra"
+   ],
+   "region_family": "eastern_forest",
+   "min_scan_m": 2.0,
+   "albedo_band": null,
+   "tier": "high",
+   "install_count": 3,
+   "note": "bare soil is 0.17 in the research, a point and not a band, so none is set"
+  }
+ ]
+}
