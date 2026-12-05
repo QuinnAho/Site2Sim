@@ -35,7 +35,6 @@ SKY_LIGHT_LOWER_HEMISPHERE = (0.25, 0.25, 0.25)
 # the light step: one named look, a preset of plain numbers. step_light applies the preset LIGHT_PRESET
 # names and works nothing out. a second look (overcast, a real date's sun) is a new preset, not a new step.
 # every part has its own switch, so one can be turned off or swapped alone.
-LIGHT_PRESET = "clear_day"
 LIGHT_PRESETS = {
     "clear_day": {
         # a clear midday sun is 100 000 to 120 000 lux on the ground. the disc is the sun's real 0.53 degrees.
@@ -61,6 +60,14 @@ LIGHT_PRESETS = {
                      "lumen_gi": True, "lumen_reflections": True},
     },
 }
+# lane gp step 2: with the ground's scans brought to published albedos (GROUND_ALBEDO_CALIBRATE), the leaf
+# litter is no longer near black, so the exposure goes back to the sunny-16 rule, ev100 15 for a clear sun.
+# 12.5 was 2.5 stops over it and washed a 0.18 albedo trail and a 0.06 soil scan to white (frames s2b). the
+# same clear day otherwise. switch the calibration off and the old preset and look come back together
+LIGHT_PRESETS["clear_day_sunny16"] = {**LIGHT_PRESETS["clear_day"],
+                                      "exposure": {**LIGHT_PRESETS["clear_day"]["exposure"], "ev100": 15.0}}
+GROUND_ALBEDO_CALIBRATE = True
+LIGHT_PRESET = "clear_day_sunny16" if GROUND_ALBEDO_CALIBRATE else "clear_day"
 # the console variables the light step reads back and records: which lumen tracing runs, the shadows, and
 # that megalights is off
 LIGHT_READBACK_CVARS = ("r.Lumen.HardwareRayTracing", "r.RayTracing", "r.Shadow.Virtual.Enable",
@@ -166,9 +173,28 @@ RENORMALISE_FLOOR = 0.01
 # them flat red, green and blue, every other layer black, no specular, the height blend and band as they
 # are and no value changes. a check build only, empty for every real one
 GROUND_DEBUG_WEIGHTS = ()
-# the debug colours glow at this many times their colour, unlit: the clear day's exposure at ev100 12.5
-# scales light by about 1 / (1.2 * 2 ^ 12.5), 1 / 6950, so 1000 shows a full channel at about 0.14
-DEBUG_EMISSIVE = 1000.0
+# the debug colours glow at this many times their colour, unlit: an exposure of ev100 e scales light by
+# about 1 / (1.2 * 2 ^ e), so this shows a full channel at about 0.14 (1000 at 12.5)
+DEBUG_EMISSIVE = 0.14 * 1.2 * 2.0 ** LIGHT_PRESETS[LIGHT_PRESET]["exposure"]["ev100"]
+# physically based: each layer's scan brought to a real albedo. the scans' base colours are de-lit and
+# darker than measured ground (the leaf scan 0.019 is under charcoal's 0.04), so each layer's colour is
+# times target / measured, hue kept. measured: the scan's linear mean luminance, the base colour texture
+# exported and read (lane gp step 2) or the asset catalogue's mean_albedo. targets, linear:
+# bare soil 0.17 (Lagarde, "feeding a physically based shading model", 2011, from wikipedia's albedo table),
+# worn asphalt 0.12 (same table, fresh 0.04), grass 0.12 (physicallybased.info grass, spectraldb 01110 and
+# 00633, luminance of 0.105, 0.133, 0.041). leaf litter and the sandstone have no published value found:
+# starting values, marked so
+SCAN_ALBEDO_MEASURED = {"ulzoadon": 0.019, "oilpq0": 0.102, "sgekddoa": 0.058, "wgoradh": 0.081,
+                        "tkbhfjyaw": 0.183, "tkjlddjcw": 0.025, "peDhI20": 0.030, "xlpnffacc": 0.0443}
+LAYER_ALBEDO_TARGET = {
+    "forest_floor": 0.09,   # starting value, no published leaf litter albedo found
+    "grass": 0.12,          # physicallybased.info grass
+    "bare_soil": 0.17,      # bare soil, Lagarde 2011
+    "rock": 0.15,           # starting value, a tan sandstone, no published value found
+    "gravel": 0.17,         # the dirt trail scan, bare soil, Lagarde 2011
+    "asphalt": 0.12,        # worn asphalt, Lagarde 2011
+    "water_bed": 0.17,      # bare soil, Lagarde 2011, darkened by the wet score where it is wet
+}
 # a layer's base colour times a linear colour, for a scan whose albedo is off its real ground's (step 3,
 # the trail). empty is the scans as they are
 SURFACE_TINT = {}

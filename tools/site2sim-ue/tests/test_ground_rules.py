@@ -1,4 +1,5 @@
 """the ground material step's pure rules, with no unreal: finding a surface, its tile size and the plan."""
+import json
 import math
 import sys
 from pathlib import Path
@@ -11,6 +12,7 @@ from site2sim_build import ground_rules as R  # noqa: E402
 from site2sim_build import tuning as T  # noqa: E402
 
 ROOT = "/Game/Fab/Megascans/Surfaces"
+RULES = Path(__file__).resolve().parents[3] / "pipeline" / "src" / "site2sim" / "rules" / "land_use.json"
 SUF = {"base_colour": "B", "normal": "N", "orm": "ORM", "height": "H"}
 
 
@@ -298,3 +300,33 @@ def test_the_black_spot_and_its_fix_by_hand():
     b, _ = R.blended([1.0, 0.0], [1.0, 0.0], [0.0, 1.0])
     print(b)
     assert b == pytest.approx(1.0 / 1.0001)
+
+
+def test_a_surface_whose_files_say_4k_in_lower_case_is_found():
+    # the dirt trail scan xlpnffacc names its files T_xlpnffacc_4k_B and so on
+    assets = [p.replace("_4K_", "_4k_") for p in installed("forest_dirt_xlpnffacc", "xlpnffacc")]
+    got = find_in(assets)({"scan_id": "xlpnffacc"})
+    print(got)
+    assert got is not None and got["height"].endswith("T_xlpnffacc_4k_H.T_xlpnffacc_4k_H")
+
+
+def test_albedo_gain_by_hand_and_every_layer_has_a_target():
+    # the soil scan measured 0.058, bare soil 0.17: about 2.93
+    g = R.albedo_gain("bare_soil", "sgekddoa", {"sgekddoa": 0.058}, {"bare_soil": 0.17})
+    print(g)
+    assert g == pytest.approx(2.931, abs=1e-3)
+    assert R.albedo_gain("rock", "nope", T.SCAN_ALBEDO_MEASURED, T.LAYER_ALBEDO_TARGET) is None
+    with pytest.raises(ValueError):
+        R.albedo_gain("a", "s", {"s": 0.1}, {"a": 1.5})
+    rules = json.loads(RULES.read_text(encoding="utf-8"))["ground_material"]["layers"]
+    for layer, row in rules.items():
+        g = R.albedo_gain(layer, row["scan_id"], T.SCAN_ALBEDO_MEASURED, T.LAYER_ALBEDO_TARGET)
+        print(layer, row["scan_id"], g)
+        assert g is not None, layer
+
+
+def test_the_calibration_switch_carries_the_sunny_16_exposure():
+    print(T.LIGHT_PRESET, T.LIGHT_PRESETS[T.LIGHT_PRESET]["exposure"]["ev100"])
+    assert T.LIGHT_PRESETS["clear_day"]["exposure"]["ev100"] == 12.5
+    assert T.LIGHT_PRESETS["clear_day_sunny16"]["exposure"]["ev100"] == 15.0
+    assert T.LIGHT_PRESET == ("clear_day_sunny16" if T.GROUND_ALBEDO_CALIBRATE else "clear_day")

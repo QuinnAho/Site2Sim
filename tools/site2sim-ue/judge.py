@@ -67,10 +67,12 @@ def material_fails(mat, paint_layers, want):
     if mat["errors"]:
         fails.append(f"the material has {len(mat['errors'])} compile errors, first {mat['errors'][0][:200]}")
     used = {t.rsplit("/", 1)[-1].split(".")[0] for t in mat["textures"]}
+    used_lower = {u.lower() for u in used}
     surfaced = [p for p in paint_layers if p.get("surface")]
     for p in surfaced:
         sid = p["surface"]["scan_id"]
-        lack = [s for s in want["suffixes"] if f"T_{sid}_{want['size']}_{s}" not in used]
+        # fab names some sizes 4k, others 4K, and unreal paths ignore case
+        lack = [s for s in want["suffixes"] if f"T_{sid}_{want['size']}_{s}".lower() not in used_lower]
         if lack:
             fails.append(f"{p['name']}: the material does not read {sid}'s {', '.join(lack)}")
     if mat["samplers"] > want["max_samplers"]:
@@ -78,7 +80,7 @@ def material_fails(mat, paint_layers, want):
                      f"the limit is {want['max_samplers']}")
     extra = want.get("extra", [])
     for t in extra:
-        if t not in used:
+        if t.lower() not in used_lower:
             fails.append(f"the material does not read {t}")
     wet = want.get("wet")
     if wet is not None:

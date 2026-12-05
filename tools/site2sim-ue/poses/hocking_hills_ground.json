@@ -278,6 +278,236 @@
       "mode": "Lit",
       "width": 1280,
       "height": 720
+    },
+    {
+      "name": "blend_forest_floor_gravel_2m",
+      "why": "2 m from where forest_floor and gravel meet (vertex col 1396 row 147, 128 and 127 of 255), on the forest_floor side, looking across the edge",
+      "target_cm": {
+        "x": 38800.0,
+        "y": -86100.0,
+        "z": 26957.5
+      },
+      "location": {
+        "x": 38698.3,
+        "y": -86141.9,
+        "z": 27107.5
+      },
+      "rotation": {
+        "pitch": -53.75,
+        "yaw": 22.38,
+        "roll": 0.0
+      },
+      "fov": 60,
+      "mode": "Lit",
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "name": "blend_forest_floor_gravel_10m",
+      "why": "10 m from where forest_floor and gravel meet (vertex col 1396 row 147, 128 and 127 of 255), on the forest_floor side, looking across the edge",
+      "target_cm": {
+        "x": 38800.0,
+        "y": -86100.0,
+        "z": 26957.5
+      },
+      "location": {
+        "x": 38060.3,
+        "y": -86404.6,
+        "z": 27560.4
+      },
+      "rotation": {
+        "pitch": -37.0,
+        "yaw": 22.38,
+        "roll": 0.0
+      },
+      "fov": 60,
+      "mode": "Lit",
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "name": "blend_grass_gravel_2m",
+      "why": "2 m from where grass and gravel meet (vertex col 1396 row 81, 128 and 127 of 255), on the grass side, looking across the edge",
+      "target_cm": {
+        "x": 38800.0,
+        "y": -92700.0,
+        "z": 27055.9
+      },
+      "location": {
+        "x": 38758.1,
+        "y": -92598.3,
+        "z": 27205.9
+      },
+      "rotation": {
+        "pitch": -53.75,
+        "yaw": -67.62,
+        "roll": 0.0
+      },
+      "fov": 60,
+      "mode": "Lit",
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "name": "blend_grass_gravel_10m",
+      "why": "10 m from where grass and gravel meet (vertex col 1396 row 81, 128 and 127 of 255), on the grass side, looking across the edge",
+      "target_cm": {
+        "x": 38800.0,
+        "y": -92700.0,
+        "z": 27055.9
+      },
+      "location": {
+        "x": 38495.4,
+        "y": -91960.3,
+        "z": 27655.9
+      },
+      "rotation": {
+        "pitch": -36.87,
+        "yaw": -67.62,
+        "roll": 0.0
+      },
+      "fov": 60,
+      "mode": "Lit",
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "name": "blend_bare_soil_rock_2m",
+      "why": "2 m from where bare_soil and rock meet (vertex col 350 row 581, 78 and 83 of 255), on the bare_soil side, looking across the edge",
+      "target_cm": {
+        "x": -65800.0,
+        "y": -42700.0,
+        "z": 28093.0
+      },
+      "location": {
+        "x": -65742.5,
+        "y": -42606.2,
+        "z": 28243.0
+      },
+      "rotation": {
+        "pitch": -53.75,
+        "yaw": -121.5,
+        "roll": 0.0
+      },
+      "fov": 60,
+      "mode": "Lit",
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "name": "blend_bare_soil_rock_10m",
+      "why": "10 m from where bare_soil and rock meet (vertex col 350 row 581, 78 and 83 of 255), on the bare_soil side, looking across the edge",
+      "target_cm": {
+        "x": -65800.0,
+        "y": -42700.0,
+        "z": 28093.0
+      },
+      "location": {
+        "x": -65382.0,
+        "y": -42017.9,
+        "z": 28693.0
+      },
+      "rotation": {
+        "pitch": -36.87,
+        "yaw": -121.5,
+        "roll": 0.0
+      },
+      "fov": 60,
+      "mode": "Lit",
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "name": "blend_forest_floor_water_bed_2m",
+      "why": "2 m from where forest_floor and water_bed meet (vertex col 1395 row 896, 54 and 81 of 255), on the forest_floor side, looking across the edge",
+      "target_cm": {
+        "x": 38700.0,
+        "y": -11200.0,
+        "z": 27887.4
+      },
+      "location": {
+        "x": 38619.6,
+        "y": -11275.1,
+        "z": 28037.9
+      },
+      "rotation": {
+        "pitch": -53.85,
+        "yaw": 43.07,
+        "roll": 0.0
+      },
+      "fov": 60,
+      "mode": "Lit",
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "name": "blend_forest_floor_water_bed_10m",
+      "why": "10 m from where forest_floor and water_bed meet (vertex col 1395 row 896, 54 and 81 of 255), on the forest_floor side, looking across the edge",
+      "target_cm": {
+        "x": 38700.0,
+        "y": -11200.0,
+        "z": 27887.4
+      },
+      "location": {
+        "x": 38115.5,
+        "y": -11746.3,
+        "z": 28557.7
+      },
+      "rotation": {
+        "pitch": -39.96,
+        "yaw": 43.07,
+        "roll": 0.0
+      },
+      "fov": 60,
+      "mode": "Lit",
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "name": "blend_forest_floor_rock_2m",
+      "why": "2 m from where forest_floor and rock meet (vertex col 606 row 1333, 152 and 103 of 255), on the forest_floor side, looking across the edge",
+      "target_cm": {
+        "x": -40200.0,
+        "y": 32500.0,
+        "z": 26377.0
+      },
+      "location": {
+        "x": -40090.0,
+        "y": 32500.0,
+        "z": 26555.1
+      },
+      "rotation": {
+        "pitch": -58.29,
+        "yaw": 180.0,
+        "roll": 0.0
+      },
+      "fov": 60,
+      "mode": "Lit",
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "name": "blend_forest_floor_rock_10m",
+      "why": "10 m from where forest_floor and rock meet (vertex col 606 row 1333, 152 and 103 of 255), on the forest_floor side, looking across the edge",
+      "target_cm": {
+        "x": -40200.0,
+        "y": 32500.0,
+        "z": 26377.0
+      },
+      "location": {
+        "x": -39400.0,
+        "y": 32500.0,
+        "z": 27206.9
+      },
+      "rotation": {
+        "pitch": -46.05,
+        "yaw": 180.0,
+        "roll": 0.0
+      },
+      "fov": 60,
+      "mode": "Lit",
+      "width": 1280,
+      "height": 720
     }
   ]
 }

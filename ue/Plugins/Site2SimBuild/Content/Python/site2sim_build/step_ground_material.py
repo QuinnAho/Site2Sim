@@ -28,7 +28,8 @@ SAMPLER = {"base_colour": "SAMPLERTYPE_COLOR", "normal": "SAMPLERTYPE_NORMAL", "
            "height": "SAMPLERTYPE_ALPHA"}
 # lane gp step 2's parts, recorded per build so a frame set says which were on
 SWITCHES = ("GROUND_MACRO", "GROUND_DISTANCE_BLEND", "GROUND_HEIGHT_CONTRAST", "GROUND_NOISY_BAND",
-            "GROUND_ANTI_TILE", "GROUND_PARALLAX", "GROUND_RENORMALISE", "GROUND_WET", "GROUND_MOSS")
+            "GROUND_ANTI_TILE", "GROUND_PARALLAX", "GROUND_RENORMALISE", "GROUND_WET", "GROUND_MOSS",
+            "GROUND_ALBEDO_CALIBRATE")
 
 
 def load(path):
@@ -495,7 +496,7 @@ def run(ctx):
     ctx.out["debug_weights"] = debug
     fade = camera_fade(g, wp) if T.GROUND_DISTANCE_BLEND and not debug else None
     made, inputs = [], {c: [] for c in channels}
-    weights, alphas = {}, []
+    weights, alphas, gains = {}, [], {}
     for step in plan:
         kind, name = step[0], step[1]
         if kind == "surface":
@@ -516,8 +517,14 @@ def run(ctx):
             outs["base_colour"] = (g.node(unreal.MaterialExpressionConstant3Vector,
                                           constant=unreal.LinearColor(*rgb, 1.0)), "")
             outs["roughness"] = (g.node(unreal.MaterialExpressionConstant, r=1.0), "")
-        elif name in T.SURFACE_TINT:
-            outs["base_colour"] = tinted(g, outs["base_colour"], T.SURFACE_TINT[name])
+        else:
+            gain = (R.albedo_gain(name, step[2]["scan_id"], T.SCAN_ALBEDO_MEASURED, T.LAYER_ALBEDO_TARGET)
+                    if T.GROUND_ALBEDO_CALIBRATE and kind == "surface" else None)
+            if gain is not None:
+                outs["base_colour"] = tinted(g, outs["base_colour"], (gain, gain, gain))
+            gains[name] = None if gain is None else round(gain, 3)
+            if name in T.SURFACE_TINT:
+                outs["base_colour"] = tinted(g, outs["base_colour"], T.SURFACE_TINT[name])
         if T.GROUND_MOSS and name == T.MOSS_LAYER and not debug:
             outs["base_colour"] = mossy(g, outs["base_colour"], noise)
         ht = height_blend and "height" in outs
@@ -571,6 +578,7 @@ def run(ctx):
             raise RuntimeError(f"could not connect the {c} output to {PROPERTY[c]}")
     ctx.out["ground_nodes"] = g.made
     ctx.out["noise_samples"] = noise.samples
+    ctx.out["albedo_gains"] = gains
     ctx.out["switches"] = {s: getattr(T, s) for s in SWITCHES}
     if T.GROUND_DISPLACEMENT:
         mat.set_editor_property("enable_tessellation", True)

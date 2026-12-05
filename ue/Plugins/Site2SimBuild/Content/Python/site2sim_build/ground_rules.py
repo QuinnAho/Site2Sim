@@ -30,12 +30,13 @@ def texture_paths(scan_id, asset_paths, root, tier, tier_dir, size, suffixes):
     asset_paths are package paths as list_assets gives them (with or without the .object part). a
     surface folder ends in _<scan id>, and holds <tier>/<scan id>_<tier_dir>/Textures/T_<scan id>_<size>_<suffix>.
     """
-    have = {p.split(".")[0] for p in asset_paths}
-    folders = sorted({p[len(root) + 1:].split("/")[0] for p in have if p.startswith(root + "/")})
-    for folder in [f for f in folders if f.endswith("_" + scan_id)]:
+    # unreal paths ignore case, and fab names some sizes 4k, others 4K
+    have = {p.split(".")[0].lower(): p.split(".")[0] for p in asset_paths}
+    folders = sorted({p[len(root) + 1:].split("/")[0] for p in have.values() if p.startswith(root + "/")})
+    for folder in [f for f in folders if f.lower().endswith("_" + scan_id.lower())]:
         base = f"{root}/{folder}/{tier}/{scan_id}_{tier_dir}/Textures/T_{scan_id}_{size}_"
-        found = {k: base + s for k, s in suffixes.items()}
-        if all(v in have for v in found.values()):
+        found = {k: have.get((base + s).lower()) for k, s in suffixes.items()}
+        if all(found.values()):
             return {k: f"{v}.{v.rsplit('/', 1)[1]}" for k, v in found.items()}
     return None
 
@@ -205,6 +206,17 @@ def parallax_ratio(relief_cm, scan_size_m):
     """BumpOffset's height ratio, the perceived height as a share of one tile: the scan's relief over its
     real size, so the depth it shows is the scan's own."""
     return relief_cm / (scan_size_m * CM_PER_M)
+
+
+def albedo_gain(layer, scan_id, measured, targets):
+    """target / measured for a layer's scan, or None when either is missing (the scan is then left as it
+    is and the build records it)."""
+    m, t = measured.get(scan_id), targets.get(layer)
+    if m is None or t is None:
+        return None
+    if m <= 0 or not 0 < t < 1:
+        raise ValueError(f"{layer}: albedo measured {m} and target {t} must be over 0, the target under 1")
+    return t / m
 
 
 def porosity(layer, table, default):
