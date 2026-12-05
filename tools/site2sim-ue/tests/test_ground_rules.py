@@ -1,4 +1,5 @@
 """the ground material step's pure rules, with no unreal: finding a surface, its tile size and the plan."""
+import math
 import sys
 from pathlib import Path
 
@@ -102,3 +103,113 @@ def test_the_tuning_reads_the_size_with_a_height_map_and_route_c_is_off():
     assert T.SURFACE_TEXTURES["height"] == "H"
     assert (T.SURFACE_TIER, T.SURFACE_TEXTURE_SIZE) == ("High", "4K")
     assert T.GROUND_DISPLACEMENT is False
+
+
+# lane gp step 2, S1. the mask rule: no part may give a layer ground where its weight is 0, or take ground
+# where it is 1. worked by hand first, then swept over a grid
+GRID = [i / 20 for i in range(21)]
+
+
+def test_height_blend_by_hand():
+    # w 0: lerp(-1, 1, 0) + 1 = 0, clamped up to 0.0001. w 1, h 0: 1. w 0.5, h 0.3: 0.3
+    print(R.height_blend_alpha(0, 1), R.height_blend_alpha(1, 0), R.height_blend_alpha(0.5, 0.3))
+    assert R.height_blend_alpha(0, 1) == 0.0001
+    assert R.height_blend_alpha(1, 0) == 1.0
+    assert R.height_blend_alpha(0.5, 0.3) == pytest.approx(0.3)
+
+
+def test_contrast_by_hand_and_it_stays_a_height():
+    # c 2: lerp(-2, 3, h). h 0.5 -> 0.5, h 0.6 -> 1.0, h 0.3 -> -0.5 -> 0
+    print(R.contrast(0.5, 2), R.contrast(0.6, 2), R.contrast(0.3, 2))
+    assert R.contrast(0.5, 2) == pytest.approx(0.5)
+    assert R.contrast(0.6, 2) == pytest.approx(1.0)
+    assert R.contrast(0.3, 2) == 0.0
+    assert all(0.0 <= R.contrast(h, T.HEIGHT_CONTRAST) <= 1.0 for h in GRID)
+
+
+def test_the_noisy_band_is_zero_at_the_ends_and_by_hand_in_the_middle():
+    # w 0.5, n 1, k 0.5: 2 * 0.5 * 0.5 * 4 * 0.25 = 0.5
+    print(R.band_height_offset(0.5, 1.0, 0.5))
+    assert R.band_height_offset(0.5, 1.0, 0.5) == pytest.approx(0.5)
+    for n in GRID:
+        assert R.band_height_offset(0.0, n, T.BAND_K) == 0.0
+        assert R.band_height_offset(1.0, n, T.BAND_K) == 0.0
+
+
+def test_the_mask_rule_holds_with_contrast_and_band_on():
+    # a layer at weight 0 stays at the floor, a layer at weight 1 stays at 1, for every height and noise
+    worst0, worst1 = 0.0, 1.0
+    for h in GRID:
+        for n in GRID:
+            hc = R.contrast(h, T.HEIGHT_CONTRAST)
+            a0 = R.height_blend_alpha(0.0, hc + R.band_height_offset(0.0, n, T.BAND_K))
+            a1 = R.height_blend_alpha(1.0, hc + R.band_height_offset(1.0, n, T.BAND_K))
+            worst0, worst1 = max(worst0, a0), min(worst1, a1)
+    print("highest alpha at w 0", worst0, "lowest at w 1", worst1)
+    assert worst0 == 0.0001
+    assert worst1 == 1.0
+
+
+def test_noise_on_the_height_without_the_band_shape_breaks_the_rule():
+    # the research's warning, as a true fail: h 0.9 plus 0.3 of plain noise gives a w 0 layer ground
+    a = R.height_blend_alpha(0.0, 0.9 + 0.3)
+    print(a)
+    assert a > 0.0001
+
+
+def test_macro_factor_and_distance_fade_by_hand():
+    print(R.range_factor(0.5, (0.8, 1.2)), R.distance_fade(85, (20, 150)))
+    assert R.range_factor(0.0, (0.8, 1.2)) == pytest.approx(0.8)
+    assert R.range_factor(0.5, (0.8, 1.2)) == pytest.approx(1.0)
+    assert R.distance_fade(10, (20, 150)) == 0.0
+    assert R.distance_fade(85, (20, 150)) == pytest.approx(0.5)
+    assert R.distance_fade(400, (20, 150)) == 1.0
+    with pytest.raises(ValueError):
+        R.distance_fade(1, (50, 50))
+
+
+def test_anti_tile_offsets_differ_from_step_to_step():
+    offs = [R.anti_tile_offset(i) for i in range(int(T.ANTI_TILE_STEPS) + 1)]
+    print(offs)
+    assert offs[0] == (0.0, 0.0)
+    assert len({(round(a, 3), round(b, 3)) for a, b in offs}) == len(offs)
+
+
+def test_vertex_uv_puts_each_vertex_on_its_pixel_centre():
+    # the real site: corner -100800 cm, 100 cm per vertex, 2017 vertices
+    (mx, ax), (my, ay) = R.vertex_uv({"x": -100800.0, "y": -100800.0}, {"x": 100.0, "y": 100.0}, (2017, 2017))
+    first, last = -100800.0 * mx + ax, (-100800.0 + 2016 * 100.0) * mx + ax
+    print(first, last, 0.5 / 2017, 2016.5 / 2017)
+    assert first == pytest.approx(0.5 / 2017)
+    assert last == pytest.approx(2016.5 / 2017)
+    assert (-100800.0 + 1008 * 100) * my + ay == pytest.approx(1008.5 / 2017)
+    with pytest.raises(ValueError):
+        R.vertex_uv({"x": 0, "y": 0}, {"x": 0, "y": 100}, (10, 10))
+
+
+def test_slope_mask_terms_match_the_slope_at_the_ramp_ends():
+    a, b = R.slope_mask_terms(40.0, 10.0)
+    for deg, want in ((30, 0.0), (40, 0.0), (50, 1.0), (70, 1.0)):
+        nz = math.cos(math.radians(deg))
+        got = R.saturate(nz * a + b)
+        print(deg, got, R.slope_mask(nz, 40.0, 10.0))
+        assert got == pytest.approx(want, abs=1e-9)
+        assert R.slope_mask(nz, 40.0, 10.0) == pytest.approx(want, abs=1e-9)
+
+
+def test_channel_and_sampler_rules():
+    assert R.channel_mask("G") == (False, True, False)
+    with pytest.raises(ValueError):
+        R.channel_mask("A")
+    assert R.sampler_kind("TC_Grayscale", False) == "SAMPLERTYPE_LINEAR_GRAYSCALE"
+    assert R.sampler_kind("TC_DEFAULT", True) == "SAMPLERTYPE_COLOR"
+    assert R.sampler_kind("TC_MASKS", False) == "SAMPLERTYPE_MASKS"
+    assert R.sampler_kind("TC_DEFAULT", False) == "SAMPLERTYPE_LINEAR_COLOR"
+
+
+def test_every_s1_switch_is_a_bool_and_the_layers_are_real_names():
+    for s in ("GROUND_MACRO", "GROUND_DISTANCE_BLEND", "GROUND_HEIGHT_CONTRAST", "GROUND_NOISY_BAND",
+              "GROUND_ANTI_TILE"):
+        assert isinstance(getattr(T, s), bool), s
+    assert set(T.ANTI_TILE_LAYERS) <= {"forest_floor", "grass", "bare_soil", "rock", "gravel", "asphalt",
+                                       "water_bed"}

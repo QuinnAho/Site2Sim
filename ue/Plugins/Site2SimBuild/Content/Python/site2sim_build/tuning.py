@@ -89,6 +89,43 @@ WORLD_AXES_SHARPNESS = 4.0
 # a layer with no surface keeps its build.json colour, with a plain normal and this roughness
 NO_SURFACE_ROUGHNESS = 0.8
 
+# lane gp step 2, the surface. each part has its own switch, and every switch off gives the material as it
+# was before the lane. starting values from [[Ground Blending State of the Art]] (Recipe), then tuned from
+# frames as the lane note says. none of these moves a weight where it is 0 or 1, or the measured surface
+# the engine's own tiling noise, used by every part that wants a noise (no install, no map data)
+NOISE_TEXTURE = "/Engine/EngineMaterials/T_Default_MacroVariation.T_Default_MacroVariation"
+# S1.1 macro variation: two noise samples for the whole material, after the layer blend. base colour and
+# roughness are multiplied by lerp(lo, hi, n), n the mean of the two
+GROUND_MACRO = False
+MACRO_TILES_M = (40.0, 7.0)
+MACRO_CHANNEL = "R"
+MACRO_COLOUR_RANGE = (0.8, 1.2)
+MACRO_ROUGHNESS_RANGE = (0.9, 1.1)
+# S1.2 distance blend: past the fade a top layer's base colour also reads its own texture this many times
+# larger, mixed in by camera distance, so a 1 m tile does not repeat into one flat colour from the air
+GROUND_DISTANCE_BLEND = False
+DISTANCE_FADE_M = (20.0, 150.0)
+DISTANCE_TILE_SCALE = 8.0
+DISTANCE_MIX = 0.5
+# S1.3 height blending: the height input gets a contrast (CheapContrast's lerp(-c, 1 + c, h), saturated),
+# then a noisy band inside the weight ramp, (n - 0.5) * k * 4 * w * (1 - w) on the weight, which is 0 at
+# w = 0 and w = 1 (ground_rules.band_height_offset)
+GROUND_HEIGHT_CONTRAST = False
+HEIGHT_CONTRAST = 2.0
+GROUND_NOISY_BAND = False
+BAND_K = 0.5
+BAND_TILE_M = 3.0
+BAND_CHANNEL = "G"
+# S1.4 anti-tiling on the worst repeaters: two samples of the layer at offsets that change by a noise
+# index, blended across the index's steps (Quilez, texture repetition, technique 3), with the derivatives
+# of the plain uv so the mips do not seam. offsets only, no rotation, so the normal maps stay right
+GROUND_ANTI_TILE = False
+ANTI_TILE_LAYERS = ("grass", "forest_floor")
+ANTI_TILE_NOISE_TILES = 6.0
+ANTI_TILE_STEPS = 8.0
+ANTI_TILE_CHANNEL = "B"
+ANTI_TILE_BLEND = (0.2, 0.8)
+
 # route C: real relief on a nanite landscape from the same height maps. experimental, off by default.
 # magnitude and centre are the megascans master material's own (M_MS_Srf displacement_scaling), centred
 # so the measured surface stays the middle of the relief
