@@ -650,3 +650,15 @@ Newest last. A changed decision gets a new entry, and the old one is marked supe
 - **Challenged:** the installs need the Fab sign-in to hold in the editor. If the toolset asks for a sign-in, installs park for the owner. Step 4 has no go of its own: a word from the owner drops it.
 - **Fallback:** every lane stays on its branch until the owner looks.
 
+## D-061 The ground still reads flat: leaves and grass on it, better blending, from the open data
+
+- **Status:** said by the owner, 2026-12-05, during the day run.
+- **What was said:** the big thing is still that the ground is too flat and lacks realism. It needs leaves and grass on the ground, and the blending needs to be better. It should be somewhat physically based, and based on the open data in hand.
+- **The reading:**
+  1. It confirms gp step 3 part 2, and the leaf litter of step 4. Leaves and grass go first in that lane, ahead of ferns, talus and stream stones. Leaf litter becomes a dense near-camera layer on the grass type route, driven by its own cover map.
+  2. Blending is the surface lane's first job from here: every pair of layers that meets on the site, judged at 2 m, 10 m and from the air.
+  3. "Physically based and from the open data" is read as: where things go and how much comes only from the site's layers (canopy height for light and leaf fall, the terrain for moisture and slope, the aerial image's greenness for open ground), real sizes, and each layer's brightness held to a published value where one exists. Every number carries its source or the words "starting value".
+- **Challenged:** one flag. No source gives cover percentages for this place, so the densities start as stated guesses and are tuned by eye against photos.
+- **Left out on purpose:** talus and stream stones are not named, so they stay a reading of D-060 and come after leaves and grass.
+- **Fallback:** the grass switch is off by default, and each lane stays on its branch.
+
