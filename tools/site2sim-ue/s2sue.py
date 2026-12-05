@@ -293,7 +293,8 @@ def do_frames(args, cfg, run_dir, rec):
             def shot(p, folder, suffix=""):
                 # a view mode other than lit (collision, depth) only the engine's own tool can render
                 r = route if p.get("mode", "Lit") == "Lit" else cfg["frame_mode_route"]
-                a = capture_args(p, folder, r, cfg["frame_settle_frames"], rt, suffix)
+                settle = args.settle_frames or cfg["frame_settle_frames"]
+                a = capture_args(p, folder, r, settle, rt, suffix)
                 return kitmcp.tool(s, vk, "capture_frame", a, rec, time.monotonic)[1]
 
             # the first capture from a pose asks for its textures, the second sees them streamed in
@@ -346,6 +347,9 @@ def main(argv=None):
             p.add_argument("--out", required=True)
             p.add_argument("--route", help="capture route by name, default s2sue.json's frame_route")
             p.add_argument("--suffix", default="", help="added to each frame's file name, e.g. __light")
+            p.add_argument("--settle-frames", type=int,
+                           help="run-up frames before each shot, default s2sue.json's frame_settle_frames. "
+                                "grass grows near the view over these frames")
             p.add_argument("--ray-tracing", choices=["on", "off"],
                            help="the capture's hardware ray tracing, default s2sue.json's frame_ray_tracing")
     args = ap.parse_args(argv)

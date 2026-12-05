@@ -34,7 +34,8 @@ sys.path.insert(0, PLUGIN)
 from site2sim_build import scatter_graph as G  # noqa: E402
 
 MESH = "/Engine/BasicShapes/Cube.Cube"
-CUBE_SCALE = 0.1
+# 15 cm cubes, a blob of about 5 pixels in a 2048 pixel straight-down frame of the 64 m fixture
+CUBE_SCALE = 0.15
 TAG = "s2s.scatter.probe_pcg"
 # the sampler's points are this big (half size, cm). the default 50 cm makes its cells at least 1 m, which
 # caps a sampler at 1 point per m2 (PCGSurfaceSampler.cpp, the cell size is at least twice the extents)
@@ -417,8 +418,38 @@ def start():
     st["handle"] = unreal.register_slate_post_tick_callback(tick)
 
 
-try:
-    start()
-except Exception as ex:  # report what broke, then fail the run
-    st["out"]["traceback"] = traceback.format_exc()[-2000:]
-    finish(f"{type(ex).__name__}: {ex}")
+def frames_setup():
+    """frames mode: build the fixture level and start the grass, then return. the driver takes the frames
+    and calls swap_map and flush over MCP (python cannot count grass: a grass component never fills its
+    per-instance data, InstancedGrass.cpp AcceptPrebuiltTree hands the buffer straight to the renderer)."""
+    folder = os.environ["S2S_FIXTURE"]
+    with open(os.path.join(folder, "fixture.json"), encoding="utf-8") as f:
+        fx = json.load(f)
+    fx["dir"] = folder
+    st["fx"] = fx
+    st["tex"] = build(fx, os.environ["S2S_LEVEL"])
+    for c in CVARS:
+        console(c)
+    view(fx)
+    console("grass.FlushCache")
+    return st["out"]
+
+
+def swap_map():
+    import_map(st["fx"], "map_b", st["tex_folder"])
+    return "map_b in"
+
+
+def flush():
+    console("grass.FlushCache")
+    return "flushed"
+
+
+if os.environ.get("S2S_MODE") == "frames":
+    pass
+else:
+    try:
+        start()
+    except Exception as ex:  # report what broke, then fail the run
+        st["out"]["traceback"] = traceback.format_exc()[-2000:]
+        finish(f"{type(ex).__name__}: {ex}")

@@ -144,3 +144,23 @@ def test_cover_fails_hold_each_class_to_its_map():
     off = S.cover_fails({"fern": inside[:60] + [500, 0, 0]}, plants, {"floor": g}, ORG, Q, None, 0.15, 3)
     print(off)
     assert len(off["zero"]) == 1 and len(off["counts"]) == 1
+
+
+def test_blobs_in_a_straight_down_frame_land_on_their_world_places():
+    # a 100 x 100 frame on grey 120, two white 3 x 3 squares. the camera stands 1000 cm over the ground at
+    # (5000, 5000) with a 90 degree fov, so half the frame is 1000 cm: a pixel is 20 cm. pixel i's centre is
+    # at i + 0.5 and the middle at 50, so a square centred on column 74, row 24 is 24.5 px right and 25.5 px
+    # up: x 5000 + 510, y 5000 + 490. the one on 49, 49 is half a pixel up and left: x 5010, y 4990
+    img = np.full((100, 100, 3), 120, np.uint8)
+    img[23:26, 73:76] = 255
+    img[48:51, 48:51] = 255
+    c = C.blob_centres(img)
+    assert sorted(c) == [(49.0, 49.0), (74.0, 24.0)]
+    pose = {"location": {"x": 5000.0, "y": 5000.0, "z": 1000.0}, "fov": 90.0, "width": 100, "height": 100}
+    w = C.pixels_to_world([(74.0, 24.0), (49.0, 49.0)], pose, 0.0)
+    print(w)
+    assert np.allclose(w, [[5510.0, 5490.0, 0.0], [5010.0, 4990.0, 0.0]], atol=1e-6)
+
+
+def test_no_blobs_on_an_even_ground():
+    assert C.blob_centres(np.full((20, 20, 3), 120, np.uint8)) == []

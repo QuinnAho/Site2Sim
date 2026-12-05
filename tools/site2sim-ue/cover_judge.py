@@ -13,6 +13,7 @@ vertices, so a vertex's cover reaches one quad around it. two rules, both pure:
 the fixture's verdict (`fixture` below) also runs each rule against the map flipped top to bottom, which has
 to fail: the true FAIL that shows the rule can see a flipped read.
     python cover_judge.py fixture <fixture dir> <dump.json>
+    python cover_judge.py frames <fixture dir> <frames.json>   (straight-down frames, blobs read first)
 """
 
 from __future__ import annotations
@@ -112,6 +113,8 @@ def fixture(fx: dict, maps: dict, dump: dict, tolerance=0.3, slack_min=8) -> lis
     added = near(dump["grass_b"], org, q, row, col)
     out.append((added > 0, f"{'PASS' if added else 'FAIL'} the added texel after the flush: {added} "
                            f"instances within a quad of row {row}, column {col}"))
+    if "pcg" not in dump:
+        return out
     g = maps["a"][..., pch]
     proof("pcg map a", dump["pcg"], g, fx["pcg_rate_per_m2"])
     proof("pcg map a, read flipped", dump["pcg"], g[::-1], fx["pcg_rate_per_m2"], expect_pass=False)
@@ -130,6 +133,51 @@ def fixture(fx: dict, maps: dict, dump: dict, tolerance=0.3, slack_min=8) -> lis
     return out
 
 
+def blob_centres(img: np.ndarray, min_rise=40.0) -> list[tuple[float, float]]:
+    """the centres (column, row, in pixels) of the bright blobs on a darker even ground: pixels brighter than
+    halfway from the median to the brightest, joined 4-way. empty when nothing stands min_rise over the
+    ground."""
+    g = img.astype(np.float64)
+    if g.ndim == 3:
+        g = g[..., :3].mean(axis=2)
+    med, top = float(np.median(g)), float(g.max())
+    if top - med < min_rise:
+        return []
+    bright = g > (med + top) / 2
+    seen = np.zeros_like(bright)
+    h, w = bright.shape
+    out = []
+    for r0, c0 in zip(*np.nonzero(bright), strict=True):
+        if seen[r0, c0]:
+            continue
+        stack, pix = [(r0, c0)], []
+        seen[r0, c0] = True
+        while stack:
+            r, c = stack.pop()
+            pix.append((r, c))
+            for rr, cc in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):
+                if 0 <= rr < h and 0 <= cc < w and bright[rr, cc] and not seen[rr, cc]:
+                    seen[rr, cc] = True
+                    stack.append((rr, cc))
+        a = np.array(pix, float)
+        out.append((float(a[:, 1].mean()), float(a[:, 0].mean())))
+    return out
+
+
+def pixels_to_world(centres, pose: dict, ground_z_cm: float) -> list[list[float]]:
+    """a straight-down frame (pitch -90, yaw 0) seen from pose: image up is world +x, image right world +y,
+    and half the frame spans the camera's height over the ground times tan(fov / 2)."""
+    w, h = pose["width"], pose["height"]
+    loc = pose["location"]
+    half = (loc["z"] - ground_z_cm) * np.tan(np.radians(pose["fov"] / 2.0))
+    out = []
+    for u, v in centres:
+        nx = (u + 0.5) / w * 2.0 - 1.0
+        ny = 1.0 - (v + 0.5) / h * 2.0
+        out.append([loc["x"] + ny * half, loc["y"] + nx * half * (w / h if w != h else 1.0), ground_z_cm])
+    return out
+
+
 def _load_map(path):
     from PIL import Image
 
@@ -138,14 +186,25 @@ def _load_map(path):
 
 
 def main(argv=None):
+    """fixture <dir> <dump.json>: the probe's dump. frames <dir> <frames.json>: the straight-down frames,
+    each read for its blobs first."""
     argv = sys.argv[1:] if argv is None else argv
-    if len(argv) != 3 or argv[0] != "fixture":
+    if len(argv) != 3 or argv[0] not in ("fixture", "frames"):
         print(__doc__)
         return 2
     folder = Path(argv[1])
     fx = json.loads((folder / "fixture.json").read_text(encoding="utf-8"))
     maps = {k: _load_map(folder / fx[f"map_{k}"]) for k in ("a", "b")}
-    dump = json.loads(Path(argv[2]).read_text(encoding="utf-8"))
+    if argv[0] == "frames":
+        from PIL import Image
+
+        dump = {}
+        for k, p in json.loads(Path(argv[2]).read_text(encoding="utf-8")).items():
+            with Image.open(p["png"]) as im:
+                dump[k] = pixels_to_world(blob_centres(np.asarray(im.convert("RGB"))), p, fx["origin_cm"][2])
+        Path(folder / "dump_frames.json").write_text(json.dumps(dump), encoding="utf-8")
+    else:
+        dump = json.loads(Path(argv[2]).read_text(encoding="utf-8"))
     lines = fixture(fx, maps, dump)
     for _, line in lines:
         print(line)
