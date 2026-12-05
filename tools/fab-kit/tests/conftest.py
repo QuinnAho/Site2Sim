@@ -15,7 +15,10 @@ ASSETS = KIT.parents[0] / "site2sim-ue" / "assets"
 
 @pytest.fixture
 def tuning():
-    return json.loads((KIT / "tuning.json").read_text(encoding="utf-8"))
+    """the real tuning, with one seller so a fake's scripted pages are asked once."""
+    t = json.loads((KIT / "tuning.json").read_text(encoding="utf-8"))
+    t["seller_ids"] = t["seller_ids"][:1]
+    return t
 
 
 @pytest.fixture

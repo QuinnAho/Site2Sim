@@ -1,5 +1,6 @@
 """what to install and in what batches, no editor. a scan counts as installed when a folder of its kind
 ends in its id, in either letter case, since file names lower-case the id and folders do not."""
+import re
 from pathlib import Path
 
 KIND_DIR = {"surface": "Surfaces", "3d": "3D", "plant": "Plants"}
@@ -48,3 +49,14 @@ def batch(installs, size, pause):
     """[{"items": [...], "pause_before_sec": n}]. the first batch starts at once, later ones wait."""
     return [{"items": installs[i:i + size], "pause_before_sec": 0 if i == 0 else pause}
             for i in range(0, len(installs), size)]
+
+
+def slug(title, limit=40):
+    """a folder prefix from a listing title: lower case words joined by underscores, cut at a word."""
+    words = re.findall(r"[a-z0-9]+", (title or "").lower())
+    out = ""
+    for w in words:
+        if len(out) + len(w) + (1 if out else 0) > limit:
+            break
+        out = f"{out}_{w}" if out else w
+    return out

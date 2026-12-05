@@ -55,5 +55,8 @@ class FakeSession:
         self._ping("export", folder)
         return None
 
+    def export_height(self, kind, folder):
+        return None
+
     def sleep(self, sec):
         self.slept.append(sec)

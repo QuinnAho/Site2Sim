@@ -16,7 +16,20 @@
    "published": "2026-11-07",
    "pulled": "2026-11-27",
    "used_by": "ground_material.forest_floor",
-   "measures": {}
+   "measures": {
+    "mean_albedo": 0.0186,
+    "tiling": 0.0287,
+    "mean_lab": [
+     15.4,
+     1.23,
+     7.76
+    ],
+    "height_p5_p95": [
+     0.298,
+     0.6667
+    ],
+    "de_to_forest_floor": 0.0
+   }
   },
   {
    "listing_id": "22dd0fcd-ee19-4da3-a546-8aca1b227484",
@@ -33,7 +46,20 @@
    "published": "2026-11-06",
    "pulled": "2026-11-27",
    "used_by": "ground_material.grass",
-   "measures": {}
+   "measures": {
+    "mean_albedo": 0.0759,
+    "tiling": 0.0158,
+    "mean_lab": [
+     38.53,
+     -14.27,
+     28.05
+    ],
+    "height_p5_p95": [
+     0.4,
+     0.7765
+    ],
+    "de_to_forest_floor": 24.1
+   }
   },
   {
    "listing_id": "01a37c9a-d12d-4ec4-8add-2a2c244efabd",
@@ -50,7 +76,20 @@
    "published": "2026-11-05",
    "pulled": "2026-11-27",
    "used_by": "ground_material.bare_soil",
-   "measures": {}
+   "measures": {
+    "mean_albedo": 0.0555,
+    "tiling": 0.323,
+    "mean_lab": [
+     29.04,
+     6.16,
+     19.2
+    ],
+    "height_p5_p95": [
+     0.302,
+     0.6118
+    ],
+    "de_to_forest_floor": 12.7
+   }
   },
   {
    "listing_id": "6ae4a321-fb8c-4f67-b223-f540c5974b36",
@@ -67,7 +106,20 @@
    "published": "2026-11-06",
    "pulled": "2026-11-27",
    "used_by": "ground_material.rock",
-   "measures": {}
+   "measures": {
+    "mean_albedo": 0.083,
+    "tiling": 0.0278,
+    "mean_lab": [
+     35.18,
+     1.09,
+     6.43
+    ],
+    "height_p5_p95": [
+     0.4314,
+     0.7765
+    ],
+    "de_to_forest_floor": 14.5
+   }
   },
   {
    "listing_id": "537dfa49-6fd1-4f55-8026-b485676b075f",
@@ -84,7 +136,20 @@
    "published": "2026-11-06",
    "pulled": "2026-11-27",
    "used_by": "ground_material.gravel",
-   "measures": {}
+   "measures": {
+    "mean_albedo": 0.1868,
+    "tiling": 0.0154,
+    "mean_lab": [
+     50.48,
+     0.23,
+     1.68
+    ],
+    "height_p5_p95": [
+     0.3451,
+     0.702
+    ],
+    "de_to_forest_floor": 28.6
+   }
   },
   {
    "listing_id": "ac4e926c-aea5-4595-9e4c-1f9c609cd999",
@@ -101,7 +166,20 @@
    "published": "2026-11-06",
    "pulled": "2026-11-27",
    "used_by": "ground_material.asphalt",
-   "measures": {}
+   "measures": {
+    "mean_albedo": 0.0253,
+    "tiling": 0.1423,
+    "mean_lab": [
+     18.38,
+     0.34,
+     3.12
+    ],
+    "height_p5_p95": [
+     0.698,
+     0.8235
+    ],
+    "de_to_forest_floor": 4.4
+   }
   },
   {
    "listing_id": "594f71d6-43c3-4b09-ba18-325a92f323ff",
@@ -118,7 +196,20 @@
    "published": "2026-11-06",
    "pulled": "2026-11-27",
    "used_by": "ground_material.water_bed",
-   "measures": {}
+   "measures": {
+    "mean_albedo": 0.0279,
+    "tiling": 0.2505,
+    "mean_lab": [
+     20.27,
+     2.49,
+     14.82
+    ],
+    "height_p5_p95": [
+     0.3176,
+     0.6902
+    ],
+    "de_to_forest_floor": 5.8
+   }
   },
   {
    "listing_id": "3eead001-af7f-4b65-afcc-89c368f089bc",
@@ -340,6 +431,811 @@
    "pulled": "2026-11-27",
    "used_by": "scatter.tall_grass",
    "measures": {}
+  },
+  {
+   "listing_id": "487c351c-6100-41de-bc5f-0176d3346b5a",
+   "title": "Rock Sandstone",
+   "seller": "Quixel Megascans",
+   "scan_id": "rkvfg",
+   "folder": "rock_sandstone_rkvfG",
+   "kind": "3d",
+   "tier": "mid",
+   "source": "Fab, Quixel Megascans",
+   "license": "Fab Professional license, free listing",
+   "free": true,
+   "ai_generated": false,
+   "published": "2026-11-09",
+   "pulled": "2026-12-05",
+   "measures": {
+    "mean_albedo": 0.2335,
+    "tiling": 0.2974,
+    "mean_lab": [
+     54.16,
+     23.05,
+     30.36
+    ],
+    "de_to_forest_floor": 36.4
+   },
+   "used_by": null
+  },
+  {
+   "listing_id": "66f241e5-43fa-47c0-a475-07b2d1391f7e",
+   "title": "Rock Sandstone",
+   "seller": "Quixel Megascans",
+   "scan_id": "rjeun",
+   "folder": "rock_sandstone_rjEun",
+   "kind": "3d",
+   "tier": "mid",
+   "source": "Fab, Quixel Megascans",
+   "license": "Fab Professional license, free listing",
+   "free": true,
+   "ai_generated": false,
+   "published": "2026-11-06",
+   "pulled": "2026-12-05",
+   "measures": {
+    "mean_albedo": 0.166,
+    "tiling": 0.2298,
+    "mean_lab": [
+     45.8,
+     26.62,
+     32.88
+    ],
+    "de_to_forest_floor": 30.3
+   },
+   "used_by": null
+  },
+  {
+   "listing_id": "df267342-f013-4d44-a9b7-8148eed754e5",
+   "title": "Rock Sandstone",
+   "seller": "Quixel Megascans",
+   "scan_id": "rkwcx",
+   "folder": "rock_sandstone_rkwcX",
+   "kind": "3d",
+   "tier": "mid",
+   "source": "Fab, Quixel Megascans",
+   "license": "Fab Professional license, free listing",
+   "free": true,
+   "ai_generated": false,
+   "published": "2026-11-07",
+   "pulled": "2026-12-05",
+   "measures": {
+    "mean_albedo": 0.2884,
+    "tiling": 0.0956,
+    "mean_lab": [
+     60.72,
+     12.06,
+     20.54
+    ],
+    "de_to_forest_floor": 40.6
+   },
+   "used_by": null
+  },
+  {
+   "listing_id": "c2c72033-e28b-4838-b6a9-c4039a03d0fb",
+   "title": "Rock Sandstone",
+   "seller": "Quixel Megascans",
+   "scan_id": "rlbfo",
+   "folder": "rock_sandstone_rlbfO",
+   "kind": "3d",
+   "tier": "mid",
+   "source": "Fab, Quixel Megascans",
+   "license": "Fab Professional license, free listing",
+   "free": true,
+   "ai_generated": false,
+   "published": "2026-11-06",
+   "pulled": "2026-12-05",
+   "measures": {
+    "mean_albedo": 0.2253,
+    "tiling": 0.2462,
+    "mean_lab": [
+     54.38,
+     12.68,
+     19.13
+    ],
+    "de_to_forest_floor": 34.3
+   },
+   "used_by": null
+  },
+  {
+   "listing_id": "49944d4a-fd12-498e-9afb-0e19e131e0f8",
+   "title": "Sandstone Boulder",
+   "seller": "Quixel Megascans",
+   "scan_id": "vmkicft",
+   "folder": "sandstone_boulder_vmkicft",
+   "kind": "3d",
+   "tier": "mid",
+   "source": "Fab, Quixel Megascans",
+   "license": "Fab Professional license, free listing",
+   "free": true,
+   "ai_generated": false,
+   "published": "2026-11-06",
+   "pulled": "2026-12-05",
+   "measures": {
+    "mean_albedo": 0.1572,
+    "tiling": 0.1543,
+    "mean_lab": [
+     47.75,
+     1.89,
+     12.91
+    ],
+    "de_to_forest_floor": 25.7
+   },
+   "used_by": null
+  },
+  {
+   "listing_id": "5cffab4f-0e7b-4bc8-b4eb-5dac01facd96",
+   "title": "Sandstone Boulder",
+   "seller": "Quixel Megascans",
+   "scan_id": "vmkicct",
+   "folder": "sandstone_boulder_vmkicct",
+   "kind": "3d",
+   "tier": "mid",
+   "source": "Fab, Quixel Megascans",
+   "license": "Fab Professional license, free listing",
+   "free": true,
+   "ai_generated": false,
+   "published": "2026-11-06",
+   "pulled": "2026-12-05",
+   "measures": {
+    "mean_albedo": 0.1668,
+    "tiling": 0.4712,
+    "mean_lab": [
+     49.05,
+     1.54,
+     12.81
+    ],
+    "de_to_forest_floor": 27.0
+   },
+   "used_by": null
+  },
+  {
+   "listing_id": "22ca9859-b5db-4421-acf3-9bf36563f121",
+   "title": "Small Stone",
+   "seller": "Quixel Megascans",
+   "scan_id": "ujjkdhwiw",
+   "folder": "small_stone_ujjkdhwiw",
+   "kind": "3d",
+   "tier": "mid",
+   "source": "Fab, Quixel Megascans",
+   "license": "Fab Professional license, free listing",
+   "free": true,
+   "ai_generated": false,
+   "published": "2026-11-06",
+   "pulled": "2026-12-05",
+   "measures": {
+    "mean_albedo": 0.1461,
+    "tiling": 0.2147,
+    "mean_lab": [
+     46.01,
+     -1.29,
+     5.64
+    ],
+    "de_to_forest_floor": 24.2
+   },
+   "used_by": null
+  },
+  {
+   "listing_id": "06b63e03-9b1f-49c0-bfb8-1e5b67eba2dd",
+   "title": "Rounded Cobble",
+   "seller": "Quixel Megascans",
+   "scan_id": "ulfubbliw",
+   "folder": "rounded_cobble_ulfubbliw",
+   "kind": "3d",
+   "tier": "mid",
+   "source": "Fab, Quixel Megascans",
+   "license": "Fab Professional license, free listing",
+   "free": true,
+   "ai_generated": false,
+   "published": "2026-11-05",
+   "pulled": "2026-12-05",
+   "measures": {
+    "mean_albedo": 0.3612,
+    "tiling": 0.1812,
+    "mean_lab": [
+     67.08,
+     2.41,
+     7.33
+    ],
+    "de_to_forest_floor": 46.3
+   },
+   "used_by": null
+  },
+  {
+   "listing_id": "12e6af12-9a09-42c6-b089-00e02b97f23b",
+   "title": "Rounded Cobble",
+   "seller": "Quixel Megascans",
+   "scan_id": "ulftfeeiw",
+   "folder": "rounded_cobble_ulftfeeiw",
+   "kind": "3d",
+   "tier": "mid",
+   "source": "Fab, Quixel Megascans",
+   "license": "Fab Professional license, free listing",
+   "free": true,
+   "ai_generated": false,
+   "published": "2026-11-05",
+   "pulled": "2026-12-05",
+   "measures": {
+    "mean_albedo": 0.0174,
+    "tiling": 0.1352,
+    "mean_lab": [
+     14.62,
+     -2.26,
+     1.22
+    ],
+    "de_to_forest_floor": 7.4
+   },
+   "used_by": null
+  },
+  {
+   "listing_id": "266b1938-6675-4b37-90db-9ea2982a4207",
+   "title": "Mossy Forest Floor",
+   "seller": "Quixel Megascans",
+   "scan_id": "umslfbsg",
+   "folder": "mossy_forest_floor_umslfbsg",
+   "kind": "surface",
+   "tier": "high",
+   "source": "Fab, Quixel Megascans",
+   "license": "Fab Professional license, free listing",
+   "free": true,
+   "ai_generated": false,
+   "published": "2026-11-06",
+   "pulled": "2026-12-05",
+   "measures": {
+    "mean_albedo": 0.0266,
+    "tiling": 0.0118,
+    "mean_lab": [
+     20.12,
+     -0.57,
+     13.12
+    ],
+    "height_p5_p95": [
+     0.2078,
+     0.4196
+    ],
+    "albedo_in_band": false,
+    "de_to_forest_floor": 5.5
+   },
+   "used_by": null
+  },
+  {
+   "listing_id": "8b9850aa-8c32-497d-8641-7480c1e12c02",
+   "title": "Mossy Forest Floor",
+   "seller": "Quixel Megascans",
+   "scan_id": "vlsqeips",
+   "folder": "mossy_forest_floor_vlsqeips",
+   "kind": "surface",
+   "tier": "high",
+   "source": "Fab, Quixel Megascans",
+   "license": "Fab Professional license, free listing",
+   "free": true,
+   "ai_generated": false,
+   "published": "2026-11-06",
+   "pulled": "2026-12-05",
+   "measures": {
+    "mean_albedo": 0.0279,
+    "tiling": 0.0729,
+    "mean_lab": [
+     23.09,
+     -8.35,
+     25.48
+    ],
+    "height_p5_p95": [
+     0.2902,
+     0.5059
+    ],
+    "albedo_in_band": false,
+    "de_to_forest_floor": 14.6
+   },
+   "used_by": null
+  },
+  {
+   "listing_id": "d6823d0f-7eed-45c2-b432-358905818bb3",
+   "title": "Mossy Forest Floor",
+   "seller": "Quixel Megascans",
+   "scan_id": "vbijbhgg",
+   "folder": "mossy_forest_floor_vbijbhgg",
+   "kind": "surface",
+   "tier": "high",
+   "source": "Fab, Quixel Megascans",
+   "license": "Fab Professional license, free listing",
+   "free": true,
+   "ai_generated": false,
+   "published": "2026-11-07",
+   "pulled": "2026-12-05",
+   "measures": {
+    "mean_albedo": 0.0361,
+    "tiling": 0.0229,
+    "mean_lab": [
+     23.8,
+     -1.56,
+     10.73
+    ],
+    "height_p5_p95": [
+     0.1882,
+     0.4
+    ],
+    "albedo_in_band": false,
+    "de_to_forest_floor": 7.2
+   },
+   "used_by": null
+  },
+  {
+   "listing_id": "c70c0b68-d2f7-46bc-934d-58580068a173",
+   "title": "Gravel and Mud",
+   "seller": "Quixel Megascans",
+   "scan_id": "sgeifaha",
+   "folder": "gravel_and_mud_sgeifaha",
+   "kind": "surface",
+   "tier": "high",
+   "source": "Fab, Quixel Megascans",
+   "license": "Fab Professional license, free listing",
+   "free": true,
+   "ai_generated": false,
+   "published": "2026-11-07",
+   "pulled": "2026-12-05",
+   "measures": {
+    "mean_albedo": 0.0352,
+    "tiling": 0.7561,
+    "mean_lab": [
+     23.02,
+     3.13,
+     15.05
+    ],
+    "height_p5_p95": [
+     0.2706,
+     0.6784
+    ],
+    "de_to_forest_floor": 7.3
+   },
+   "used_by": null
+  },
+  {
+   "listing_id": "75784825-8b01-4566-9c37-2413768d2be3",
+   "title": "Damp Mud Floor",
+   "seller": "Quixel Megascans",
+   "scan_id": "uhrnaellw",
+   "folder": "damp_mud_floor_uhrnaellw",
+   "kind": "surface",
+   "tier": "high",
+   "source": "Fab, Quixel Megascans",
+   "license": "Fab Professional license, free listing",
+   "free": true,
+   "ai_generated": false,
+   "published": "2026-11-06",
+   "pulled": "2026-12-05",
+   "measures": {
+    "mean_albedo": 0.0641,
+    "tiling": 0.02,
+    "mean_lab": [
+     30.44,
+     8.96,
+     15.64
+    ],
+    "height_p5_p95": [
+     0.1529,
+     0.4
+    ],
+    "de_to_forest_floor": 14.1
+   },
+   "used_by": null
+  },
+  {
+   "listing_id": "ccf79831-a7fa-4f5e-8917-24eee7424ea4",
+   "title": "Forest European Broadleaf Ground Dirt Fine 01",
+   "seller": "Quixel Megascans",
+   "scan_id": "xlpnffacc",
+   "folder": "forest_european_broadleaf_ground_dirt_xlpnffacc",
+   "kind": "surface",
+   "tier": "high",
+   "source": "Fab, Quixel Megascans",
+   "license": "Fab Professional license, free listing",
+   "free": true,
+   "ai_generated": false,
+   "published": "2026-11-07",
+   "pulled": "2026-12-05",
+   "measures": {
+    "mean_albedo": 0.0443,
+    "tiling": 0.0125,
+    "mean_lab": [
+     26.2,
+     2.45,
+     15.03
+    ],
+    "height_p5_p95": [
+     0.4902,
+     0.902
+    ],
+    "de_to_forest_floor": 9.0
+   },
+   "used_by": null
+  },
+  {
+   "listing_id": "4057385a-c595-46ca-9c0a-e4ef383b9c44",
+   "title": "Forest European Broadleaf Ground Dirt Rough",
+   "seller": "Quixel Megascans",
+   "scan_id": "xlpiabx",
+   "folder": "forest_european_broadleaf_ground_dirt_xlpiabx",
+   "kind": "surface",
+   "tier": "high",
+   "source": "Fab, Quixel Megascans",
+   "license": "Fab Professional license, free listing",
+   "free": true,
+   "ai_generated": false,
+   "published": "2026-11-06",
+   "pulled": "2026-12-05",
+   "measures": {
+    "mean_albedo": 0.0518,
+    "tiling": 0.0172,
+    "mean_lab": [
+     28.62,
+     1.64,
+     15.88
+    ],
+    "height_p5_p95": [
+     0.2392,
+     0.5882
+    ],
+    "de_to_forest_floor": 10.8
+   },
+   "used_by": null
+  },
+  {
+   "listing_id": "b7a8a798-5bf2-4039-a09d-a06f47521c27",
+   "title": "Forest Path",
+   "seller": "Quixel Megascans",
+   "scan_id": "vl4lccvn",
+   "folder": "gravel_a_vl4lccvn",
+   "kind": "surface",
+   "tier": "mid",
+   "source": "Fab, Quixel Megascans",
+   "license": "Fab Professional license, free listing",
+   "free": true,
+   "ai_generated": false,
+   "published": "2026-11-06",
+   "pulled": "2026-12-05",
+   "measures": {
+    "note": "scan was already on disk at mid, the high install did not add a folder",
+    "de_to_forest_floor": null
+   },
+   "used_by": null
+  },
+  {
+   "listing_id": "981de672-418c-4e86-9c98-ebf78b9004fe",
+   "title": "Silvery Glade Fern",
+   "seller": "Quixel Megascans",
+   "scan_id": "xf5lebcqx",
+   "folder": "silvery_glade_fern_xf5lebcqx",
+   "kind": "plant",
+   "tier": "mid",
+   "source": "Fab, Quixel Megascans",
+   "license": "Fab Professional license, free listing",
+   "free": true,
+   "ai_generated": false,
+   "published": "2026-11-06",
+   "pulled": "2026-12-05",
+   "measures": {
+    "mean_albedo": 0.1184,
+    "tiling": 0.5303,
+    "mean_lab": [
+     45.38,
+     -10.29,
+     24.3
+    ],
+    "de_to_forest_floor": 27.4
+   },
+   "used_by": null
+  },
+  {
+   "listing_id": "bc67dbc4-912f-46ca-ab17-197211fa5d3f",
+   "title": "Fern",
+   "seller": "Quixel Megascans",
+   "scan_id": "rmasg",
+   "folder": "fern_rmAsg",
+   "kind": "plant",
+   "tier": "mid",
+   "source": "Fab, Quixel Megascans",
+   "license": "Fab Professional license, free listing",
+   "free": true,
+   "ai_generated": false,
+   "published": "2026-11-06",
+   "pulled": "2026-12-05",
+   "measures": {
+    "mean_albedo": 0.0558,
+    "tiling": 0.3827,
+    "mean_lab": [
+     32.09,
+     -7.07,
+     25.07
+    ],
+    "de_to_forest_floor": 17.6
+   },
+   "used_by": null
+  },
+  {
+   "listing_id": "c30ed226-e544-4a10-9314-6c9601afdaec",
+   "title": "Wood Sorrel",
+   "seller": "Quixel Megascans",
+   "scan_id": "wcwmchzja",
+   "folder": "wood_sorrel_wcwmchzja",
+   "kind": "plant",
+   "tier": "mid",
+   "source": "Fab, Quixel Megascans",
+   "license": "Fab Professional license, free listing",
+   "free": true,
+   "ai_generated": false,
+   "published": "2026-11-06",
+   "pulled": "2026-12-05",
+   "measures": {
+    "mean_albedo": 0.1183,
+    "tiling": 0.2757,
+    "mean_lab": [
+     47.19,
+     -16.35,
+     32.74
+    ],
+    "de_to_forest_floor": 30.8
+   },
+   "used_by": null
+  },
+  {
+   "listing_id": "0fe0b0f0-c39a-4162-808a-4aafea7a1d7b",
+   "title": "Bilberry",
+   "seller": "Quixel Megascans",
+   "scan_id": "wmqlahuqx",
+   "folder": "bilberry_wmqlahuqx",
+   "kind": "plant",
+   "tier": "mid",
+   "source": "Fab, Quixel Megascans",
+   "license": "Fab Professional license, free listing",
+   "free": true,
+   "ai_generated": false,
+   "published": "2026-11-05",
+   "pulled": "2026-12-05",
+   "measures": {
+    "mean_albedo": 0.1035,
+    "tiling": 0.2078,
+    "mean_lab": [
+     40.47,
+     -1.67,
+     15.42
+    ],
+    "de_to_forest_floor": 20.0
+   },
+   "used_by": null
+  },
+  {
+   "listing_id": "528ba6d3-d7af-4287-804c-41a03664cd11",
+   "title": "Swamp Grass",
+   "seller": "Quixel Megascans",
+   "scan_id": "tefocd1r",
+   "folder": "swamp_grass_tefocd1r",
+   "kind": "plant",
+   "tier": "mid",
+   "source": "Fab, Quixel Megascans",
+   "license": "Fab Professional license, free listing",
+   "free": true,
+   "ai_generated": false,
+   "published": "2026-11-06",
+   "pulled": "2026-12-05",
+   "measures": {
+    "mean_albedo": 0.1967,
+    "tiling": 0.6285,
+    "mean_lab": [
+     55.26,
+     -2.56,
+     33.21
+    ],
+    "de_to_forest_floor": 35.7
+   },
+   "used_by": null
+  },
+  {
+   "listing_id": "d1d80f44-2edc-4304-a7b2-e5001d68bcc1",
+   "title": "Nordic Forest Cluster Rock Moss",
+   "seller": "Quixel Megascans",
+   "scan_id": "tixkdaafa",
+   "folder": "nordic_forest_cluster_rock_moss_tixkdaafa",
+   "kind": "3d",
+   "tier": "mid",
+   "source": "Fab, Quixel Megascans",
+   "license": "Fab Professional license, free listing",
+   "free": true,
+   "ai_generated": false,
+   "published": "2026-11-07",
+   "pulled": "2026-12-05",
+   "measures": {
+    "mean_albedo": 0.0567,
+    "tiling": 0.0598,
+    "mean_lab": [
+     30.5,
+     -1.29,
+     16.02
+    ],
+    "de_to_forest_floor": 12.5
+   },
+   "used_by": null
+  },
+  {
+   "listing_id": "0035d6b5-d3fd-482c-9822-c4ccfdf41a27",
+   "title": "Mossy Forest Boulder",
+   "seller": "Quixel Megascans",
+   "scan_id": "we2rca0aw",
+   "folder": "mossy_forest_boulder_we2rca0aw",
+   "kind": "3d",
+   "tier": "mid",
+   "source": "Fab, Quixel Megascans",
+   "license": "Fab Professional license, free listing",
+   "free": true,
+   "ai_generated": false,
+   "published": "2026-11-05",
+   "pulled": "2026-12-05",
+   "measures": {
+    "mean_albedo": 0.0648,
+    "tiling": 0.2103,
+    "mean_lab": [
+     31.75,
+     2.48,
+     14.95
+    ],
+    "de_to_forest_floor": 12.7
+   },
+   "used_by": null
+  },
+  {
+   "listing_id": "8cf6b5fa-fc74-4e00-aa37-8cb239bf9782",
+   "title": "Mossy Forest Boulder",
+   "seller": "Quixel Megascans",
+   "scan_id": "wfstcdnaw",
+   "folder": "mossy_forest_boulder_wfstcdnaw",
+   "kind": "3d",
+   "tier": "mid",
+   "source": "Fab, Quixel Megascans",
+   "license": "Fab Professional license, free listing",
+   "free": true,
+   "ai_generated": false,
+   "published": "2026-11-06",
+   "pulled": "2026-12-05",
+   "measures": {
+    "mean_albedo": 0.0795,
+    "tiling": 0.1477,
+    "mean_lab": [
+     35.75,
+     -1.15,
+     15.29
+    ],
+    "de_to_forest_floor": 16.1
+   },
+   "used_by": null
+  },
+  {
+   "listing_id": "82b4a272-5e9a-4113-a393-e513772da73f",
+   "title": "Rough Meadow Grass",
+   "seller": "Quixel Megascans",
+   "scan_id": "skfjj",
+   "folder": "rough_meadow_grass_skFjJ",
+   "kind": "plant",
+   "tier": "mid",
+   "source": "Fab, Quixel Megascans",
+   "license": "Fab Professional license, free listing",
+   "free": true,
+   "ai_generated": false,
+   "published": "2026-11-06",
+   "pulled": "2026-12-05",
+   "measures": {
+    "mean_albedo": 0.1351,
+    "tiling": 0.6084,
+    "mean_lab": [
+     48.24,
+     -10.15,
+     27.76
+    ],
+    "de_to_forest_floor": 29.9
+   },
+   "used_by": null
+  },
+  {
+   "listing_id": "cce05344-1e2b-4cba-a022-28fc5cab1781",
+   "title": "Tall Grass",
+   "seller": "Quixel Megascans",
+   "scan_id": "rbela",
+   "folder": "tall_grass_rbEla",
+   "kind": "plant",
+   "tier": "mid",
+   "source": "Fab, Quixel Megascans",
+   "license": "Fab Professional license, free listing",
+   "free": true,
+   "ai_generated": false,
+   "published": "2026-11-07",
+   "pulled": "2026-12-05",
+   "measures": {
+    "mean_albedo": 0.1913,
+    "tiling": 0.5708,
+    "mean_lab": [
+     55.42,
+     -8.72,
+     28.6
+    ],
+    "de_to_forest_floor": 36.1
+   },
+   "used_by": null
+  },
+  {
+   "listing_id": "0b787346-d36d-41c4-9f33-9662b433e076",
+   "title": "Tufted Grass",
+   "seller": "Quixel Megascans",
+   "scan_id": "tdcnfcdr",
+   "folder": "tufted_grass_tdcnfcdr",
+   "kind": "plant",
+   "tier": "mid",
+   "source": "Fab, Quixel Megascans",
+   "license": "Fab Professional license, free listing",
+   "free": true,
+   "ai_generated": false,
+   "published": "2026-11-05",
+   "pulled": "2026-12-05",
+   "measures": {
+    "mean_albedo": 0.3471,
+    "tiling": 0.7772,
+    "mean_lab": [
+     71.3,
+     -7.94,
+     43.74
+    ],
+    "de_to_forest_floor": 54.6
+   },
+   "used_by": null
+  },
+  {
+   "listing_id": "18413375-db4d-4dc2-8889-2b6dfc4f0b82",
+   "title": "Dead Leaves",
+   "seller": "Quixel Megascans",
+   "scan_id": "rbrka",
+   "folder": "dead_leaves_rbrkA",
+   "kind": "plant",
+   "tier": "mid",
+   "source": "Fab, Quixel Megascans",
+   "license": "Fab Professional license, free listing",
+   "free": true,
+   "ai_generated": false,
+   "published": "2026-11-05",
+   "pulled": "2026-12-05",
+   "measures": {
+    "mean_albedo": 0.1682,
+    "tiling": 0.7054,
+    "mean_lab": [
+     52.26,
+     -5.62,
+     31.71
+    ],
+    "de_to_forest_floor": 33.0
+   },
+   "used_by": null
+  },
+  {
+   "listing_id": "8cc80963-3ff2-4592-9b72-b73db18ed494",
+   "title": "Dead Leaves",
+   "seller": "Quixel Megascans",
+   "scan_id": "rbtnz",
+   "folder": "dead_leaves_rbtnZ",
+   "kind": "plant",
+   "tier": "mid",
+   "source": "Fab, Quixel Megascans",
+   "license": "Fab Professional license, free listing",
+   "free": true,
+   "ai_generated": false,
+   "published": "2026-11-06",
+   "pulled": "2026-12-05",
+   "measures": {
+    "mean_albedo": 0.1337,
+    "tiling": 0.5243,
+    "mean_lab": [
+     46.9,
+     -4.57,
+     26.83
+    ],
+    "de_to_forest_floor": 27.6
+   },
+   "used_by": null
   }
  ]
 }

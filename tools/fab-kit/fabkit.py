@@ -17,6 +17,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import fkcatalogue  # noqa: E402
+import fkraw  # noqa: E402
 import fkverbs  # noqa: E402
 
 ROOT = HERE.parents[1]
@@ -38,6 +39,9 @@ def build_parser():
             p.add_argument("needs", nargs="?", default=str(ASSETS / "needs_hocking_hills_ground.json"))
             p.add_argument("--no-install", action="store_true", help="search, read and rank only")
             p.add_argument("--top", type=int)
+            p.add_argument("--only", help="comma separated need ids, the rest are skipped")
+            p.add_argument("--save-raw", metavar="DIR", help="save every raw reply here, for a replay")
+            p.add_argument("--replay", metavar="DIR", help="rank from saved raw replies, no editor, no install")
     return ap
 
 
@@ -64,6 +68,11 @@ def run_pull(args, tuning, catalogue, session_factory, out, rec, run_dir):
 def run_scout(args, tuning, catalogue, session_factory, out, rec, run_dir):
     doc = fkcatalogue.load(args.needs)
     needs = doc["needs"]
+    if args.only:
+        keep = set(args.only.split(","))
+        if keep - {n["id"] for n in needs}:
+            raise fkverbs.Fail(f"--only names unknown needs: {sorted(keep - {n['id'] for n in needs})}")
+        needs = [n for n in needs if n["id"] in keep]
     bad = fkcatalogue.check_needs(needs, tuning)
     if bad:
         raise fkverbs.Fail("needs: " + "; ".join(bad[:3]))
@@ -78,12 +87,25 @@ def run_scout(args, tuning, catalogue, session_factory, out, rec, run_dir):
         rec["counts"] = {"needs": len(needs), "up_to_installs": total}
         return f"dry, {len(needs)} needs, up to {total} installs, no editor call made"
     results, new_rows, today = [], [], fkverbs.stamp_today()
-    with session_factory(rec) as s:
+    if args.replay:
+        make = lambda rec: fkraw.Replay(args.replay)  # noqa: E731
+        args.no_install = True
+    elif args.save_raw:
+        make = lambda rec: fkraw.RawSaver(session_factory(rec), args.save_raw)  # noqa: E731
+    else:
+        make = session_factory
+    fab = Path(args.content) / "Fab"
+    start_gb = fkverbs.dir_gb(fab) if fab.is_dir() else 0.0
+    with make(rec) as s:
         for n in needs:
             r = fkverbs.scout(s, n, catalogue, args.content, tuning, today, install=not args.no_install, top=args.top)
             results.append(r)
-            new_rows += [x["catalogue_row"] for x in r["rows"] if x.get("catalogue_row")]
+            got = [x["catalogue_row"] for x in r["rows"] if x.get("catalogue_row")]
+            new_rows += got
+            catalogue = catalogue + got  # a later need sees what this one installed
             out(fkverbs.table(r))
+            if fab.is_dir() and fkverbs.dir_gb(fab) - start_gb > tuning["bytes_cap_gb"]:
+                raise fkverbs.Fail(f"downloads passed {tuning['bytes_cap_gb']} GB")
     run_dir.mkdir(parents=True, exist_ok=True)
     fkverbs.dump(run_dir / "scout.json", results)
     (run_dir / "scout.md").write_text("\n\n".join(fkverbs.table(r) for r in results), encoding="utf-8")

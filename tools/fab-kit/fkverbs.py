@@ -103,19 +103,20 @@ def search_need(session, need, tuning, log):
     """every page of every query word, free Megascans only. {listingId: result}."""
     s = tuning["search"]
     seen = {}
-    for kw in need["query"]:
-        args = {"keywords": kw, "listingTypes": need["listing_type"], "bFreeOnly": True,
-                "sellers": tuning["megascans_seller_id"], "count": s["page_count"]}
-        if need.get("category_slug"):
-            args["categories"] = need["category_slug"]
-        for _ in range(s["max_pages"]):
-            page = with_backoff(session, lambda a=dict(args): session.search(a), tuning, log)
-            for r in page.get("results", []):
-                if r.get("free"):
-                    seen.setdefault(r["listingId"], r)
-            if len(page.get("results", [])) < s["page_count"] or not page.get("nextCursor"):
-                break
-            args["cursor"] = page["nextCursor"]
+    for seller in tuning["seller_ids"]:  # the search takes one seller id, so one pass per seller
+        for kw in need["query"]:
+            args = {"keywords": kw, "listingTypes": need["listing_type"], "bFreeOnly": True,
+                    "sellers": seller, "count": s["page_count"]}
+            if need.get("category_slug"):
+                args["categories"] = need["category_slug"]
+            for _ in range(s["max_pages"]):
+                page = with_backoff(session, lambda a=dict(args): session.search(a), tuning, log)
+                for r in page.get("results", []):
+                    if r.get("free"):
+                        seen.setdefault(r["listingId"], r)
+                if len(page.get("results", [])) < s["page_count"] or not page.get("nextCursor"):
+                    break
+                args["cursor"] = page["nextCursor"]
     return seen
 
 
@@ -134,7 +135,15 @@ def measure(session, need, kind, folder, tuning):
     from PIL import Image
     img = np.asarray(Image.open(path).convert("RGB"))
     m = {"mean_albedo": round(fkmeasure.mean_albedo(img), 4),
-         "tiling": round(fkmeasure.tiling_score(img, tuning["tiling_window_frac"]), 4)}
+         "tiling": round(fkmeasure.tiling_score(img, tuning["tiling_window_frac"]), 4),
+         "mean_lab": [round(float(x), 2) for x in fkmeasure.mean_lab(img)]}
+    hpath = session.export_height(kind, folder)
+    if hpath:
+        h = np.asarray(Image.open(hpath)).astype("float64")
+        if h.ndim == 3:
+            h = h[..., 0]
+        h = h / (65535.0 if h.max() > 255 else 255.0)
+        m["height_p5_p95"] = [round(float(x), 4) for x in np.percentile(h, [5, 95])]
     band = need.get("albedo_band")
     if band:
         m["albedo_in_band"] = band[0] <= m["mean_albedo"] <= band[1]
@@ -146,7 +155,7 @@ def scout(session, need, catalogue, content_dir, tuning, today, install=True, to
     log = []
     have = {r["listing_id"] for r in catalogue}
     found = search_need(session, need, tuning, log)
-    ids = list(found)[: tuning["search"]["details_cap"]]
+    ids = fkrank.prerank(list(found.values()), need, tuning)[: tuning["search"]["details_cap"]]
     details = [with_backoff(session, lambda i=i: session.details(i), tuning, log) for i in ids]
     ranked = fkrank.rank(details, need, tuning)
     n = min(need["install_count"], tuning["search"]["installs_cap"], top or tuning["search"]["top"])
@@ -154,8 +163,15 @@ def scout(session, need, catalogue, content_dir, tuning, today, install=True, to
     for k, cand in enumerate(ranked["ranked"][:n], start=1):
         d = next(x for x in details if x["listingId"] == cand["listingId"])
         row = {**cand, "kind": kind_of(d), "in_catalogue": cand["listingId"] in have, "installed": False}
-        title = f"{need['id']}_{k}"
-        first = first_call(session, cand["listingId"], title, tuning, log)
+        title = fkplan.slug(d["title"]) or f"{need['id']}_{k}"
+        try:
+            first = first_call(session, cand["listingId"], title, tuning, log)
+        except Fail:
+            raise
+        except Exception as e:  # noqa: BLE001 - a listing the account cannot download is a row, not a stop
+            row.update(tiers=[], scan_id=None, error=str(e)[:160])
+            rows.append(row)
+            continue
         files = fkscan.tier_files(first.get("files"))
         row["tiers"] = sorted(files)
         row["scan_id"] = next(iter(files.values()))["scan_id"] if files else None
@@ -173,7 +189,7 @@ def scout(session, need, catalogue, content_dir, tuning, today, install=True, to
                                       "tier": need["tier"], "source": SOURCE, "license": LICENSE,
                                       "free": True, "ai_generated": bool(d.get("aiGenerated")),
                                       "published": (d.get("publishedAt") or "")[:10], "pulled": today,
-                                      "measures": row.get("measures", {})})
+                                      "measures": got})
         rows.append(row)
     return {"need": need["id"], "searched": len(found), "detailed": len(details), "rows": rows,
             "rejected": ranked["rejected"], "log": log}
@@ -186,7 +202,8 @@ def table(result):
              "|---|---|---|---|---|---|---|"]
     for i, r in enumerate(result["rows"], start=1):
         lines.append(f"| {i} | {r['listingId'][:8]} | {r['title']} | {r['score']:g} | {r['scan_m']} | "
-                     f"{'yes' if r['installed'] else 'no'} | {'; '.join(r['reasons'])} |")
+                     f"{'yes' if r['installed'] else 'no'} | {'; '.join(r['reasons'])}"
+                     f"{' | INSTALL CALL FAILED: ' + r['error'] if r.get('error') else ''} |")
     return "\n".join(lines)
 
 
