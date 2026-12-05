@@ -11,7 +11,7 @@ Phase: stage 2, the level, on the first site: Hocking Hills, Ohio (D-016). Stage
 
 On D-051 to D-056, the owner's calls of 2026-11-30: bring the layers together, trees that follow the location, and the ground layer.
 
-**The day run of 2026-12-05 (D-060). State at about 6:15 PM, written so a fresh session can take over:**
+**The day run of 2026-12-05 (D-060). State at 5:40 PM, written so a fresh session can take over:**
 
 Done, on main:
 - Lane ap, the asset pull: `tools/fab-kit/` with `pull` and `scout`, run for real (`72c70ad`). 30 free Quixel picks for the ground are installed in the owner's project, measured and in the 50 row catalogue. [[ap asset pull]], [[Fab Asset Pull]].
