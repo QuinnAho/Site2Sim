@@ -68,7 +68,8 @@ def material(ls, sec):
     mel = unreal.MaterialEditingLibrary
     errors = timed(sec, "recompile_material", mel.recompile_material, mat)
     own_sampler = unreal.SamplerSourceMode.SSM_FROM_TEXTURE_ASSET
-    textures, own = set(), set()
+    textures, own, beside = set(), set(), {}
+    folder = mat.get_path_name().rsplit("/", 1)[0] + "/"
     for e in mel.get_material_expressions(mat):
         if isinstance(e, unreal.MaterialExpressionTextureSample):
             t = e.get_editor_property("texture")
@@ -77,8 +78,14 @@ def material(ls, sec):
                 if e.get_editor_property("sampler_source") == own_sampler:
                     # a sample with its texture's own sampler takes one of the limited slots
                     own.add(t.get_path_name())
+                if t.get_path_name().startswith(folder):
+                    # a texture the build made from the package (the wet score): its size and encoding
+                    c = t.get_editor_property("compression_settings")
+                    beside[t.get_name()] = {"size": [t.blueprint_get_size_x(), t.blueprint_get_size_y()],
+                                            "srgb": bool(t.get_editor_property("srgb")),
+                                            "compression": getattr(c, "name", str(c))}
     return {"path": mat.get_path_name(), "errors": [str(e) for e in errors], "samplers": len(own),
-            "nodes": mel.get_num_material_expressions(mat), "textures": sorted(textures)}
+            "nodes": mel.get_num_material_expressions(mat), "textures": sorted(textures), "made": beside}
 
 
 def light():

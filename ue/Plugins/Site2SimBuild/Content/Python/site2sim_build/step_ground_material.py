@@ -10,6 +10,8 @@ route C, behind tuning.GROUND_DISPLACEMENT (off): the same height maps as nanite
 landscape, centred on the measured surface. the save builds the nanite mesh.
 """
 
+import os
+
 import unreal
 
 from site2sim_build import ground_rules as R
@@ -24,6 +26,17 @@ PROPERTY = {"base_colour": "MP_BASE_COLOR", "normal": "MP_NORMAL", "roughness": 
             "ao": "MP_AMBIENT_OCCLUSION", "displacement": "MP_DISPLACEMENT"}
 SAMPLER = {"base_colour": "SAMPLERTYPE_COLOR", "normal": "SAMPLERTYPE_NORMAL", "orm": "SAMPLERTYPE_MASKS",
            "height": "SAMPLERTYPE_ALPHA"}
+# lane gp step 2's parts, recorded per build so a frame set says which were on
+SWITCHES = ("GROUND_MACRO", "GROUND_DISTANCE_BLEND", "GROUND_HEIGHT_CONTRAST", "GROUND_NOISY_BAND",
+            "GROUND_ANTI_TILE", "GROUND_PARALLAX", "GROUND_WET", "GROUND_MOSS")
+
+
+def load(path):
+    # the editor asset library keeps to the project's own content, the engine's noise needs the plain loader
+    tex = unreal.EditorAssetLibrary.load_asset(path) if path.startswith("/Game/") else unreal.load_asset(path)
+    if tex is None:
+        raise RuntimeError(f"could not load {path}")
+    return tex
 
 
 class Graph:
@@ -68,24 +81,195 @@ class Graph:
         self.wire(b, "", m, "B")
         return m
 
-    def sample(self, path, kind, uv):
-        tex = unreal.EditorAssetLibrary.load_asset(path)
-        if tex is None:
-            raise RuntimeError(f"could not load {path}")
+    def sample(self, path, kind, uv, derivatives=None, sampler=None):
+        """a texture read on the shared wrap sampler. derivatives (ddx, ddy) set the mip from another uv,
+        so an offset uv does not seam. sampler names the type when kind is not a surface texture."""
+        tex = load(path)
         s = self.node(unreal.MaterialExpressionTextureSample, texture=tex,
-                      sampler_type=getattr(unreal.MaterialSamplerType, SAMPLER[kind]),
+                      sampler_type=getattr(unreal.MaterialSamplerType, sampler or SAMPLER[kind]),
                       sampler_source=unreal.SamplerSourceMode.SSM_WRAP_WORLD_GROUP_SETTINGS)
+        if derivatives is not None:
+            s.set_editor_property("mip_value_mode", unreal.TextureMipValueMode.TMVM_DERIVATIVE)
         self.wire(uv, "", s, "UVs")
+        if derivatives is not None:
+            self.wire(derivatives[0], "", s, "DDX(UVs)")
+            self.wire(derivatives[1], "", s, "DDY(UVs)")
         return s
 
+    def op(self, cls, a, a_out="", b=None, b_out="", **props):
+        """a two-input node, B either wired or left to its constant in props."""
+        m = self.node(cls, **props)
+        self.wire(a, a_out, m, "A")
+        if b is not None:
+            self.wire(b, b_out, m, "B")
+        return m
 
-def top_layer(g, wp, surface, tex):
-    """one projection straight down, tiled at the scan's real size. (node, output) per channel."""
+    def one(self, cls, src, out="", pin="", **props):
+        """a one-input node such as saturate, frac or floor."""
+        m = self.node(cls, **props)
+        self.wire(src, out, m, pin)
+        return m
+
+    def lerp(self, a, a_out, b, b_out, alpha, alpha_out=""):
+        m = self.node(unreal.MaterialExpressionLinearInterpolate)
+        self.wire(a, a_out, m, "A")
+        self.wire(b, b_out, m, "B")
+        self.wire(alpha, alpha_out, m, "Alpha")
+        return m
+
+    def range(self, alpha, alpha_out, lo_hi):
+        """lerp(lo, hi, alpha) with constant ends, ground_rules.range_factor."""
+        m = self.node(unreal.MaterialExpressionLinearInterpolate, const_a=lo_hi[0], const_b=lo_hi[1])
+        self.wire(alpha, alpha_out, m, "Alpha")
+        return m
+
+
+def sampler_for(tex):
+    c = tex.get_editor_property("compression_settings")
+    return R.sampler_kind(getattr(c, "name", str(c)), bool(tex.get_editor_property("srgb")))
+
+
+class Noise:
+    """the engine's tiling noise, read once per tile size, uv and mip on the shared sampler, at a fixed
+    mip so it is smooth, and stretched to about 0..1 by its measured mean and spread at that mip
+    (ground_rules.noise_terms). the texture is a stain pattern, so a high mip is what makes it a noise."""
+
+    def __init__(self, g, wp):
+        self.g, self.wp, self.made, self.kind = g, wp, {}, None
+        self.samples = 0
+
+    def at(self, tile_m, channel, mip, uv=None):
+        """the noise tiled every tile_m metres of ground, or every tile_m tiles of a given uv. (node, "")."""
+        if self.kind is None:
+            self.kind = sampler_for(load(T.NOISE_TEXTURE))
+        key = (tile_m, None if uv is None else uv.get_name(), mip, channel)
+        if key not in self.made:
+            g = self.g
+            if uv is None:
+                uv = g.mul(g.mask(self.wp, "", (True, True, False)), "", const_b=R.uv_per_cm(tile_m))
+            else:
+                uv = g.mul(uv, "", const_b=1.0 / tile_m)
+            s = g.sample(T.NOISE_TEXTURE, None, uv, sampler=self.kind)
+            s.set_editor_property("mip_value_mode", unreal.TextureMipValueMode.TMVM_MIP_LEVEL)
+            s.set_editor_property("const_mip_value", mip)
+            mul, add = R.noise_terms(*T.NOISE_STATS[mip], T.NOISE_SPREAD_SIGMA)
+            n = g.op(unreal.MaterialExpressionAdd, g.mul(s, channel, const_b=mul), const_b=add)
+            self.made[key] = g.one(unreal.MaterialExpressionSaturate, n)
+            self.samples += 1
+        return self.made[key], ""
+
+
+def parallax(g, uv, tex, surface, derivatives=None):
+    """the uv moved toward the camera by the scan's own height (the engine's BumpOffset), so the litter
+    and the stones show depth at a slant. the ratio is the scan's relief over its size
+    (ground_rules.parallax_ratio). a shading trick only: no vertex and no collision moves."""
+    h = g.sample(tex["height"], "height", uv, derivatives)
+    b = g.node(unreal.MaterialExpressionBumpOffset, height_ratio=R.parallax_ratio(
+        T.PARALLAX_RELIEF_CM, surface["scan_size_m"]), reference_plane=T.PARALLAX_REFERENCE)
+    g.wire(uv, "", b, "Coordinate")
+    g.wire(h, "R", b, "Height")
+    return b
+
+
+def anti_tiled(g, uv, tex, noise, surface, bump):
+    """two reads of each texture at offsets that change by a noise index, blended across each step
+    (ground_rules.anti_tile_offset). the mip comes from the plain uv's derivatives. with bump, each copy
+    gets its own parallax from its own height. (node, output) per key."""
+    n, ch = noise.at(T.ANTI_TILE_NOISE_TILES, T.ANTI_TILE_CHANNEL, T.ANTI_TILE_MIP, uv)
+    k = g.mul(n, ch, const_b=T.ANTI_TILE_STEPS)
+    i = g.one(unreal.MaterialExpressionFloor, k)
+    f = g.one(unreal.MaterialExpressionFrac, k)
+    b = g.node(unreal.MaterialExpressionSmoothStep, const_min=T.ANTI_TILE_BLEND[0], const_max=T.ANTI_TILE_BLEND[1])
+    g.wire(f, "", b, "Value")
+    d = (g.one(unreal.MaterialExpressionDDX, uv), g.one(unreal.MaterialExpressionDDY, uv))
+    # (sin 3i, sin 7i): a sine node reads sin(2 pi x / period), so a period of 2 pi gives sin(x)
+    seven_three = g.node(unreal.MaterialExpressionConstant2Vector, r=3.0, g=7.0)
+    uvs = []
+    for step in (i, g.op(unreal.MaterialExpressionAdd, i, const_b=1.0)):
+        ii = g.op(unreal.MaterialExpressionAppendVector, step, "", step, "")
+        off = g.one(unreal.MaterialExpressionSine, g.op(unreal.MaterialExpressionMultiply, ii, "", seven_three, ""),
+                    period=2.0 * 3.141592653589793)
+        moved = g.op(unreal.MaterialExpressionAdd, uv, "", off, "")
+        uvs.append(parallax(g, moved, tex, surface, d) if bump else moved)
+    outs = {}
+    for key, pin in (("base_colour", "RGB"), ("normal", "RGB"), ("orm", "RGB"), ("height", "R")):
+        a, c = (g.sample(tex[key], key, u, d) for u in uvs)
+        outs[key] = g.lerp(a, pin, c, pin, b)
+    return outs
+
+
+def top_layer(g, wp, surface, tex, noise=None, fade=None, bump=False):
+    """one projection straight down, tiled at the scan's real size. with noise, the repeat is hidden by
+    anti_tiled. with fade, the base colour mixes in its own texture DISTANCE_TILE_SCALE times larger far
+    from the camera. with bump, parallax from the scan's height. (node, output) per channel."""
     uv = g.mul(g.mask(wp, "", (True, True, False)), "", const_b=R.uv_per_cm(surface["scan_size_m"]))
-    s = {k: g.sample(tex[k], k, uv) for k in ("base_colour", "normal", "orm", "height")}
-    return {"base_colour": (s["base_colour"], "RGB"), "normal": (s["normal"], "RGB"),
-            "roughness": (s["orm"], "G"), "ao": (s["orm"], "R"), "height": (s["height"], "R"),
-            "displacement": (s["height"], "R")}
+    if noise is not None:
+        s = anti_tiled(g, uv, tex, noise, surface, bump)
+        outs = {"base_colour": (s["base_colour"], ""), "normal": (s["normal"], ""),
+                "roughness": (g.mask(s["orm"], "", (False, True, False)), ""),
+                "ao": (g.mask(s["orm"], "", (True, False, False)), ""), "height": (s["height"], ""),
+                "displacement": (s["height"], "")}
+    else:
+        near = parallax(g, uv, tex, surface) if bump else uv
+        s = {k: g.sample(tex[k], k, near) for k in ("base_colour", "normal", "orm", "height")}
+        outs = {"base_colour": (s["base_colour"], "RGB"), "normal": (s["normal"], "RGB"),
+                "roughness": (s["orm"], "G"), "ao": (s["orm"], "R"), "height": (s["height"], "R"),
+                "displacement": (s["height"], "R")}
+    if fade is not None:
+        far = g.sample(tex["base_colour"], "base_colour", g.mul(uv, "", const_b=1.0 / T.DISTANCE_TILE_SCALE))
+        near = outs["base_colour"]
+        mix = g.mul(fade, "", const_b=T.DISTANCE_MIX)
+        outs["base_colour"] = (g.lerp(near[0], near[1], far, "RGB", mix), "")
+    return outs
+
+
+def camera_fade(g, wp):
+    """0 near the camera, 1 past the fade, ground_rules.distance_fade."""
+    cam = g.node(unreal.MaterialExpressionCameraPositionWS)
+    d = g.op(unreal.MaterialExpressionDistance, wp, "", cam, "")
+    start, end = (m * R.CM_PER_M for m in T.DISTANCE_FADE_M)
+    ramp = g.mul(g.op(unreal.MaterialExpressionSubtract, d, const_b=start), "", const_b=1.0 / (end - start))
+    return g.one(unreal.MaterialExpressionSaturate, ramp)
+
+
+def shaped_height(g, name, height, noise):
+    """the height a layer blends by: CheapContrast, then the noisy band shaped by w (1 - w), which adds
+    nothing where the layer's weight is 0 or 1 (ground_rules.contrast and band_height_offset)."""
+    h = height
+    if T.GROUND_HEIGHT_CONTRAST:
+        c = g.node(unreal.MaterialExpressionLinearInterpolate, const_a=-T.HEIGHT_CONTRAST,
+                   const_b=1.0 + T.HEIGHT_CONTRAST)
+        g.wire(h[0], h[1], c, "Alpha")
+        h = (g.one(unreal.MaterialExpressionSaturate, c), "")
+    if T.GROUND_NOISY_BAND:
+        w = g.node(unreal.MaterialExpressionLandscapeLayerSample, parameter_name=name, preview_weight=0.0)
+        ww = g.op(unreal.MaterialExpressionMultiply, w, "", g.one(unreal.MaterialExpressionOneMinus, w), "")
+        n, ch = noise.at(T.BAND_TILE_M, T.BAND_CHANNEL, T.BAND_MIP)
+        centred = g.op(unreal.MaterialExpressionSubtract, n, ch, const_b=0.5)
+        band = g.mul(g.op(unreal.MaterialExpressionMultiply, centred, "", ww, ""), "", const_b=8.0 * T.BAND_K)
+        h = (g.op(unreal.MaterialExpressionAdd, h[0], h[1], band, ""), "")
+    return h
+
+
+def macro_variation(g, noise, colour, rough):
+    """base colour and roughness times lerp(lo, hi, n), n the mean of two noise tiles. values only, after
+    the layer blend, so no weight moves."""
+    tiles = zip(T.MACRO_TILES_M, T.MACRO_CHANNELS, T.MACRO_MIPS, strict=True)
+    reads = [noise.at(m, ch, mip) for m, ch, mip in tiles]
+    n = reads[0][0]
+    for r in reads[1:]:
+        n = g.op(unreal.MaterialExpressionAdd, n, "", r[0], r[1])
+    n = g.mul(n, "", const_b=1.0 / len(reads))
+    fc, fr = g.range(n, "", T.MACRO_COLOUR_RANGE), g.range(n, "", T.MACRO_ROUGHNESS_RANGE)
+    colour = (g.op(unreal.MaterialExpressionMultiply, colour[0], colour[1], fc, ""), "")
+    rough = (g.op(unreal.MaterialExpressionMultiply, rough[0], rough[1], fr, ""), "")
+    # hue: a third noise moves the colour between two tints, drier and warmer one way, cooler the other
+    h, hc = noise.at(T.MACRO_HUE_TILE_M, T.MACRO_HUE_CHANNEL, T.MACRO_HUE_MIP)
+    warm, cool = (g.node(unreal.MaterialExpressionConstant3Vector, constant=unreal.LinearColor(*t, 1.0))
+                  for t in T.MACRO_HUE_TINTS)
+    tint = g.lerp(warm, "", cool, "", h, hc)
+    colour = (g.op(unreal.MaterialExpressionMultiply, colour[0], colour[1], tint, ""), "")
+    return colour, rough
 
 
 def world_axes_layer(g, wp, surface, tex):
@@ -123,6 +307,97 @@ def world_axes_layer(g, wp, surface, tex):
             "roughness": (g.mask(sums["orm"], "", (False, True, False)), ""),
             "ao": (g.mask(sums["orm"], "", (True, False, False)), ""), "height": (sums["height"], ""),
             "displacement": (sums["height"], "")}
+
+
+def tinted(g, colour, rgb):
+    """a layer's base colour times a constant linear colour."""
+    c = g.node(unreal.MaterialExpressionConstant3Vector, constant=unreal.LinearColor(*rgb, 1.0))
+    return (g.op(unreal.MaterialExpressionMultiply, colour[0], colour[1], c, ""), "")
+
+
+def mossy(g, colour, noise):
+    """the moss tint on one layer, where the ground is steeper than MOSS_SLOPE_DEG's start, in noise
+    patches: lerp(colour, colour * tint, slope mask * patch * cover). the slope from the vertex normal's
+    up part (ground_rules.slope_mask_terms)."""
+    a, b = R.slope_mask_terms(*T.MOSS_SLOPE_DEG)
+    nz = g.mask(g.node(unreal.MaterialExpressionVertexNormalWS), "", (False, False, True))
+    slope = g.one(unreal.MaterialExpressionSaturate,
+                  g.op(unreal.MaterialExpressionAdd, g.mul(nz, "", const_b=a), const_b=b))
+    patch, ch = noise.at(T.MOSS_TILE_M, T.MOSS_CHANNEL, T.MOSS_MIP)
+    amount = g.mul(g.op(unreal.MaterialExpressionMultiply, slope, "", patch, ch), "", const_b=T.MOSS_COVER)
+    green = tinted(g, colour, T.MOSS_TINT)
+    return (g.lerp(colour[0], colour[1], green[0], green[1], amount), "")
+
+
+def import_wet(ctx):
+    """build.json's wet score as a linear grey texture beside the material. a package without one fails."""
+    wet = ctx.build.get("wet")
+    if not wet:
+        raise RuntimeError("build.json names no wet texture, process the package again (schema 0.8.0)")
+    path = ctx.file(wet["file"])
+    if not os.path.isfile(path):
+        raise RuntimeError(f"the package has no {wet['file']}, process it again")
+    task = unreal.AssetImportTask()
+    for k, v in (("filename", path), ("destination_path", ctx.folder(NAME)),
+                 ("destination_name", T.WET_TEXTURE_NAME), ("automated", True), ("replace_existing", True),
+                 ("save", False)):
+        task.set_editor_property(k, v)
+    ctx.timed("import_wet", unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks, [task])
+    done = list(task.get_editor_property("imported_object_paths") or [])
+    tex = unreal.EditorAssetLibrary.load_asset(done[0]) if done else None
+    if tex is None:
+        raise RuntimeError(f"could not import {wet['file']}")
+    # a score, not a colour: linear, one channel, no virtual texture so the shared sampler reads it
+    tex.set_editor_property("srgb", False)
+    tex.set_editor_property("compression_settings", unreal.TextureCompressionSettings.TC_GRAYSCALE)
+    tex.set_editor_property("virtual_texture_streaming", False)
+    unreal.EditorAssetLibrary.save_loaded_asset(tex, False)
+    size = (tex.blueprint_get_size_x(), tex.blueprint_get_size_y())
+    if list(size) != [wet["width"], wet["height"]]:
+        raise RuntimeError(f"the wet texture came in at {size}, build.json says {wet['width']} x {wet['height']}")
+    ctx.out["wet_texture"] = {"path": tex.get_path_name(), "size": list(size)}
+    return tex
+
+
+def wet_values(g, ctx, wp, tex, porosity, colour, rough):
+    """Lagarde's wet surface on the blended colour and roughness (ground_rules.wet_factors), the score
+    read at each vertex's own pixel (ground_rules.vertex_uv)."""
+    (mx, ax), (my, ay) = R.vertex_uv(ctx.build["location_cm"], ctx.build["scale_cm"],
+                                     (ctx.build["wet"]["width"], ctx.build["wet"]["height"]))
+    mul = g.node(unreal.MaterialExpressionConstant2Vector, r=mx, g=my)
+    add = g.node(unreal.MaterialExpressionConstant2Vector, r=ax, g=ay)
+    uv = g.op(unreal.MaterialExpressionAdd,
+              g.op(unreal.MaterialExpressionMultiply, g.mask(wp, "", (True, True, False)), "", mul, ""), "", add, "")
+    s = g.sample(tex.get_path_name(), None, uv, sampler=sampler_for(tex))
+    level = g.mul(g.one(unreal.MaterialExpressionSaturate, s, "R"), "", const_b=T.WET_LEVEL_MAX)
+    factor = g.node(unreal.MaterialExpressionLinearInterpolate, const_a=1.0, const_b=T.WET_DARKEST)
+    g.wire(porosity, "", factor, "Alpha")
+    albedo = g.node(unreal.MaterialExpressionLinearInterpolate, const_a=1.0)
+    g.wire(factor, "", albedo, "B")
+    g.wire(level, "", albedo, "Alpha")
+    smooth = g.node(unreal.MaterialExpressionLinearInterpolate, const_a=1.0)
+    g.wire(factor, "", smooth, "B")
+    g.wire(g.mul(level, "", const_b=0.5), "", smooth, "Alpha")
+    colour = (g.op(unreal.MaterialExpressionMultiply, colour[0], colour[1], albedo, ""), "")
+    rough = (g.op(unreal.MaterialExpressionMultiply, rough[0], rough[1], smooth, ""), "")
+    return colour, rough
+
+
+def porosity_blend(g, names):
+    """each layer's porosity as a constant, weight blended like the layers themselves."""
+    b = g.node(unreal.MaterialExpressionLandscapeLayerBlend, x=-400)
+    layers = []
+    for name in names:
+        li = unreal.LayerBlendInput()
+        li.set_editor_property("layer_name", name)
+        li.set_editor_property("blend_type", unreal.LandscapeLayerBlendType.LB_WEIGHT_BLEND)
+        layers.append(li)
+    b.set_editor_property("layers", layers)
+    for name in names:
+        c = g.node(unreal.MaterialExpressionConstant,
+                   r=R.porosity(name, T.WET_POROSITY, T.WET_POROSITY_DEFAULT))
+        g.wire(c, "", b, f"Layer {name}")
+    return b
 
 
 def colour_layer(g, rgb):
@@ -163,6 +438,7 @@ def run(ctx):
     if not found:
         raise RuntimeError("no landscape in the level, run step_terrain first")
     mel = unreal.MaterialEditingLibrary
+    wet_tex = import_wet(ctx) if T.GROUND_WET else None
     tools = unreal.AssetToolsHelpers.get_asset_tools()
     mat = ctx.timed("create_material", tools.create_asset, T.GROUND_MATERIAL_NAME, ctx.folder(NAME),
                     unreal.Material, unreal.MaterialFactoryNew())
@@ -174,19 +450,40 @@ def run(ctx):
     channels = CHANNELS + (("displacement",) if T.GROUND_DISPLACEMENT else ())
     blends = {c: g.node(unreal.MaterialExpressionLandscapeLayerBlend, x=-400) for c in channels}
     height_blend = T.GROUND_HEIGHT_BLEND
+    noise = Noise(g, wp)
+    debug = list(T.GROUND_DEBUG_WEIGHTS)
+    if len(debug) > 3 or any(d not in [s[1] for s in plan] for d in debug):
+        raise RuntimeError(f"GROUND_DEBUG_WEIGHTS names up to three paint layers, got {debug}")
+    ctx.out["debug_weights"] = debug
+    fade = camera_fade(g, wp) if T.GROUND_DISTANCE_BLEND and not debug else None
     made, inputs = [], {c: [] for c in channels}
     for step in plan:
         kind, name = step[0], step[1]
         if kind == "surface":
             surface, tex = step[2], step[3]
-            build = world_axes_layer if surface["projection"] == "world_axes" else top_layer
-            outs = build(g, wp, surface, tex)
+            if surface["projection"] == "world_axes":
+                outs = world_axes_layer(g, wp, surface, tex)
+            else:
+                anti = T.GROUND_ANTI_TILE and name in T.ANTI_TILE_LAYERS
+                bump = T.GROUND_PARALLAX and name in T.PARALLAX_LAYERS
+                outs = top_layer(g, wp, surface, tex, noise if anti else None, fade, bump)
             made.append({"layer": name, "scan_id": surface["scan_id"], "projection": surface["projection"],
                          "size_m": surface["scan_size_m"], "textures": sorted(tex.values())})
         else:
             outs = colour_layer(g, step[2])
             made.append({"layer": name, "colour": [round(v, 4) for v in step[2]]})
+        if debug:
+            rgb = [1.0 if debug.index(name) == i else 0.0 for i in range(3)] if name in debug else [0.0] * 3
+            outs["base_colour"] = (g.node(unreal.MaterialExpressionConstant3Vector,
+                                          constant=unreal.LinearColor(*rgb, 1.0)), "")
+            outs["roughness"] = (g.node(unreal.MaterialExpressionConstant, r=1.0), "")
+        elif name in T.SURFACE_TINT:
+            outs["base_colour"] = tinted(g, outs["base_colour"], T.SURFACE_TINT[name])
+        if T.GROUND_MOSS and name == T.MOSS_LAYER and not debug:
+            outs["base_colour"] = mossy(g, outs["base_colour"], noise)
         ht = height_blend and "height" in outs
+        if ht:
+            outs["height"] = shaped_height(g, name, outs["height"], noise)
         for c in channels:
             li = unreal.LayerBlendInput()
             li.set_editor_property("layer_name", name)
@@ -202,9 +499,34 @@ def run(ctx):
             g.wire(src, out, blends[c], f"Layer {name}")
             if h is not None:
                 g.wire(h[0], h[1], blends[c], f"Height {name}")
-        if not mel.connect_material_property(blends[c], "", getattr(unreal.MaterialProperty, PROPERTY[c])):
-            raise RuntimeError(f"could not connect the {c} blend to {PROPERTY[c]}")
+    # values after the blend: they change what a pixel looks like, never which layer it is
+    final = {c: (blends[c], "") for c in channels}
+    if debug:
+        # flat colours only: no specular, so a black layer stays black under the sky's reflection
+        spec = g.node(unreal.MaterialExpressionConstant, r=0.0)
+        if not mel.connect_material_property(spec, "", unreal.MaterialProperty.MP_SPECULAR):
+            raise RuntimeError("could not connect the debug specular")
+    elif T.GROUND_MACRO:
+        final["base_colour"], final["roughness"] = macro_variation(g, noise, final["base_colour"],
+                                                                   final["roughness"])
+    if fade is not None:
+        # far off, a normal map's mips average its bumps flat and the scan reads shinier than it is, so the
+        # roughness goes toward DISTANCE_ROUGHNESS past the fade (a stand-in for the lost bumps)
+        r = final["roughness"]
+        far = g.mul(fade, "", const_b=T.DISTANCE_ROUGHNESS_MIX)
+        final["roughness"] = (g.lerp(r[0], r[1], g.node(unreal.MaterialExpressionConstant,
+                                                         r=T.DISTANCE_ROUGHNESS), "", far), "")
+    if wet_tex is not None and not debug:
+        final["base_colour"], final["roughness"] = wet_values(
+            g, ctx, wp, wet_tex, porosity_blend(g, [s[1] for s in plan]), final["base_colour"],
+            final["roughness"])
+    for c in channels:
+        src, out = final[c]
+        if not mel.connect_material_property(src, out, getattr(unreal.MaterialProperty, PROPERTY[c])):
+            raise RuntimeError(f"could not connect the {c} output to {PROPERTY[c]}")
     ctx.out["ground_nodes"] = g.made
+    ctx.out["noise_samples"] = noise.samples
+    ctx.out["switches"] = {s: getattr(T, s) for s in SWITCHES}
     if T.GROUND_DISPLACEMENT:
         mat.set_editor_property("enable_tessellation", True)
         # displacement runs in the landscape's local space, so the actor's z scale multiplies it (lane 2b

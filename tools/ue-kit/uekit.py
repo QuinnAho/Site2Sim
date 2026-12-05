@@ -5,7 +5,8 @@ Standard library only, Windows only. Project facts live in tools/ue-kit.json.
 Verbs: info, run <script.py> [--ue-arg <switch>]... [--env KEY=VALUE]... [--no-progress-sec N],
 editor [--stop], mcp list|describe <toolset>|call <toolset> <tool> [--args <json>] [--expect <text>]...,
 smoke <scenario.json> [--level <path>] [--no-open].
-info and run take --project <uproject> to replace the configured project for that call.
+info and run take --project <uproject> to replace the configured project for that call. env
+UEKIT_UPROJECT does the same for every verb, so a worktree can use the main checkout's project.
 A run passes only when the exit code is 0, the engine's result file says "ok"
 and the script wrote its own sentinel JSON (path in env UEKIT_SENTINEL).
 An mcp call passes only on a reply with content and no tool error. A smoke passes only
@@ -48,20 +49,26 @@ def git(args, cwd):
         return None
 
 
+PROJECT_ENV = "UEKIT_UPROJECT"
+
+
 def load_config():
+    """the kit's config, its runs under the checkout it runs from. env UEKIT_UPROJECT names another
+    project, so a worktree can build in the main checkout's project, which holds the installed packs."""
     root = Path(git(["rev-parse", "--show-toplevel"], HERE) or HERE.parents[1])
     cfg = json.loads((HERE.parent / "ue-kit.json").read_text(encoding="utf-8"))
     cfg["root"] = root
     cfg["uproject_path"] = (root / cfg["uproject"]).resolve()
+    use_project(cfg, os.environ.get(PROJECT_ENV), f"env {PROJECT_ENV}")
     return cfg
 
 
-def use_project(cfg, project):
-    """--project replaces the configured project for this call only."""
+def use_project(cfg, project, said="--project"):
+    """--project (or the env) replaces the configured project for this call only."""
     if project:
         path = Path(project).resolve()
         if path.suffix.lower() != ".uproject" or not path.is_file():
-            raise Refuse(f"--project is not an existing .uproject file: {project}")
+            raise Refuse(f"{said} is not an existing .uproject file: {project}")
         cfg["uproject_path"] = path
 
 
