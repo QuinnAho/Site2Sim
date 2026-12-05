@@ -3,7 +3,7 @@ updated: 2026-12-05
 lane: ap
 branch: asset-pull
 worktree: .wt/ap
-status: part 2 run for real 2026-12-05 (steps 1 to 6). 30 listings installed, 1.26 GB. The stage level and frames are not done
+status: part 2 run for real 2026-12-05 (steps 1 to 6). 30 listings installed, 1.26 GB. Stage level and five frames done, judged by eye
 ---
 # Lane ap: the asset pull
 
@@ -151,7 +151,7 @@ Plainly wrong top picks: none came out desert, tropical or snow once the unwante
 - **Tiling:** the repeat is visible in `gravel_and_mud_sgeifaha` (0.76), clearly in `bare_soil_c` (0.32) and `water_bed_b` (0.25). Everything else is under 0.15. Plant and scan textures score high (0.2 to 0.8) because they are atlases of leaves, so the tiling score means nothing for them and is only stored.
 - **Which surface where:** mossy forest floor `umslfbsg` (closest to the floor already in use, flat in tiling, lowest repeat). Damp mud `uhrnaellw` (the other mud repeats). Dirt trail `xlpnffacc` (fine, closest in colour, widest height range 0.49 to 0.90, so the most relief for the height blend). `vlsqeips` is the greenest, a possible moss patch layer.
 
-**Which piece for which group** (picks by measure only, not yet by eye)
+**Which piece for which group** (by measure, then checked against the frames below)
 - Ferns and low cover: Silvery Glade Fern and Fern. Wood Sorrel for low forbs. Swamp Grass for the stream edge. Bilberry as a low shrub.
 - Wild grass: Rough Meadow Grass and Tall Grass. Tufted Grass atlas reads bright (0.35), look before use.
 - Litter: Dead Leaves `rbrka` and `rbtnz`.
@@ -188,4 +188,13 @@ Plainly wrong top picks: none came out desert, tropical or snow once the unwante
 
 Surfaces, each at High with a height map: the seven rows in the measure table marked new. The catalogue (`tools/site2sim-ue/assets/catalogue.json`) now has 50 rows: the 20 the build uses and 30 new ones with `used_by` empty, each with source, license, published and pulled dates, scan id, folder and measures.
 
-**Not verified:** nothing was looked at by eye, no frame was rendered, so "fits" is not claimed for any piece. The stage level and frames (step 7) were not built. Whether the exported plant and scan texture is the leaf or the bark map (the script takes the last `_B` by name). Whether any new mesh is the right size in metres. Whether a High install into a folder that holds the Mid tier of the same scan adds the tier (it did not for Forest Path). The 429 backoff (none came). Megaplants installs. The rule file was not changed.
+**Frames** (step 7). Level `/Game/Sites/_stage/ap_pieces` (ignored by git with the other generated levels), a row of pieces beside a 1 m cube on a flat plane, sun and sky of the old frame runs (not the project's light preset). Frames: `.runs/ap/frames/{ferns_forbs,grasses,litter,rocks_small,rocks_large}.png`. A coarse look, one variant (VarA) per plant, left to right in the order of the catalogue:
+- Ferns and forbs: Silvery Glade Fern fits (small, green). Fern fits in shape but its leaves read yellow-brown and scruffy, usable for autumn only. Wood Sorrel fits. Bilberry is a pale yellow sparse shrub, does not fit well.
+- Grasses: Swamp Grass fits. Tall Grass fits (yellow-green clump, about 0.6 m). Rough Meadow Grass and Tufted Grass are small in frame and I could not tell them apart, so no verdict.
+- Dead Leaves, both: fit, a flat scatter of yellow, green and brown leaves, thin enough to lay over a floor.
+- Rock Sandstone `rkvfg` and `rjeun`: do not fit, saturated orange to red, a desert look. `rkwcx` (a 3 m wide tan mound) and `rlbfo` (tan block) are acceptable but `rkwcx` is large for a small class.
+- Small Stone and the two Rounded Cobbles were off the edge of the frame: not judged.
+- Sandstone Boulder `vmkicft` (3.2 m tall) and `vmkicct` (2 m): fit, muted tan. Nordic Forest Cluster Rock Moss fits. Mossy Forest Boulder `wfstcdnaw` fits (green moss). `we2rca0aw` sits on an orange soil skirt and only partly fits.
+This matches the measures: the orange rocks are the two with Lab a above 23.
+
+**Not verified:** the lighting was not the project's preset, and the frames are one angle each. Small Stone and the cobbles were not seen. Whether the exported plant and scan texture is the leaf or the bark map (the script takes the last `_B` by name). Whether any new mesh is the right size in metres. Whether a High install into a folder that holds the Mid tier of the same scan adds the tier (it did not for Forest Path). The 429 backoff (none came). Megaplants installs. The rule file was not changed.
