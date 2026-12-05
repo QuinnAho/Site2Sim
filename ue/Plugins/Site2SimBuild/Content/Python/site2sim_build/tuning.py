@@ -125,6 +125,10 @@ ANTI_TILE_NOISE_TILES = 6.0
 ANTI_TILE_STEPS = 8.0
 ANTI_TILE_CHANNEL = "B"
 ANTI_TILE_BLEND = (0.2, 0.8)
+# the weight check (tools/site2sim-ue/weights_frame.py): name up to three layers and the material draws
+# them flat red, green and blue, every other layer black, no specular, the height blend and band as they
+# are and no value changes. a check build only, empty for every real one
+GROUND_DEBUG_WEIGHTS = ()
 # a layer's base colour times a linear colour, for a scan whose albedo is off its real ground's (step 3,
 # the trail). empty is the scans as they are
 SURFACE_TINT = {}

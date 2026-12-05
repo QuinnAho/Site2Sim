@@ -412,7 +412,11 @@ def run(ctx):
     blends = {c: g.node(unreal.MaterialExpressionLandscapeLayerBlend, x=-400) for c in channels}
     height_blend = T.GROUND_HEIGHT_BLEND
     noise = Noise(g, wp)
-    fade = camera_fade(g, wp) if T.GROUND_DISTANCE_BLEND else None
+    debug = list(T.GROUND_DEBUG_WEIGHTS)
+    if len(debug) > 3 or any(d not in [s[1] for s in plan] for d in debug):
+        raise RuntimeError(f"GROUND_DEBUG_WEIGHTS names up to three paint layers, got {debug}")
+    ctx.out["debug_weights"] = debug
+    fade = camera_fade(g, wp) if T.GROUND_DISTANCE_BLEND and not debug else None
     made, inputs = [], {c: [] for c in channels}
     for step in plan:
         kind, name = step[0], step[1]
@@ -428,9 +432,14 @@ def run(ctx):
         else:
             outs = colour_layer(g, step[2])
             made.append({"layer": name, "colour": [round(v, 4) for v in step[2]]})
-        if name in T.SURFACE_TINT:
+        if debug:
+            rgb = [1.0 if debug.index(name) == i else 0.0 for i in range(3)] if name in debug else [0.0] * 3
+            outs["base_colour"] = (g.node(unreal.MaterialExpressionConstant3Vector,
+                                          constant=unreal.LinearColor(*rgb, 1.0)), "")
+            outs["roughness"] = (g.node(unreal.MaterialExpressionConstant, r=1.0), "")
+        elif name in T.SURFACE_TINT:
             outs["base_colour"] = tinted(g, outs["base_colour"], T.SURFACE_TINT[name])
-        if T.GROUND_MOSS and name == T.MOSS_LAYER:
+        if T.GROUND_MOSS and name == T.MOSS_LAYER and not debug:
             outs["base_colour"] = mossy(g, outs["base_colour"], noise)
         ht = height_blend and "height" in outs
         if ht:
@@ -452,10 +461,15 @@ def run(ctx):
                 g.wire(h[0], h[1], blends[c], f"Height {name}")
     # values after the blend: they change what a pixel looks like, never which layer it is
     final = {c: (blends[c], "") for c in channels}
-    if T.GROUND_MACRO:
+    if debug:
+        # flat colours only: no specular, so a black layer stays black under the sky's reflection
+        spec = g.node(unreal.MaterialExpressionConstant, r=0.0)
+        if not mel.connect_material_property(spec, "", unreal.MaterialProperty.MP_SPECULAR):
+            raise RuntimeError("could not connect the debug specular")
+    elif T.GROUND_MACRO:
         final["base_colour"], final["roughness"] = macro_variation(g, noise, final["base_colour"],
                                                                    final["roughness"])
-    if wet_tex is not None:
+    if wet_tex is not None and not debug:
         final["base_colour"], final["roughness"] = wet_values(
             g, ctx, wp, wet_tex, porosity_blend(g, [s[1] for s in plan]), final["base_colour"],
             final["roughness"])
