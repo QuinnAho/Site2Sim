@@ -40,6 +40,7 @@
     "budget_tolerance": 0.5,
     "budget_slack_min": 3,
     "budget_subsamples": 4,
+    "cover_tolerance": 0.15,
     "repeat_tol_cm": 1.0
   },
   "trees": {

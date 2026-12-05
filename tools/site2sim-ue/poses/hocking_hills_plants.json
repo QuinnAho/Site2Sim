@@ -1,0 +1,237 @@
+{
+  "site_id": "hocking_hills",
+  "units": "engine cm and degrees, X east, Y south, Z up",
+  "how": "lane 2d poses in the 256 m scatter patch, read off the package's height image and paint images. lane gp step 3 part 2 adds six, made by probes/make_plant_poses.py from the cover maps",
+  "poses": [
+    {
+      "name": "scatter_eye_forest_floor",
+      "why": "1.7 m above the most even forest floor in the patch, looking 8 m ahead along the flattest way",
+      "target_cm": {
+        "x": 4500.0,
+        "y": -58000.0,
+        "z": 26874.5
+      },
+      "location": {
+        "x": 3700.0,
+        "y": -58000.0,
+        "z": 27023.6
+      },
+      "rotation": {
+        "pitch": -10.56,
+        "yaw": 0.0,
+        "roll": 0.0
+      },
+      "fov": 60,
+      "mode": "Lit",
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "name": "scatter_eye_rock_soil",
+      "why": "1.7 m above the patch's densest rock and bare soil, looking 8 m ahead along the flattest way",
+      "target_cm": {
+        "x": -10200.0,
+        "y": -59200.0,
+        "z": 27011.0
+      },
+      "location": {
+        "x": -11000.0,
+        "y": -59200.0,
+        "z": 27169.3
+      },
+      "rotation": {
+        "pitch": -11.19,
+        "yaw": 0.0,
+        "roll": 0.0
+      },
+      "fov": 60,
+      "mode": "Lit",
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "name": "scatter_eye_car_park_edge",
+      "why": "1.7 m above where the car park's asphalt meets the ground (weight near 0.5), looking 8 m ahead",
+      "target_cm": {
+        "x": -10200.0,
+        "y": -58400.0,
+        "z": 27028.4
+      },
+      "location": {
+        "x": -9400.0,
+        "y": -58400.0,
+        "z": 27197.4
+      },
+      "rotation": {
+        "pitch": -11.93,
+        "yaw": 180.0,
+        "roll": 0.0
+      },
+      "fov": 60,
+      "mode": "Lit",
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "name": "scatter_above_30m",
+      "why": "30 m above the ground 60 m south of the patch centre, looking north at its middle",
+      "target_cm": {
+        "x": -2400.0,
+        "y": -66400.0,
+        "z": 27003.8
+      },
+      "location": {
+        "x": -2400.0,
+        "y": -60400.0,
+        "z": 29619.4
+      },
+      "rotation": {
+        "pitch": -23.55,
+        "yaw": -90.0,
+        "roll": 0.0
+      },
+      "fov": 60,
+      "mode": "Lit",
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "name": "plants_eye_lawn",
+      "why": "1.7 m up, 8 m back from the patch's most lawn in the patch (9 x 9 m mean)",
+      "target_cm": {
+        "x": 2200.0,
+        "y": -66400.0,
+        "z": 26686.4
+      },
+      "location": {
+        "x": 2765.7,
+        "y": -66965.7,
+        "z": 26833.5
+      },
+      "rotation": {
+        "pitch": -10.42,
+        "yaw": 135.0,
+        "roll": 0.0
+      },
+      "fov": 60,
+      "mode": "Lit",
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "name": "plants_eye_dry_ridge",
+      "why": "1.7 m up, 8 m back from the most ridge heath and least fern in the patch (9 x 9 m mean)",
+      "target_cm": {
+        "x": -13200.0,
+        "y": -68900.0,
+        "z": 27899.3
+      },
+      "location": {
+        "x": -12400.0,
+        "y": -68900.0,
+        "z": 28074.6
+      },
+      "rotation": {
+        "pitch": -12.36,
+        "yaw": 180.0,
+        "roll": 0.0
+      },
+      "fov": 60,
+      "mode": "Lit",
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "name": "plants_eye_mesic_cove",
+      "why": "1.7 m up, 8 m back from the most fern and moss in the patch (9 x 9 m mean)",
+      "target_cm": {
+        "x": 5700.0,
+        "y": -60800.0,
+        "z": 26684.8
+      },
+      "location": {
+        "x": 6500.0,
+        "y": -60800.0,
+        "z": 26849.6
+      },
+      "rotation": {
+        "pitch": -11.64,
+        "yaw": 180.0,
+        "roll": 0.0
+      },
+      "fov": 60,
+      "mode": "Lit",
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "name": "plants_eye_cliff_foot",
+      "why": "1.7 m up, 8 m back from the most talus, looking at the wall in the patch (9 x 9 m mean)",
+      "target_cm": {
+        "x": 2246.9,
+        "y": -62069.6,
+        "z": 25712.7
+      },
+      "location": {
+        "x": 1940.8,
+        "y": -62808.7,
+        "z": 26713.1
+      },
+      "rotation": {
+        "pitch": -51.35,
+        "yaw": 67.5,
+        "roll": 0.0
+      },
+      "fov": 60,
+      "mode": "Lit",
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "name": "plants_eye_stream_bed",
+      "why": "1.7 m up, 8 m back from the most stream stones in the patch (9 x 9 m mean)",
+      "target_cm": {
+        "x": 4000.0,
+        "y": -63600.0,
+        "z": 25415.3
+      },
+      "location": {
+        "x": 4000.0,
+        "y": -64400.0,
+        "z": 25583.2
+      },
+      "rotation": {
+        "pitch": -11.85,
+        "yaw": 90.0,
+        "roll": 0.0
+      },
+      "fov": 60,
+      "mode": "Lit",
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "name": "plants_above_60m",
+      "why": "60 m above the ground 80 m south of the patch centre, looking north at its middle",
+      "target_cm": {
+        "x": -2400.0,
+        "y": -66400.0,
+        "z": 27003.8
+      },
+      "location": {
+        "x": -2400.0,
+        "y": -58400.0,
+        "z": 31161.8
+      },
+      "rotation": {
+        "pitch": -27.46,
+        "yaw": -90.0,
+        "roll": 0.0
+      },
+      "fov": 60,
+      "mode": "Lit",
+      "width": 1280,
+      "height": 720
+    }
+  ]
+}

@@ -46,7 +46,14 @@ def load_package(folder) -> dict:
     enc = build["height_encoding"]
     raw = png(build["heightmap"]["file"]).astype(np.float64)
     ground = enc["z0_m"] * 100.0 + (raw - enc["mid_value"]) * enc["scale_z"] / enc["steps_per_scale"]
-    return {"build": build, "masks": masks, "ground_cm": ground}
+    # one 0 to 1 grid per cover group, the channel its group names in its image
+    cover = {}
+    gc = build.get("ground_cover")
+    if gc:
+        images = {f["file"]: png(f["file"]) for f in gc["files"]}
+        for g in gc["groups"]:
+            cover[g["group"]] = images[g["file"]][..., "rgba".index(g["channel"])].astype(np.float64) / 255.0
+    return {"build": build, "masks": masks, "ground_cm": ground, "cover": cover}
 
 
 def sample(grid: np.ndarray, x_cm, y_cm, origin_cm, scale_cm: float) -> np.ndarray:
@@ -154,16 +161,51 @@ def repeat_fails(a, b, tol_cm):
     return fails
 
 
-def judge(dump: list[dict], pkg: dict, cfg: dict, dump_again: list[dict] | None = None) -> tuple[bool, str]:
+def plant_classes(build: dict) -> list[dict]:
+    """the cover classes the plant branch stores: enabled static rows of the pcg groups, each with its
+    group's patch box and the rate the step bakes (the row's density times its knob)."""
+    gc = build.get("ground_cover") or {}
+    pcg = {g["group"] for g in gc.get("groups", []) if g["route"] == "pcg"}
+    params = (build.get("scatter") or {}).get("parameters", {})
+    return [{**c, "rate": c["density_per_m2"] * params.get(c["density_param"], 1.0)}
+            for c in gc.get("classes", []) if c["group"] in pcg and c["enabled"] and c["kind"] == "static"]
+
+
+def cover_fails(by_class, plants, cover, origin_cm, scale_cm, box_cm, tolerance, slack_min):
+    """the cover rule on each plant class: none where its group's map reads 0, and the count within the
+    tolerance of its rate times the map summed over the patch. the slack is at least 3 binomial spreads."""
+    import cover_judge as CJ  # same folder
+
+    fails = {"zero": [], "counts": []}
+    for c in plants:
+        grid = cover[c["group"]]
+        pts = by_class.get(c["class"], np.empty((0, 3)))
+        want = CJ.expected_count(grid, c["rate"], origin_cm, scale_cm, box_cm)
+        z = CJ.zero_hits(grid, pts, origin_cm, scale_cm) if len(pts) else 0
+        if z:
+            fails["zero"].append(f"{c['class']}: {z} of {len(pts)} stand where {c['group']}'s cover is 0")
+        f = CJ.count_fail(c["class"], len(pts), want, tolerance, max(slack_min, 3.0 * np.sqrt(want)))
+        if f:
+            fails["counts"].append(f)
+    return fails
+
+
+def judge(dump: list[dict], pkg: dict, cfg: dict, dump_again: list[dict] | None = None,
+          plants: dict | None = None) -> tuple[bool, str]:
     """the verdict line and whether it passes. dump_again is the second build with the same seed, or None
-    and then the repeat rule is reported as not run, which is not a pass of that rule."""
+    and then the repeat rule is reported as not run, which is not a pass of that rule. plants says whether the
+    plant branch was built ({"on": bool, "replaced": [branch, ...]}), and then the branches it replaced are
+    not judged and the cover classes are held to their maps instead of the paint weights."""
     scatter = pkg["build"]["scatter"]
-    classes = [c for c in scatter["classes"] if c["branch"] != GRASS]
-    known = {c["class"] for c in classes}
+    on = bool(plants and plants.get("on"))
+    gone = set(plants.get("replaced", ())) if on else set()
+    classes = [c for c in scatter["classes"] if c["branch"] != GRASS and c["branch"] not in gone]
+    cover_rows = plant_classes(pkg["build"]) if on else []
+    known = {c["class"] for c in classes} | {c["class"] for c in cover_rows}
     by = _by_class(dump)
     scale = pkg["build"]["scale_cm"]["x"]
     origin = (pkg["build"]["location_cm"]["x"], pkg["build"]["location_cm"]["y"])
-    problems = {"weights": [], "ground": [], "counts": [], "repeat": []}
+    problems = {"weights": [], "ground": [], "counts": [], "repeat": [], "cover": []}
     for name in sorted(set(by) - known):
         problems["weights"].append(f"{name}: not a stored class in build.json")
     by = {k: v for k, v in by.items() if k in known}
@@ -171,14 +213,24 @@ def judge(dump: list[dict], pkg: dict, cfg: dict, dump_again: list[dict] | None 
     problems["ground"] = ground_fails(by, classes, pkg["ground_cm"], origin, scale, cfg["ground_tol_cm"])
     n = pkg["build"]["landscape"]["vertices"]
     extent = (origin[0], origin[0] + (n - 1) * scale, origin[1], origin[1] + (n - 1) * scale)
-    budget = budgets(scatter, pkg["masks"], origin, scale, cfg["budget_subsamples"], extent)
+    budget = budgets({**scatter, "classes": classes}, pkg["masks"], origin, scale, cfg["budget_subsamples"],
+                     extent)
     problems["counts"] = count_fails(by, budget, cfg["budget_tolerance"], cfg["budget_slack_min"])
+    if cover_rows:
+        patch = scatter.get("patch")
+        box = (patch["x_min_cm"], patch["x_max_cm"], patch["y_min_cm"], patch["y_max_cm"]) if patch else None
+        cf = cover_fails(by, cover_rows, pkg["cover"], origin, scale, box, cfg["cover_tolerance"],
+                         cfg["budget_slack_min"])
+        problems["cover"] = cf["zero"]
+        problems["counts"] += cf["counts"]
+        problems["ground"] += ground_fails(by, cover_rows, pkg["ground_cm"], origin, scale,
+                                           cfg["ground_tol_cm"])
     if dump_again is not None:
         again = {k: v for k, v in _by_class(dump_again).items() if k in known}
         problems["repeat"] = repeat_fails(by, again, cfg["repeat_tol_cm"])
     ok = not any(problems.values()) and dump_again is not None
     parts = []
-    for rule in ("weights", "ground", "counts", "repeat"):
+    for rule in ("weights", "ground", "counts", "repeat") + (("cover",) if cover_rows else ()):
         if rule == "repeat" and dump_again is None:
             parts.append("repeat not run")
         elif problems[rule]:

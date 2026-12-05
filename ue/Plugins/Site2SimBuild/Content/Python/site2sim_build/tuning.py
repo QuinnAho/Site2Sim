@@ -235,8 +235,31 @@ SCATTER_VIEW_NEAR_CM = 1000.0
 # 0.4 m times a scale of 1.85, 74 cm). on the flattest ground the step picks, the ground moves little in 2 m
 SCATTER_VIEW_TRUNK_CLEAR_CM = 200.0
 
-# grass through the engine's landscape grass types, its own step. off until the owner has seen it
+# grass through the engine's landscape grass types, its own step. off until the owner has seen it.
+# step_grass reads build.json's ground_cover (lane gp step 3 part 2): one grass type per grass_type group
 SCATTER_GRASS = False
+# a grass blade's wind (world position offset) stops this far from the camera, and the shadow it casts is
+# cached as rigid. small cover casts no dynamic shadow: under a canopy it reads as noise and costs a lot
+GRASS_WPO_DISABLE_CM = 2000
+GRASS_DYNAMIC_SHADOW = False
+
+# the plant branch (lane gp step 3 part 2): build.json's pcg cover groups as stored instances, a surface
+# sampler per class read through its group's cover map. off until the owner has seen it
+SCATTER_PLANTS = False
+# the older scatter branches the cover groups take the place of when the plant branch is on: the clusters
+# copied onto tree points (ferns, litter, mossy stones) and the rocks by paint weight (talus, stream stones)
+SCATTER_PLANTS_REPLACES = ("clusters_on_trees", "rocks")
+# a sampler point's half size in cm. the sampler's cells are at least twice it, so the default 50 cm caps a
+# sampler at 1 point per m2 (PCGSurfaceSampler.cpp). 5 cm lets a class reach 100 per m2
+PLANT_POINT_EXTENT_CM = 5.0
+
+# one wind for every megascans plant: the pack's own global foliage actor writes its parameter collection,
+# which the foliage master material reads (lane gp step 3 part 2, read from the pack's assets). the yaw the
+# wind blows toward, in degrees, and the pack's plant wind speed and strength
+FOLIAGE_WIND = False
+FOLIAGE_WIND_ACTOR = "/Game/Fab/Megascans/Plants/BP_GlobalFoliageActor"
+FOLIAGE_WIND_YAW_DEG = 225.0
+FOLIAGE_WIND_VALUES = {"Wind Speed Plants": 1.0, "Wind Strength Plants": 1.0}
 
 # the trees (lane 2e). the package says what each tree is and where it stands, these are the engine-side
 # choices of how to hold them. trees go into square tile actors this wide, spatially loaded, so loading a

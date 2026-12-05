@@ -140,8 +140,8 @@ def test_the_loader_says_which_key_broke():
     cases = [
         (lambda c: c["groups"]["lawn"].update(layers=["moss_bed"]), "ground_cover.groups.lawn.layers.0"),
         (lambda c: c["classes"]["lady_fern"].update(group="nope"), "ground_cover.classes.lady_fern.group"),
-        (lambda c: c["classes"]["wood_sorrel"].update(enabled=True),
-         "ground_cover.classes.wood_sorrel.enabled"),
+        (lambda c: c["classes"]["violet_wood_sorrel"].update(enabled=True),
+         "ground_cover.classes.violet_wood_sorrel.enabled"),
         (lambda c: c["classes"]["bilberry"].update(branch="grass"), "ground_cover.classes.bilberry.branch"),
         (lambda c: c["groups"]["lawn"].update(light=[1.0, 2.0, 0.5]), "ground_cover.groups.lawn.light.1"),
         (lambda c: c["classes"]["tall_grass"].update(cull_m=[100.0, 50.0]),

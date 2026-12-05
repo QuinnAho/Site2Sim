@@ -144,7 +144,9 @@ def scatter_line(build, cfg, dump_path, pkg_dir, repeat_path):
 
     dump = load(dump_path)
     again = load(repeat_path) if repeat_path else None
-    ok, line = SJ.judge(dump, SJ.load_package(pkg_dir), cfg["scatter"], again)
+    plants = {"on": bool(tuning.SCATTER_PLANTS and build.get("ground_cover")),
+              "replaced": list(tuning.SCATTER_PLANTS_REPLACES)}
+    ok, line = SJ.judge(dump, SJ.load_package(pkg_dir), cfg["scatter"], again, plants)
     return ok, line
 
 

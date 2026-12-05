@@ -1,0 +1,158 @@
+"""the cover judge, outside the engine: instances held to a cover map (lane gp step 3 part 2).
+
+a cover map is a vertex grid of 0 to 1 (row 0 the landscape's first row, engine y min), one per plant group.
+the engine reads it the way the grass system and PCG's Get Texture Data both do: bilinear between the
+vertices, so a vertex's cover reaches one quad around it. two rules, both pure:
+
+  zero   no instance stands where the map reads 0. read bilinearly, that is a cell whose four corner
+         vertices are all 0
+  count  a group's instances are density x the summed cover x one quad's area, give or take the larger of a
+         share of it and a few instances. the engine keeps a candidate when its cover beats a random draw,
+         so the kept share is the cover
+
+the fixture's verdict (`fixture` below) also runs each rule against the map flipped top to bottom, which has
+to fail: the true FAIL that shows the rule can see a flipped read.
+    python cover_judge.py fixture <fixture dir> <dump.json>
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from scatter_judge import sample  # noqa: E402
+
+
+def cover_at(grid: np.ndarray, pts: np.ndarray, origin_cm, quad_cm: float) -> np.ndarray:
+    """the map read bilinearly at engine places (x, y in cm). nan off the grid."""
+    pts = np.asarray(pts, float).reshape(-1, 3)
+    return sample(grid, pts[:, 0], pts[:, 1], origin_cm, quad_cm)
+
+
+def zero_hits(grid, pts, origin_cm, quad_cm) -> int:
+    """instances where the map reads 0, or off the map."""
+    c = cover_at(grid, pts, origin_cm, quad_cm)
+    return int((~(c > 0)).sum())
+
+
+def summed_cover(grid: np.ndarray, origin_cm, quad_cm: float, box_cm=None) -> float:
+    """the sum of the map's vertices, inside box_cm (x0, x1, y0, y1) when given."""
+    if box_cm is None:
+        return float(grid.sum())
+    h, w = grid.shape
+    xs = origin_cm[0] + np.arange(w) * quad_cm
+    ys = origin_cm[1] + np.arange(h) * quad_cm
+    cols = (xs >= box_cm[0]) & (xs <= box_cm[1])
+    rows = (ys >= box_cm[2]) & (ys <= box_cm[3])
+    return float(grid[np.ix_(rows, cols)].sum())
+
+
+def expected_count(grid, density_per_m2: float, origin_cm, quad_cm: float, box_cm=None) -> float:
+    return density_per_m2 * summed_cover(grid, origin_cm, quad_cm, box_cm) * (quad_cm / 100.0) ** 2
+
+
+def count_fail(name: str, n: int, want: float, tolerance: float, slack_min: float) -> str | None:
+    slack = max(tolerance * want, slack_min)
+    if abs(n - want) > slack:
+        return f"{name}: {n} instances, want {want:.0f} give or take {slack:.0f}"
+    return None
+
+
+def group_fails(name, pts, grid, density_per_m2, origin_cm, quad_cm, tolerance, slack_min, box_cm=None):
+    """both rules on one group's instances. returns (fails, facts)."""
+    pts = np.asarray(pts, float).reshape(-1, 3)
+    zero = zero_hits(grid, pts, origin_cm, quad_cm) if len(pts) else 0
+    want = expected_count(grid, density_per_m2, origin_cm, quad_cm, box_cm)
+    fails = []
+    if zero:
+        fails.append(f"{name}: {zero} of {len(pts)} stand where the cover is 0")
+    c = count_fail(name, len(pts), want, tolerance, slack_min)
+    if c:
+        fails.append(c)
+    return fails, {"instances": len(pts), "want": round(want, 1), "zero_hits": zero}
+
+
+def near(pts, origin_cm, quad_cm, row: int, col: int) -> int:
+    """instances within one quad of a vertex, the reach of that vertex's cover."""
+    pts = np.asarray(pts, float).reshape(-1, 3)
+    c = (pts[:, 0] - origin_cm[0]) / quad_cm
+    r = (pts[:, 1] - origin_cm[1]) / quad_cm
+    return int(((np.abs(c - col) < 1) & (np.abs(r - row) < 1)).sum())
+
+
+def fixture(fx: dict, maps: dict, dump: dict, tolerance=0.3, slack_min=8) -> list[tuple[bool, str]]:
+    """the fixture's proofs, one (ok, line) each. maps holds 'a' and 'b' as H x W x 4 arrays of 0 to 1."""
+    org, q = fx["origin_cm"][:2], fx["quad_cm"]
+    gch, pch = "rgba".index(fx["grass_channel"]), "rgba".index(fx["pcg_channel"])
+    dens = fx["grass_density_per_100m2"] / 100.0
+    out = []
+
+    def proof(label, pts, grid, density, expect_pass=True):
+        fails, facts = group_fails(label, pts, grid, density, org, q, tolerance, slack_min)
+        ok = (not fails) == expect_pass
+        said = "; ".join(fails) if fails else "zero ok, count ok"
+        kind = "true PASS" if expect_pass else "true FAIL"
+        head = "PASS" if ok else "FAIL"
+        out.append((ok, f"{head} {label} ({kind} wanted): {facts['instances']} instances, "
+                        f"want {facts['want']}, {facts['zero_hits']} on cover 0. {said}"))
+
+    a, b = maps["a"][..., gch], maps["b"][..., gch]
+    proof("grass map a", dump["grass_a"], a, dens)
+    proof("grass map a, read flipped", dump["grass_a"], a[::-1], dens, expect_pass=False)
+    row, col = fx.get("added", (50, 20))
+    stale = near(dump.get("grass_a_stale", []), org, q, row, col)
+    n_stale = len(dump.get("grass_a_stale", []))
+    out.append((True, f"FACT grass after the new map, before the flush: {n_stale} "
+                      f"instances, {stale} at the added texel"))
+    proof("grass map b after grass.FlushCache", dump["grass_b"], b, dens)
+    added = near(dump["grass_b"], org, q, row, col)
+    out.append((added > 0, f"{'PASS' if added else 'FAIL'} the added texel after the flush: {added} "
+                           f"instances within a quad of row {row}, column {col}"))
+    g = maps["a"][..., pch]
+    proof("pcg map a", dump["pcg"], g, fx["pcg_rate_per_m2"])
+    proof("pcg map a, read flipped", dump["pcg"], g[::-1], fx["pcg_rate_per_m2"], expect_pass=False)
+    if "pcg_b" in dump:
+        proof("pcg map a by sample texture", dump["pcg_b"], g, fx["pcg_rate_per_m2"])
+        proof("pcg map a by sample texture, read flipped", dump["pcg_b"], g[::-1], fx["pcg_rate_per_m2"],
+              expect_pass=False)
+    for k in ("pcg_raw", "pcg_b_raw"):
+        if k in dump:
+            out.append((True, f"FACT {k}: {len(dump[k])} sampler points before the keep"))
+    if "pcg_again" in dump:
+        p1, p2 = (np.asarray(dump[k], float).reshape(-1, 3) for k in ("pcg", "pcg_again"))
+        same = len(p1) == len(p2) and (not len(p1) or np.abs(
+            p1[np.lexsort(p1.T[::-1])] - p2[np.lexsort(p2.T[::-1])]).max() <= 1.0)
+        out.append((bool(same), f"{'PASS' if same else 'FAIL'} pcg rerun: {len(p1)} then {len(p2)}"))
+    return out
+
+
+def _load_map(path):
+    from PIL import Image
+
+    with Image.open(path) as im:
+        return np.asarray(im.convert("RGBA"), float) / 255.0
+
+
+def main(argv=None):
+    argv = sys.argv[1:] if argv is None else argv
+    if len(argv) != 3 or argv[0] != "fixture":
+        print(__doc__)
+        return 2
+    folder = Path(argv[1])
+    fx = json.loads((folder / "fixture.json").read_text(encoding="utf-8"))
+    maps = {k: _load_map(folder / fx[f"map_{k}"]) for k in ("a", "b")}
+    dump = json.loads(Path(argv[2]).read_text(encoding="utf-8"))
+    lines = fixture(fx, maps, dump)
+    for _, line in lines:
+        print(line)
+    ok = all(o for o, _ in lines)
+    print(f"{'PASS' if ok else 'FAIL'} cover fixture: {sum(o for o, _ in lines)} of {len(lines)} proofs")
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
