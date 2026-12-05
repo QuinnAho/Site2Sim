@@ -65,7 +65,13 @@ _export({root!r}, {suffix!r}, {out!r}, {stem!r})
 SUB = {"surface": "Surfaces", "3d": "3D", "plant": "Plants"}
 
 
+def is_busy(exc):
+    return "slow task" in str(exc).lower()
+
+
 class EditorSession:
+    busy_wait_sec = 600
+
     def __init__(self, rec, scratch=None):
         self.rec, self.s = rec, None
         self.scratch = Path(scratch) if scratch else KIT.parents[1] / ".runs" / "ap" / "tex"
@@ -89,7 +95,15 @@ class EditorSession:
         self.s.__exit__(*a)
 
     def _call(self, toolset, tool, args):
-        return self.kitmcp.tool(self.s, toolset, tool, args, self.rec, time.monotonic)[1]
+        """one tool call. an editor busy with a slow task (shaders, asset scan) refuses editor tools, so wait and ask again."""
+        end = time.monotonic() + self.busy_wait_sec
+        while True:
+            try:
+                return self.kitmcp.tool(self.s, toolset, tool, args, self.rec, time.monotonic)[1]
+            except Exception as e:  # noqa: BLE001 - judged by its text
+                if not is_busy(e) or time.monotonic() > end:
+                    raise
+                time.sleep(10)
 
     def _py(self, script):
         return self._call(self.py, "execute_python", {"script": {"content": script, "language": "Python"}})
