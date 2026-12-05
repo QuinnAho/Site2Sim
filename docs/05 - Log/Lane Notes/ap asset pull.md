@@ -74,3 +74,19 @@ A need is a row. The rank's weights are data in the needs file. Each measure is 
 ## Stop clause
 
 Stop and report if the toolset asks for a sign-in, if an install needs a click, if Fab answers "too many requests" three times in a row, if a download passes 4 GB in all, or if video memory passes 7.8 GB.
+
+## Part 1 result
+
+Built 2026-12-05 on branch `asset-pull`, offline, no editor.
+
+- **The kit:** `tools/fab-kit/`. One file per concern: `fkscan` (scan area, scan id, tier files), `fkrank` (hard filter, score, rank), `fkplan` (install plan, batches, folders on disk), `fkmeasure` (linear mean albedo, CIEDE2000 in numpy, tiling score), `fkverbs` (pull, scout), `fksession` (the real editor session, the only code that talks to the editor), `fabkit.py` (the command line). Weights, tier sizes, region words, caps and pauses are data in `tuning.json`.
+- **Data:** `tools/site2sim-ue/assets/catalogue.json` (20 rows, every scan the rule file names, each with source, license and published date, no local paths) and `needs_hocking_hills_ground.json` (13 needs, 3 installs at most each, surfaces at the 4K tier for the height map).
+- **Measures:** CIEDE2000 matches 15 published Sharma, Wu and Dalal pairs to 4 decimals. Tiling is the circular autocorrelation peak outside a 5 percent window (the 2 x 2 copy is implicit in the circular form). Flat grey scores 0, a repeated square 1, noise under 0.15. Albedo takes the sRGB curve off first (half black, half white reads 0.5).
+- **Run it, dry** (from the worktree root, `--content` is the project's Content folder):
+  - `python tools/fab-kit/fabkit.py pull --dry --content <Content>` prints the plan and changes nothing.
+  - `python tools/fab-kit/fabkit.py scout --dry` lists each need's queries and install cap and makes no editor call.
+  - Both end on `PASS|FAIL fabkit <verb> (time) - note` and leave a record under `.runs/`. `scout --no-install` searches, reads and ranks without installing.
+- **Proof:** `pull --dry` against a Content folder that holds every pack plans 0 installs. With one surface folder removed from a copy it plans exactly 1. The catalogue check has a true FAIL for a missing source, license, date, a local path and a duplicate listing.
+- **Gate:** `PASS gate all (136.7s) - 833 tests, 15 skipped, lint clean`, exit 0. A `fabkit` step joined the `all` verb. One of the skips is the fabkit test that reads a real Content folder: it runs when `S2S_PROJECT_CONTENT` is set, and was run once with it set and passed.
+
+**Not verified** (all of it needs an editor): every Fab toolset call from the real session (tool names and argument shapes are copied from the old one-off scripts), the wait for an install by the asset registry or the `Fab workflow completed` log line, the save through `save_directory('/Game/Fab')` (a new top-level folder outside `/Game/Fab` would not be saved), the backoff against a real 429, the file names of plant and scan installs beyond the ones in the old run folders, and the texture export (`export_base_color` returns nothing yet, so scout measures nothing: that is part 2 step 2). The rank weights are first guesses, untested against real search results.

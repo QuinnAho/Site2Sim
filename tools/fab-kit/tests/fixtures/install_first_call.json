@@ -1,0 +1,25 @@
+{
+ "listingId": "ef487f44-ccdf-4fa0-a2a2-b0a02e0ac9bc",
+ "assetFormat": "gltf",
+ "title": "forest_floor_a",
+ "status": "choose-file",
+ "files": [
+  {
+   "fileId": "491b973388a7476cba8d86c4b32448da",
+   "fileName": "fallen_oak_leaves_ulzoadon_8k_ue_raw.zip"
+  },
+  {
+   "fileId": "dd8eda8d8e1b460baf7f3bebc579ff7c",
+   "fileName": "fallen_oak_leaves_ulzoadon_4k_ue_high.zip"
+  },
+  {
+   "fileId": "7e96cfce0ff249c49ea86b2edbf27247",
+   "fileName": "fallen_oak_leaves_ulzoadon_2k_ue_mid.zip"
+  },
+  {
+   "fileId": "f0a3cce7c64e49c5802ef4a970bba1fd",
+   "fileName": "fallen_oak_leaves_ulzoadon_1k_ue_low.zip"
+  }
+ ],
+ "message": "Fab has several files for this format and nothing was downloaded. Ask the user which one they want - the names usually say what differs - then call install_fab_listing again with the same arguments and that file's fileId."
+}
