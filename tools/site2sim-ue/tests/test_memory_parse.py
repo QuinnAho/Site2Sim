@@ -68,14 +68,15 @@ def test_memory_dump_memory():
 
 
 def good_files(m):
-    f = {"skinning_dumpframe": SKIN, "nanite_dumpnonframe": NANITE, "rhi_dumpmemory": DUMPMEM}
+    f = {"skinning_dumpframe": SKIN, "nanite_dumpnonframe": NANITE, "rhi_dumpmemory": DUMPMEM,
+         "rhi_top_all": LIST}
     for o in m["owners"]:
         f[f"rhi_{o}_list"] = LIST
         f[f"rhi_{o}_summary"] = SUMMARY
     return f
 
 
-M_CFG = {"owners": ["DynamicWind", "Nanite", "GPUScene"], "rhi_show": 40}
+M_CFG = {"owners": ["DynamicWind", "Nanite", "GPUScene"], "rhi_show": 40, "rhi_top_all": 60}
 
 
 def test_memory_parse_run_true_pass():
@@ -99,4 +100,53 @@ def test_memory_parse_run_true_fail_names_every_gap():
 def test_memory_commands_list():
     names = [n for n, _ in M.commands(M_CFG)]
     print(names)
-    assert len(names) == len(set(names)) == 2 + 2 * 3 + 1
+    assert len(names) == len(set(names)) == 2 + 2 * 3 + 2
+    assert dict(M.commands(M_CFG))["rhi_top_all"] == "rhi.DumpResourceMemory 60"
+
+
+ZERO = "LogRHI: Shown 0 entries with name DynamicWind. Size: 0.00/4000.00 MB\n"
+
+
+def test_memory_guard_true_pass():
+    # skinning fixture says 47520 primitives, the csv says 50000: the larger, 50000, is over 47520 trees
+    v = M.stat_values(SKIN, "SkinningSceneExtension")
+    n = M.scene_count({"GPUSceneInstanceCount": 50000.0}, v)
+    print(n, M.guard_fail(n, 47520), M.guard_fail(47520.0, 47520))
+    assert n == 50000.0 and M.guard_fail(n, 47520) is None and M.guard_fail(47520.0, 47520) is None
+
+
+def test_memory_guard_true_fail():
+    # csv read 12 instances and the skinning stat had no lines: 12 is under 47520 trees
+    n = M.scene_count({"GPUSceneInstanceCount": 12.0}, {})
+    line = M.guard_fail(n, 47520)
+    print(line)
+    assert line == "empty scene: 12 instances in the GPU scene, the level has 47520 trees"
+    assert M.guard_fail(M.scene_count({}, {}), 47520).startswith("empty scene: no scene")
+
+
+def test_memory_zero_match_is_a_finding_when_guard_passed():
+    f = good_files(M_CFG)
+    f["rhi_DynamicWind_summary"] = ZERO
+    f["rhi_DynamicWind_list"] = "LogRHI: Showing 0 of 0 matched resources\n"
+    _, missing = M.parse_run(f, M_CFG)
+    res, ok_missing = M.parse_run(f, M_CFG, guard_ok=True)
+    print(missing, ok_missing, res["zero_matched"])
+    assert any("DynamicWind" in x and "matched 0" in x for x in missing)
+    assert ok_missing == [] and res["zero_matched"] == ["DynamicWind"]
+
+
+def test_memory_top_all_needs_lines():
+    f = good_files(M_CFG)
+    f["rhi_top_all"] = ""
+    _, missing = M.parse_run(f, M_CFG, guard_ok=True)
+    print(missing)
+    assert missing == ["rhi_top_all: no resource lines"]
+
+
+def test_memory_frame_args():
+    pose = {"name": "p", "location": {"x": 1}, "rotation": {"yaw": 2}, "fov": 90, "width": 640, "height": 360}
+    cfg = {"frame_route": "main_view", "frame_settle_frames": 64, "frame_ray_tracing": False}
+    a = M.frame_args(pose, "out", cfg, "_warmup")
+    print(a)
+    assert a["name"] == "p_warmup" and a["mode"] == "Lit" and a["route"] == "main_view"
+    assert a["settle_frames"] == 64 and a["out_dir"] == "out" and a["ray_tracing"] is False
