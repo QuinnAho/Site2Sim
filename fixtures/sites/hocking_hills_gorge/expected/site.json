@@ -2004,7 +2004,7 @@
       },
       {
         "class": "litter_leaves",
-        "group": "litter",
+        "group": "leaf_litter",
         "kind": "static",
         "enabled": true,
         "scan_id": "rbtpO",
@@ -2160,7 +2160,7 @@
       },
       {
         "class": "litter_leaves_b",
-        "group": "litter",
+        "group": "leaf_litter",
         "kind": "static",
         "enabled": true,
         "scan_id": "rbrkA",
@@ -2173,7 +2173,7 @@
       },
       {
         "class": "litter_leaves_c",
-        "group": "litter",
+        "group": "leaf_litter",
         "kind": "static",
         "enabled": true,
         "scan_id": "rbtnZ",
@@ -2796,7 +2796,7 @@
       },
       {
         "file": "unreal/cover_2.png",
-        "sha256": "cf2a915f5cf265b40a73e9afc6f93407e99deb8f05a4084858f27fa8d1deeda5"
+        "sha256": "0576941546c9b0b126b3d660b05ab539d38c295e3f9a040b08f2238b5f5c3139"
       },
       {
         "file": "unreal/height.png",
@@ -2808,7 +2808,7 @@
       },
       {
         "file": "unreal/build.json",
-        "sha256": "3d7da49a753befab70a801810428d1ab46893853dba60c1d3f711372d192443f"
+        "sha256": "c1caba4f553681ba5981cc895e0e2dfd588510da269a95580ca5fc69fe857cfe"
       },
       {
         "file": "ATTRIBUTION.md",

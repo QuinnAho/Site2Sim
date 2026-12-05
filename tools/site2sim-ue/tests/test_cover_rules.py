@@ -70,3 +70,8 @@ def test_plant_plan_bakes_the_knob_and_names_the_map():
     print(p)
     assert p["rate"] == 0.2 and p["channel"] == "BLUE" and p["file"] == "unreal/cover_0.png"
     assert p["collision"] is True and p["cull"] == (10000, 20000) and p["tag"] == "s2s.scatter.lady"
+
+
+def test_grass_groups_add_the_leaf_litter_only_when_its_switch_is_on():
+    assert C.grass_groups_wanted(("lawn", "rough_grass"), False, "leaf_litter") == ("lawn", "rough_grass")
+    assert C.grass_groups_wanted(("lawn",), True, "leaf_litter") == ("lawn", "leaf_litter")

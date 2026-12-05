@@ -184,14 +184,17 @@ def test_a_group_with_no_field_is_exactly_as_before_whatever_fields_are_given():
 def test_the_rule_file_has_the_four_groups_after_the_old_seven():
     order = list(T.GROUPS)
     assert tuple(order[:7]) == OLD
-    assert order[7:] == ["talus_near", "talus_apron", "stream_stones", "litter"]
+    assert order[7:] == ["talus_near", "talus_apron", "stream_stones", "litter", "leaf_litter"]
     assert T.files_needed() == 3 and T.channel_of("litter") == (2, "b")
     assert T.GROUPS["talus_near"]["fields"] == {"cliff_foot": [0.0, 0.3, 1.0]}
     assert T.GROUPS["stream_stones"]["fields"] == {"channel": [0.0, 0.6, 1.0]}
     assert "fields" not in T.GROUPS["litter"]
-    assert all(T.GROUPS[g]["route"] == "pcg" for g in order[7:])
+    assert all(T.GROUPS[g]["route"] == "pcg" for g in order[7:11])
+    # the leaf litter moved to its own grass type group, leaf_litter, in lane gp step 3 part 2
+    assert T.GROUPS["leaf_litter"]["route"] == "grass_type"
+    assert T.CLASSES["litter_leaves"]["branch"] == "grass"
     for n in ("talus_boulder", "talus_rubble", "apron_rubble", "apron_mossy_stones", "apron_pebbles",
-              "stream_pebbles", "stream_mossy_stones", "litter_leaves", "litter_branches"):
+              "stream_pebbles", "stream_mossy_stones", "litter_branches"):
         c = T.CLASSES[n]
         assert c["enabled"] and c["scan_id"] and c["branch"] == "ground_plants"
         assert c["group"] in order[7:]

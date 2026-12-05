@@ -849,13 +849,14 @@
       },
       {
         "file": "unreal/cover_2.png",
-        "sha256": "cf2a915f5cf265b40a73e9afc6f93407e99deb8f05a4084858f27fa8d1deeda5",
+        "sha256": "0576941546c9b0b126b3d660b05ab539d38c295e3f9a040b08f2238b5f5c3139",
         "width": 127,
         "height": 127,
         "groups": [
           "talus_apron",
           "stream_stones",
-          "litter"
+          "litter",
+          "leaf_litter"
         ]
       }
     ],
@@ -1214,6 +1215,35 @@
         "fields": {},
         "mean_cover": 0.5949322800606385,
         "share_over_half": 0.719263438526877
+      },
+      {
+        "group": "leaf_litter",
+        "route": "grass_type",
+        "layers": [
+          "forest_floor"
+        ],
+        "file": "unreal/cover_2.png",
+        "channel": "a",
+        "light": [
+          0.2,
+          0.7,
+          1.0
+        ],
+        "wet": [
+          1.0,
+          0.8,
+          0.4
+        ],
+        "steep": [
+          1.0,
+          0.8,
+          0.3,
+          0.0
+        ],
+        "open": null,
+        "fields": {},
+        "mean_cover": 0.5949322800606385,
+        "share_over_half": 0.719263438526877
       }
     ],
     "classes": [
@@ -1228,7 +1258,7 @@
         "published": "2026-11-07",
         "branch": "grass",
         "density_param": "GrassDensity",
-        "density_per_m2": 3.0,
+        "density_per_m2": 6.0,
         "scale": [
           0.8,
           1.2
@@ -1247,7 +1277,7 @@
         "license": "Fab Professional license, free listing",
         "date": "2026-12-05",
         "expected_count": {
-          "site": 2,
+          "site": 5,
           "patch": null
         }
       },
@@ -1865,24 +1895,24 @@
       },
       {
         "class": "litter_leaves",
-        "group": "litter",
+        "group": "leaf_litter",
         "kind": "static",
         "enabled": true,
         "scan_id": "rbtpO",
         "title": "Dead Leaves",
         "listing": "https://www.fab.com/listings/1b8a6ba2-0883-468c-8bdf-b46b93babe59",
         "published": "2026-11-05",
-        "branch": "ground_plants",
-        "density_param": "DebrisDensity",
-        "density_per_m2": 0.15,
+        "branch": "grass",
+        "density_param": "GrassDensity",
+        "density_per_m2": 1.0,
         "scale": [
-          0.5,
-          1.0
+          0.8,
+          1.2
         ],
         "slope_max_deg": 35.0,
         "cull_m": [
-          64.0,
-          128.0
+          30.0,
+          40.0
         ],
         "weight": [
           0.5,
@@ -1893,7 +1923,7 @@
         "license": "Fab Professional license, free listing",
         "date": "2026-12-05",
         "expected_count": {
-          "site": 1439,
+          "site": 9596,
           "patch": null
         }
       },
@@ -1976,7 +2006,7 @@
         "published": "2026-11-06",
         "branch": "grass",
         "density_param": "GrassDensity",
-        "density_per_m2": 2.0,
+        "density_per_m2": 4.0,
         "scale": [
           0.8,
           1.2
@@ -1995,7 +2025,7 @@
         "license": "Fab Professional license, free listing",
         "date": "2026-12-05",
         "expected_count": {
-          "site": 1,
+          "site": 2,
           "patch": null
         }
       },
@@ -2273,24 +2303,24 @@
       },
       {
         "class": "litter_leaves_b",
-        "group": "litter",
+        "group": "leaf_litter",
         "kind": "static",
         "enabled": true,
         "scan_id": "rbrkA",
         "title": "Dead Leaves",
         "listing": "https://www.fab.com/listings/18413375-db4d-4dc2-8889-2b6dfc4f0b82",
         "published": "2026-11-05",
-        "branch": "ground_plants",
-        "density_param": "DebrisDensity",
-        "density_per_m2": 0.1,
+        "branch": "grass",
+        "density_param": "GrassDensity",
+        "density_per_m2": 2.0,
         "scale": [
-          0.5,
-          1.0
+          0.8,
+          1.2
         ],
         "slope_max_deg": 35.0,
         "cull_m": [
-          64.0,
-          128.0
+          30.0,
+          40.0
         ],
         "weight": [
           0.5,
@@ -2301,30 +2331,30 @@
         "license": "Fab Professional license, free listing",
         "date": "2026-12-05",
         "expected_count": {
-          "site": 960,
+          "site": 19191,
           "patch": null
         }
       },
       {
         "class": "litter_leaves_c",
-        "group": "litter",
+        "group": "leaf_litter",
         "kind": "static",
         "enabled": true,
         "scan_id": "rbtnZ",
         "title": "Dead Leaves",
         "listing": "https://www.fab.com/listings/8cc80963-3ff2-4592-9b72-b73db18ed494",
         "published": "2026-11-06",
-        "branch": "ground_plants",
-        "density_param": "DebrisDensity",
-        "density_per_m2": 0.1,
+        "branch": "grass",
+        "density_param": "GrassDensity",
+        "density_per_m2": 2.0,
         "scale": [
-          0.5,
-          1.0
+          0.8,
+          1.2
         ],
         "slope_max_deg": 35.0,
         "cull_m": [
-          64.0,
-          128.0
+          30.0,
+          40.0
         ],
         "weight": [
           0.5,
@@ -2335,7 +2365,7 @@
         "license": "Fab Professional license, free listing",
         "date": "2026-12-05",
         "expected_count": {
-          "site": 960,
+          "site": 19191,
           "patch": null
         }
       }

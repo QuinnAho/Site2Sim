@@ -241,6 +241,13 @@ SCATTER_GRASS = False
 # a grass blade's wind (world position offset) stops this far from the camera, and the shadow it casts is
 # cached as rigid. small cover casts no dynamic shadow: under a canopy it reads as noise and costs a lot
 GRASS_WPO_DISABLE_CM = 2000
+# the grass_type groups the step draws (the owner's steer of 2026-12-05: the lawn and the rough grass cover
+# their regions first, the forbs and the moss wait). a group not named here gets no grass type
+GRASS_GROUPS = ("lawn", "rough_grass")
+# a small experiment, its own switch, off: the leaf litter as a grass type on the forest floor. research on
+# parallax leaves in the ground material may take its place
+GRASS_LEAF_LITTER = False
+GRASS_LEAF_LITTER_GROUP = "leaf_litter"
 GRASS_DYNAMIC_SHADOW = False
 
 # the plant branch (lane gp step 3 part 2): build.json's pcg cover groups as stored instances, a surface

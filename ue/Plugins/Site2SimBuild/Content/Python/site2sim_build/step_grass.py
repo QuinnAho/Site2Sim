@@ -48,9 +48,15 @@ def grass_type(ctx, group, classes, assets):
             missing.append(R.missing_message(c))
             continue
         plan = C.variety(c, len(paths), params, numbers())
+        sizes = []
         for p in paths:
+            mesh = unreal.EditorAssetLibrary.load_asset(p)
+            # the scan's real size, so its density can be held to its footprint (the owner's steer)
+            b = mesh.get_bounding_box()
+            sizes.append([round((b.max.x - b.min.x) / 100, 2), round((b.max.y - b.min.y) / 100, 2),
+                          round((b.max.z - b.min.z) / 100, 2)])
             v = unreal.GrassVariety()
-            v.set_editor_property("grass_mesh", unreal.EditorAssetLibrary.load_asset(p))
+            v.set_editor_property("grass_mesh", mesh)
             v.set_editor_property("grass_density", unreal.PerPlatformFloat(plan["density_per_100m2"]))
             v.set_editor_property("start_cull_distance", unreal.PerPlatformInt(plan["cull_cm"][0]))
             v.set_editor_property("end_cull_distance", unreal.PerPlatformInt(plan["cull_cm"][1]))
@@ -61,7 +67,7 @@ def grass_type(ctx, group, classes, assets):
             v.set_editor_property("shadow_cache_invalidation_behavior",
                                   unreal.ShadowCacheInvalidationBehavior.RIGID)
             varieties.append(v)
-        made.append({**plan, "meshes": len(paths)})
+        made.append({**plan, "meshes": len(paths), "size_m_xyz": sizes})
     if missing:
         raise RuntimeError("; ".join(missing))
     gt.set_editor_property("grass_varieties", varieties)
@@ -82,7 +88,9 @@ def run(ctx):
     if not T.SCATTER_GRASS or not gc:
         ctx.out["grass"] = "off" if not T.SCATTER_GRASS else "skipped: build.json has no ground_cover block"
         return
-    plan = C.groups(gc, C.GRASS_ROUTE)
+    wanted = C.grass_groups_wanted(T.GRASS_GROUPS, T.GRASS_LEAF_LITTER, T.GRASS_LEAF_LITTER_GROUP)
+    plan = [(g, rows) for g, rows in C.groups(gc, C.GRASS_ROUTE) if g["group"] in wanted]
+    ctx.out["grass_groups"] = [g["group"] for g, _ in plan]
     if not plan:
         ctx.out["grass"] = "skipped: no grass_type group has an enabled static class"
         return

@@ -522,7 +522,7 @@
     }
   },
   "ground_cover": {
-    "_about": "the cover maps: one density map per plant group, made by the pipeline so the engine only multiplies. for each landscape vertex, cover = bound * light[class] * wet(w) * steep[class] * open[class]. bound is the sum of the group's paint layers' weights, 0 to 1, so cover is 0 where bound is 0. light is a factor for gap, edge and closed, wet three factors at wet 0, 0.5 and 1 with a straight line between, steep a factor for flat, slope, talus and cliff, open an optional factor for open ground grass, bare, rock and water, used only on cells that have a class. every factor is 0 to 1. a class's density_per_m2 is its density at cover 1. a group's route says who places it: grass_type (the landscape grass system, no stored instance) or pcg (stored instances). a megaplant is skeletal and always a ground_plants instance. a row with no scan_id is not installed yet and is not enabled. starting values from docs/03 Ground Placement from Site Data section 4 and Forest Structure Rules S4 and S9, none measured on a site. the open factors of lawn and rough_grass are new in lane gp step 3. step 4 added four pcg groups, talus_near, talus_apron, stream_stones and litter, and a fields entry: a named field (cliff_foot or channel, built by the pipeline from the terrain) with three factors at the field's 0, 0.5 and 1, a straight line between, like wet. cover is also multiplied by each named field's factor. the four groups' numbers are starting values from the recess caves note and the lane note, none measured on a site. lane gp step 3 part 2 gave the rows the pull installed and judged fitting (lane ap part 2) their scan ids: wood sorrel, swamp grass for the sedge, the rock moss cluster, the silvery glade fern, two wild grasses, two dead leaves, two pale sandstone boulders and a mossy boulder for talus, and two cobbles for stream stones. left out as not fitting: the two orange rock sandstones, the scruffy fern, the bilberry shrub, the near black cobble and the mossy boulder on an orange skirt. their densities are starting values.",
+    "_about": "the cover maps: one density map per plant group, made by the pipeline so the engine only multiplies. for each landscape vertex, cover = bound * light[class] * wet(w) * steep[class] * open[class]. bound is the sum of the group's paint layers' weights, 0 to 1, so cover is 0 where bound is 0. light is a factor for gap, edge and closed, wet three factors at wet 0, 0.5 and 1 with a straight line between, steep a factor for flat, slope, talus and cliff, open an optional factor for open ground grass, bare, rock and water, used only on cells that have a class. every factor is 0 to 1. a class's density_per_m2 is its density at cover 1. a group's route says who places it: grass_type (the landscape grass system, no stored instance) or pcg (stored instances). a megaplant is skeletal and always a ground_plants instance. a row with no scan_id is not installed yet and is not enabled. starting values from docs/03 Ground Placement from Site Data section 4 and Forest Structure Rules S4 and S9, none measured on a site. the open factors of lawn and rough_grass are new in lane gp step 3. step 4 added four pcg groups, talus_near, talus_apron, stream_stones and litter, and a fields entry: a named field (cliff_foot or channel, built by the pipeline from the terrain) with three factors at the field's 0, 0.5 and 1, a straight line between, like wet. cover is also multiplied by each named field's factor. the four groups' numbers are starting values from the recess caves note and the lane note, none measured on a site. lane gp step 3 part 2 gave the rows the pull installed and judged fitting (lane ap part 2) their scan ids: wood sorrel, swamp grass for the sedge, the rock moss cluster, the silvery glade fern, two wild grasses, two dead leaves, two pale sandstone boulders and a mossy boulder for talus, and two cobbles for stream stones. left out as not fitting: the two orange rock sandstones, the scruffy fern, the bilberry shrub, the near black cobble and the mossy boulder on an orange skirt. their densities are starting values. leaf_litter (lane gp step 3 part 2, the owner's steer of 2026-12-05) is the litter group's model on the grass type route, so leaves are dense near the camera and the ground texture carries the far field: the three dead leaves scans as grass varieties, culled at 30 to 40 m. the litter pcg group keeps the branches. densities by footprint, starting values: a scan's patch of leaves or a grass clump about 60 cm across covers about 0.3 m2, so one layer of full cover needs about 3.3 per m2, and with overlap so the paint never shows near the camera the lawn clumps take 6 per m2 (1.8 layers), the rough meadow tufts 4, and the leaves 5 in all (1 leaf pile, 2 and 2 of the two flat scatters). the footprints are to be read off the meshes' bounds in the build (step_grass records them) and the numbers corrected from them. sizes stay in 0.8 to 1.2 of the scan, which is real size.",
     "groups": {
       "lawn": {
         "route": "grass_type",
@@ -806,6 +806,28 @@
           0.3,
           0.0
         ]
+      },
+      "leaf_litter": {
+        "route": "grass_type",
+        "layers": [
+          "forest_floor"
+        ],
+        "light": [
+          0.2,
+          0.7,
+          1.0
+        ],
+        "wet": [
+          1.0,
+          0.8,
+          0.4
+        ],
+        "steep": [
+          1.0,
+          0.8,
+          0.3,
+          0.0
+        ]
       }
     },
     "classes": {
@@ -819,7 +841,7 @@
         "published": "2026-11-07",
         "branch": "grass",
         "density_param": "GrassDensity",
-        "density_per_m2": 3.0,
+        "density_per_m2": 6.0,
         "scale": [
           0.8,
           1.2
@@ -1361,24 +1383,24 @@
         "date": "2026-12-05"
       },
       "litter_leaves": {
-        "group": "litter",
+        "group": "leaf_litter",
         "kind": "static",
         "enabled": true,
         "scan_id": "rbtpO",
         "title": "Dead Leaves",
         "listing": "https://www.fab.com/listings/1b8a6ba2-0883-468c-8bdf-b46b93babe59",
         "published": "2026-11-05",
-        "branch": "ground_plants",
-        "density_param": "DebrisDensity",
-        "density_per_m2": 0.15,
+        "branch": "grass",
+        "density_param": "GrassDensity",
+        "density_per_m2": 1.0,
         "scale": [
-          0.5,
-          1.0
+          0.8,
+          1.2
         ],
         "slope_max_deg": 35.0,
         "cull_m": [
-          64.0,
-          128.0
+          30.0,
+          40.0
         ],
         "weight": [
           0.5,
@@ -1457,7 +1479,7 @@
         "published": "2026-11-06",
         "branch": "grass",
         "density_param": "GrassDensity",
-        "density_per_m2": 2.0,
+        "density_per_m2": 4.0,
         "scale": [
           0.8,
           1.2
@@ -1709,24 +1731,24 @@
         "date": "2026-12-05"
       },
       "litter_leaves_b": {
-        "group": "litter",
+        "group": "leaf_litter",
         "kind": "static",
         "enabled": true,
         "scan_id": "rbrkA",
         "title": "Dead Leaves",
         "listing": "https://www.fab.com/listings/18413375-db4d-4dc2-8889-2b6dfc4f0b82",
         "published": "2026-11-05",
-        "branch": "ground_plants",
-        "density_param": "DebrisDensity",
-        "density_per_m2": 0.1,
+        "branch": "grass",
+        "density_param": "GrassDensity",
+        "density_per_m2": 2.0,
         "scale": [
-          0.5,
-          1.0
+          0.8,
+          1.2
         ],
         "slope_max_deg": 35.0,
         "cull_m": [
-          64.0,
-          128.0
+          30.0,
+          40.0
         ],
         "weight": [
           0.5,
@@ -1738,24 +1760,24 @@
         "date": "2026-12-05"
       },
       "litter_leaves_c": {
-        "group": "litter",
+        "group": "leaf_litter",
         "kind": "static",
         "enabled": true,
         "scan_id": "rbtnZ",
         "title": "Dead Leaves",
         "listing": "https://www.fab.com/listings/8cc80963-3ff2-4592-9b72-b73db18ed494",
         "published": "2026-11-06",
-        "branch": "ground_plants",
-        "density_param": "DebrisDensity",
-        "density_per_m2": 0.1,
+        "branch": "grass",
+        "density_param": "GrassDensity",
+        "density_per_m2": 2.0,
         "scale": [
-          0.5,
-          1.0
+          0.8,
+          1.2
         ],
         "slope_max_deg": 35.0,
         "cull_m": [
-          64.0,
-          128.0
+          30.0,
+          40.0
         ],
         "weight": [
           0.5,

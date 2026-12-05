@@ -211,6 +211,29 @@
       "height": 720
     },
     {
+      "name": "plants_eye_lawn_edge",
+      "why": "1.7 m up, 8 m back from where the lawn meets the forest floor in the patch (9 x 9 m mean)",
+      "target_cm": {
+        "x": -11600.0,
+        "y": -69400.0,
+        "z": 27938.9
+      },
+      "location": {
+        "x": -11034.3,
+        "y": -69965.7,
+        "z": 28123.3
+      },
+      "rotation": {
+        "pitch": -12.97,
+        "yaw": 135.0,
+        "roll": 0.0
+      },
+      "fov": 60,
+      "mode": "Lit",
+      "width": 1280,
+      "height": 720
+    },
+    {
       "name": "plants_above_60m",
       "why": "60 m above the ground 80 m south of the patch centre, looking north at its middle",
       "target_cm": {
@@ -225,6 +248,29 @@
       },
       "rotation": {
         "pitch": -27.46,
+        "yaw": -90.0,
+        "roll": 0.0
+      },
+      "fov": 60,
+      "mode": "Lit",
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "name": "plants_above_lawn_60m",
+      "why": "60 m above the ground 80 m south of the lawn spot, looking north at it",
+      "target_cm": {
+        "x": 2200.0,
+        "y": -66400.0,
+        "z": 26686.4
+      },
+      "location": {
+        "x": 2200.0,
+        "y": -58400.0,
+        "z": 32812.2
+      },
+      "rotation": {
+        "pitch": -37.44,
         "yaw": -90.0,
         "roll": 0.0
       },

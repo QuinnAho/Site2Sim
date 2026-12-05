@@ -30,6 +30,8 @@ KINDS = {
     "plants_eye_mesic_cove": ({"floor_fern": 1.0, "moss": 1.0, "floor_forb": 0.5}, "the most fern and moss"),
     "plants_eye_cliff_foot": ({"talus_near": 1.0, "talus_apron": 0.5}, "the most talus, looking at the wall"),
     "plants_eye_stream_bed": ({"stream_stones": 1.0}, "the most stream stones"),
+    # lawn and litter both near: the window mean of their product peaks where the two meet
+    "plants_eye_lawn_edge": ({"lawn*litter": 1.0}, "where the lawn meets the forest floor"),
 }
 
 
@@ -67,8 +69,12 @@ def main():
     out = json.loads((HERE.parent / "poses" / "hocking_hills_scatter.json").read_text(encoding="utf-8"))
     out["how"] += ". lane gp step 3 part 2 adds six, made by probes/make_plant_poses.py from the cover maps"
     for name, (weights, what) in KINDS.items():
-        score = sum(w * pkg["cover"][g] for g, w in weights.items())
-        m = window_mean(score, WINDOW)[r0:r1, c0:c1]
+        if "lawn*litter" in weights:
+            both = window_mean(pkg["cover"]["lawn"], 15) * window_mean(pkg["cover"]["litter"], 15)
+            m = both[r0:r1, c0:c1]
+        else:
+            score = sum(w * pkg["cover"][g] for g, w in weights.items())
+            m = window_mean(score, WINDOW)[r0:r1, c0:c1]
         r, c = np.unravel_index(int(np.argmax(m)), m.shape)
         r, c = r + r0, c + c0
         tx, ty = org[0] + c * q, org[1] + r * q
@@ -88,6 +94,8 @@ def main():
                     for a in yaws]
             yaw = float(yaws[int(np.argmin(drop))])
         print(f"{name}: score {m.max():.3f} at row {r} col {c}, yaw {yaw}")
+        if name == "plants_eye_lawn":
+            lawn = (tx, ty)
         why = f"1.7 m up, 8 m back from {what} in the patch (9 x 9 m mean)"
         out["poses"].append(pose(name, why, tx, ty, yaw))
     cx, cy = (patch["x_min_cm"] + patch["x_max_cm"]) / 2, (patch["y_min_cm"] + patch["y_max_cm"]) / 2
@@ -99,6 +107,15 @@ def main():
                          "target_cm": {"x": cx, "y": cy, "z": round(z(cx, cy), 1)},
                          "location": {"x": cx, "y": cy + 8000, "z": round(lz, 1)},
                          "rotation": {"pitch": round(pitch, 2), "yaw": -90.0, "roll": 0.0}, **FRAME})
+    # the lawn from 60 m up, 80 m back to the south, looking at it
+    tx, ty = lawn
+    lz = z(tx, ty + 8000) + 6000
+    why = "60 m above the ground 80 m south of the lawn spot, looking north at it"
+    out["poses"].append({"name": "plants_above_lawn_60m", "why": why,
+                         "target_cm": {"x": tx, "y": ty, "z": round(z(tx, ty), 1)},
+                         "location": {"x": tx, "y": ty + 8000, "z": round(lz, 1)},
+                         "rotation": {"pitch": round(float(np.degrees(np.arctan2(z(tx, ty) - lz, 8000))), 2),
+                                      "yaw": -90.0, "roll": 0.0}, **FRAME})
     Path(sys.argv[2]).write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
     print(f"{len(out['poses'])} poses in {sys.argv[2]}")
 

@@ -111,7 +111,7 @@ def test_expected_counts_and_the_patch_mask():
 
 def test_the_default_rows():
     assert list(T.GROUPS) == ["lawn", "rough_grass", "floor_fern", "floor_forb", "ridge_heath", "wet_edge",
-                              "moss", "talus_near", "talus_apron", "stream_stones", "litter"]
+                              "moss", "talus_near", "talus_apron", "stream_stones", "litter", "leaf_litter"]
     assert T.files_needed() == 3
     assert T.channel_of("floor_forb") == (0, "a") and T.channel_of("moss") == (1, "b")
     for name, g in T.GROUPS.items():

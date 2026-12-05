@@ -41,7 +41,8 @@ TAG = "s2s.scatter.probe_pcg"
 EXTENT_CM = 5.0
 # a phase is done when the instance count has not changed for this many ticks and this many seconds
 STABLE_TICKS, STABLE_SEC = 90, 6.0
-PHASE_TIMEOUT_SEC = 240.0
+# the first grass waits on the new material's shaders, minutes on a cold start
+PHASE_TIMEOUT_SEC = 600.0
 STALE_WAIT_SEC = 15.0
 CVARS = ("grass.GrassMap.MaxComponentsRendering 16", "grass.MaxCreatePerFrame 64", "grass.Enable 1")
 
@@ -201,6 +202,16 @@ def grass_places():
     return pts, comps
 
 
+def readback(node, names):
+    out = {}
+    for n in names:
+        try:
+            out[n] = str(node.get_settings().get_editor_property(n))[:80]
+        except Exception as ex:  # noqa: BLE001 - the probe records what the engine said
+            out[n] = f"FAILED {type(ex).__name__}"
+    return out
+
+
 def pcg_graph(fx, tex):
     """two chains on one graph, each with a raw spawn of its sampler's points beside it:
     a  the texture data as the surface sampler's bounding shape (the research's chain)
@@ -235,6 +246,9 @@ def pcg_graph(fx, tex):
         rate = fx["pcg_rate_per_m2"]
         s = g.node(unreal.PCGSurfaceSamplerSettings, points_per_squared_meter=rate, seed=seed)
         try_set(s.get_settings(), "point_extents", ext)
+        st["out"].setdefault("sampler_readback", []).append(readback(s, (
+            "point_extents", "points_per_squared_meter", "looseness", "use_legacy_grid_creation_method",
+            "apply_density_to_points")))
         g.wire(land, s, b_pin="Surface")
         return s
 
@@ -243,6 +257,7 @@ def pcg_graph(fx, tex):
                        input_source=G.selector(unreal.PCGAttributePropertyInputSelector, "$Density"),
                        output_target=G.selector(unreal.PCGAttributePropertyOutputSelector, "$Density"))
         try_set(noise.get_settings(), "mode", unreal.PCGAttributeNoiseMode.ADD)
+        st["out"]["noise_readback"] = readback(noise, ("mode", "noise_min", "noise_max", "clamp_result"))
         g.wire(pts, noise)
         f = g.node(unreal.PCGDensityFilterSettings, lower_bound=0.001, upper_bound=1.0)
         g.wire(noise, f)
@@ -261,6 +276,12 @@ def pcg_graph(fx, tex):
     g.wire(b, st_node, b_pin=ins[0])
     g.wire(texnode, st_node, a_pin=tex_out, b_pin=ins[1])
     keep_by_density(st_node, TAG + "_b")
+    # which density the sample texture node gives the block's points: 0.502 if the map is read as stored,
+    # 0.216 if something decodes it as srgb
+    for lo, hi, tag in ((0.4, 1.0, "_b_hi"), (0.1, 0.35, "_b_lo")):
+        f = g.node(unreal.PCGDensityFilterSettings, lower_bound=lo, upper_bound=hi)
+        g.wire(st_node, f)
+        G.spawn(g, f, mesh, (0, 0), False, TAG + tag)
     unreal.EditorAssetLibrary.save_loaded_asset(pcg, False)
     vol = unreal.get_editor_subsystem(unreal.EditorActorSubsystem).spawn_actor_from_class(
         unreal.PCGVolume, unreal.Vector(ox + (n - 1) * q / 2, oy + (n - 1) * q / 2, oz))

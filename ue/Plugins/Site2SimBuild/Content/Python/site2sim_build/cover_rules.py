@@ -42,6 +42,12 @@ def megaplants(gc):
     return [c for c in gc["classes"] if c["enabled"] and c["kind"] == MEGAPLANT]
 
 
+def grass_groups_wanted(groups, leaf_litter_on, leaf_litter_group):
+    """the grass_type groups a build draws: tuning's list, plus the leaf litter experiment when its switch is
+    on."""
+    return tuple(groups) + ((leaf_litter_group,) if leaf_litter_on else ())
+
+
 def files_used(group_rows):
     """the cover images the groups read, each once, in order."""
     out = []

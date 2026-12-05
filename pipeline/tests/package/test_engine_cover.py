@@ -23,8 +23,8 @@ def test_pack_and_unpack_keep_every_group_in_its_channel():
     maps = {g: rng.integers(0, 256, (5, 6), dtype=np.uint8) for g in order}
     images = E.pack(maps, order)
     assert len(images) == 3 and all(i.shape == (5, 6, 4) and i.dtype == np.uint8 for i in images)
-    # eleven groups: the fourth channel of the third image is spare and 0
-    assert (images[2][..., 3] == 0).all()
+    # twelve groups: the leaf litter (lane gp step 3 part 2) fills the third image's fourth channel
+    assert np.array_equal(images[2][..., 3], maps["leaf_litter"])
     back = E.unpack(images, order)
     assert all(np.array_equal(back[g], maps[g]) for g in order)
     assert np.array_equal(images[0][..., 3], maps["floor_forb"])
