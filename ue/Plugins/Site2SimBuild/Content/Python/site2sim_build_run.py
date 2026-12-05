@@ -1,7 +1,8 @@
 """thin runner for the site2sim build steps, run inside unreal by `uekit.py run`.
 
 env: S2S_PACKAGE (the site package folder), S2S_LEVEL (e.g. /Game/Sites/hocking_hills/hocking_hills),
-S2S_STEPS (optional, comma separated step names, default DEFAULT_STEPS in order).
+S2S_STEPS (optional, comma separated step names, default DEFAULT_STEPS in order), S2S_CODE_FROM_OUT
+(optional, a json file to write the folder site2sim_build was imported from).
 each step first clears what an earlier run of it made, then builds. the sentinel gets what each step
 made and seconds per call, and the run fails when a step fails.
 """
@@ -14,13 +15,23 @@ import time
 import traceback
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import site2sim_build  # noqa: E402
 from site2sim_build import DEFAULT_STEPS, STEPS, common  # noqa: E402
+
+# a worktree's build runs in the main checkout's project, whose own plugin folder is on the engine's path
+# too. this says which copy of the steps really ran, so s2sue can refuse the wrong one
+CODE_FROM = os.path.dirname(os.path.abspath(site2sim_build.__file__))
 
 
 def main():
     package, level = os.environ["S2S_PACKAGE"], os.environ["S2S_LEVEL"]
     steps = [s for s in os.environ.get("S2S_STEPS", ",".join(DEFAULT_STEPS)).split(",") if s]
-    out = {"runner": "site2sim_build", "package": package, "level": level, "steps": steps}
+    out = {"runner": "site2sim_build", "package": package, "level": level, "steps": steps,
+           "code_from": CODE_FROM}
+    where = os.environ.get("S2S_CODE_FROM_OUT")
+    if where:
+        with open(where, "w", encoding="utf-8") as f:
+            json.dump({"code_from": CODE_FROM}, f)
     error, t0 = None, time.perf_counter()
     ctx = None
     try:
