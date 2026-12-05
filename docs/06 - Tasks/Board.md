@@ -11,13 +11,13 @@ Phase: stage 2, the level, on the first site: Hocking Hills, Ohio (D-016). Stage
 
 On D-051 to D-056, the owner's calls of 2026-11-30: bring the layers together, trees that follow the location, and the ground layer.
 
-**Running (2026-11-30, evening, desk):** two agents, no Unreal. One writes the memory measurement script in `.wt/tmem` on branch `tree-memory`. One drafts gp step 2's plan in [[gp ground plants]]. Every lane of the night run is merged (D-057, D-058), details in the [[Devlog]].
+**Running:** nothing. The wet texture for gp step 2 is built on branch `ground-surface` (`.wt/gp2`) and waits there for step 2's frames. Every lane of the night run is merged (D-057, D-058), details in the [[Devlog]].
 
 **Frames for the owner (tc, merged on D-057):** fly `/Game/Sites/hocking_hills_crowns/hocking_hills_crowns` beside lane tl's `/Game/Sites/hocking_hills_trees/hocking_hills_trees`. Or open `.runs/tc-level/cmp_forest_above_300m.png` (tl left, tc right), then `.runs/tc-level/frames/`. The crown outlines on the aerial image: `.wt/tc/.runs/tc/crowns_dense_canopy_x1.png`.
 
 **The next steps (D-059):**
-1. Measure what holds video memory on the tc level ([[Tree Memory Budget]], sections 5 and 6). Go given. The old peaks of 7,263 to 7,331 MiB were for the whole card, other programs included. The Unreal run waits for a free GPU: a game held 5.7 GB of the card at 10:51 PM.
-2. Lane gp step 2, the surface: S1 then S2, with the blending pass folded in. Its plan is being drafted.
+1. Measure what holds video memory on the tc level ([[Tree Memory Budget]], sections 5 and 6). Go given. The old peaks of 7,263 to 7,331 MiB were for the whole card, other programs included. The script is on main (`c610e51`, x4 step 8, `--dry` lists its 8 runs). Its Unreal run waits: at 11:00 PM another project's 5.8 editor opened on MCP port 8000, the kit's own port. The owner said to run it the next day. Check that no other editor holds the port first.
+2. Lane gp step 2, the surface: S1 then S2, with the blending pass folded in, one Unreal lane. Plan in [[gp ground plants]]. The wet texture is built on its branch. Next, the Unreal part, after the measurement.
 3. Lane gp step 3, grass types with material wind plus the PCG plant branch (G1 plus P). After the measurement, since it adds plants.
 
 ## Waiting on the owner
@@ -50,7 +50,7 @@ The Unreal queue, in order: the memory measurement, gp step 2, gp step 3.
 
 | Lane | What | Unreal | Blocked by |
 |---|---|---|---|
-| gp 2 | The surface, S1 then S2. Folds in the blending pass with the displacement tuning (D-041, D-043). Recipes: [[Ground Blending State of the Art]], [[Nanite Displacement and Tessellation]] | yes | its plan in [[gp ground plants]], being drafted |
+| gp 2 | The surface, S1 then S2. Folds in the blending pass with the displacement tuning (D-041, D-043). Recipes: [[Ground Blending State of the Art]], [[Nanite Displacement and Tessellation]] | yes | the memory measurement's Unreal slot. Plan in [[gp ground plants]] |
 | gp 3 | Grass types on by default with material wind, and ferns and forbs as a PCG branch by score (G1 plus P). Folds in 2f (D-038, D-040), free Quixel only | yes | the memory measurement, then its plan |
 | n2 on | Turn rule n2 on by default (merged off, D-047). It changes only the species column, so it shows once species other than oak have assets ([[n2 nature species]]) | no | the owner's word, best with the species map |
 | 2 | The rest of milestone 2: the georeference, the level's own checks and frames | yes | a lane note and the owner's go |

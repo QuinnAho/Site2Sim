@@ -502,3 +502,9 @@ Append-only. Read the tail, never the whole note.
 
 - **What happened:** the owner looked at the night's result and said to merge it. Lane n1u is on main (D-058).
 - **Evidence:** `7d61436`: `PASS gate all (168.0s) - 735 tests, 3 skipped, lint clean`.
+
+### 11:20 PM, Nov 30  The tree memory script, and the wet texture for the ground
+
+- **What happened:** desk mode. The owner picked four calls (D-059): measure the tree memory now, S1 then S2 for the surface, G1 plus P for the plants, labels later. A builder wrote x4 step 8, which runs the stat and RHI memory dumps on the 47,520 and 92,020 tree levels and reads Unreal's own share beside the whole card. It is merged. Its Unreal run waits: a game held the card first, then another project's editor took MCP port 8000, the kit's own port. A writer drafted gp step 2's plan, and a builder wrote the wet score as `unreal/wet.png`, kept on branch `ground-surface`.
+- **Evidence:** builders and writer on sonnet, medium. Main after the merge `c610e51`: `PASS gate all (230.4s) - 742 tests, 3 skipped, lint clean`. `e919307` on `ground-surface`: `PASS gate all (272.8s) - 734 tests, 11 skipped, lint clean`, and on a copy of the real site `PASS validate hocking_hills - 49 checks, 44 passed`, wet.png 2017 x 2017, mean 95 of 255.
+- **Not verified:** any memory number, since nothing ran in Unreal. The stat dump fixtures follow the engine's format strings, not real output. The wet map's 10 m blocks and streaks in a frame.

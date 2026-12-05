@@ -84,6 +84,10 @@ Plan only, nothing built. Read on 2026-11-30, nothing run. Edits go in `step_gro
 
 **One lane or two:** one Unreal lane, two commits, frames after each. Both edit the one step file, and one Unreal process runs at a time. The `wet.png` module needs no Unreal and can go first.
 
+**Done, the wet texture (2026-11-30, run):** `unreal/wet.png` is on branch `ground-surface` (`e919307`), named in build.json 0.8.0 and held by the check `unreal.wet`. The Unreal plugin reads no version, so the new field is safe there. On a copy of the real site: 2017 x 2017 like the paint layers, mean 95 of 255, `PASS validate hocking_hills - 49 checks, 44 passed`. The lake sits where `layer_water_bed.png` puts it. It stays on the branch until the owner sees step 2's frames (D-059).
+
+**Watch in S2's frames:** the wet map shows blocks about 10 m across and parallel flow streaks. They come from the moisture index of step 1, not the new module, which copies the layer within 1 step. If they print on the ground, the fix goes in the pipeline's moisture module (smoothing, or a flow index that splits flow between neighbours), not in the material.
+
 **Not verified:** the 40 m and 7 m tiles, the 0.8 to 1.2 and 0.9 to 1.1 ranges, contrast 1.5 to 3 and k 0.5 (research, Unreal not run). Bombing's sample count (unmeasured). The 0.7 and 0.6 wet values and the 40 degree moss (unsourced). The 31 texture count and "worst case 3" (my sum).
 
 ## Scope, if A is picked
