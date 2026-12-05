@@ -128,9 +128,9 @@ DISTANCE_ROUGHNESS_MIX = 0.7
 # S1.3 height blending: the height input gets a contrast (CheapContrast's lerp(-c, 1 + c, h), saturated),
 # then a noisy band inside the weight ramp, (n - 0.5) * k * 4 * w * (1 - w) on the weight, which is 0 at
 # w = 0 and w = 1 (ground_rules.band_height_offset)
-GROUND_HEIGHT_CONTRAST = False
+GROUND_HEIGHT_CONTRAST = True
 HEIGHT_CONTRAST = 2.0
-GROUND_NOISY_BAND = False
+GROUND_NOISY_BAND = True
 BAND_K = 0.5
 BAND_TILE_M = 3.0
 BAND_CHANNEL = "G"
