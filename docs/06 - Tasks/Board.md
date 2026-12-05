@@ -23,7 +23,7 @@ Done, on a branch, gated by the orchestrator, waiting with the ground lane for t
 
 In flight:
 - gp step 2, the surface, on `ground-surface` (`.wt/gp2`), an opus builder, in Unreal. Its plumbing lets a worktree build in the owner's project (`UEKIT_UPROJECT`, `s2sue --project`). Macro variation is in, and the first frames showed no visible gain, so it was told to push further and to fix the near white trails.
-- gp step 3 part 2, grass types and the plant branch with talus, stones and litter, on `ground-plants` (`.wt/gp3`), an opus builder, in Unreal. Started about 5:00 PM.
+- gp step 3 part 2 on `ground-plants` (`.wt/gp3`, `434dfcc`, 973 tests), narrowed by D-062 to the lawn through the grass system. Its first builder stopped at 6:20 PM on the fixture clause: four runs, none proved the cover map drives the grass, and it found why ([[Known]], the landscape grass line). The grass step, the leaf litter group and the plant branch are written behind switches, all off. A second opus builder started at 6:30 PM: the fixture proof by frames in a windowed editor, then the lawn with before and after frames. The scattered groups stay parked.
 
 Next three steps:
 1. Gate and look at gp step 2's frames when its builder reports, then the level to fly goes to the owner.
