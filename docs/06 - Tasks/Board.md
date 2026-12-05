@@ -1,5 +1,5 @@
 ---
-updated: 2026-11-30
+updated: 2026-12-05
 ---
 # Board
 
@@ -11,34 +11,30 @@ Phase: stage 2, the level, on the first site: Hocking Hills, Ohio (D-016). Stage
 
 On D-051 to D-056, the owner's calls of 2026-11-30: bring the layers together, trees that follow the location, and the ground layer.
 
-**The day run of 2026-12-05 (D-060). State at about 4:30 PM, written so a fresh session can take over:**
+**The day run of 2026-12-05 (D-060). State at about 6:15 PM, written so a fresh session can take over:**
 
 Done, on main:
 - Lane ap, the asset pull: `tools/fab-kit/` with `pull` and `scout`, run for real (`72c70ad`). 30 free Quixel picks for the ground are installed in the owner's project, measured and in the 50 row catalogue. [[ap asset pull]], [[Fab Asset Pull]].
-- The memory script loads the tree tiles and draws before it measures (`eddfaf6`).
+- The memory measurement (D-059, step 1), done: Unreal's own video memory does not follow the tree count. From 47,520 to 92,020 trees only GPU Scene moved, by 1 MiB. Fixed pools hold the card: Nanite pages, the virtual shadow page pool, Lumen. The table and the levers are in [[Tree Memory Budget]], "Measured". The script is on main (`76d10c2`).
 - Research for the grass step: [[Grass and Plants by Cover Map]].
 
 Done, on a branch, gated by the orchestrator, waiting with the ground lane for the owner's look:
-- `ground-cover` (`.wt/gc`, `3ed161c`, 899 tests): the cover maps (11 groups in 3 images), moisture version 2 without flow streaks, and talus, stream stones and litter from two terrain fields. A verifier with its own code passed 7 of 8 checks. Its two finds are being fixed there now: the lake did not read fully wet, and a stale cap number in the package.
+- `ground-cover` (`.wt/gc`, `3fdf4f9`, 901 tests): the cover maps (11 groups in 3 images), moisture version 2 without flow streaks, and talus, stream stones and litter from two terrain fields. A verifier with its own code passed 7 of 8 checks, and its two finds are fixed: the lake now reads fully wet, and the package's cap number is current.
 
 In flight:
 - gp step 2, the surface, on `ground-surface` (`.wt/gp2`), an opus builder, in Unreal. Its plumbing lets a worktree build in the owner's project (`UEKIT_UPROJECT`, `s2sue --project`). Macro variation is in, and the first frames showed no visible gain, so it was told to push further and to fix the near white trails.
 - gp step 3 part 2, grass types and the plant branch with talus, stones and litter, on `ground-plants` (`.wt/gp3`), an opus builder, in Unreal. Started about 5:00 PM.
-- The memory measurement: the 47,520 tree level is measured (Unreal's tracked total 2,815 to 4,547 MiB, Nanite pages and the shadow page pool lead, skinning bone transforms are 48 MiB). Setting `r.InstancedSkinnedMeshes.ForceRefPose 1` in the live editor crashed 5.9.0 on an assertion, so that toggle is being dropped from the script on `tree-memory` (`.wt/tmem`). The 92,020 tree level is still unmeasured.
 
 Next three steps:
-1. Gate and look at gp step 2's frames, then the level to fly goes to the owner.
-2. The memory rerun on the 92,020 tree level, once the ground lanes free the Unreal slot.
-3. gp step 3 part 2 (grass types and the PCG plant branch, plan in [[gp ground plants]]) on a branch cut from `ground-surface` with `ground-cover` merged in, with the scan ids from ap part 2.
+1. Gate and look at gp step 2's frames when its builder reports, then the level to fly goes to the owner.
+2. The same for gp step 3 part 2. Its handover level has every layer on: `/Game/Sites/hocking_hills_plants/hocking_hills_plants`.
+3. One report for the owner: what to fly, what to open, and the calls under "Waiting on the owner".
 
 The Unreal slot is shared by polling ([[Known]]).
 
 **Frames for the owner (tc, merged on D-057):** fly `/Game/Sites/hocking_hills_crowns/hocking_hills_crowns` beside lane tl's `/Game/Sites/hocking_hills_trees/hocking_hills_trees`. Or open `.runs/tc-level/cmp_forest_above_300m.png` (tl left, tc right), then `.runs/tc-level/frames/`. The crown outlines on the aerial image: `.wt/tc/.runs/tc/crowns_dense_canopy_x1.png`.
 
-**The next steps (D-059):**
-1. Measure what holds video memory on the tc level ([[Tree Memory Budget]], sections 5 and 6). Go given. The old peaks of 7,263 to 7,331 MiB were for the whole card, other programs included. The script is on main (`c610e51`, x4 step 8, `--dry` lists its 8 runs). Its Unreal run waits: at 11:00 PM another project's 5.8 editor opened on MCP port 8000, the kit's own port. The owner said to run it the next day. Check that no other editor holds the port first.
-2. Lane gp step 2, the surface: S1 then S2, with the blending pass folded in, one Unreal lane. Plan in [[gp ground plants]]. The wet texture is built on its branch. Next, the Unreal part, after the measurement.
-3. Lane gp step 3, grass types with material wind plus the PCG plant branch (G1 plus P). After the measurement, since it adds plants.
+**D-059's three steps:** the measurement is done, and gp steps 2 and 3 are in flight above.
 
 ## Waiting on the owner
 
