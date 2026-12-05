@@ -48,10 +48,12 @@ def read_rgba8(path: Path) -> np.ndarray:
         return np.asarray(im).copy()
 
 
-def covers_from(weights: np.ndarray, names: list[str], light, wet, steep, open_codes=None) -> dict:
-    """the float covers of every group in the table, from the paint weights in table order and the scores."""
+def covers_from(weights: np.ndarray, names: list[str], light, wet, steep, open_codes=None,
+                fields=None) -> dict:
+    """the float covers of every group in the table, from the paint weights in table order, the scores and
+    the named fields (cliff_foot, channel) by name."""
     w = {n: weights[i] for i, n in enumerate(names)}
-    return G.all_covers(T.GROUPS, w, light, wet, steep, open_codes)
+    return G.all_covers(T.GROUPS, w, light, wet, steep, open_codes, fields)
 
 
 def counts_block(covers8: dict[str, np.ndarray], pitch_m: float, mask: np.ndarray | None) -> dict:
@@ -77,7 +79,9 @@ def build_block(images: list[np.ndarray], shas: list[str], covers8: dict, patch:
         groups.append({"group": g, "route": row["route"], "layers": list(row["layers"]),
                        "file": files[i]["file"], "channel": ch, "light": list(row["light"]),
                        "wet": list(row["wet"]), "steep": list(row["steep"]),
-                       "open": list(row["open"]) if "open" in row else None, **G.group_stats(covers8[g])})
+                       "open": list(row["open"]) if "open" in row else None,
+                       "fields": {n: list(x) for n, x in row.get("fields", {}).items()},
+                       **G.group_stats(covers8[g])})
     counts = counts_block(covers8, pitch_m, mask)
     classes = [{"class": n, **{k: v for k, v in c.items()}, "expected_count": counts[n]}
                for n, c in T.CLASSES.items()]
@@ -102,12 +106,12 @@ def block_from_images(build: dict, images: list[np.ndarray], shas: list[str]) ->
 
 
 def write_cover(stage: Path, build: dict, weights: np.ndarray | None, names: list[str], light, wet, steep,
-                open_codes=None) -> dict | None:
+                open_codes=None, fields=None) -> dict | None:
     """unreal/cover_<n>.png and the build.json block, or None when the build has no paint layers or no
     light, wet or steep score. build is the build.json dict so far: its location and scale place the patch."""
     if weights is None or light is None or wet is None or steep is None:
         return None
-    covers = covers_from(weights, names, light, wet, steep, open_codes)
+    covers = covers_from(weights, names, light, wet, steep, open_codes, fields)
     images = pack({g: G.to_8bit(c) for g, c in covers.items()}, list(T.GROUPS))
     shas = []
     for i, img in enumerate(images):

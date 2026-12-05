@@ -22,33 +22,37 @@ def test_pack_and_unpack_keep_every_group_in_its_channel():
     order = list(T.GROUPS)
     maps = {g: rng.integers(0, 256, (5, 6), dtype=np.uint8) for g in order}
     images = E.pack(maps, order)
-    assert len(images) == 2 and all(i.shape == (5, 6, 4) and i.dtype == np.uint8 for i in images)
-    # seven groups: the fourth channel of the second image is spare and 0
-    assert (images[1][..., 3] == 0).all()
+    assert len(images) == 3 and all(i.shape == (5, 6, 4) and i.dtype == np.uint8 for i in images)
+    # eleven groups: the fourth channel of the third image is spare and 0
+    assert (images[2][..., 3] == 0).all()
     back = E.unpack(images, order)
     assert all(np.array_equal(back[g], maps[g]) for g in order)
     assert np.array_equal(images[0][..., 3], maps["floor_forb"])
     assert np.array_equal(images[1][..., 2], maps["moss"])
+    assert np.array_equal(images[1][..., 3], maps["talus_near"])
+    assert np.array_equal(images[2][..., 2], maps["litter"])
 
 
 def test_a_north_only_pattern_stays_north_and_the_block_is_made(tmp_path):
     rows, cols = 6, 8
-    names = ["forest_floor", "grass", "bare_soil", "rock"]
-    w = np.zeros((4, rows, cols), np.uint8)
+    names = ["forest_floor", "grass", "bare_soil", "rock", "water_bed"]
+    w = np.zeros((5, rows, cols), np.uint8)
     w[0, 0, :] = 255          # forest floor on the north row only
     w[1, 1:, :] = 255         # grass on the rest
     light = np.zeros((rows, cols), np.uint8)
     wet = np.ones((rows, cols))
     steep = np.zeros((rows, cols), np.uint8)
     build = {"site_id": "nowhere", "scale_cm": {"x": 100.0}, "location_cm": {"x": 0.0, "y": 0.0}}
-    block = E.write_cover(tmp_path, build, w, names, light, wet, steep, None)
+    fields = {"cliff_foot": np.zeros((rows, cols)), "channel": np.zeros((rows, cols))}
+    block = E.write_cover(tmp_path, build, w, names, light, wet, steep, None, fields)
     im0 = E.read_rgba8(tmp_path / "unreal/cover_0.png")
     assert im0.shape == (rows, cols, 4)
     # lawn (R): grass on rows 1 to 5, light 0 is gap = 1, wet 1 is 1, flat = 1
     assert (im0[0, :, 0] == 0).all() and (im0[1:, :, 0] == 255).all()
     # floor_fern (B): forest floor on row 0, light gap 0.3, wet 1 = 1, flat 1: 0.3 -> 76
     assert (im0[0, :, 2] == 76).all() and (im0[1:, :, 2] == 0).all()
-    assert [f["file"] for f in block["files"]] == ["unreal/cover_0.png", "unreal/cover_1.png"]
+    assert [f["file"] for f in block["files"]] == ["unreal/cover_0.png", "unreal/cover_1.png",
+                                                    "unreal/cover_2.png"]
     assert block["files"][0]["sha256"] == file_sha256(tmp_path / "unreal/cover_0.png")
     g = {x["group"]: x for x in block["groups"]}
     assert (g["lawn"]["file"], g["lawn"]["channel"]) == ("unreal/cover_0.png", "r")
@@ -81,7 +85,7 @@ def site(tmp_path_factory):
 
 def test_package_cover_is_on_the_paint_grid(site):
     b = json.loads((site / "unreal/build.json").read_text())
-    assert b["schema_version"] == "0.9.0"
+    assert b["schema_version"] == "0.10.0"
     paint = read_png8(site / b["paint_layers"][0]["file"])
     imgs = [E.read_rgba8(site / f["file"]) for f in b["ground_cover"]["files"]]
     gc = b["ground_cover"]

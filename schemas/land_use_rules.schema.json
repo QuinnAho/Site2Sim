@@ -133,7 +133,16 @@
               "light": {"$ref": "#/$defs/factors3"},
               "wet": {"$ref": "#/$defs/factors3"},
               "steep": {"$ref": "#/$defs/factors4"},
-              "open": {"$ref": "#/$defs/factors4"}
+              "open": {"$ref": "#/$defs/factors4"},
+              "fields": {
+                "type": "object",
+                "description": "named fields built from the terrain (cliff_foot, channel), each three factors at the field's 0, 0.5 and 1 with a straight line between. a group naming none is made as before.",
+                "additionalProperties": false,
+                "properties": {
+                  "cliff_foot": {"$ref": "#/$defs/factors3"},
+                  "channel": {"$ref": "#/$defs/factors3"}
+                }
+              }
             }
           }
         },

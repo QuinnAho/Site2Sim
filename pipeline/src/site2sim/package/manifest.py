@@ -217,8 +217,10 @@ def ground_cover_block(cover: dict, paint_layers: list[dict]) -> dict:
     from site2sim.process.ground_cover_tuning import GROUPS
 
     layers = [p["name"] for p in paint_layers if any(p["name"] in g["layers"] for g in GROUPS.values())]
+    named = {n for g in cover["groups"] for n in g.get("fields", {})}
+    fields = [n for n in ("cliff_foot", "channel") if n in named]
     return {"module": cover["module"], "module_version": cover["module_version"], "method": cover["method"],
-            "source": step.SOURCE, "inputs": ["light", "wet", "steep", "open_ground", *layers],
+            "source": step.SOURCE, "inputs": ["light", "wet", "steep", "open_ground", *fields, *layers],
             "classes": [{k: c[k] for k in COVER_FIELDS} for c in cover["classes"]]}
 
 

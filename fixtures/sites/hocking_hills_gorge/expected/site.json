@@ -869,6 +869,171 @@
       "method": "from the 1 m terrain slope: flat under 10.0 degrees, talus from 25.0 to 40.0, cliff over 40.0, slope between. starting values, none sourced for the site"
     },
     {
+      "id": "cliff_foot",
+      "file": "layers/cliff_foot.tif",
+      "sha256": "97f201e7628b9ef84bbf4f2c81f9e3bbe6d32e6afcb60f52b98e782355279570",
+      "data_sha256": "9052e839e49b92dd3c344f6d693f91d039410418d480c8307f12171050972975",
+      "module": "score_cliff_foot",
+      "module_version": 1,
+      "dtype": "float32",
+      "units": "score 0 to 1, 1 right under a cliff",
+      "resampling": "none",
+      "empty_cells": 0,
+      "stats": {
+        "min": 0.0,
+        "max": 0.9599999785423279,
+        "mean": 0.10512365592304442
+      },
+      "datum_operation": {
+        "from_crs": "EPSG:26917",
+        "description": "Inverse of UTM zone 17N + NAD83 to WGS 84 (1) + axis order change (2D) + unknown",
+        "accuracy_m": 4.0,
+        "steps": [
+          {
+            "name": "Inverse of UTM zone 17N",
+            "accuracy_m": -1.0
+          },
+          {
+            "name": "NAD83 to WGS 84 (1)",
+            "accuracy_m": 4.0
+          },
+          {
+            "name": "axis order change (2D)",
+            "accuracy_m": -1.0
+          },
+          {
+            "name": "unknown",
+            "accuracy_m": -1.0
+          }
+        ],
+        "pipeline": "+proj=pipeline +step +inv +proj=utm +zone=17 +ellps=GRS80 +step +proj=tmerc +lat_0=39.42392 +lon_0=-82.54772 +k=1 +x_0=0 +y_0=0 +ellps=WGS84",
+        "better_but_unavailable": [
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (18) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (6) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (55) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (40) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (56) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (17) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (51) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (49) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (26) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (31) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (57) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (22) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (37) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (24) + axis order change (2D) + unknown"
+        ],
+        "proj_network": false,
+        "proj_version": "9.8.1"
+      },
+      "raw": {
+        "slot": "elevation",
+        "module": "usgs_3dep",
+        "module_version": 1,
+        "file": "raw/elevation/elevation.tif",
+        "record": "raw/elevation/fetch.json"
+      },
+      "source": {
+        "name": "USGS 3DEP 1 m DEM",
+        "address": [
+          "https://tnmaccess.nationalmap.gov/api/v1/products?datasets=Digital%20Elevation%20Model%20%28DEM%29%201%20meter&bbox=-82.548637%2C39.423208%2C-82.546803%2C39.424632&max=50&outputFormat=JSON",
+          "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/OH_Statewide_Phase2_2020_B20/TIFF/USGS_1M_17_x36y437_OH_Statewide_Phase2_2020_B20.tif"
+        ],
+        "release": "2023-11-02",
+        "license": "public domain",
+        "license_url": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
+        "credit": "U.S. Geological Survey, 3D Elevation Program (3DEP) 1 m DEM",
+        "accuracy": "not stated in the tile metadata, which points to the original project metadata and reports"
+      },
+      "derived_from": [
+        "steep",
+        "height"
+      ],
+      "method": "1 minus the distance to the nearest cliff cell (steep class 3) over 25.0 m, on cells lower than that cliff cell, else 0. starting value, from the recess caves note, not measured on the site"
+    },
+    {
+      "id": "channel",
+      "file": "layers/channel.tif",
+      "sha256": "67e6b96bd9cc67e4637fa01f96c8fe3bae336eb931eceecbcf697f236bc148e9",
+      "data_sha256": "ea9962a9ce8435854079af6eb7ef5a76008c3a1dca6ad90de16eb1f5dee1c1db",
+      "module": "score_channel",
+      "module_version": 1,
+      "dtype": "float32",
+      "units": "score 0 to 1, 1 on a channel cell",
+      "resampling": "none",
+      "empty_cells": 0,
+      "stats": {
+        "min": 0.0,
+        "max": 0.0,
+        "mean": 0.0
+      },
+      "datum_operation": {
+        "from_crs": "EPSG:26917",
+        "description": "Inverse of UTM zone 17N + NAD83 to WGS 84 (1) + axis order change (2D) + unknown",
+        "accuracy_m": 4.0,
+        "steps": [
+          {
+            "name": "Inverse of UTM zone 17N",
+            "accuracy_m": -1.0
+          },
+          {
+            "name": "NAD83 to WGS 84 (1)",
+            "accuracy_m": 4.0
+          },
+          {
+            "name": "axis order change (2D)",
+            "accuracy_m": -1.0
+          },
+          {
+            "name": "unknown",
+            "accuracy_m": -1.0
+          }
+        ],
+        "pipeline": "+proj=pipeline +step +inv +proj=utm +zone=17 +ellps=GRS80 +step +proj=tmerc +lat_0=39.42392 +lon_0=-82.54772 +k=1 +x_0=0 +y_0=0 +ellps=WGS84",
+        "better_but_unavailable": [
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (18) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (6) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (55) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (40) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (56) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (17) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (51) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (49) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (26) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (31) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (57) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (22) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (37) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (24) + axis order change (2D) + unknown"
+        ],
+        "proj_network": false,
+        "proj_version": "9.8.1"
+      },
+      "raw": {
+        "slot": "elevation",
+        "module": "usgs_3dep",
+        "module_version": 1,
+        "file": "raw/elevation/elevation.tif",
+        "record": "raw/elevation/fetch.json"
+      },
+      "source": {
+        "name": "USGS 3DEP 1 m DEM",
+        "address": [
+          "https://tnmaccess.nationalmap.gov/api/v1/products?datasets=Digital%20Elevation%20Model%20%28DEM%29%201%20meter&bbox=-82.548637%2C39.423208%2C-82.546803%2C39.424632&max=50&outputFormat=JSON",
+          "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/OH_Statewide_Phase2_2020_B20/TIFF/USGS_1M_17_x36y437_OH_Statewide_Phase2_2020_B20.tif"
+        ],
+        "release": "2023-11-02",
+        "license": "public domain",
+        "license_url": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
+        "credit": "U.S. Geological Survey, 3D Elevation Program (3DEP) 1 m DEM",
+        "accuracy": "not stated in the tile metadata, which points to the original project metadata and reports"
+      },
+      "derived_from": [
+        "height"
+      ],
+      "method": "multiple flow direction (the moisture module's) on a 2.0 m grid, a cell is channel from 2.0 ha of catchment, 1 falling to 0 over 4.0 m, 0 beyond 40.0 m of a mapped flowline or waterbody. starting values, none sourced for the site"
+    },
+    {
       "id": "open_ground",
       "file": "layers/open_ground.tif",
       "sha256": "c467d97a32629d178a3c75a904b77bdbc837225f5c0582612a65a99b46215490",
@@ -1072,7 +1237,7 @@
   ],
   "attribution": {
     "file": "ATTRIBUTION.md",
-    "sha256": "ad88a0eaaf833ba004a5a880208eb8114e4fe0010efefdd0b79ab83ae0d2f0de"
+    "sha256": "592f779d37dda92e329ff9d4576c509b2380a08dd748b8775fdbd8b320ee7270"
   },
   "classes": [
     {
@@ -1573,18 +1738,21 @@
   ],
   "ground_cover": {
     "module": "ground_cover",
-    "module_version": 1,
-    "method": "cover = bound * light[class] * wet(w) * steep[class] * open[class] per plant group, bound the group's paint layers' weights summed (0 to 1), wet linear between its factors at 0, 0.5 and 1, open used only where an open ground class is set. factors from the land-use rules' ground_cover section, starting values, none measured on a site",
+    "module_version": 2,
+    "method": "cover = bound * light[class] * wet(w) * steep[class] * open[class] * field(f) per plant group, bound the group's paint layers' weights summed (0 to 1), wet linear between its factors at 0, 0.5 and 1, open used only where an open ground class is set, field factors linear between 0, 0.5 and 1 of a named field (cliff_foot, channel) where a group names one. factors from the land-use rules' ground_cover section, starting values, none measured on a site",
     "source": "land-use rules, ground_cover section. starting values from docs/03 Ground Placement from Site Data section 4 and Forest Structure Rules S4 and S9, none measured on a site",
     "inputs": [
       "light",
       "wet",
       "steep",
       "open_ground",
+      "cliff_foot",
+      "channel",
       "forest_floor",
       "grass",
       "bare_soil",
-      "rock"
+      "rock",
+      "water_bed"
     ],
     "classes": [
       {
@@ -1742,6 +1910,123 @@
         "license": "Fab Professional license, free listing",
         "date": "2026-12-05",
         "published": null
+      },
+      {
+        "class": "talus_boulder",
+        "group": "talus_near",
+        "kind": "static",
+        "enabled": true,
+        "scan_id": "vd3ffgp",
+        "title": "Sandstone Boulder",
+        "source": "Fab, Quixel Megascans",
+        "listing": "https://www.fab.com/listings/87b23d7e-5250-441f-aea7-d94dda164d19",
+        "license": "Fab Professional license, free listing",
+        "date": "2026-12-05",
+        "published": "2026-11-06"
+      },
+      {
+        "class": "talus_rubble",
+        "group": "talus_near",
+        "kind": "static",
+        "enabled": true,
+        "scan_id": "vmiibgl",
+        "title": "Small Sandstone",
+        "source": "Fab, Quixel Megascans",
+        "listing": "https://www.fab.com/listings/5928d71d-32d6-4b4d-bd97-daffbcbd404a",
+        "license": "Fab Professional license, free listing",
+        "date": "2026-12-05",
+        "published": "2026-11-06"
+      },
+      {
+        "class": "apron_rubble",
+        "group": "talus_apron",
+        "kind": "static",
+        "enabled": true,
+        "scan_id": "vmiibgl",
+        "title": "Small Sandstone",
+        "source": "Fab, Quixel Megascans",
+        "listing": "https://www.fab.com/listings/5928d71d-32d6-4b4d-bd97-daffbcbd404a",
+        "license": "Fab Professional license, free listing",
+        "date": "2026-12-05",
+        "published": "2026-11-06"
+      },
+      {
+        "class": "apron_mossy_stones",
+        "group": "talus_apron",
+        "kind": "static",
+        "enabled": true,
+        "scan_id": "tliiadmva",
+        "title": "Mossy Stones Pack",
+        "source": "Fab, Quixel Megascans",
+        "listing": "https://www.fab.com/listings/f6c02c9f-fed3-4e77-b71c-9124a8981e93",
+        "license": "Fab Professional license, free listing",
+        "date": "2026-12-05",
+        "published": "2026-11-07"
+      },
+      {
+        "class": "apron_pebbles",
+        "group": "talus_apron",
+        "kind": "static",
+        "enabled": true,
+        "scan_id": "vdkjab2iw",
+        "title": "Small Stones Pack",
+        "source": "Fab, Quixel Megascans",
+        "listing": "https://www.fab.com/listings/40e4d6ab-ea19-4f41-a981-cd1e7d8c67ec",
+        "license": "Fab Professional license, free listing",
+        "date": "2026-12-05",
+        "published": "2026-11-06"
+      },
+      {
+        "class": "stream_pebbles",
+        "group": "stream_stones",
+        "kind": "static",
+        "enabled": true,
+        "scan_id": "vdkjab2iw",
+        "title": "Small Stones Pack",
+        "source": "Fab, Quixel Megascans",
+        "listing": "https://www.fab.com/listings/40e4d6ab-ea19-4f41-a981-cd1e7d8c67ec",
+        "license": "Fab Professional license, free listing",
+        "date": "2026-12-05",
+        "published": "2026-11-06"
+      },
+      {
+        "class": "stream_mossy_stones",
+        "group": "stream_stones",
+        "kind": "static",
+        "enabled": true,
+        "scan_id": "tliiadmva",
+        "title": "Mossy Stones Pack",
+        "source": "Fab, Quixel Megascans",
+        "listing": "https://www.fab.com/listings/f6c02c9f-fed3-4e77-b71c-9124a8981e93",
+        "license": "Fab Professional license, free listing",
+        "date": "2026-12-05",
+        "published": "2026-11-07"
+      },
+      {
+        "class": "litter_leaves",
+        "group": "litter",
+        "kind": "static",
+        "enabled": true,
+        "scan_id": "rbtpO",
+        "title": "Dead Leaves",
+        "source": "Fab, Quixel Megascans",
+        "listing": "https://www.fab.com/listings/1b8a6ba2-0883-468c-8bdf-b46b93babe59",
+        "license": "Fab Professional license, free listing",
+        "date": "2026-12-05",
+        "published": "2026-11-05"
+      },
+      {
+        "class": "litter_branches",
+        "group": "litter",
+        "kind": "static",
+        "enabled": true,
+        "scan_id": "wd0pcgibw",
+        "title": "Oak Tree Branch",
+        "source": "Fab, Quixel Megascans",
+        "listing": "https://www.fab.com/listings/953581bd-9d41-4769-9f73-ecc010ca135e",
+        "license": "Fab Professional license, free listing",
+        "date": "2026-12-05",
+        "published": "2026-11-06"
       }
     ]
   },
@@ -2184,6 +2469,8 @@
         "light": "none",
         "wet": "none",
         "steep": "none",
+        "cliff_foot": "none",
+        "channel": "none",
         "open_ground": "none"
       },
       "height_encoding": {
@@ -2254,6 +2541,14 @@
       {
         "file": "layers/steep.tif",
         "sha256": "edd8ede96a545c82f5611f436df51be2351fbed1b4abf2ebf5edf8fb04fb5a99"
+      },
+      {
+        "file": "layers/cliff_foot.tif",
+        "sha256": "97f201e7628b9ef84bbf4f2c81f9e3bbe6d32e6afcb60f52b98e782355279570"
+      },
+      {
+        "file": "layers/channel.tif",
+        "sha256": "67e6b96bd9cc67e4637fa01f96c8fe3bae336eb931eceecbcf697f236bc148e9"
       },
       {
         "file": "layers/open_ground.tif",
@@ -2341,7 +2636,11 @@
       },
       {
         "file": "unreal/cover_1.png",
-        "sha256": "f93b667caf8f34b8b8239e45e6a660991b64482e9df53c01f3589ff746211d24"
+        "sha256": "cd69c9ec033cbbec20c6c9106a1f93d05d7f3931984dcc990cf453d6c6117dca"
+      },
+      {
+        "file": "unreal/cover_2.png",
+        "sha256": "cf2a915f5cf265b40a73e9afc6f93407e99deb8f05a4084858f27fa8d1deeda5"
       },
       {
         "file": "unreal/height.png",
@@ -2353,11 +2652,11 @@
       },
       {
         "file": "unreal/build.json",
-        "sha256": "3086d79c990e77b62404f526e1648aa8f16715eeb53520ed019e8dafba0413a1"
+        "sha256": "d08ecac2c52813f492fc69c717e0d78e9c84054fe8b0837a5b66ed243fd8834f"
       },
       {
         "file": "ATTRIBUTION.md",
-        "sha256": "ad88a0eaaf833ba004a5a880208eb8114e4fe0010efefdd0b79ab83ae0d2f0de"
+        "sha256": "592f779d37dda92e329ff9d4576c509b2380a08dd748b8775fdbd8b320ee7270"
       }
     ]
   },
@@ -2376,6 +2675,8 @@
       "layers/light.tif",
       "layers/wet.tif",
       "layers/steep.tif",
+      "layers/cliff_foot.tif",
+      "layers/channel.tif",
       "layers/open_ground.tif",
       "layers/vectors/flowlines.parquet",
       "layers/vectors/waterbodies.parquet",
@@ -2398,6 +2699,7 @@
       "unreal/trees.csv",
       "unreal/cover_0.png",
       "unreal/cover_1.png",
+      "unreal/cover_2.png",
       "unreal/height.png",
       "unreal/checkpoints.json",
       "unreal/build.json",

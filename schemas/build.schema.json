@@ -1,13 +1,13 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "engine build file (unreal/build.json)",
-  "description": "version 0.9.0. everything the engine step reads, with nothing left for it to work out. 0.2.0 added the optional paint_layers and trees blocks. 0.3.0 added the optional colour per paint layer, the optional checkpoints block and the optional start block: where a player starts, over the centre vertex and above the ground. 0.4.0 added the optional surface per paint layer: the installed scan it shows, its real size and where it came from, or null for a layer with no pick. 0.5.0 added the optional scatter block: the ground scatter classes with their assets and numbers, the graph branches in order, the eight graph parameters and the patch bounds. 0.6.0 added the optional assets and bounds of the trees block: the tree variants with their engine paths and bounds heights, and the box trees are placed in (null for the whole site), with four placement columns in the tree csv. 0.7.0 added six columns at the end of the tree csv, named in the trees block: where the trunk stands, its base, its lean and the compass bearing it leans toward, and the nature rule that moved it. x, y and base_z_cm keep their meaning, the crown top and the base under it. 0.8.0 added the optional wet block: unreal/wet.png, the wet score as an 8-bit grey image on the paint layers' grid, 0 to 255 for wet 0 to 1. 0.9.0 added the optional ground_cover block: the cover maps, one 8-bit density map per plant group packed four to an RGBA png on the paint layers' grid (unreal/cover_0.png, cover_1.png, 0 to 255 for cover 0 to 1), each group with its file, channel, route, layers, factors and measured mean cover, and the plant classes with their source, license, date and expected instance count.",
+  "description": "version 0.10.0. everything the engine step reads, with nothing left for it to work out. 0.2.0 added the optional paint_layers and trees blocks. 0.3.0 added the optional colour per paint layer, the optional checkpoints block and the optional start block: where a player starts, over the centre vertex and above the ground. 0.4.0 added the optional surface per paint layer: the installed scan it shows, its real size and where it came from, or null for a layer with no pick. 0.5.0 added the optional scatter block: the ground scatter classes with their assets and numbers, the graph branches in order, the eight graph parameters and the patch bounds. 0.6.0 added the optional assets and bounds of the trees block: the tree variants with their engine paths and bounds heights, and the box trees are placed in (null for the whole site), with four placement columns in the tree csv. 0.7.0 added six columns at the end of the tree csv, named in the trees block: where the trunk stands, its base, its lean and the compass bearing it leans toward, and the nature rule that moved it. x, y and base_z_cm keep their meaning, the crown top and the base under it. 0.8.0 added the optional wet block: unreal/wet.png, the wet score as an 8-bit grey image on the paint layers' grid, 0 to 255 for wet 0 to 1. 0.9.0 added the optional ground_cover block: the cover maps, one 8-bit density map per plant group packed four to an RGBA png on the paint layers' grid (unreal/cover_0.png, cover_1.png, 0 to 255 for cover 0 to 1), each group with its file, channel, route, layers, factors and measured mean cover, and the plant classes with their source, license, date and expected instance count. 0.10.0 added the fields of each ground_cover group: the named fields (cliff_foot, channel) it multiplies by, each with three factors at the field's 0, 0.5 and 1.",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema_version", "site_id", "request_sha256", "engine_axes", "landscape", "scale_cm",
                "location_cm", "rotation_deg", "heightmap", "height_encoding", "vertical_datum"],
   "properties": {
-    "schema_version": {"type": "string", "pattern": "^0\\.[123456789]\\.[0-9]+$"},
+    "schema_version": {"type": "string", "pattern": "^0\\.([1-9]|10)\\.[0-9]+$"},
     "site_id": {"type": "string", "pattern": "^[a-z0-9_]{1,64}$"},
     "request_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
     "engine_axes": {"const": "X east, Y south, Z up, centimetres"},
@@ -378,6 +378,18 @@
                     "$ref": "#/$defs/factors"
                   }
                 ]
+              },
+              "fields": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "cliff_foot": {
+                    "$ref": "#/$defs/factors"
+                  },
+                  "channel": {
+                    "$ref": "#/$defs/factors"
+                  }
+                }
               },
               "mean_cover": {
                 "type": "number",

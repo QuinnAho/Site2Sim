@@ -77,6 +77,8 @@ LAYERS = {
     "wet": "site2sim.process.score_wet",
     "steep": "site2sim.process.score_steep",
     "open_ground": "site2sim.process.score_open",
+    "cliff_foot": "site2sim.process.score_cliff_foot",
+    "channel": "site2sim.process.score_channel",
 }
 # derived layers built only when their switch is on, so a package with it off is as it was. moisture is
 # also built when rule n2 is on, which needs it. the four scores follow score_tuning.enabled alone
@@ -84,9 +86,12 @@ SWITCHED = {
     "moisture": lambda: score_tuning.enabled() or species_landform.enabled(),
     "light": score_tuning.enabled, "wet": score_tuning.enabled,
     "steep": score_tuning.enabled, "open_ground": score_tuning.enabled,
+    "cliff_foot": score_tuning.enabled, "channel": score_tuning.enabled,
 }
 # the four score layers the cover maps are made from
 SCORE_LAYERS = ("light", "wet", "steep", "open_ground")
+# the two fields a cover group may name beside the scores (lane gp step 4)
+FIELD_LAYERS = ("cliff_foot", "channel")
 # layers a package cannot be without
 REQUIRED = ("height",)
 # slots only checks read (rung v1). process builds nothing from them, it only lists them in site.json
@@ -360,7 +365,8 @@ def make_engine_files(stage: Path, req: Request, height: LayerOut, extra: dict |
         build["wet"] = wet_entry
     if scores:
         cover_entry = write_cover(stage, build, weights, list(ground_tuning.NAMES), scores.get("light"),
-                                  scores.get("wet"), scores.get("steep"), scores.get("open_ground"))
+                                  scores.get("wet"), scores.get("steep"), scores.get("open_ground"),
+                                  {n: scores[n] for n in FIELD_LAYERS if n in scores})
         if cover_entry:
             build["ground_cover"] = cover_entry
     write_json(stage / BUILD_JSON, build)
@@ -434,7 +440,7 @@ def _run_process(req: Request, root: Path | None, rules_file: Path | None) -> Pr
                                    ground.weights if ground is not None else None,
                                    next((lay.layer.data for lay in layers if lay.rule.layer == "wet"), None),
                                    {lay.rule.layer: lay.layer.data for lay in layers
-                                    if lay.rule.layer in SCORE_LAYERS})
+                                    if lay.rule.layer in SCORE_LAYERS + FIELD_LAYERS})
         credits = [(lay.rule.layer, lay.record["source"]) for lay in layers]
         credits += [(v.vf.id, v.record["source"]) for v in vectors]
         if rules_file is not None:

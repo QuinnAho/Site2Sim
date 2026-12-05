@@ -24,13 +24,18 @@ SCALE_NOTE = "0 to 255 for cover 0 to 1"
 OPEN_CODES = (1, 2, 3, 4)
 # the wet score values the three wet factors sit at
 WET_POINTS = (0.0, 0.5, 1.0)
+# the same three points for a named field's factors (cliff_foot, channel)
+FIELD_POINTS = WET_POINTS
+# the fields a group may name, the layers of the same names
+FIELD_NAMES = ("cliff_foot", "channel")
 # a "high cover" cell, for the share the build.json block and the lane note print
 HIGH_COVER = 0.5
 # the most stored instances the enabled ground_plants classes (the pcg groups' ferns and heath, and the
 # megaplants) may put on the 256 m patch, read off the cover maps. grass types store nothing. measured on the
-# real site in lane gp step 3 part 1: 19,870 on its patch, so this is about 2.5 times that. a ceiling,
-# not a target
-STORED_CAP_PATCH = 50_000
+# real site in lane gp step 3 part 1: 19,870 on its patch, so 50,000 was about 2.5 times that. step 4 part 1
+# adds talus, stream stones and litter, 5,067 on the patch, so the cap rises by 2.5 times that, to 62,500.
+# a ceiling, not a target
+STORED_CAP_PATCH = 62_500
 
 
 def files_needed() -> int:
@@ -48,7 +53,8 @@ def apply(rules: dict) -> None:
     default file's."""
     c = rules.get("ground_cover") or default_rules()["ground_cover"]
     GROUPS.clear()
-    GROUPS.update({k: {**v, **{f: list(v[f]) for f in ("layers", "light", "wet", "steep", "open") if f in v}}
+    GROUPS.update({k: {**v, **{f: list(v[f]) for f in ("layers", "light", "wet", "steep", "open") if f in v},
+                      **({"fields": {n: list(x) for n, x in v["fields"].items()}} if "fields" in v else {})}
                    for k, v in c["groups"].items()})
     CLASSES.clear()
     CLASSES.update({k: {**v, **{f: list(v[f]) for f in ("scale", "cull_m", "weight")}}

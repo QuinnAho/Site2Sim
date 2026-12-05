@@ -72,6 +72,8 @@ def test_the_ids_of_steps_1_to_4(results):
         # lane gp step 3 part 1, the cover maps
         "unreal.cover", "unreal.cover_bound", "unreal.cover_shows", "unreal.cover_classes",
         "unreal.cover_cap",
+        # lane gp step 4 part 1, the two terrain fields
+        "scores.cliff_foot", "scores.channel",
     ]
 
 

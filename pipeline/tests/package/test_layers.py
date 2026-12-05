@@ -61,7 +61,7 @@ def test_every_layer_is_built_in_order(built):
     ids = [lay.rule.layer for lay in built.layers]
     print(ids)
     assert ids == ["height", "canopy", "imagery", "biome", "forest_type", "slope", "moisture",
-                   "light", "wet", "steep", "open_ground"]
+                   "light", "wet", "steep", "cliff_foot", "channel", "open_ground"]
 
 
 def test_imagery_cells_are_the_average_of_the_fine_pixels(built):

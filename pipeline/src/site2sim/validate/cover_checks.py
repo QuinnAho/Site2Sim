@@ -101,9 +101,11 @@ def bound_problems(images: list[np.ndarray], block: dict, bound8: dict[str, np.n
 def _wanted(pkg: SitePackage, block: dict, weights: dict) -> dict[str, np.ndarray]:
     sc = {i: pkg.rasters[i][0] for i in SCORES if pkg.has_layer(i)}
     rows = {g["group"]: {"layers": g["layers"], "light": g["light"], "wet": g["wet"], "steep": g["steep"],
-                         **({"open": g["open"]} if g["open"] else {})} for g in block["groups"]}
+                         **({"open": g["open"]} if g["open"] else {}),
+                         **({"fields": g["fields"]} if g.get("fields") else {})} for g in block["groups"]}
+    fields = {n: pkg.rasters[n][0] for n in T.FIELD_NAMES if pkg.has_layer(n)}
     return {g: G.to_8bit(c) for g, c in G.all_covers(
-        rows, weights, sc["light"], sc["wet"], sc["steep"], sc.get("open_ground")).items()}
+        rows, weights, sc["light"], sc["wet"], sc["steep"], sc.get("open_ground"), fields).items()}
 
 
 @REGISTRY.check(
@@ -127,6 +129,8 @@ def cover(pkg: SitePackage) -> Outcome:
         weights, shape = paint_weights(pkg)
         if not all(pkg.has_layer(i) for i in SCORES[:3]):
             problems.append("build.json has a ground_cover block and the package lacks a score layer")
+        elif any(not pkg.has_layer(n) for g in block["groups"] for n in g.get("fields", {})):
+            problems.append("a group names a field the package lacks a layer for")
         else:
             problems += cover_problems(images, block, _wanted(pkg, block, weights), shape)
     ok = f"{len(block['files'])} images, {len(block['groups'])} groups, within 1 step of the scores"
@@ -155,7 +159,8 @@ def cover_bound(pkg: SitePackage) -> Outcome:
 @REGISTRY.check(
     "unreal.cover_shows",
     "every group shows on the site: its mean cover is above 0 and under 0.9, and build.json's mean matches "
-    "the image. a group whose paint layers hold under 0.1% of the site is left out, there is nothing to show",
+    "the image. a group whose paint layers hold under 0.1% of the site is left out, and so is one whose "
+    "named field is 0 on the whole site, there is nothing to show",
     stage="gating", threshold=0, unit="problems",
 )
 def cover_shows(pkg: SitePackage) -> Outcome:
@@ -174,6 +179,8 @@ def cover_shows(pkg: SitePackage) -> Outcome:
             means[g["group"]] = s["mean_cover"]
             if float(G.bound_of(weights, g["layers"]).mean()) < MIN_BOUND:
                 continue
+            if any(pkg.has_layer(n) and not pkg.rasters[n][0].any() for n in g.get("fields", {})):
+                continue  # a field the site holds none of (a 126 m window has no 2 ha catchment)
             if s["mean_cover"] < MIN_SHOWN:
                 problems.append(f"{g['group']}: mean cover {s['mean_cover']:.4f}, the group does not show")
             elif s["mean_cover"] > MAX_MEAN:

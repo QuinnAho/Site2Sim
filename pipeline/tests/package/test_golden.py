@@ -18,14 +18,14 @@ from site2sim.validate import exit_code, run_validate
 from site2sim.validate import tuning as T
 from site2sim.validate.sampling import diff_fields
 
-FLOAT_LAYERS = ["height", "canopy", "slope", "moisture", "wet"]
+FLOAT_LAYERS = ["height", "canopy", "slope", "moisture", "wet", "cliff_foot", "channel"]
 CODE_LAYERS = ["imagery", "biome", "forest_type", "light", "steep", "open_ground"]
 OUTPUTS = [
     *[f"layers/{lid}.tif" for lid in FLOAT_LAYERS + CODE_LAYERS],
     "layers/biome.classes.json", "layers/forest_type.classes.json",
     "layers/vectors/flowlines.parquet", "layers/vectors/waterbodies.parquet",
     "unreal/height.png", "unreal/build.json", "unreal/checkpoints.json", "unreal/wet.png",
-    "unreal/cover_0.png", "unreal/cover_1.png", "ATTRIBUTION.md",
+    "unreal/cover_0.png", "unreal/cover_1.png", "unreal/cover_2.png", "ATTRIBUTION.md",
     "site.json",
     *[f"layers/surface_{n}.tif" for n in NAMES], "layers/surface_class.tif",
     *[f"unreal/layer_{n}.png" for n in NAMES], "layers/trees.parquet", "unreal/trees.csv",
@@ -58,7 +58,7 @@ def golden(tmp_path_factory):
 def test_fixture_stays_small():
     total = sum(p.stat().st_size for p in GOLDEN.rglob("*") if p.is_file())
     print("fixture bytes", total)
-    assert total < 1_200_000
+    assert total < 1_300_000
 
 
 def test_height_layer_matches_the_stored_one_within_1_mm(golden):

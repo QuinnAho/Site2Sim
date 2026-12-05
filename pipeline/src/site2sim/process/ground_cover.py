@@ -2,12 +2,14 @@
 
 for each landscape vertex and each group:
 
-    cover = bound * light[class] * wet(w) * steep[class] * open[class]
+    cover = bound * light[class] * wet(w) * steep[class] * open[class] * field(f) for each named field
 
 bound is the sum of the group's paint layers' weights, 0 to 1, so cover is exactly 0 where bound is 0 (the
 paint layers set the bounds, D-022). light and steep are one factor per class of the score. wet is three
 factors at wet 0, 0.5 and 1 with a straight line between. open is optional, one factor per open ground
-class, and only a cell that has a class (code 1 to 4) is multiplied by it. every factor is 0 to 1, so
+class, and only a cell that has a class (code 1 to 4) is multiplied by it. a group may also name any number
+of fields (cliff_foot, channel), each three factors at the field's 0, 0.5 and 1 with a straight line between,
+like wet. a group naming none is made exactly as before. every factor is 0 to 1, so
 cover never rises above bound. pure: arrays in, arrays out. the files are engine_cover.py's.
 """
 
@@ -18,11 +20,12 @@ import numpy as np
 from site2sim.process import ground_cover_tuning as T
 
 NAME = "ground_cover"
-VERSION = 1
-METHOD = ("cover = bound * light[class] * wet(w) * steep[class] * open[class] per plant group, bound the "
-          "group's paint layers' weights summed (0 to 1), wet linear between its factors at 0, 0.5 and 1, "
-          "open used only where an open ground class is set. factors from the land-use rules' "
-          "ground_cover section, starting values, none measured on a site")
+VERSION = 2
+METHOD = ("cover = bound * light[class] * wet(w) * steep[class] * open[class] * field(f) per plant group, "
+          "bound the group's paint layers' weights summed (0 to 1), wet linear between its factors at 0, 0.5 "
+          "and 1, open used only where an open ground class is set, field factors linear between 0, 0.5 and "
+          "1 of a named field (cliff_foot, channel) where a group names one. factors from the land-use "
+          "rules' ground_cover section, starting values, none measured on a site")
 SOURCE = ("land-use rules, ground_cover section. starting values from docs/03 Ground Placement from Site "
           "Data section 4 and Forest Structure Rules S4 and S9, none measured on a site")
 MAX_STEP = 255
@@ -48,6 +51,12 @@ def wet_factor(wet: np.ndarray, factors: list[float]) -> np.ndarray:
     return np.interp(w, T.WET_POINTS, factors)
 
 
+def field_factor(field: np.ndarray, factors: list[float]) -> np.ndarray:
+    """the three factors of a named field at 0, 0.5 and 1, a straight line between. no value is 0."""
+    f = np.clip(np.nan_to_num(np.asarray(field, dtype=np.float64), nan=0.0), 0.0, 1.0)
+    return np.interp(f, T.FIELD_POINTS, factors)
+
+
 def open_factor(open_codes: np.ndarray, factors: list[float]) -> np.ndarray:
     """1 where the cell has no open ground class (code 0), else the factor of its class (codes 1 to 4)."""
     codes = np.asarray(open_codes).astype(np.int64)
@@ -59,19 +68,25 @@ def open_factor(open_codes: np.ndarray, factors: list[float]) -> np.ndarray:
 
 
 def group_cover(row: dict, weights: dict[str, np.ndarray], light: np.ndarray, wet: np.ndarray,
-                steep: np.ndarray, open_codes: np.ndarray | None = None) -> np.ndarray:
-    """the cover of one group, float64 0 to 1, exactly 0 where its bound is 0."""
+                steep: np.ndarray, open_codes: np.ndarray | None = None,
+                fields: dict[str, np.ndarray] | None = None) -> np.ndarray:
+    """the cover of one group, float64 0 to 1, exactly 0 where its bound is 0. a field the group names and
+    fields lacks is an error, not a silent 1."""
     bound = bound_of(weights, row["layers"])
     cover = bound * class_factor(light, row["light"]) * wet_factor(wet, row["wet"]) \
         * class_factor(steep, row["steep"])
     if row.get("open") is not None and open_codes is not None:
         cover = cover * open_factor(open_codes, row["open"])
+    for name, factors in (row.get("fields") or {}).items():
+        if fields is None or name not in fields:
+            raise ValueError(f"the group names the field {name} and it was not given")
+        cover = cover * field_factor(fields[name], factors)
     return np.where(bound > 0.0, np.clip(cover, 0.0, 1.0), 0.0)
 
 
 def all_covers(groups: dict[str, dict], weights: dict[str, np.ndarray], light, wet, steep,
-               open_codes=None) -> dict[str, np.ndarray]:
-    return {g: group_cover(row, weights, light, wet, steep, open_codes) for g, row in groups.items()}
+               open_codes=None, fields=None) -> dict[str, np.ndarray]:
+    return {g: group_cover(row, weights, light, wet, steep, open_codes, fields) for g, row in groups.items()}
 
 
 def to_8bit(cover: np.ndarray) -> np.ndarray:

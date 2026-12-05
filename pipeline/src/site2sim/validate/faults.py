@@ -578,6 +578,34 @@ def cover_group_blank(folder: Path) -> None:
     _cover_edit(folder, blank)
 
 
+def _height_of(folder: Path) -> np.ndarray:
+    lay = next(x for x in read_json(Path(folder) / MANIFEST)["layers"] if x["id"] == "height")
+    with rasterio.open(Path(folder) / lay["file"]) as ds:
+        return ds.read(1)
+
+
+def cliff_foot_above_wall(folder: Path) -> None:
+    # a cliff foot value on the highest ground of the site, as a writer that forgets the "lower than" rule
+    # gives: nothing there is lower than a cliff cell
+    h = _height_of(folder)
+    r, c = np.unravel_index(int(np.argmax(h)), h.shape)
+
+    def poke(d, tr):
+        d = d.copy()
+        d[max(r - 1, 0):r + 2, max(c - 1, 0):c + 2] = 1.0
+        return d, tr
+    _rewrite_layer(folder, "cliff_foot", poke)
+    _set_stats(folder, "cliff_foot")
+    rehash(folder)
+
+
+def channel_outside_bound(folder: Path) -> None:
+    # a channel on every cell, as a writer that drops the bound of the mapped lines gives: it invents streams
+    _rewrite_layer(folder, "channel", lambda d, tr: (np.ones_like(d), tr))
+    _set_stats(folder, "channel")
+    rehash(folder)
+
+
 def cover_class_without_date(folder: Path) -> None:
     # an enabled plant class with no published date, in build.json and in site.json alike
     folder = Path(folder)
@@ -734,6 +762,10 @@ FAULTS = [
     Fault("cover_outside_bound", "cover on ground the paint layers do not hold", ("unreal.cover_bound",),
           cover_outside_bound),
     Fault("cover_group_blank", "a plant group that never shows", ("unreal.cover_shows",), cover_group_blank),
+    Fault("cliff_foot_above_wall", "a cliff foot value on ground above the wall", ("scores.cliff_foot",),
+          cliff_foot_above_wall),
+    Fault("channel_outside_bound", "a channel far from any mapped line", ("scores.channel",),
+          channel_outside_bound),
     Fault("cover_class_without_date", "an enabled plant class with no published date",
           ("unreal.cover_classes",), cover_class_without_date),
     Fault("cover_densities_x1000", "plant densities a thousand times too high", ("unreal.cover_cap",),
