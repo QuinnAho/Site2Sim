@@ -1,9 +1,9 @@
 ---
-updated: 2026-11-30
+updated: 2026-12-05
 lane: gp
 branch: ground-plants
 worktree: .wt/gp
-status: lane note written 2026-11-30. Five picks wait on the owner. Nothing built
+status: step 2 run on branch ground-surface 2026-12-05, S1 and S2 parts on, the albedo calibration built and off for the owner's pick
 ---
 # Lane gp: the ground plants
 
@@ -106,7 +106,8 @@ Plan only, nothing built. Read on 2026-11-30, nothing run. Edits go in `step_gro
 | S1.6 renormalised blend | `GROUND_RENORMALISE` | blend / clamp(sum of shares, 0.01, 1) | works. Black specks at rock and leaf edges (`eye_rock`, `rock_wall` in `s2_wet`) mostly gone (`cmp_renorm.png`). The engine divides by the sum only when it is over 1, so with contrast, where every share is low at once, the ground went dark (Epic's black spots) |
 | S2 wet | `GROUND_WET` | Lagarde 2013: factor lerp(1, 0.2, porosity), albedo x lerp(1, factor, level), roughness x lerp(1, factor, level / 2); level = 0 below a score of 0.4, ramping to 1 at 1; porosity 0.5 soils and leaves, 0.25 grass, 0.4 rock and asphalt | works on the water bed (darker, patchy, `eye_water_bed`). Elsewhere the median score 0.34 stays dry by design. A missing `wet.png` fails the build: `FAIL ... the package has no unreal/wet.png, process it again` (true fail, run) |
 | S2 moss | `GROUND_MOSS` | rock layer, slope from 40 deg over 15 deg, tint (0.45, 0.7, 0.3) x cover 0.8 in noise patches | not yet. A faint green on `rock_wall`, too weak to read as moss |
-| trail and soil brightness | `GROUND_ALBEDO_CALIBRATE`, the rule file | see the albedo table; exposure back to sunny 16 with it; the gravel layer shows the fine forest dirt scan | not seen in frames yet (see below) |
+| trail brightness | the rule file | the gravel layer shows the fine forest dirt scan `xlpnffacc` (0.044) instead of Gravel Floor (0.183) | works near: the trail in `eye_gravel` is brown dirt, not a white ribbon (`sheets/eye_gravel.png`). Its far part still reads pale |
+| soil and every layer's brightness | `GROUND_ALBEDO_CALIBRATE`, off | each scan brought to a published albedo, exposure back to sunny 16 (ev100 15) with it | not yet, an owner pick. Built and framed once with every layer on (`frames/after_calib_sunny16`): no surface is near white and the trail reads as dirt, but the shade under the trees goes pure black (8 of 25 poses over the 20% black limit, `cmp_after_a.png`). Off, the old exposure 12.5 is back and lit soil stays pale |
 
 **Albedo, measured against published** (linear luminance of each scan's base colour texture, exported and read; targets as set in `LAYER_ALBEDO_TARGET`):
 
@@ -120,11 +121,25 @@ Plan only, nothing built. Read on 2026-11-30, nothing run. Edits go in `step_gro
 | asphalt | Fine Asphalt `tkjlddjcw` | 0.025 | 0.12 | worn asphalt, Lagarde 2011 (fresh 0.04, physicallybased.info asphalt fresh 0.043) |
 | water_bed | Soil Mud `peDhI20` | 0.030 | 0.17 | bare soil, then darkened by the wet score |
 
-**Why the trail and the soil were white.** The old gravel scan sits at 0.183, about bare soil's 0.17, so its texture was not the fault. The trail centre in `eye_gravel` read sRGB (182, 176, 162), about 0.47 linear, 2.6 times its albedo. The exposure, ev100 12.5, is 2.5 stops over the sunny-16 rule (15). Lane 2c lowered it because the leaf scan, at 0.019, went near black at 15. So every scan is darker than real ground, and the exposure was raised to show the darkest one. The fix here is the physical one, as one switch: each scan brought to a published albedo, and the exposure back to 15 (`LIGHT_PRESET` follows `GROUND_ALBEDO_CALIBRATE`, so off gives both old values back). The trail also moved to a dirt scan from the asset pull lane (`xlpnffacc`, its pick for a dirt trail), a rule file row. This changes the light preset for every level built from this branch, so trees and plants render 2.5 stops darker against the sky than in earlier frames, which is right for their own albedo but has not been looked at.
+**Why the trail and the soil were white.** The old gravel scan sits at 0.183, about bare soil's 0.17, so its texture was not the fault. The trail centre in `eye_gravel` read sRGB (182, 176, 162), about 0.47 linear, 2.6 times its albedo. The exposure, ev100 12.5, is 2.5 stops over the sunny-16 rule (15). Lane 2c lowered it because the leaf scan, at 0.019, went near black at 15. So every scan is darker than real ground, and the exposure was raised to show the darkest one. The physical fix is one switch, `GROUND_ALBEDO_CALIBRATE`: each scan brought to a published albedo, and the exposure back to 15 (`LIGHT_PRESET` follows it, so off gives both old values back). It is built and left off: at 15 the shade under the canopy goes pure black, so the sky fill is too weak for a physical exposure, and that is the light lane's to fix before this goes on. What did ship is the trail: the gravel layer now shows the asset pull lane's dirt trail pick (`xlpnffacc`), a rule file row, 2 stops darker than the gravel scan at the same exposure. The layer keeps its name `gravel` and also paints unpaved roads and car parks, which now read as dirt too. The golden gorge package was updated to the new row.
 
 **Open data behind each effect.** Nothing is painted by hand. Where each layer goes: the paint weights from the land cover, the map's roads and paths and the water (the pipeline's ground rules). Wet: the package's wet score (`unreal/wet.png`, the moisture index from the 1 m terrain, raised along mapped streams and water, step 1). Moss: the measured slope (the landscape's own normal) inside the rock weight. The noises (macro, band, anti-tiling) are the engine's tiling noise, values only. No map image is drawn on the ground.
 
+**Every pair of layers, after** (`frames/after`, every layer on, trees in, ev100 12.5). The six new pair poses were picked from the paint images by a script before the trees were in, and four of them land in canopy shade or look into the canopy, so they give no verdict and need picking again with the trees.
+
+| Pair | 2 m | 10 m | Air |
+|---|---|---|---|
+| grass and forest floor | works: leaves come through the grass by height (`blend_grass_leaves_2m`) | not yet: the edge is ragged and right, but the grass is one flat green | not yet: the car park lawns read flat from the air |
+| grass and asphalt | works at 3 m: grass patches break into the asphalt edge (`blend_grass_asphalt`) | no pose | not yet: soft edges from the air (`terrain_car_parks`) |
+| forest floor and trail | works: leaves and dirt mix (`blend_forest_floor_gravel_2m`) | no verdict, a tree fills the view | works: no white ribbon (`terrain_gorge` before, dirt now) |
+| grass and trail | works: dirt shows through the grass (`blend_grass_gravel_2m`) | not yet: a soft brown smear 2 m wide, the mask's own ramp (`blend_grass_gravel_10m`) | as above |
+| bare soil and rock | no verdict, canopy shade | no verdict, canopy shade | not seen |
+| forest floor and water bed | no verdict, canopy shade | no verdict, canopy shade | not seen |
+| forest floor and rock | no verdict, the pose looks into the canopy | no verdict, same | `rock_wall`: works, fewer black specks |
+
 **The checks.**
+- `s2sue check` on the handover level, with repeat dumps from an earlier build of the same seed: `PASS s2sue check (92.5s) - PASS trees: 92020 instances in 24 variants ... repeat ok, PASS scatter: 13620 instances in 11 classes ... repeat ok, PASS full weights: 4068289 vertices x 7 layers within 2 of 255 (worst 0), light: ... manual ev100 12.5, material M_s2s_ground compiled clean, 7/7 surfaces read their 4 textures plus T_Default_MacroVariation, T_s2s_wet, 30 textures on 0 own samplers, player start 2.00 m above the ground, merged 100/100 heights within 2 steps (worst 0.000 cm, 0.00 steps), trace 100/100 heights within 2 steps (worst 0.082 cm, 0.42 steps), 140 weights within 2 of 255 (worst 0.00)`. The wet texture read back at 2017 x 2017, linear, grayscale.
+- `s2sue frames` of the 25 after poses: `FAIL ... gorge_floor is 51.5% pure black, the limit is 20%`. The gorge floor now sits under the trees. The before frames had no trees, so it is not a ground change.
 - The weight check (`tools/site2sim-ue/weights_frame.py`, pose `weights_top`): forest floor, grass and gravel drawn flat red, green and blue, unlit, with the contrast, band, bias and renormalise on, seen straight down from 45 m. `PASS weights_frame - forest_floor: 0 pixels on weight 0 of 96841 ... grass: 0 of 68980 ... gravel: 0 of 722812`, and 0 again with no margin. True fail: the same frame with two layers swapped, `FAIL weights_frame - grass: 66887 pixels on weight 0`. A lit try first leaked between channels (pure green read 169, 255, 108), hence unlit.
 - Samplers: every read is on the shared wrap sampler, 0 own (limit 16).
 - The physical rule: only shading changes. No height, vertex or collision moves, displacement stays off, parallax moves the texture lookup only.
@@ -135,7 +150,11 @@ Plan only, nothing built. Read on 2026-11-30, nothing run. Edits go in `step_gro
 
 **Seams.** Data rows: every number above in `tuning.py`, each layer's surface in the rule file `land_use.json`, the albedo targets and measures in `LAYER_ALBEDO_TARGET` and `SCAN_ALBEDO_MEASURED`, the poses in `poses/`. Swappable files: the step `step_ground_material.py` (one function per part, each behind its switch), its pure rules `ground_rules.py` (tested), the weight check `weights_frame.py`. A new look for a part is a new function behind a switch, or a row.
 
-**Not verified:** see the end of this section.
+**Handover.** Level `/Game/Sites/hocking_hills_ground/hocking_hills_ground`, built with every step (terrain, light, start, ground material, trees, scatter, grass), then light, ground material, trees and scatter built again for the repeat rule. Before frames `.runs/gp2/frames/before` (built without trees, so shade differs), after `.runs/gp2/frames/after`, the sunny 16 try `.runs/gp2/frames/after_calib_sunny16`, sheets (before left, after right) `.runs/gp2/sheets/`. Peak video memory in the after run stayed under 7,676 MiB, a peak set earlier by another app.
+
+**What blocked time.** The Unreal slot was shared with two lanes, and a game held about 4 GB of the card for a while: two builds failed with the device hung (out of video memory at a resource create) and were run again once the card was free.
+
+**Not verified:** GPU cost of the material (64 reads where all layers meet, instructions not read). The macro, band, anti-tiling and parallax numbers are tuned by eye on 9 to 15 poses, not measured against a photo. The leaf litter and sandstone albedo targets are starting values. The dirt scan's 2 m size is the listing's "Scan Area: 2x2" with no unit. The weight check covers forest floor, grass and gravel only, on one 42 m view. Moss does not read yet. Four pair poses need picking again with the trees. The wet streaks the note warned about were not looked for. Step 5 (a second forest floor surface) was not started. Whether the trees and plants look right at sunny 16 was not judged.
 
 ## Step 3, part 1: the cover maps (go D-059, written 2026-12-05)
 
