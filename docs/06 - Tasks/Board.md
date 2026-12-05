@@ -1,4 +1,4 @@
----
+﻿---
 updated: 2026-11-30
 ---
 # Board
@@ -11,10 +11,10 @@ Phase: stage 2, the level, on the first site: Hocking Hills, Ohio (D-016). Stage
 
 On D-051 to D-056, the owner's calls of 2026-11-30: bring the layers together, trees that follow the location, and the ground layer.
 
-**The day run of 2026-12-05 (D-060). State at 5:00 PM, written so a fresh session can take over:**
+**The day run of 2026-12-05 (D-060). State at about 4:30 PM, written so a fresh session can take over:**
 
 Done, on main:
-- ap part 1, the asset pull's offline core: `tools/fab-kit/` with `pull` and `scout`, a 20 row catalogue and 13 ground needs (`e5d13aa`). [[ap asset pull]], [[Fab Asset Pull]].
+- Lane ap, the asset pull: `tools/fab-kit/` with `pull` and `scout`, run for real (`72c70ad`). 30 free Quixel picks for the ground are installed in the owner's project, measured and in the 50 row catalogue. [[ap asset pull]], [[Fab Asset Pull]].
 - The memory script loads the tree tiles and draws before it measures (`eddfaf6`).
 - Research for the grass step: [[Grass and Plants by Cover Map]].
 
@@ -23,7 +23,7 @@ Done, on a branch, gated by the orchestrator, waiting with the ground lane for t
 
 In flight:
 - gp step 2, the surface, on `ground-surface` (`.wt/gp2`), an opus builder, in Unreal. Its plumbing lets a worktree build in the owner's project (`UEKIT_UPROJECT`, `s2sue --project`). Macro variation is in, and the first frames showed no visible gain, so it was told to push further and to fix the near white trails.
-- ap part 2, the real pull and scout, on `asset-pull` (`.wt/ap`), in Unreal in short sessions.
+- gp step 3 part 2, grass types and the plant branch with talus, stones and litter, on `ground-plants` (`.wt/gp3`), an opus builder, in Unreal. Started about 5:00 PM.
 - The memory measurement: the 47,520 tree level is measured (Unreal's tracked total 2,815 to 4,547 MiB, Nanite pages and the shadow page pool lead, skinning bone transforms are 48 MiB). Setting `r.InstancedSkinnedMeshes.ForceRefPose 1` in the live editor crashed 5.9.0 on an assertion, so that toggle is being dropped from the script on `tree-memory` (`.wt/tmem`). The 92,020 tree level is still unmeasured.
 
 Next three steps:
