@@ -153,6 +153,11 @@ GROUND_PARALLAX = True
 PARALLAX_LAYERS = ("forest_floor", "grass", "bare_soil", "gravel", "water_bed")
 PARALLAX_RELIEF_CM = 4.0
 PARALLAX_REFERENCE = 0.5
+# S1.6 the blend divided by the layers' shares where their sum is under 1. the engine normalises only a sum
+# over 1, so with contrast on, where every layer's adjusted share is low at once the ground went black (the
+# black specks in frames s2_wet, Epic's black spots). the floor keeps a divide from blowing up
+GROUND_RENORMALISE = True
+RENORMALISE_FLOOR = 0.01
 # the weight check (tools/site2sim-ue/weights_frame.py): name up to three layers and the material draws
 # them flat red, green and blue, every other layer black, no specular, the height blend and band as they
 # are and no value changes. a check build only, empty for every real one
@@ -165,7 +170,7 @@ SURFACE_TINT = {}
 # lerp(1, 0.2, porosity), albedo times lerp(1, factor, wet level), roughness times lerp(1, factor,
 # 0.5 * wet level) (ground_rules.wet_factors). 0.2 is his. the score is how wet ground tends to be, not
 # standing water, so the wet level is the score times WET_LEVEL_MAX, tuned from frames
-GROUND_WET = False
+GROUND_WET = True
 WET_TEXTURE_NAME = "T_s2s_wet"
 WET_DARKEST = 0.2
 WET_LEVEL_MAX = 1.0
@@ -179,11 +184,11 @@ WET_POROSITY = {"forest_floor": 0.5, "grass": 0.25, "bare_soil": 0.5, "rock": 0.
 WET_POROSITY_DEFAULT = 0.5
 # S2 moss on rock: a green tint on the rock layer only, where the ground is steeper than the start, in
 # patches from the noise. a value change inside the rock layer, no new layer
-GROUND_MOSS = False
+GROUND_MOSS = True
 MOSS_LAYER = "rock"
 MOSS_SLOPE_DEG = (40.0, 15.0)
-MOSS_TINT = (0.55, 0.75, 0.35)
-MOSS_COVER = 0.6
+MOSS_TINT = (0.45, 0.7, 0.3)
+MOSS_COVER = 0.8
 MOSS_TILE_M = 5.0
 MOSS_CHANNEL = "G"
 MOSS_MIP = 5

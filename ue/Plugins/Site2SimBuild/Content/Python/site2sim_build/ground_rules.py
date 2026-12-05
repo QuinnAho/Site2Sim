@@ -79,6 +79,21 @@ def height_blend_alpha(w, h):
     return min(1.0, max(0.0001, lerp(-1.0, 1.0, w) + h))
 
 
+def blended(colours, weights, heights):
+    """one channel of the engine's layer blend: each layer's share by height_blend_alpha, divided by the
+    sum only when it is over 1 (a height of None is a weight blended layer, share w)."""
+    alphas = [w if h is None else height_blend_alpha(w, h) for w, h in zip(weights, heights, strict=True)]
+    total = sum(alphas)
+    return sum(c * a for c, a in zip(colours, alphas, strict=True)) / max(total, 1.0), total
+
+
+def renormalised_alpha(colours, weights, heights, floor):
+    """the blend as the material renormalises it: the engine's blend divided by clamp(sum, floor, 1), so the
+    shares always add to 1 and no pixel goes dark because every share is low at once."""
+    out, total = blended(colours, weights, heights)
+    return out / min(max(total, floor), 1.0)
+
+
 def contrast(h, c):
     """CheapContrast on a height: lerp(-c, 1 + c, h), saturated, so it stays a height in 0..1."""
     return saturate(lerp(-c, 1.0 + c, h))

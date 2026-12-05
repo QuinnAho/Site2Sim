@@ -28,7 +28,7 @@ SAMPLER = {"base_colour": "SAMPLERTYPE_COLOR", "normal": "SAMPLERTYPE_NORMAL", "
            "height": "SAMPLERTYPE_ALPHA"}
 # lane gp step 2's parts, recorded per build so a frame set says which were on
 SWITCHES = ("GROUND_MACRO", "GROUND_DISTANCE_BLEND", "GROUND_HEIGHT_CONTRAST", "GROUND_NOISY_BAND",
-            "GROUND_ANTI_TILE", "GROUND_PARALLAX", "GROUND_WET", "GROUND_MOSS")
+            "GROUND_ANTI_TILE", "GROUND_PARALLAX", "GROUND_RENORMALISE", "GROUND_WET", "GROUND_MOSS")
 
 
 def load(path):
@@ -232,7 +232,36 @@ def camera_fade(g, wp):
     return g.one(unreal.MaterialExpressionSaturate, ramp)
 
 
-def shaped_height(g, name, height, noise):
+def layer_weight(g, name, cache):
+    if name not in cache:
+        cache[name] = g.node(unreal.MaterialExpressionLandscapeLayerSample, parameter_name=name, preview_weight=0.0)
+    return cache[name]
+
+
+def blend_alpha(g, w, h):
+    """a layer's share as the layer blend works it out: saturate(2 w - 1 + h) for a height blended layer,
+    w for a weight blended one (ground_rules.height_blend_alpha, without the 0.0001 floor)."""
+    if h is None:
+        return w
+    a = g.op(unreal.MaterialExpressionAdd, g.op(unreal.MaterialExpressionSubtract, g.mul(w, "", const_b=2.0),
+                                                 const_b=1.0), "", h[0], h[1])
+    return g.one(unreal.MaterialExpressionSaturate, a)
+
+
+def renormalised(g, out, alphas):
+    """the blend divided by the shares' sum where that sum is under 1. the engine divides by max(sum, 1)
+    only, so where every layer's adjusted share is low at once (both heights low in a contrasty band) the
+    ground went black (Epic's black spots). dividing again by clamp(sum, floor, 1) makes it blend / sum
+    everywhere (ground_rules.renormalised_alpha). it rescales the mix, never a weight's place."""
+    total = alphas[0]
+    for a in alphas[1:]:
+        total = g.op(unreal.MaterialExpressionAdd, total, "", a, "")
+    clamp = g.node(unreal.MaterialExpressionClamp, min_default=T.RENORMALISE_FLOOR, max_default=1.0)
+    g.wire(total, "", clamp, "")
+    return g.op(unreal.MaterialExpressionDivide, out[0], out[1], clamp, "")
+
+
+def shaped_height(g, name, height, noise, weights):
     """the height a layer blends by: CheapContrast, then the noisy band shaped by w (1 - w), which adds
     nothing where the layer's weight is 0 or 1 (ground_rules.contrast and band_height_offset)."""
     h = height
@@ -242,7 +271,7 @@ def shaped_height(g, name, height, noise):
         g.wire(h[0], h[1], c, "Alpha")
         h = (g.one(unreal.MaterialExpressionSaturate, c), "")
     if T.GROUND_NOISY_BAND:
-        w = g.node(unreal.MaterialExpressionLandscapeLayerSample, parameter_name=name, preview_weight=0.0)
+        w = layer_weight(g, name, weights)
         ww = g.op(unreal.MaterialExpressionMultiply, w, "", g.one(unreal.MaterialExpressionOneMinus, w), "")
         n, ch = noise.at(T.BAND_TILE_M, T.BAND_CHANNEL, T.BAND_MIP)
         centred = g.op(unreal.MaterialExpressionSubtract, n, ch, const_b=0.5)
@@ -460,6 +489,7 @@ def run(ctx):
     ctx.out["debug_weights"] = debug
     fade = camera_fade(g, wp) if T.GROUND_DISTANCE_BLEND and not debug else None
     made, inputs = [], {c: [] for c in channels}
+    weights, alphas = {}, []
     for step in plan:
         kind, name = step[0], step[1]
         if kind == "surface":
@@ -486,7 +516,9 @@ def run(ctx):
             outs["base_colour"] = mossy(g, outs["base_colour"], noise)
         ht = height_blend and "height" in outs
         if ht:
-            outs["height"] = shaped_height(g, name, outs["height"], noise)
+            outs["height"] = shaped_height(g, name, outs["height"], noise, weights)
+        if T.GROUND_RENORMALISE:
+            alphas.append(blend_alpha(g, layer_weight(g, name, weights), outs["height"] if ht else None))
         for c in channels:
             li = unreal.LayerBlendInput()
             li.set_editor_property("layer_name", name)
@@ -504,6 +536,8 @@ def run(ctx):
                 g.wire(h[0], h[1], blends[c], f"Height {name}")
     # values after the blend: they change what a pixel looks like, never which layer it is
     final = {c: (blends[c], "") for c in channels}
+    if T.GROUND_RENORMALISE:
+        final = {c: (renormalised(g, final[c], alphas), "") for c in channels}
     if debug:
         # flat colours only: no specular, so a black layer stays black under the sky's reflection
         spec = g.node(unreal.MaterialExpressionConstant, r=0.0)

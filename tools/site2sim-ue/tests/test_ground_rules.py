@@ -209,7 +209,8 @@ def test_channel_and_sampler_rules():
 
 def test_every_s1_switch_is_a_bool_and_the_layers_are_real_names():
     for s in ("GROUND_MACRO", "GROUND_DISTANCE_BLEND", "GROUND_HEIGHT_CONTRAST", "GROUND_NOISY_BAND",
-              "GROUND_ANTI_TILE", "GROUND_PARALLAX", "GROUND_WET", "GROUND_MOSS"):
+              "GROUND_ANTI_TILE", "GROUND_PARALLAX", "GROUND_RENORMALISE", "GROUND_WET",
+              "GROUND_MOSS"):
         assert isinstance(getattr(T, s), bool), s
     assert set(T.ANTI_TILE_LAYERS) <= {"forest_floor", "grass", "bare_soil", "rock", "gravel", "asphalt",
                                        "water_bed"}
@@ -280,3 +281,20 @@ def test_wet_level_keeps_ground_under_the_dry_line_dry():
     assert R.wet_level(0.7, 0.4, 1.0) == pytest.approx(0.5)
     assert R.wet_level(1.0, 0.4, 0.8) == pytest.approx(0.8)
     assert 0.0 <= T.WET_DRY_BELOW < 1.0
+
+
+def test_the_black_spot_and_its_fix_by_hand():
+    # two layers at w 0.5, both contrasted heights 0.1: each share is 0.1, the sum 0.2, so a white pair of
+    # colours (1, 1) comes out 0.2, a dark spot. renormalised, it is 1
+    out, total = R.blended([1.0, 1.0], [0.5, 0.5], [0.1, 0.1])
+    fixed = R.renormalised_alpha([1.0, 1.0], [0.5, 0.5], [0.1, 0.1], T.RENORMALISE_FLOOR)
+    print(out, total, fixed)
+    assert out == pytest.approx(0.2)
+    assert fixed == pytest.approx(1.0)
+    # where the shares add past 1 the engine already normalised, and the fix changes nothing
+    a, _ = R.blended([0.2, 0.8], [0.5, 0.5], [0.9, 0.9])
+    assert R.renormalised_alpha([0.2, 0.8], [0.5, 0.5], [0.9, 0.9], T.RENORMALISE_FLOOR) == pytest.approx(a)
+    # and a layer at weight 0 still adds nothing: its share stays at the engine's 0.0001 floor
+    b, _ = R.blended([1.0, 0.0], [1.0, 0.0], [0.0, 1.0])
+    print(b)
+    assert b == pytest.approx(1.0 / 1.0001)
