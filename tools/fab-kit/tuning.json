@@ -3,7 +3,7 @@
   "seller_ids": ["o-cbf5bbfdb340d6a839b5520cb31328", "o-ka9q9jay7xxv6ats7x2j89t7gskfk9"],
   "install_format": "gltf",
   "tier_px": {"raw": 8192, "high": 4096, "mid": 2048, "low": 1024},
-  "weights": {"wanted_tag": 2.0, "region_up": 1.0, "region_down": 1.0, "unwanted_tag": 3.0,
+  "weights": {"wanted_tag": 2.0, "wanted_title": 2.0, "region_up": 1.0, "region_down": 1.0, "unwanted_tag": 3.0,
               "category": 1.5, "texel": 1.0},
   "texel_ref_px_per_m": 512.0,
   "regions": {

@@ -38,6 +38,9 @@ def hard_filter(detail, need, tuning):
         return False, "AI generated"
     if detail.get("seller") not in tuning["free_sellers"]:
         return False, f"seller {detail.get('seller')}"
+    formats = detail.get("assetFormats")
+    if formats and tuning.get("install_format") and tuning["install_format"] not in formats:
+        return False, f"formats {'+'.join(formats)}, the kit installs {tuning['install_format']}"
     least = need.get("min_scan_m") or 0
     if least > 0:
         side = parse_scan_area(detail.get("description"))
@@ -57,12 +60,14 @@ def score(detail, need, tuning, scan_m=None):
 
     def add(label, words, weight):
         nonlocal total
-        if words:
+        if words and weight:
             pts = weight * len(words)
             total += pts
             why.append(f"{label} {'+'.join(words)} {pts:+g}")
 
     add("wanted", _hits(need.get("wanted"), have), w["wanted_tag"])
+    title_words = set(WORD.findall((detail.get("title") or "").lower()))
+    add("wanted in title", _hits(need.get("wanted"), title_words), w.get("wanted_title", 0))
     add("region up", _hits(fam["up"], have), w["region_up"])
     add("region down", _hits(fam["down"], have), -w["region_down"])
     add("unwanted", _hits(need.get("unwanted"), have), -w["unwanted_tag"])
