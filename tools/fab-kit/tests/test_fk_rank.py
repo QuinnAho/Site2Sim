@@ -77,7 +77,8 @@ def test_rank_of_nothing_is_empty():
 
 
 def test_the_real_tuning_names_every_weight_and_region(tuning):
-    assert set(tuning["weights"]) == {"wanted_tag", "region_up", "region_down", "unwanted_tag", "category", "texel", "wanted_title"}
+    assert set(tuning["weights"]) == {"wanted_tag", "wanted_title", "region_up", "region_down", "unwanted_tag",
+                                      "category", "texel"}
     assert set(tuning["tier_px"]) == {"raw", "high", "mid", "low"}
     assert tuning["regions"]["eastern_forest"]["up"]
 
