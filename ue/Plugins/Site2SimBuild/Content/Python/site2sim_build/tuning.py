@@ -100,14 +100,21 @@ NOISE_TEXTURE = "/Engine/EngineMaterials/T_Default_MacroVariation.T_Default_Macr
 NOISE_STATS = {0: (0.489, 0.217), 3: (0.489, 0.153), 4: (0.489, 0.123), 5: (0.489, 0.090),
                6: (0.489, 0.060), 7: (0.489, 0.042)}
 NOISE_SPREAD_SIGMA = 2.0
-# S1.1 macro variation: two noise samples for the whole material, after the layer blend. base colour and
-# roughness are multiplied by lerp(lo, hi, n), n the mean of the two
+# S1.1 macro variation: noise samples for the whole material, after the layer blend. base colour and
+# roughness are multiplied by lerp(lo, hi, n), n the mean of the reads at three scales. a fourth read moves
+# the hue between a warm, drier tint and a cool one (linear rgb multipliers). the research's 0.8 to 1.2
+# could not be seen in frames (lane gp step 2, round 1), so the range is wider. a mip 6 read has a texel of
+# a 32th of its tile, so the tiles are large enough that the patches are tens of metres and show from the air
 GROUND_MACRO = True
-MACRO_TILES_M = (40.0, 7.0)
-MACRO_CHANNELS = ("R", "G")
-MACRO_MIPS = (6, 5)
-MACRO_COLOUR_RANGE = (0.7, 1.3)
+MACRO_TILES_M = (600.0, 160.0, 35.0)
+MACRO_CHANNELS = ("R", "G", "B")
+MACRO_MIPS = (6, 6, 5)
+MACRO_COLOUR_RANGE = (0.5, 1.5)
 MACRO_ROUGHNESS_RANGE = (0.9, 1.1)
+MACRO_HUE_TILE_M = 300.0
+MACRO_HUE_CHANNEL = "R"
+MACRO_HUE_MIP = 6
+MACRO_HUE_TINTS = ((1.12, 1.0, 0.8), (0.88, 1.0, 1.1))
 # S1.2 distance blend: past the fade a top layer's base colour also reads its own texture this many times
 # larger, mixed in by camera distance, so a 1 m tile does not repeat into one flat colour from the air
 GROUND_DISTANCE_BLEND = False

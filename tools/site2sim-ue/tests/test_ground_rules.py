@@ -262,7 +262,7 @@ def test_noise_terms_put_the_mean_in_the_middle_by_hand():
     assert mul == pytest.approx(4.16667, rel=1e-4)
     assert 0.489 * mul + add == pytest.approx(0.5)
     assert (0.489 + 0.12) * mul + add == pytest.approx(1.0)
-    for mip in (T.MACRO_MIPS + (T.BAND_MIP, T.ANTI_TILE_MIP, T.MOSS_MIP)):
+    for mip in (T.MACRO_MIPS + (T.BAND_MIP, T.ANTI_TILE_MIP, T.MOSS_MIP, T.MACRO_HUE_MIP)):
         assert mip in T.NOISE_STATS, mip
 
 
