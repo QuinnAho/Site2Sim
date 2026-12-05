@@ -662,3 +662,16 @@ Newest last. A changed decision gets a new entry, and the old one is marked supe
 - **Left out on purpose:** talus and stream stones are not named, so they stay a reading of D-060 and come after leaves and grass.
 - **Fallback:** the grass switch is off by default, and each lane stays on its branch.
 
+## D-062 No random spread: a landscape-level technique that covers each region, research first
+
+- **Status:** said by the owner, 2026-12-05, a few minutes after D-061.
+- **What was said:** random spread is not what is needed. A landscape-level technique is needed, so that everything is covered in its own region. Parallax leaves and other techniques have been seen to do a good job. Continue with the research.
+- **The reading:**
+  1. Scattered meshes are not the route for covering the ground. Coverage is the ground's own job: the material (parallax or displacement from each scan's height), and the landscape's own grass system at full density inside each region.
+  2. Research comes before any build of it. Two notes: what 5.9 can do, read from the engine source ([[Landscape Level Ground Cover (Engine)]]), and what shipped work does ([[Landscape Level Ground Cover (Practice)]]). Then an approaches note and the owner's pick.
+  3. Lane gp step 3 part 2 narrows: grass types for the lawn and rough grass stay, since that is the landscape's own system driven by the cover map. Leaf litter as a grass type stays a small experiment behind a switch. The PCG scattered groups (ferns, forbs, talus, stream stones) and the Megaplants are parked.
+  4. The cover maps still serve: a landscape-level technique needs a mask per region, and that is what they are.
+  5. The surface lane builds no parallax occlusion or displacement route until the pick.
+- **Challenged:** one flag. Ferns, branches and rocks are things one walks around, and no material technique gives them a real outline. The reading parks them, it does not drop them. The owner's word decides whether they come back as accents.
+- **Fallback:** the parked branches sit behind their switches on `ground-plants`.
+
