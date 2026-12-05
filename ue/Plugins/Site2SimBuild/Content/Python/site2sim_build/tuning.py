@@ -63,10 +63,12 @@ LIGHT_PRESETS = {
 # lane gp step 2: with the ground's scans brought to published albedos (GROUND_ALBEDO_CALIBRATE), the leaf
 # litter is no longer near black, so the exposure goes back to the sunny-16 rule, ev100 15 for a clear sun.
 # 12.5 was 2.5 stops over it and washed a 0.18 albedo trail and a 0.06 soil scan to white (frames s2b). the
-# same clear day otherwise. switch the calibration off and the old preset and look come back together
+# same clear day otherwise. switch the calibration off and the old preset and look come back together.
+# off for now: with the trees in, sunny 16 left the shade under the canopy pure black (frames
+# after_calib_sunny16, 8 of 25 poses over the 20% black limit), so it waits for the owner's pick
 LIGHT_PRESETS["clear_day_sunny16"] = {**LIGHT_PRESETS["clear_day"],
                                       "exposure": {**LIGHT_PRESETS["clear_day"]["exposure"], "ev100": 15.0}}
-GROUND_ALBEDO_CALIBRATE = True
+GROUND_ALBEDO_CALIBRATE = False
 LIGHT_PRESET = "clear_day_sunny16" if GROUND_ALBEDO_CALIBRATE else "clear_day"
 # the console variables the light step reads back and records: which lumen tracing runs, the shadows, and
 # that megalights is off

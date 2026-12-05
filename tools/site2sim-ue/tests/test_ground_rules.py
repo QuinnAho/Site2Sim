@@ -330,3 +330,4 @@ def test_the_calibration_switch_carries_the_sunny_16_exposure():
     assert T.LIGHT_PRESETS["clear_day"]["exposure"]["ev100"] == 12.5
     assert T.LIGHT_PRESETS["clear_day_sunny16"]["exposure"]["ev100"] == 15.0
     assert T.LIGHT_PRESET == ("clear_day_sunny16" if T.GROUND_ALBEDO_CALIBRATE else "clear_day")
+    assert T.LIGHT_PRESETS[T.LIGHT_PRESET]["exposure"]["ev100"] in (12.5, 15.0)
