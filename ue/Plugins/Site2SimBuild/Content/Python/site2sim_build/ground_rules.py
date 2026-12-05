@@ -99,6 +99,11 @@ def contrast(h, c):
     return saturate(lerp(-c, 1.0 + c, h))
 
 
+def biased(h, bias):
+    """a layer's height lifted by its bias and kept a height: saturate(h + bias)."""
+    return saturate(h + bias)
+
+
 def band_height_offset(w, n, k):
     """what the noisy band adds to a layer's height input. the research's band moves the weight by
     (n - 0.5) * k * 4 * w * (1 - w), and the height blend reads 2 w - 1 + h, so on the height it is twice

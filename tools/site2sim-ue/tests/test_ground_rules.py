@@ -141,7 +141,7 @@ def test_the_mask_rule_holds_with_contrast_and_band_on():
     worst0, worst1 = 0.0, 1.0
     for h in GRID:
         for n in GRID:
-            hc = R.contrast(h, T.HEIGHT_CONTRAST)
+            hc = R.biased(R.contrast(h, T.HEIGHT_CONTRAST), max(T.HEIGHT_BIAS.values()))
             a0 = R.height_blend_alpha(0.0, hc + R.band_height_offset(0.0, n, T.BAND_K))
             a1 = R.height_blend_alpha(1.0, hc + R.band_height_offset(1.0, n, T.BAND_K))
             worst0, worst1 = max(worst0, a0), min(worst1, a1)

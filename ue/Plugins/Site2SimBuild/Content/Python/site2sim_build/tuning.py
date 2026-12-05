@@ -103,13 +103,14 @@ NOISE_SPREAD_SIGMA = 2.0
 # S1.1 macro variation: noise samples for the whole material, after the layer blend. base colour and
 # roughness are multiplied by lerp(lo, hi, n), n the mean of the reads at three scales. a fourth read moves
 # the hue between a warm, drier tint and a cool one (linear rgb multipliers). the research's 0.8 to 1.2
-# could not be seen in frames (lane gp step 2, round 1), so the range is wider. a mip 6 read has a texel of
+# could not be seen in frames (lane gp step 2, round 1), so the range is wider, and darker than lighter:
+# 1.5 washed sunlit bare soil to white (frames s2b). a mip 6 read has a texel of
 # a 32th of its tile, so the tiles are large enough that the patches are tens of metres and show from the air
 GROUND_MACRO = True
 MACRO_TILES_M = (600.0, 160.0, 35.0)
 MACRO_CHANNELS = ("R", "G", "B")
 MACRO_MIPS = (6, 6, 5)
-MACRO_COLOUR_RANGE = (0.5, 1.5)
+MACRO_COLOUR_RANGE = (0.55, 1.15)
 MACRO_ROUGHNESS_RANGE = (0.9, 1.1)
 MACRO_HUE_TILE_M = 300.0
 MACRO_HUE_CHANNEL = "R"
@@ -130,6 +131,9 @@ DISTANCE_ROUGHNESS_MIX = 0.7
 # w = 0 and w = 1 (ground_rules.band_height_offset)
 GROUND_HEIGHT_CONTRAST = True
 HEIGHT_CONTRAST = 2.0
+# added to a layer's contrasted height, saturated: a road or a path keeps its core against the litter beside
+# it (frames s2b: the leaves took a 3 m asphalt road). a layer not named has 0
+HEIGHT_BIAS = {"asphalt": 0.35, "gravel": 0.2, "rock": 0.1}
 GROUND_NOISY_BAND = True
 BAND_K = 0.5
 BAND_TILE_M = 3.0
@@ -162,6 +166,9 @@ RENORMALISE_FLOOR = 0.01
 # them flat red, green and blue, every other layer black, no specular, the height blend and band as they
 # are and no value changes. a check build only, empty for every real one
 GROUND_DEBUG_WEIGHTS = ()
+# the debug colours glow at this many times their colour, unlit: the clear day's exposure at ev100 12.5
+# scales light by about 1 / (1.2 * 2 ^ 12.5), 1 / 6950, so 1000 shows a full channel at about 0.14
+DEBUG_EMISSIVE = 1000.0
 # a layer's base colour times a linear colour, for a scan whose albedo is off its real ground's (step 3,
 # the trail). empty is the scans as they are
 SURFACE_TINT = {}

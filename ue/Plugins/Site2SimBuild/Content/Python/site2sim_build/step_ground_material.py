@@ -270,6 +270,12 @@ def shaped_height(g, name, height, noise, weights):
                    const_b=1.0 + T.HEIGHT_CONTRAST)
         g.wire(h[0], h[1], c, "Alpha")
         h = (g.one(unreal.MaterialExpressionSaturate, c), "")
+    bias = T.HEIGHT_BIAS.get(name, 0.0)
+    if bias:
+        # a hard surface sits over the litter round it: saturate(h + bias) is still a height in 0..1, so a
+        # layer at weight 0 still gets no ground (ground_rules.biased)
+        h = (g.one(unreal.MaterialExpressionSaturate, g.op(unreal.MaterialExpressionAdd, h[0], h[1],
+                                                             const_b=bias)), "")
     if T.GROUND_NOISY_BAND:
         w = layer_weight(g, name, weights)
         ww = g.op(unreal.MaterialExpressionMultiply, w, "", g.one(unreal.MaterialExpressionOneMinus, w), "")
@@ -539,10 +545,12 @@ def run(ctx):
     if T.GROUND_RENORMALISE:
         final = {c: (renormalised(g, final[c], alphas), "") for c in channels}
     if debug:
-        # flat colours only: no specular, so a black layer stays black under the sky's reflection
-        spec = g.node(unreal.MaterialExpressionConstant, r=0.0)
-        if not mel.connect_material_property(spec, "", unreal.MaterialProperty.MP_SPECULAR):
-            raise RuntimeError("could not connect the debug specular")
+        # flat colours, unlit, as emissive scaled past the exposure: no sun, sky, bounce or tone curve
+        # bleeding one colour channel into another (a lit try showed pure green as 169, 255, 108)
+        mat.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_UNLIT)
+        glow = g.mul(final["base_colour"][0], final["base_colour"][1], const_b=T.DEBUG_EMISSIVE)
+        if not mel.connect_material_property(glow, "", unreal.MaterialProperty.MP_EMISSIVE_COLOR):
+            raise RuntimeError("could not connect the debug emissive")
     elif T.GROUND_MACRO:
         final["base_colour"], final["roughness"] = macro_variation(g, noise, final["base_colour"],
                                                                    final["roughness"])
