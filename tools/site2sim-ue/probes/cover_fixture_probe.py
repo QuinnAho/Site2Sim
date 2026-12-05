@@ -166,9 +166,15 @@ def build(fx, level):
     les = unreal.get_editor_subsystem(unreal.LandscapeEditorSubsystem)
     ox, oy, oz = fx["origin_cm"]
     q = fx["quad_cm"]
-    ls = les.create_landscape(unreal.Vector(ox, oy, oz), unreal.Rotator(0, 0, 0), unreal.Vector(q, q, 100),
-                              unreal.IntPoint(1, 1), 1, fx["vertices"] - 1, None, 2)
+    # create_landscape puts the landscape's middle on the location, not its first vertex (the fourth run's
+    # frame showed the landscape a half landscape off), so the first vertex lands on the fixture's origin here
+    half = (fx["vertices"] - 1) * q / 2
+    ls = les.create_landscape(unreal.Vector(ox + half, oy + half, oz), unreal.Rotator(0, 0, 0),
+                              unreal.Vector(q, q, 100), unreal.IntPoint(1, 1), 1, fx["vertices"] - 1, None, 2)
     st["landscape"] = ls
+    lo, ext = ls.get_actor_bounds(False)
+    st["out"]["landscape_bounds"] = [[round(lo.x - ext.x), round(lo.y - ext.y)], [round(lo.x + ext.x),
+                                                                                    round(lo.y + ext.y)]]
     tex = import_map(fx, "map_a", folder)
     gt = grass_type(fx, folder)
     mat = material(fx, folder, tex, gt)
