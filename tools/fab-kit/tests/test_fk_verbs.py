@@ -203,3 +203,18 @@ def test_measure_reads_an_exported_png(tmp_path, tuning):
     assert m["height_p5_p95"][0] < m["height_p5_p95"][1]
     s.export_base_color = lambda kind, folder: None
     assert v.measure(s, NEED, "surface", "f", tuning) == {}
+
+
+def test_a_listing_the_account_cannot_download_is_a_row_not_a_stop(tmp_path, tuning, details, install_first):
+    by_id = {d["listingId"]: d for d in details.values()}
+    s = FakeSession(tmp_path, details=by_id, install_first=install_first)
+    real = s.install
+
+    def install(args):
+        if args["listingId"] == details["forest_floor_a"]["listingId"]:
+            raise RuntimeError("tool error: Fab has no such download. Not found.")
+        return real(args)
+    s.install = install
+    res = v.scout(s, NEED, [], tmp_path, tuning, "2026-12-05")
+    assert [r["installed"] for r in res["rows"]] == [False, True]
+    assert "Not found" in res["rows"][0]["error"] and "INSTALL CALL FAILED" in v.table(res)

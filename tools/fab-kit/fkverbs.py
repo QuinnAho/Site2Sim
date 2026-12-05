@@ -164,7 +164,14 @@ def scout(session, need, catalogue, content_dir, tuning, today, install=True, to
         d = next(x for x in details if x["listingId"] == cand["listingId"])
         row = {**cand, "kind": kind_of(d), "in_catalogue": cand["listingId"] in have, "installed": False}
         title = fkplan.slug(d["title"]) or f"{need['id']}_{k}"
-        first = first_call(session, cand["listingId"], title, tuning, log)
+        try:
+            first = first_call(session, cand["listingId"], title, tuning, log)
+        except Fail:
+            raise
+        except Exception as e:  # noqa: BLE001 - a listing the account cannot download is a row, not a stop
+            row.update(tiers=[], scan_id=None, error=str(e)[:160])
+            rows.append(row)
+            continue
         files = fkscan.tier_files(first.get("files"))
         row["tiers"] = sorted(files)
         row["scan_id"] = next(iter(files.values()))["scan_id"] if files else None
@@ -195,7 +202,8 @@ def table(result):
              "|---|---|---|---|---|---|---|"]
     for i, r in enumerate(result["rows"], start=1):
         lines.append(f"| {i} | {r['listingId'][:8]} | {r['title']} | {r['score']:g} | {r['scan_m']} | "
-                     f"{'yes' if r['installed'] else 'no'} | {'; '.join(r['reasons'])} |")
+                     f"{'yes' if r['installed'] else 'no'} | {'; '.join(r['reasons'])}"
+                     f"{' | INSTALL CALL FAILED: ' + r['error'] if r.get('error') else ''} |")
     return "\n".join(lines)
 
 
