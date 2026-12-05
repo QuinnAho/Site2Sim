@@ -12,12 +12,13 @@ Phase: stage 2, the level, on the first site: Hocking Hills, Ohio (D-016). Stage
 On D-051 to D-056, the owner's calls of 2026-11-30: bring the layers together, trees that follow the location, and the ground layer.
 
 **Running (the day run of 2026-12-05, D-060), four lanes:**
-- The memory measurement, in Unreal, from the main checkout.
-- gp step 2, the surface, on `ground-surface` (`.wt/gp2`). It takes the Unreal slot after the measurement.
-- gp step 3 part 1, the cover maps, pipeline only, on `ground-cover` (`.wt/gc`).
-- ap part 1, the asset pull's offline core, on `asset-pull` (`.wt/ap`). Lane note [[ap asset pull]], research [[Fab Asset Pull]].
+- gp step 2, the surface, on `ground-surface` (`.wt/gp2`), in Unreal.
+- ap part 2, the real pull and scout, on `asset-pull` (`.wt/ap`), in Unreal in short sessions. Part 1, the offline core, is merged ([[ap asset pull]], [[Fab Asset Pull]]).
+- The wet score without flow streaks, pipeline only, on `ground-cover` (`.wt/gc`). The cover maps are built there (gate green, 7 groups, 19,870 stored plants on the patch) and stay on the branch with the ground lane.
+- A fix to the memory script on `tree-memory` (`.wt/tmem`): its first run on 2026-12-05 measured levels with no trees loaded. The rerun in Unreal follows the fix.
+- Research for gp step 3 part 2: grass types and the PCG branch by cover map, read from the engine source.
 
-Queued behind them: ap part 2 (the real pull and scout, in Unreal), then gp step 3 part 2 (grass types and the PCG branch, in Unreal), then gp step 4 if the day allows.
+Queued behind them: the memory rerun, gp step 3 part 2 (grass types and the PCG branch, in Unreal), then gp step 4 if the day allows. The Unreal slot is shared by polling ([[Known]]).
 
 **Frames for the owner (tc, merged on D-057):** fly `/Game/Sites/hocking_hills_crowns/hocking_hills_crowns` beside lane tl's `/Game/Sites/hocking_hills_trees/hocking_hills_trees`. Or open `.runs/tc-level/cmp_forest_above_300m.png` (tl left, tc right), then `.runs/tc-level/frames/`. The crown outlines on the aerial image: `.wt/tc/.runs/tc/crowns_dense_canopy_x1.png`.
 
