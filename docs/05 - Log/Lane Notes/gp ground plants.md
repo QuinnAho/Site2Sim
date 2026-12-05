@@ -128,6 +128,19 @@ Pipeline only, no Unreal. Branch `ground-cover`, worktree `.wt/gc`, cut from `gr
 
 **Seams:** a group is a row, a class is a row, the model is one pure file, and the packing is one file. A different placement idea, such as a learned map, replaces `ground_cover.py` and keeps the contract.
 
+## Step 3, part 2: grass types and the plant branch (go D-059, planned 2026-12-05)
+
+Unreal. It starts when step 2 hands over. Branch `ground-plants`, worktree `.wt/gp3`, cut from `ground-surface` with `ground-cover` merged in. The recipe, read from the engine source and not run: [[Grass and Plants by Cover Map]].
+
+1. **Prove the map on a fixture first** (the recipe's lines 1 to 8), in an editor process, since grass needs ticks: a 64 x 64 landscape, a map with one 4 x 4 block set, one grass type. PASS is about 4 per m2 on the block and none outside it. Then change one texel and prove `grass.FlushCache` picks it up. A shifted or flipped block is the true FAIL.
+2. **`step_grass.py` reads build.json's `ground_cover`.** It imports `cover_0.png` and `cover_1.png` (no sRGB, no mips, nearest, clamp), and makes one grass type per `grass_type` group with one variety per enabled static class. The pin takes the map's channel alone, since the bound is already in the map. Density is the row's per m2 times 100 (the engine's unit is per 100 m2). Shadows rigid, world position offset off past 20 m.
+3. **Wind in the material.** List the Megascans foliage instance's parameters and its parent's function calls from Python first. Use the pack's own wind switch if there is one. One wind direction and speed in `tuning.py`.
+4. **The plant branch:** `scatter_input_cover_maps.py` and `scatter_branch_ground_plants.py`, one file each. Get Texture Data on one channel as the surface sampler's bounding shape, attribute noise, a density filter, then the existing place and spawn chain. One pass per `pcg` group, on the patch.
+5. **Megaplants** (the `megaplant` rows: bilberry, wood anemone, small balsam) as skinned instance tiles in the trees' way, end cull 60 m. Only if 1 to 4 are green, since the pack ships no static meshes.
+6. **Checks:** the scatter judge learns the cover rule: no stored instance of a group where its cover is 0, and the count within the tolerance of density times summed cover. Grass is not stored, so its check is the fixture's count plus the grass component count at two poses.
+7. **Measure** video memory before and after each of 2, 4 and 5 on the level with every layer on. Stop over 7.8 GB.
+8. **Frames:** the scatter poses, a lawn pose, a dry ridge and a mesic cove at eye height, and one from 60 m up. Before and after, to the owner before any merge. The grass switch stays off by default until the owner's look, and the handover level is built with it on.
+
 ## Scope, if A is picked
 
 1. **Pipeline:** a `ground_plants` section in the rule file (lane r1's pattern): rows of plant, asset, paint layers, moisture classes, density per m2, canopy response, scale range, slope limit, cull distance. The moisture layer in the default path. Checks: every row's asset is listed with source, date and license, and the densities add up per layer.
