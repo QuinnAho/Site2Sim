@@ -812,7 +812,7 @@
   },
   "wet": {
     "file": "unreal/wet.png",
-    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "sha256": "9c8ebf721afe7537c150f71e95b4ea2e6cff4574e891f1b8ebe2a5f646f1b447",
     "width": 127,
     "height": 127,
     "scale": "0 to 255 for wet 0 to 1"
@@ -825,7 +825,7 @@
     "files": [
       {
         "file": "unreal/cover_0.png",
-        "sha256": "dcadc6786ac4be7eddda0604b8d9c36cb713c17acbd3f4ffb013d61c9aa8afff",
+        "sha256": "a372295bb842c057b3b2ee1c00feef3c388c200b06556b17cb7b303dec926936",
         "width": 127,
         "height": 127,
         "groups": [
@@ -837,7 +837,7 @@
       },
       {
         "file": "unreal/cover_1.png",
-        "sha256": "8c9a18bda7fc912addd8fbfebec56a5288d0e4d3d6be50535ce84b5329c46dcd",
+        "sha256": "f93b667caf8f34b8b8239e45e6a660991b64482e9df53c01f3589ff746211d24",
         "width": 127,
         "height": 127,
         "groups": [
@@ -878,7 +878,7 @@
           0.2,
           0.0
         ],
-        "mean_cover": 4.96000992001984e-05,
+        "mean_cover": 4.911382371784351e-05,
         "share_over_half": 0.0
       },
       {
@@ -911,7 +911,7 @@
           0.2,
           0.0
         ],
-        "mean_cover": 2.698828927069619e-05,
+        "mean_cover": 2.577260056480897e-05,
         "share_over_half": 0.0
       },
       {
@@ -939,8 +939,8 @@
           0.0
         ],
         "open": null,
-        "mean_cover": 0.3392359882758981,
-        "share_over_half": 0.1843263686527373
+        "mean_cover": 0.3635915820851249,
+        "share_over_half": 0.24564449128898258
       },
       {
         "group": "floor_forb",
@@ -967,7 +967,7 @@
           0.0
         ],
         "open": null,
-        "mean_cover": 0.09075359327189242,
+        "mean_cover": 0.09591419182838365,
         "share_over_half": 0.0
       },
       {
@@ -995,8 +995,8 @@
           0.0
         ],
         "open": null,
-        "mean_cover": 0.3668503572301262,
-        "share_over_half": 0.24793849587699177
+        "mean_cover": 0.3555048208135632,
+        "share_over_half": 0.16634633269266538
       },
       {
         "group": "wet_edge",
@@ -1024,7 +1024,7 @@
           0.0
         ],
         "open": null,
-        "mean_cover": 0.019154634387700147,
+        "mean_cover": 0.021114567719331515,
         "share_over_half": 0.0
       },
       {
@@ -1053,8 +1053,8 @@
           1.0
         ],
         "open": null,
-        "mean_cover": 0.17858102382871432,
-        "share_over_half": 0.001302002604005208
+        "mean_cover": 0.1957657562373948,
+        "share_over_half": 0.0
       }
     ],
     "classes": [
@@ -1190,7 +1190,7 @@
         "license": "Fab Professional license, free listing",
         "date": "2026-12-05",
         "expected_count": {
-          "site": 2189,
+          "site": 2346,
           "patch": null
         }
       },
@@ -1224,7 +1224,7 @@
         "license": "Fab Professional license, free listing",
         "date": "2026-12-05",
         "expected_count": {
-          "site": 2928,
+          "site": 3094,
           "patch": null
         }
       },
@@ -1258,7 +1258,7 @@
         "license": "Fab Professional license, free listing",
         "date": "2026-12-05",
         "expected_count": {
-          "site": 1464,
+          "site": 1547,
           "patch": null
         }
       },
@@ -1292,7 +1292,7 @@
         "license": "Fab Professional license, free listing",
         "date": "2026-12-05",
         "expected_count": {
-          "site": 732,
+          "site": 773,
           "patch": null
         }
       },
@@ -1326,7 +1326,7 @@
         "license": "Fab Professional license, free listing",
         "date": "2026-12-05",
         "expected_count": {
-          "site": 1775,
+          "site": 1720,
           "patch": null
         }
       },
@@ -1360,7 +1360,7 @@
         "license": "Fab Professional license, free listing",
         "date": "2026-12-05",
         "expected_count": {
-          "site": 1775,
+          "site": 1720,
           "patch": null
         }
       },
@@ -1394,7 +1394,7 @@
         "license": "Fab Professional license, free listing",
         "date": "2026-12-05",
         "expected_count": {
-          "site": 309,
+          "site": 341,
           "patch": null
         }
       },
@@ -1428,7 +1428,7 @@
         "license": "Fab Professional license, free listing",
         "date": "2026-12-05",
         "expected_count": {
-          "site": 154,
+          "site": 170,
           "patch": null
         }
       },
@@ -1462,7 +1462,7 @@
         "license": "Fab Professional license, free listing",
         "date": "2026-12-05",
         "expected_count": {
-          "site": 5761,
+          "site": 6315,
           "patch": null
         }
       }

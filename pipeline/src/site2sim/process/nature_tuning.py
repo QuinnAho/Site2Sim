@@ -38,6 +38,19 @@ N2_CELL_M = 10.0
 N2_SINK_MAX_M = 2.0
 # the tilt that lets a filled flat drain, in metres per cell. a method constant, far under the lidar's noise
 N2_FLAT_EPS_M = 1e-4
+# how the flow term spreads water: "mfd" (multiple flow direction, freeman 1991: a cell sends to every lower
+# neighbour in proportion to slope ** exponent) or "d8" (all to the steepest one, the layer as it was before
+# version 2). d8 prints parallel streaks on an even slope. 1.1 is freeman's own value, and kopecky et al 2021
+# found an exponent near 1 the best for soil moisture
+N2_FLOW_METHOD = "mfd"
+N2_FLOW_EXPONENT = 1.1
+# how the 10 m index comes back to the site grid: "cubic" (a spline, no kink at the cell centres) or
+# "bilinear" (the layer as it was before version 2, a kink and a visible block at each cell)
+N2_UPSAMPLE = "cubic"
+# a gaussian on the 10 m index before it comes back, sigma in coarse cells (0 is off, the old layer). the
+# curvature and hillshade terms at 10 m carry the lidar's ripples, which print as stripes and blocks. 0.7 cut
+# the across-slope roughness of the index on the real site by about 60 percent and keeps the 30 m forms
+N2_SMOOTH_CELLS = 0.7
 N2_SUN_AZIMUTH_DEG = 22.5
 N2_SUN_ALTITUDE_DEG = 45.0
 # hillshade 139 scores 0 and 221 scores 100 (peters 2026). flat ground reads 180

@@ -156,6 +156,21 @@ The rows that are off give what-if counts on the patch: clover 41,161, wood_sorr
 
 **What changed from the starting table:** `lawn` and `rough_grass` have an `open` factor (grass 1, bare 0.4, rock 0.2, water 0), so a gap cell the NDVI calls bare or rock does not get grass. The table had none. The wood anemone is a megaplant in a `grass_type` group, so its branch is `ground_plants` and it counts as a stored instance. A class row has no `layers` of its own, it takes its group's. Densities are my starting values: the table gave none for the new rows, and the grass rows copy the scatter section's. A group with under 0.1% paint on a site is left out of `cover_shows` (the 126 m gorge fixture has 0.03% grass).
 
+**Moisture streaks and blocks (2026-12-05, run):** the wet score fed the cover maps with parallel downslope streaks (d8 flow) and 10 m blocks (bilinear from the 10 m grid, and the 10 m curvature and hillshade ripples). `moisture.py` is version 2. Recipe, read from abstracts and method names (full texts not reachable): multiple flow direction, a cell sends flow to every lower neighbour by tan(slope) to the power 1.1, flow width one cell (Freeman 1991, the other 1991 form weights by contour length). Kopecky, Macek and Wild 2021 (Science of the Total Environment 757, 143785) found d8 explained under half of the soil moisture that the multiple flow version did, best at an exponent near 1. D-infinity (Tarboton 1997) was not taken, two receivers leave narrower streaks. Routing alone left diagonal stripes, so the index also gets a gaussian of 0.7 cell on the 10 m grid, then a cubic spline back to 1 m. Three names in `nature_tuning` pick it (`N2_FLOW_METHOD`, `N2_UPSAMPLE`, `N2_SMOOTH_CELLS`), and `d8`, `bilinear`, 0 make the old layer. The ridge flag keeps reading d8, its threshold was set against it. The streak measure is `flow_streaks.py`: the mean absolute second difference of a field one cell either way across the fall line, on slopes of 5 degrees or more. Worked by hand (stripes down a plane read 1.75 across and 0 along, a 3 x 3 flow sums to 9), and d8 reads 2.59 against 0.10 for the new flow on a noisy plane.
+
+| On the real site | Before | After |
+|---|---|---|
+| streak, log flow, across (nepers) | 1.301 | 0.471 (down 64%) |
+| streak, moisture index, across (points) | 10.59 | 3.19 (down 70%) |
+| block kink ratio (1 = none) | bilinear, over 1e9 | cubic 1.31 |
+| moisture mean | 34.81 | 36.92 |
+| wet score mean | 0.373 | 0.394 |
+| xeric, intermediate, mesic, hydromesic share | 53.2, 25.0, 20.1, 1.7 | 48.8, 26.3, 23.8, 1.1 |
+| group means: lawn, rough_grass, floor_fern, floor_forb | 0.035, 0.007, 0.568, 0.181 | 0.036, 0.008, 0.592, 0.187 |
+| group means: ridge_heath, wet_edge, moss | 0.278, 0.077, 0.310 | 0.265, 0.082, 0.327 |
+
+No group moved by a quarter, the most is floor_fern up 4% and ridge_heath down 5%. The wet score reads a little wetter because the multiple flow spreads water onto slopes that d8 left at one cell. The lake and the mapped streams stay the wettest cells. Pictures: `.runs/moisture/before_after_wet.png`, `before_after_fern.png`, `before_after_moss.png` (old left, new right, the whole site above and a 400 m crop at 1 m below). In them the blocks and most streaks are gone, a few faint long bands remain where the ground itself is ribbed. The expected files of the golden fixture were remade.
+
 **Not verified (cover maps):** every factor and density is a starting value, none looked at in Unreal. The published dates of the three Megaplants rows (2026-11-06, copied from the other Megaplants listings, not read from their pages). Clover and the four rows with no scan id are off. Nothing was seen in a frame.
 
 ## Scope, if A is picked

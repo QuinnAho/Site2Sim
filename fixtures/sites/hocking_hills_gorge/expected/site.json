@@ -563,18 +563,18 @@
     {
       "id": "moisture",
       "file": "layers/moisture.tif",
-      "sha256": "680cb02fd7b79a5e79d52b6cc609b67fa0b54c884291470f91cdb8c210914223",
-      "data_sha256": "204fffad3fe5f225f82c564f8e867d0203ff55750ca12a6b9ac0f3a6f93b478a",
+      "sha256": "c9660f7b501151781cec60a4e3104bea3153d4a302b42b05c6f12403aa9bd318",
+      "data_sha256": "83e4c468bb3d3907187de000d83594511df9bbfef96b1fed857b627a272630fd",
       "module": "moisture",
-      "module_version": 1,
+      "module_version": 2,
       "dtype": "float32",
       "units": "index 0 to 100, higher is wetter",
       "resampling": "none",
       "empty_cells": 0,
       "stats": {
-        "min": 0.43630436062812805,
-        "max": 54.62546157836914,
-        "mean": 17.988097348346013
+        "min": 8.085744857788086,
+        "max": 38.478580474853516,
+        "mean": 19.70182967849685
       },
       "datum_operation": {
         "from_crs": "EPSG:26917",
@@ -640,7 +640,7 @@
       "derived_from": [
         "height"
       ],
-      "method": "integrated moisture index from the height layer: block mean to a 10 m grid, sinks under 2 m filled, 0.50 hillshade (sun azimuth 22.5, altitude 45), 0.35 d8 flow accumulation (log, capped), 0.15 curvature (logistic), bilinear back to the site grid. iverson 1997, peters 2026"
+      "method": "integrated moisture index from the height layer: block mean to a 10 m grid, sinks under 2 m filled, 0.50 hillshade (sun azimuth 22.5, altitude 45), 0.35 flow accumulation (multiple flow direction after freeman 1991, exponent 1.1, log, capped), 0.15 curvature (logistic), gaussian (sigma 0.7 cell) on the coarse index, cubic spline back to the site grid. iverson 1997, peters 2026"
     },
     {
       "id": "light",
@@ -707,8 +707,8 @@
     {
       "id": "wet",
       "file": "layers/wet.tif",
-      "sha256": "c89b76f6203e36539ba853d3a833ba69b0114c55bd98572b250fa418a45b15c5",
-      "data_sha256": "84c4d81b2342bd99294a4d7152bcf833150b0f4334843495b94bc151f7fa1ef1",
+      "sha256": "996a16f71862edcf51047c0fa7b92434d2f077db146301eab2659740b631ebcf",
+      "data_sha256": "ec6238ee1db3008e91f83816d8712bd9359ccf8c38e41677b0ac934753d37896",
       "module": "score_wet",
       "module_version": 1,
       "dtype": "float32",
@@ -716,9 +716,9 @@
       "resampling": "none",
       "empty_cells": 0,
       "stats": {
-        "min": 0.004363043699413538,
-        "max": 0.5462546348571777,
-        "mean": 0.1798809733882676
+        "min": 0.08085744827985764,
+        "max": 0.38478580117225647,
+        "mean": 0.19701829650950628
       },
       "datum_operation": {
         "from_crs": "EPSG:26917",
@@ -2241,7 +2241,7 @@
       },
       {
         "file": "layers/moisture.tif",
-        "sha256": "680cb02fd7b79a5e79d52b6cc609b67fa0b54c884291470f91cdb8c210914223"
+        "sha256": "c9660f7b501151781cec60a4e3104bea3153d4a302b42b05c6f12403aa9bd318"
       },
       {
         "file": "layers/light.tif",
@@ -2249,7 +2249,7 @@
       },
       {
         "file": "layers/wet.tif",
-        "sha256": "c89b76f6203e36539ba853d3a833ba69b0114c55bd98572b250fa418a45b15c5"
+        "sha256": "996a16f71862edcf51047c0fa7b92434d2f077db146301eab2659740b631ebcf"
       },
       {
         "file": "layers/steep.tif",
@@ -2337,11 +2337,11 @@
       },
       {
         "file": "unreal/cover_0.png",
-        "sha256": "dcadc6786ac4be7eddda0604b8d9c36cb713c17acbd3f4ffb013d61c9aa8afff"
+        "sha256": "a372295bb842c057b3b2ee1c00feef3c388c200b06556b17cb7b303dec926936"
       },
       {
         "file": "unreal/cover_1.png",
-        "sha256": "8c9a18bda7fc912addd8fbfebec56a5288d0e4d3d6be50535ce84b5329c46dcd"
+        "sha256": "f93b667caf8f34b8b8239e45e6a660991b64482e9df53c01f3589ff746211d24"
       },
       {
         "file": "unreal/height.png",
@@ -2353,7 +2353,7 @@
       },
       {
         "file": "unreal/build.json",
-        "sha256": "bd3d5b8edb02769eb181d93b50b86531595c6d61632d4f2282bdf7a471fcde9d"
+        "sha256": "3086d79c990e77b62404f526e1648aa8f16715eeb53520ed019e8dafba0413a1"
       },
       {
         "file": "ATTRIBUTION.md",
