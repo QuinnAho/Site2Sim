@@ -46,6 +46,7 @@ STABLE_TICKS, STABLE_SEC = 90, 6.0
 PHASE_TIMEOUT_SEC = 600.0
 STALE_WAIT_SEC = 15.0
 CVARS = ("grass.GrassMap.MaxComponentsRendering 16", "grass.MaxCreatePerFrame 64", "grass.Enable 1")
+GROUND_GREY = 0.2
 
 st = {"out": {"names": {}}, "dump": {}, "t0": time.perf_counter(), "done": False, "handle": None}
 
@@ -125,13 +126,29 @@ def material(fx, folder, tex, gt):
     ok = mel.connect_material_expressions(s, fx["grass_channel"].upper(), out, "probe")
     note_name("connect tex.R -> grass output probe", ok,
               f"pins {list(mel.get_material_expression_input_names(out))}")
+    # unlit, so the main view (lit, the route the grass grows for) shows the same grey with no light placed
+    try_set(mat, "shading_model", unreal.MaterialShadingModel.MSM_UNLIT)
     grey = mel.create_material_expression(mat, unreal.MaterialExpressionConstant3Vector, -300, 200)
-    grey.set_editor_property("constant", unreal.LinearColor(0.2, 0.2, 0.2, 1.0))
-    mel.connect_material_property(grey, "", unreal.MaterialProperty.MP_BASE_COLOR)
+    grey.set_editor_property("constant", unreal.LinearColor(GROUND_GREY, GROUND_GREY, GROUND_GREY, 1.0))
+    mel.connect_material_property(grey, "", unreal.MaterialProperty.MP_EMISSIVE_COLOR)
     errors = mel.recompile_material(mat)
     st["out"]["material_errors"] = [str(e) for e in errors]
     if errors:
         raise RuntimeError(f"the probe material does not compile: {st['out']['material_errors'][:3]}")
+    unreal.EditorAssetLibrary.save_loaded_asset(mat, False)
+    return mat
+
+
+def white(folder):
+    """an unlit white for the cubes, so they read as blobs on the grey in any view."""
+    mel = unreal.MaterialEditingLibrary
+    mat = unreal.AssetToolsHelpers.get_asset_tools().create_asset("M_white", folder, unreal.Material,
+                                                                  unreal.MaterialFactoryNew())
+    try_set(mat, "shading_model", unreal.MaterialShadingModel.MSM_UNLIT)
+    c = mel.create_material_expression(mat, unreal.MaterialExpressionConstant3Vector, -300, 0)
+    c.set_editor_property("constant", unreal.LinearColor(1.0, 1.0, 1.0, 1.0))
+    mel.connect_material_property(c, "", unreal.MaterialProperty.MP_EMISSIVE_COLOR)
+    mel.recompile_material(mat)
     unreal.EditorAssetLibrary.save_loaded_asset(mat, False)
     return mat
 
@@ -148,9 +165,7 @@ def grass_type(fx, folder):
     try_set(v, "use_grid", True)
     try_set(v, "random_rotation", False)
     try_set(v, "align_to_surface", False)
-    # grass instances live on the gpu only unless asked: without this the component's count reads 0 while
-    # the grass is there (seen on the second run, grass.DumpGrassData listed its data)
-    try_set(v, "keep_instance_buffer_cpu_copy", True)
+    try_set(v, "override_materials", [white(folder)])
     gt.set_editor_property("grass_varieties", [v])
     unreal.EditorAssetLibrary.save_loaded_asset(gt, False)
     return gt
@@ -179,6 +194,7 @@ def build(fx, level):
     gt = grass_type(fx, folder)
     mat = material(fx, folder, tex, gt)
     ls.set_editor_property("landscape_material", mat)
+    st["mat"] = mat
     st["tex_folder"] = folder
     st["out"]["save_current_level"] = lvl.save_current_level()
     return tex
@@ -441,6 +457,28 @@ def frames_setup():
     return st["out"]
 
 
+def hold_view(x, y, z):
+    """the level viewport straight down over (x, y, z) cm, where the frames look from."""
+    unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).set_level_viewport_camera_info(
+        unreal.Vector(x, y, z), unreal.Rotator(roll=0, pitch=-90, yaw=0))
+    return "held"
+
+
+def dump_grass():
+    """runs grass.DumpGrassData -full, then returns the log's lines from it on."""
+    log = os.path.join(unreal.Paths.project_log_dir(), "Site2Sim.log")
+    start = os.path.getsize(log) if os.path.isfile(log) else 0
+    console("grass.DumpGrassData -full")
+    st["dump_log"], st["dump_from"] = log, start
+    return f"dumped, log {log} from byte {start}"
+
+
+def read_dump():
+    with open(st["dump_log"], encoding="utf-8", errors="replace") as f:
+        f.seek(st["dump_from"])
+        return f.read()[:6000]
+
+
 def swap_map():
     import_map(st["fx"], "map_b", st["tex_folder"])
     return "map_b in"
@@ -449,6 +487,25 @@ def swap_map():
 def flush():
     console("grass.FlushCache")
     return "flushed"
+
+
+def recompile():
+    """the material compiled again and saved, the next thing to try when a flush does not rebuild."""
+    errors = unreal.MaterialEditingLibrary.recompile_material(st["mat"])
+    unreal.EditorAssetLibrary.save_loaded_asset(st["mat"], False)
+    console("grass.FlushCache")
+    return f"recompiled, {len(errors or [])} errors"
+
+
+def reload():
+    """the level saved and loaded again, the last thing to try."""
+    lvl = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
+    lvl.save_current_level()
+    ok = lvl.load_level(os.environ["S2S_LEVEL"])
+    for c in CVARS:
+        console(c)
+    console("grass.FlushCache")
+    return f"reloaded {ok}"
 
 
 if os.environ.get("S2S_MODE") == "frames":

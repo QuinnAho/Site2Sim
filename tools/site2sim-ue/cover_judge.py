@@ -77,42 +77,71 @@ def group_fails(name, pts, grid, density_per_m2, origin_cm, quad_cm, tolerance, 
     return fails, {"instances": len(pts), "want": round(want, 1), "zero_hits": zero}
 
 
-def near(pts, origin_cm, quad_cm, row: int, col: int) -> int:
-    """instances within one quad of a vertex, the reach of that vertex's cover."""
+def cover_box(grid: np.ndarray, origin_cm, quad_cm: float):
+    """(x0, x1, y0, y1) in world cm around the vertices whose cover is over 0, None when there are none."""
+    rows, cols = np.nonzero(grid > 0)
+    if not len(rows):
+        return None
+    return (origin_cm[0] + cols.min() * quad_cm, origin_cm[0] + cols.max() * quad_cm,
+            origin_cm[1] + rows.min() * quad_cm, origin_cm[1] + rows.max() * quad_cm)
+
+
+def box_fail(name: str, box, want, tol_cm: float) -> str | None:
+    """each edge of the seen box within tol_cm of the map's box. the grass reads the map bilinearly
+    (LandscapeGrass.cpp, the weight is lerped between the four vertices), so its cover reaches one quad past
+    the last vertex of cover, plus the reach of the blade itself."""
+    if box is None or want is None:
+        return None if box is None and want is None else f"{name}: seen {box}, want {want}"
+    off = np.abs(np.asarray(box, float) - np.asarray(want, float))
+    if off.max() > tol_cm:
+        return (f"{name}: grass box x {box[0]:.0f} to {box[1]:.0f}, y {box[2]:.0f} to {box[3]:.0f} cm, "
+                f"the map's x {want[0]:.0f} to {want[1]:.0f}, y {want[2]:.0f} to {want[3]:.0f}, "
+                f"off by {off.max():.0f} over {tol_cm:.0f}")
+    return None
+
+
+def inside(pts, box, pad_cm: float) -> int:
+    """instances inside a box grown by pad_cm."""
     pts = np.asarray(pts, float).reshape(-1, 3)
-    c = (pts[:, 0] - origin_cm[0]) / quad_cm
-    r = (pts[:, 1] - origin_cm[1]) / quad_cm
-    return int(((np.abs(c - col) < 1) & (np.abs(r - row) < 1)).sum())
+    x0, x1, y0, y1 = box
+    return int(((pts[:, 0] >= x0 - pad_cm) & (pts[:, 0] <= x1 + pad_cm) & (pts[:, 1] >= y0 - pad_cm)
+                & (pts[:, 1] <= y1 + pad_cm)).sum())
 
 
 def fixture(fx: dict, maps: dict, dump: dict, tolerance=0.3, slack_min=8) -> list[tuple[bool, str]]:
-    """the fixture's proofs, one (ok, line) each. maps holds 'a' and 'b' as H x W x 4 arrays of 0 to 1."""
+    """the fixture's proofs, one (ok, line) each. maps holds 'a' and 'b' as H x W x 4 arrays of 0 to 1.
+    map b moves the grass block. dump['boxes'], when there, holds each frame's grass pixel box."""
     org, q = fx["origin_cm"][:2], fx["quad_cm"]
     gch, pch = "rgba".index(fx["grass_channel"]), "rgba".index(fx["pcg_channel"])
     dens = fx["grass_density_per_100m2"] / 100.0
+    tol = q + fx.get("blade_reach_cm", 0.0)
+    boxes = dump.get("boxes", {})
     out = []
 
-    def proof(label, pts, grid, density, expect_pass=True):
+    def proof(label, pts, grid, density, expect_pass=True, box_key=None):
         fails, facts = group_fails(label, pts, grid, density, org, q, tolerance, slack_min)
+        if box_key in boxes:
+            b = box_fail(label, boxes[box_key], cover_box(grid, org, q), tol)
+            fails += [b] if b else []
         ok = (not fails) == expect_pass
-        said = "; ".join(fails) if fails else "zero ok, count ok"
+        said = "; ".join(fails) if fails else "zero ok, count ok" + (", box ok" if box_key in boxes else "")
         kind = "true PASS" if expect_pass else "true FAIL"
         head = "PASS" if ok else "FAIL"
         out.append((ok, f"{head} {label} ({kind} wanted): {facts['instances']} instances, "
                         f"want {facts['want']}, {facts['zero_hits']} on cover 0. {said}"))
 
     a, b = maps["a"][..., gch], maps["b"][..., gch]
-    proof("grass map a", dump["grass_a"], a, dens)
-    proof("grass map a, read flipped", dump["grass_a"], a[::-1], dens, expect_pass=False)
-    row, col = fx.get("added", (50, 20))
-    stale = near(dump.get("grass_a_stale", []), org, q, row, col)
-    n_stale = len(dump.get("grass_a_stale", []))
-    out.append((True, f"FACT grass after the new map, before the flush: {n_stale} "
-                      f"instances, {stale} at the added texel"))
-    proof("grass map b after grass.FlushCache", dump["grass_b"], b, dens)
-    added = near(dump["grass_b"], org, q, row, col)
-    out.append((added > 0, f"{'PASS' if added else 'FAIL'} the added texel after the flush: {added} "
-                           f"instances within a quad of row {row}, column {col}"))
+    proof("grass map a", dump["grass_a"], a, dens, box_key="grass_a")
+    proof("grass map a, read flipped", dump["grass_a"], a[::-1], dens, False, "grass_a")
+    proof("grass map a, read 3 quads east", dump["grass_a"], np.roll(a, 3, axis=1), dens, False, "grass_a")
+    stale = dump.get("grass_a_stale", [])
+    on_old = inside(stale, cover_box(a, org, q), tol) if len(stale) else 0
+    out.append((True, f"FACT grass after the new map, before the flush: {len(stale)} instances, {on_old} on "
+                      f"the old block, box {boxes.get('grass_a_stale')}"))
+    proof("grass map b after grass.FlushCache", dump["grass_b"], b, dens, box_key="grass_b")
+    left = inside(dump["grass_b"], cover_box(a, org, q), tol) if len(dump["grass_b"]) else 0
+    out.append((left == 0, f"{'PASS' if left == 0 else 'FAIL'} the grass left the old block after the flush: "
+                           f"{left} instances there"))
     if "pcg" not in dump:
         return out
     g = maps["a"][..., pch]
@@ -133,17 +162,30 @@ def fixture(fx: dict, maps: dict, dump: dict, tolerance=0.3, slack_min=8) -> lis
     return out
 
 
-def blob_centres(img: np.ndarray, min_rise=40.0) -> list[tuple[float, float]]:
-    """the centres (column, row, in pixels) of the bright blobs on a darker even ground: pixels brighter than
-    halfway from the median to the brightest, joined 4-way. empty when nothing stands min_rise over the
-    ground."""
+def bright_mask(img: np.ndarray, min_rise=40.0) -> np.ndarray:
+    """the grass pixels of a frame of bright grass on a darker even ground: brighter than halfway from the
+    median (the ground) to the brightest. all false when nothing stands min_rise over the ground."""
     g = img.astype(np.float64)
     if g.ndim == 3:
         g = g[..., :3].mean(axis=2)
     med, top = float(np.median(g)), float(g.max())
     if top - med < min_rise:
-        return []
-    bright = g > (med + top) / 2
+        return np.zeros(g.shape, bool)
+    return g > (med + top) / 2
+
+
+def pixel_box(mask: np.ndarray, pose: dict, ground_z_cm: float):
+    """(x0, x1, y0, y1) in world cm around the grass pixels' centres, None when there are none."""
+    rows, cols = np.nonzero(mask)
+    if not len(rows):
+        return None
+    w = np.asarray(pixels_to_world([(cols.min(), rows.min()), (cols.max(), rows.max())], pose, ground_z_cm))
+    return (float(w[:, 0].min()), float(w[:, 0].max()), float(w[:, 1].min()), float(w[:, 1].max()))
+
+
+def blob_centres(img: np.ndarray, min_rise=40.0) -> list[tuple[float, float]]:
+    """the centres (column, row, in pixels) of the bright blobs (bright_mask) joined 4-way."""
+    bright = bright_mask(img, min_rise)
     seen = np.zeros_like(bright)
     h, w = bright.shape
     out = []
@@ -198,10 +240,12 @@ def main(argv=None):
     if argv[0] == "frames":
         from PIL import Image
 
-        dump = {}
+        dump = {"boxes": {}}
         for k, p in json.loads(Path(argv[2]).read_text(encoding="utf-8")).items():
             with Image.open(p["png"]) as im:
-                dump[k] = pixels_to_world(blob_centres(np.asarray(im.convert("RGB"))), p, fx["origin_cm"][2])
+                img = np.asarray(im.convert("RGB"))
+            dump[k] = pixels_to_world(blob_centres(img), p, fx["origin_cm"][2])
+            dump["boxes"][k] = pixel_box(bright_mask(img), p, fx["origin_cm"][2])
         Path(folder / "dump_frames.json").write_text(json.dumps(dump), encoding="utf-8")
     else:
         dump = json.loads(Path(argv[2]).read_text(encoding="utf-8"))

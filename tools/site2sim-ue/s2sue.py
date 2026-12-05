@@ -11,9 +11,9 @@ check <package> --level <path> [--scatter-repeat dump] [--trees-repeat dump]: re
     second process and judge it against the package's unreal/checkpoints.json, the scatter's instances against
     its masks and the trees against the tree table.
 frames <package> --level <path> --poses <poses.json> --out <folder> [--route r] [--suffix s]
-    [--ray-tracing on|off]: open an editor, load the level, let its textures stream in, take each pose
-    once to warm it and once for real through a named capture route, and stop the editor. a frame fails
-    when it is blank or clips past s2sue.json's white and black limits.
+    [--ray-tracing on|off] [--cvar 'name value']...: open an editor, load the level, let its textures stream
+    in, take each pose once to warm it and once for real through a named capture route, and stop the editor.
+    a frame fails when it is blank or clips past s2sue.json's white and black limits.
 view <pose> --poses <poses.json>: move the perspective view of an editor already running with its MCP
     server to a named pose. unreal 5.9 keeps a level's saved view where python cannot set it, so this is
     how a person gets put above the site.
@@ -127,6 +127,8 @@ def do_build(args, cfg, run_dir, rec):
            "S2S_CODE_FROM_OUT": str(code_info)}
     if args.steps:
         env["S2S_STEPS"] = args.steps
+    if getattr(args, "tuning", None):
+        env["S2S_TUNING"] = args.tuning
     line = uekit_call(cfg, run_args(cfg, cfg["build_runner"], env), rec)
     rec["code_from"] = check_code_from(code_info, own_code(cfg))
     if not wants_generate(load(Path(args.package) / "unreal" / "build.json"), args.steps):
@@ -281,7 +283,8 @@ def do_frames(args, cfg, run_dir, rec):
     frames = []
     try:
         with kitmcp.Session(mod, url, kcfg["mcp"]["timeout_sec"]) as s:
-            script = {"content": FRAME_SCRIPT.format(level=args.level, cvars=cfg["frame_cvars"]),
+            cvars = cfg["frame_cvars"] + args.cvar
+            script = {"content": FRAME_SCRIPT.format(level=args.level, cvars=cvars),
                       "language": "Python"}
             _, loaded = kitmcp.tool(s, py, "execute_python", {"script": script}, rec, time.monotonic)
             if not str(loaded).startswith("loaded"):
@@ -333,6 +336,8 @@ def main(argv=None):
                                          "checkout's from a worktree. sets env UEKIT_UPROJECT for the kit")
         if v == "build":
             p.add_argument("--steps", help="comma separated build steps, default all")
+            p.add_argument("--tuning", help="a JSON object of tuning names this build sets, e.g. "
+                                            "'{\"SCATTER_GRASS\": true}'. tuning.py's defaults stay")
             p.add_argument("--scatter-params", help="a JSON object of scatter graph parameters to set on the "
                                                     "volume before it runs, for a scratch build")
         if v == "check":
@@ -350,6 +355,9 @@ def main(argv=None):
             p.add_argument("--settle-frames", type=int,
                            help="run-up frames before each shot, default s2sue.json's frame_settle_frames. "
                                 "grass grows near the view over these frames")
+            p.add_argument("--cvar", action="append", default=[],
+                           help="a console variable set after s2sue.json's frame_cvars, e.g. "
+                                "'grass.Enable 0' for the frames before the grass. repeat for more")
             p.add_argument("--ray-tracing", choices=["on", "off"],
                            help="the capture's hardware ray tracing, default s2sue.json's frame_ray_tracing")
     args = ap.parse_args(argv)
