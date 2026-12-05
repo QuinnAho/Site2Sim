@@ -167,6 +167,20 @@ def sampler_kind(compression, srgb):
     return "SAMPLERTYPE_COLOR" if srgb else "SAMPLERTYPE_LINEAR_COLOR"
 
 
+def noise_terms(mean, spread, sigmas):
+    """(mul, add) so that read * mul + add puts the mean at 0.5 and sigmas spreads either side at 0 and 1."""
+    if spread <= 0 or sigmas <= 0:
+        raise ValueError(f"a noise spread and its sigmas must be over 0, got {spread} and {sigmas}")
+    mul = 1.0 / (2.0 * sigmas * spread)
+    return mul, 0.5 - mean * mul
+
+
+def parallax_ratio(relief_cm, scan_size_m):
+    """BumpOffset's height ratio, the perceived height as a share of one tile: the scan's relief over its
+    real size, so the depth it shows is the scan's own."""
+    return relief_cm / (scan_size_m * CM_PER_M)
+
+
 def porosity(layer, table, default):
     p = table.get(layer, default)
     if not 0.0 <= p <= 1.0:

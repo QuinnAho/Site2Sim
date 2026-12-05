@@ -209,7 +209,7 @@ def test_channel_and_sampler_rules():
 
 def test_every_s1_switch_is_a_bool_and_the_layers_are_real_names():
     for s in ("GROUND_MACRO", "GROUND_DISTANCE_BLEND", "GROUND_HEIGHT_CONTRAST", "GROUND_NOISY_BAND",
-              "GROUND_ANTI_TILE"):
+              "GROUND_ANTI_TILE", "GROUND_PARALLAX", "GROUND_WET", "GROUND_MOSS"):
         assert isinstance(getattr(T, s), bool), s
     assert set(T.ANTI_TILE_LAYERS) <= {"forest_floor", "grass", "bare_soil", "rock", "gravel", "asphalt",
                                        "water_bed"}
@@ -253,3 +253,21 @@ def test_extra_textures_follow_the_switches():
     on.GROUND_MOSS, on.GROUND_WET = True, True
     print(R.extra_textures(on))
     assert R.extra_textures(on) == ["T_Default_MacroVariation", "T_s2s_wet"]
+
+
+def test_noise_terms_put_the_mean_in_the_middle_by_hand():
+    # mean 0.489, spread 0.06, 2 sigmas: mul 1 / 0.24 = 4.1667, the mean lands on 0.5, +2 spreads on 1
+    mul, add = R.noise_terms(0.489, 0.06, 2.0)
+    print(mul, add)
+    assert mul == pytest.approx(4.16667, rel=1e-4)
+    assert 0.489 * mul + add == pytest.approx(0.5)
+    assert (0.489 + 0.12) * mul + add == pytest.approx(1.0)
+    for mip in (T.MACRO_MIPS + (T.BAND_MIP, T.ANTI_TILE_MIP, T.MOSS_MIP)):
+        assert mip in T.NOISE_STATS, mip
+
+
+def test_parallax_ratio_is_the_scans_relief_over_its_size():
+    # 4 cm over a 4 m leaf scan is 0.01 of a tile, over a 1 m grass scan 0.04
+    print(R.parallax_ratio(4.0, 4.0), R.parallax_ratio(4.0, 1.0))
+    assert R.parallax_ratio(4.0, 4.0) == pytest.approx(0.01)
+    assert R.parallax_ratio(4.0, 1.0) == pytest.approx(0.04)

@@ -28,7 +28,15 @@ SAMPLER = {"base_colour": "SAMPLERTYPE_COLOR", "normal": "SAMPLERTYPE_NORMAL", "
            "height": "SAMPLERTYPE_ALPHA"}
 # lane gp step 2's parts, recorded per build so a frame set says which were on
 SWITCHES = ("GROUND_MACRO", "GROUND_DISTANCE_BLEND", "GROUND_HEIGHT_CONTRAST", "GROUND_NOISY_BAND",
-            "GROUND_ANTI_TILE", "GROUND_WET", "GROUND_MOSS")
+            "GROUND_ANTI_TILE", "GROUND_PARALLAX", "GROUND_WET", "GROUND_MOSS")
+
+
+def load(path):
+    # the editor asset library keeps to the project's own content, the engine's noise needs the plain loader
+    tex = unreal.EditorAssetLibrary.load_asset(path) if path.startswith("/Game/") else unreal.load_asset(path)
+    if tex is None:
+        raise RuntimeError(f"could not load {path}")
+    return tex
 
 
 class Graph:
@@ -76,9 +84,7 @@ class Graph:
     def sample(self, path, kind, uv, derivatives=None, sampler=None):
         """a texture read on the shared wrap sampler. derivatives (ddx, ddy) set the mip from another uv,
         so an offset uv does not seam. sampler names the type when kind is not a surface texture."""
-        tex = unreal.EditorAssetLibrary.load_asset(path)
-        if tex is None:
-            raise RuntimeError(f"could not load {path}")
+        tex = load(path)
         s = self.node(unreal.MaterialExpressionTextureSample, texture=tex,
                       sampler_type=getattr(unreal.MaterialSamplerType, sampler or SAMPLER[kind]),
                       sampler_source=unreal.SamplerSourceMode.SSM_WRAP_WORLD_GROUP_SETTINGS)
@@ -124,33 +130,52 @@ def sampler_for(tex):
 
 
 class Noise:
-    """the engine's tiling noise, read once per tile size and channel, on the shared sampler."""
+    """the engine's tiling noise, read once per tile size, uv and mip on the shared sampler, at a fixed
+    mip so it is smooth, and stretched to about 0..1 by its measured mean and spread at that mip
+    (ground_rules.noise_terms). the texture is a stain pattern, so a high mip is what makes it a noise."""
 
     def __init__(self, g, wp):
-        self.g, self.wp, self.made = g, wp, {}
-        tex = unreal.EditorAssetLibrary.load_asset(T.NOISE_TEXTURE)
-        if tex is None:
-            raise RuntimeError(f"could not load the noise texture {T.NOISE_TEXTURE}")
-        self.kind = sampler_for(tex)
+        self.g, self.wp, self.made, self.kind = g, wp, {}, None
         self.samples = 0
 
-    def at(self, tile_m, channel, uv=None):
-        """the noise tiled every tile_m metres of ground, or on a given uv. (node, output)."""
-        key = (tile_m, None if uv is None else uv.get_name())
+    def at(self, tile_m, channel, mip, uv=None):
+        """the noise tiled every tile_m metres of ground, or every tile_m tiles of a given uv. (node, "")."""
+        if self.kind is None:
+            self.kind = sampler_for(load(T.NOISE_TEXTURE))
+        key = (tile_m, None if uv is None else uv.get_name(), mip, channel)
         if key not in self.made:
+            g = self.g
             if uv is None:
-                uv = self.g.mul(self.g.mask(self.wp, "", (True, True, False)), "", const_b=R.uv_per_cm(tile_m))
+                uv = g.mul(g.mask(self.wp, "", (True, True, False)), "", const_b=R.uv_per_cm(tile_m))
             else:
-                uv = self.g.mul(uv, "", const_b=1.0 / tile_m)
-            self.made[key] = self.g.sample(T.NOISE_TEXTURE, None, uv, sampler=self.kind)
+                uv = g.mul(uv, "", const_b=1.0 / tile_m)
+            s = g.sample(T.NOISE_TEXTURE, None, uv, sampler=self.kind)
+            s.set_editor_property("mip_value_mode", unreal.TextureMipValueMode.TMVM_MIP_LEVEL)
+            s.set_editor_property("const_mip_value", mip)
+            mul, add = R.noise_terms(*T.NOISE_STATS[mip], T.NOISE_SPREAD_SIGMA)
+            n = g.op(unreal.MaterialExpressionAdd, g.mul(s, channel, const_b=mul), const_b=add)
+            self.made[key] = g.one(unreal.MaterialExpressionSaturate, n)
             self.samples += 1
-        return self.made[key], channel
+        return self.made[key], ""
 
 
-def anti_tiled(g, uv, tex, noise):
+def parallax(g, uv, tex, surface, derivatives=None):
+    """the uv moved toward the camera by the scan's own height (the engine's BumpOffset), so the litter
+    and the stones show depth at a slant. the ratio is the scan's relief over its size
+    (ground_rules.parallax_ratio). a shading trick only: no vertex and no collision moves."""
+    h = g.sample(tex["height"], "height", uv, derivatives)
+    b = g.node(unreal.MaterialExpressionBumpOffset, height_ratio=R.parallax_ratio(
+        T.PARALLAX_RELIEF_CM, surface["scan_size_m"]), reference_plane=T.PARALLAX_REFERENCE)
+    g.wire(uv, "", b, "Coordinate")
+    g.wire(h, "R", b, "Height")
+    return b
+
+
+def anti_tiled(g, uv, tex, noise, surface, bump):
     """two reads of each texture at offsets that change by a noise index, blended across each step
-    (ground_rules.anti_tile_offset). the mip comes from the plain uv's derivatives. (node, output) per key."""
-    n, ch = noise.at(T.ANTI_TILE_NOISE_TILES, T.ANTI_TILE_CHANNEL, uv)
+    (ground_rules.anti_tile_offset). the mip comes from the plain uv's derivatives. with bump, each copy
+    gets its own parallax from its own height. (node, output) per key."""
+    n, ch = noise.at(T.ANTI_TILE_NOISE_TILES, T.ANTI_TILE_CHANNEL, T.ANTI_TILE_MIP, uv)
     k = g.mul(n, ch, const_b=T.ANTI_TILE_STEPS)
     i = g.one(unreal.MaterialExpressionFloor, k)
     f = g.one(unreal.MaterialExpressionFrac, k)
@@ -164,7 +189,8 @@ def anti_tiled(g, uv, tex, noise):
         ii = g.op(unreal.MaterialExpressionAppendVector, step, "", step, "")
         off = g.one(unreal.MaterialExpressionSine, g.op(unreal.MaterialExpressionMultiply, ii, "", seven_three, ""),
                     period=2.0 * 3.141592653589793)
-        uvs.append(g.op(unreal.MaterialExpressionAdd, uv, "", off, ""))
+        moved = g.op(unreal.MaterialExpressionAdd, uv, "", off, "")
+        uvs.append(parallax(g, moved, tex, surface, d) if bump else moved)
     outs = {}
     for key, pin in (("base_colour", "RGB"), ("normal", "RGB"), ("orm", "RGB"), ("height", "R")):
         a, c = (g.sample(tex[key], key, u, d) for u in uvs)
@@ -172,19 +198,20 @@ def anti_tiled(g, uv, tex, noise):
     return outs
 
 
-def top_layer(g, wp, surface, tex, noise=None, fade=None):
+def top_layer(g, wp, surface, tex, noise=None, fade=None, bump=False):
     """one projection straight down, tiled at the scan's real size. with noise, the repeat is hidden by
     anti_tiled. with fade, the base colour mixes in its own texture DISTANCE_TILE_SCALE times larger far
-    from the camera. (node, output) per channel."""
+    from the camera. with bump, parallax from the scan's height. (node, output) per channel."""
     uv = g.mul(g.mask(wp, "", (True, True, False)), "", const_b=R.uv_per_cm(surface["scan_size_m"]))
     if noise is not None:
-        s = anti_tiled(g, uv, tex, noise)
+        s = anti_tiled(g, uv, tex, noise, surface, bump)
         outs = {"base_colour": (s["base_colour"], ""), "normal": (s["normal"], ""),
                 "roughness": (g.mask(s["orm"], "", (False, True, False)), ""),
                 "ao": (g.mask(s["orm"], "", (True, False, False)), ""), "height": (s["height"], ""),
                 "displacement": (s["height"], "")}
     else:
-        s = {k: g.sample(tex[k], k, uv) for k in ("base_colour", "normal", "orm", "height")}
+        near = parallax(g, uv, tex, surface) if bump else uv
+        s = {k: g.sample(tex[k], k, near) for k in ("base_colour", "normal", "orm", "height")}
         outs = {"base_colour": (s["base_colour"], "RGB"), "normal": (s["normal"], "RGB"),
                 "roughness": (s["orm"], "G"), "ao": (s["orm"], "R"), "height": (s["height"], "R"),
                 "displacement": (s["height"], "R")}
@@ -216,7 +243,7 @@ def shaped_height(g, name, height, noise):
     if T.GROUND_NOISY_BAND:
         w = g.node(unreal.MaterialExpressionLandscapeLayerSample, parameter_name=name, preview_weight=0.0)
         ww = g.op(unreal.MaterialExpressionMultiply, w, "", g.one(unreal.MaterialExpressionOneMinus, w), "")
-        n, ch = noise.at(T.BAND_TILE_M, T.BAND_CHANNEL)
+        n, ch = noise.at(T.BAND_TILE_M, T.BAND_CHANNEL, T.BAND_MIP)
         centred = g.op(unreal.MaterialExpressionSubtract, n, ch, const_b=0.5)
         band = g.mul(g.op(unreal.MaterialExpressionMultiply, centred, "", ww, ""), "", const_b=8.0 * T.BAND_K)
         h = (g.op(unreal.MaterialExpressionAdd, h[0], h[1], band, ""), "")
@@ -226,10 +253,12 @@ def shaped_height(g, name, height, noise):
 def macro_variation(g, noise, colour, rough):
     """base colour and roughness times lerp(lo, hi, n), n the mean of two noise tiles. values only, after
     the layer blend, so no weight moves."""
-    (a, ca), (b, cb) = (noise.at(m, T.MACRO_CHANNEL) for m in T.MACRO_TILES_M)
+    tiles = zip(T.MACRO_TILES_M, T.MACRO_CHANNELS, T.MACRO_MIPS, strict=True)
+    (a, ca), (b, cb) = (noise.at(m, ch, mip) for m, ch, mip in tiles)
     n = g.mul(g.op(unreal.MaterialExpressionAdd, a, ca, b, cb), "", const_b=0.5)
-    colour = (g.op(unreal.MaterialExpressionMultiply, colour[0], colour[1], g.range(n, "", T.MACRO_COLOUR_RANGE), ""), "")
-    rough = (g.op(unreal.MaterialExpressionMultiply, rough[0], rough[1], g.range(n, "", T.MACRO_ROUGHNESS_RANGE), ""), "")
+    fc, fr = g.range(n, "", T.MACRO_COLOUR_RANGE), g.range(n, "", T.MACRO_ROUGHNESS_RANGE)
+    colour = (g.op(unreal.MaterialExpressionMultiply, colour[0], colour[1], fc, ""), "")
+    rough = (g.op(unreal.MaterialExpressionMultiply, rough[0], rough[1], fr, ""), "")
     return colour, rough
 
 
@@ -284,7 +313,7 @@ def mossy(g, colour, noise):
     nz = g.mask(g.node(unreal.MaterialExpressionVertexNormalWS), "", (False, False, True))
     slope = g.one(unreal.MaterialExpressionSaturate,
                   g.op(unreal.MaterialExpressionAdd, g.mul(nz, "", const_b=a), const_b=b))
-    patch, ch = noise.at(T.MOSS_TILE_M, T.MOSS_CHANNEL)
+    patch, ch = noise.at(T.MOSS_TILE_M, T.MOSS_CHANNEL, T.MOSS_MIP)
     amount = g.mul(g.op(unreal.MaterialExpressionMultiply, slope, "", patch, ch), "", const_b=T.MOSS_COVER)
     green = tinted(g, colour, T.MOSS_TINT)
     return (g.lerp(colour[0], colour[1], green[0], green[1], amount), "")
@@ -426,7 +455,8 @@ def run(ctx):
                 outs = world_axes_layer(g, wp, surface, tex)
             else:
                 anti = T.GROUND_ANTI_TILE and name in T.ANTI_TILE_LAYERS
-                outs = top_layer(g, wp, surface, tex, noise if anti else None, fade)
+                bump = T.GROUND_PARALLAX and name in T.PARALLAX_LAYERS
+                outs = top_layer(g, wp, surface, tex, noise if anti else None, fade, bump)
             made.append({"layer": name, "scan_id": surface["scan_id"], "projection": surface["projection"],
                          "size_m": surface["scan_size_m"], "textures": sorted(tex.values())})
         else:

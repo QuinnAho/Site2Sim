@@ -94,12 +94,19 @@ NO_SURFACE_ROUGHNESS = 0.8
 # frames as the lane note says. none of these moves a weight where it is 0 or 1, or the measured surface
 # the engine's own tiling noise, used by every part that wants a noise (no install, no map data)
 NOISE_TEXTURE = "/Engine/EngineMaterials/T_Default_MacroVariation.T_Default_MacroVariation"
+# it is a 2048 px srgb stain pattern, not a smooth noise, so every read takes a fixed mip. its linear red
+# mean and spread per mip, measured on the exported texture (lane gp step 2, green and blue within 0.013),
+# stretch a read to 0..1 over NOISE_SPREAD_SIGMA spreads each side of the mean
+NOISE_STATS = {0: (0.489, 0.217), 3: (0.489, 0.153), 4: (0.489, 0.123), 5: (0.489, 0.090),
+               6: (0.489, 0.060), 7: (0.489, 0.042)}
+NOISE_SPREAD_SIGMA = 2.0
 # S1.1 macro variation: two noise samples for the whole material, after the layer blend. base colour and
 # roughness are multiplied by lerp(lo, hi, n), n the mean of the two
-GROUND_MACRO = False
+GROUND_MACRO = True
 MACRO_TILES_M = (40.0, 7.0)
-MACRO_CHANNEL = "R"
-MACRO_COLOUR_RANGE = (0.8, 1.2)
+MACRO_CHANNELS = ("R", "G")
+MACRO_MIPS = (6, 5)
+MACRO_COLOUR_RANGE = (0.7, 1.3)
 MACRO_ROUGHNESS_RANGE = (0.9, 1.1)
 # S1.2 distance blend: past the fade a top layer's base colour also reads its own texture this many times
 # larger, mixed in by camera distance, so a 1 m tile does not repeat into one flat colour from the air
@@ -116,6 +123,7 @@ GROUND_NOISY_BAND = False
 BAND_K = 0.5
 BAND_TILE_M = 3.0
 BAND_CHANNEL = "G"
+BAND_MIP = 4
 # S1.4 anti-tiling on the worst repeaters: two samples of the layer at offsets that change by a noise
 # index, blended across the index's steps (Quilez, texture repetition, technique 3), with the derivatives
 # of the plain uv so the mips do not seam. offsets only, no rotation, so the normal maps stay right
@@ -125,6 +133,15 @@ ANTI_TILE_NOISE_TILES = 6.0
 ANTI_TILE_STEPS = 8.0
 ANTI_TILE_CHANNEL = "B"
 ANTI_TILE_BLEND = (0.2, 0.8)
+ANTI_TILE_MIP = 6
+# S1.5 parallax (the owner asked for parallax ground on 2026-12-05): each top layer's uv moves toward the
+# camera by its own height map, the engine's BumpOffset, one more height read per layer (two on an
+# anti-tiled one). the relief is the megascans master material's displacement (DISPLACEMENT_MAGNITUDE_CM),
+# so the depth shown is the scan's own. shading only: no vertex, height or collision moves (D-022)
+GROUND_PARALLAX = False
+PARALLAX_LAYERS = ("forest_floor", "grass", "bare_soil", "gravel", "water_bed")
+PARALLAX_RELIEF_CM = 4.0
+PARALLAX_REFERENCE = 0.5
 # the weight check (tools/site2sim-ue/weights_frame.py): name up to three layers and the material draws
 # them flat red, green and blue, every other layer black, no specular, the height blend and band as they
 # are and no value changes. a check build only, empty for every real one
@@ -155,6 +172,7 @@ MOSS_TINT = (0.55, 0.75, 0.35)
 MOSS_COVER = 0.6
 MOSS_TILE_M = 5.0
 MOSS_CHANNEL = "G"
+MOSS_MIP = 5
 
 # route C: real relief on a nanite landscape from the same height maps. experimental, off by default.
 # magnitude and centre are the megascans master material's own (M_MS_Srf displacement_scaling), centred
