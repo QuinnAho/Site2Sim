@@ -10,6 +10,8 @@ route C, behind tuning.GROUND_DISPLACEMENT (off): the same height maps as nanite
 landscape, centred on the measured surface. the save builds the nanite mesh.
 """
 
+import os
+
 import unreal
 
 from site2sim_build import ground_rules as R
@@ -26,7 +28,7 @@ SAMPLER = {"base_colour": "SAMPLERTYPE_COLOR", "normal": "SAMPLERTYPE_NORMAL", "
            "height": "SAMPLERTYPE_ALPHA"}
 # lane gp step 2's parts, recorded per build so a frame set says which were on
 SWITCHES = ("GROUND_MACRO", "GROUND_DISTANCE_BLEND", "GROUND_HEIGHT_CONTRAST", "GROUND_NOISY_BAND",
-            "GROUND_ANTI_TILE")
+            "GROUND_ANTI_TILE", "GROUND_WET", "GROUND_MOSS")
 
 
 class Graph:
@@ -268,6 +270,97 @@ def world_axes_layer(g, wp, surface, tex):
             "displacement": (sums["height"], "")}
 
 
+def tinted(g, colour, rgb):
+    """a layer's base colour times a constant linear colour."""
+    c = g.node(unreal.MaterialExpressionConstant3Vector, constant=unreal.LinearColor(*rgb, 1.0))
+    return (g.op(unreal.MaterialExpressionMultiply, colour[0], colour[1], c, ""), "")
+
+
+def mossy(g, colour, noise):
+    """the moss tint on one layer, where the ground is steeper than MOSS_SLOPE_DEG's start, in noise
+    patches: lerp(colour, colour * tint, slope mask * patch * cover). the slope from the vertex normal's
+    up part (ground_rules.slope_mask_terms)."""
+    a, b = R.slope_mask_terms(*T.MOSS_SLOPE_DEG)
+    nz = g.mask(g.node(unreal.MaterialExpressionVertexNormalWS), "", (False, False, True))
+    slope = g.one(unreal.MaterialExpressionSaturate,
+                  g.op(unreal.MaterialExpressionAdd, g.mul(nz, "", const_b=a), const_b=b))
+    patch, ch = noise.at(T.MOSS_TILE_M, T.MOSS_CHANNEL)
+    amount = g.mul(g.op(unreal.MaterialExpressionMultiply, slope, "", patch, ch), "", const_b=T.MOSS_COVER)
+    green = tinted(g, colour, T.MOSS_TINT)
+    return (g.lerp(colour[0], colour[1], green[0], green[1], amount), "")
+
+
+def import_wet(ctx):
+    """build.json's wet score as a linear grey texture beside the material. a package without one fails."""
+    wet = ctx.build.get("wet")
+    if not wet:
+        raise RuntimeError("build.json names no wet texture, process the package again (schema 0.8.0)")
+    path = ctx.file(wet["file"])
+    if not os.path.isfile(path):
+        raise RuntimeError(f"the package has no {wet['file']}, process it again")
+    task = unreal.AssetImportTask()
+    for k, v in (("filename", path), ("destination_path", ctx.folder(NAME)),
+                 ("destination_name", T.WET_TEXTURE_NAME), ("automated", True), ("replace_existing", True),
+                 ("save", False)):
+        task.set_editor_property(k, v)
+    ctx.timed("import_wet", unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks, [task])
+    done = list(task.get_editor_property("imported_object_paths") or [])
+    tex = unreal.EditorAssetLibrary.load_asset(done[0]) if done else None
+    if tex is None:
+        raise RuntimeError(f"could not import {wet['file']}")
+    # a score, not a colour: linear, one channel, no virtual texture so the shared sampler reads it
+    tex.set_editor_property("srgb", False)
+    tex.set_editor_property("compression_settings", unreal.TextureCompressionSettings.TC_GRAYSCALE)
+    tex.set_editor_property("virtual_texture_streaming", False)
+    unreal.EditorAssetLibrary.save_loaded_asset(tex, False)
+    size = (tex.blueprint_get_size_x(), tex.blueprint_get_size_y())
+    if list(size) != [wet["width"], wet["height"]]:
+        raise RuntimeError(f"the wet texture came in at {size}, build.json says {wet['width']} x {wet['height']}")
+    ctx.out["wet_texture"] = {"path": tex.get_path_name(), "size": list(size)}
+    return tex
+
+
+def wet_values(g, ctx, wp, tex, porosity, colour, rough):
+    """Lagarde's wet surface on the blended colour and roughness (ground_rules.wet_factors), the score
+    read at each vertex's own pixel (ground_rules.vertex_uv)."""
+    (mx, ax), (my, ay) = R.vertex_uv(ctx.build["location_cm"], ctx.build["scale_cm"],
+                                     (ctx.build["wet"]["width"], ctx.build["wet"]["height"]))
+    mul = g.node(unreal.MaterialExpressionConstant2Vector, r=mx, g=my)
+    add = g.node(unreal.MaterialExpressionConstant2Vector, r=ax, g=ay)
+    uv = g.op(unreal.MaterialExpressionAdd,
+              g.op(unreal.MaterialExpressionMultiply, g.mask(wp, "", (True, True, False)), "", mul, ""), "", add, "")
+    s = g.sample(tex.get_path_name(), None, uv, sampler=sampler_for(tex))
+    level = g.mul(g.one(unreal.MaterialExpressionSaturate, s, "R"), "", const_b=T.WET_LEVEL_MAX)
+    factor = g.node(unreal.MaterialExpressionLinearInterpolate, const_a=1.0, const_b=T.WET_DARKEST)
+    g.wire(porosity, "", factor, "Alpha")
+    albedo = g.node(unreal.MaterialExpressionLinearInterpolate, const_a=1.0)
+    g.wire(factor, "", albedo, "B")
+    g.wire(level, "", albedo, "Alpha")
+    smooth = g.node(unreal.MaterialExpressionLinearInterpolate, const_a=1.0)
+    g.wire(factor, "", smooth, "B")
+    g.wire(g.mul(level, "", const_b=0.5), "", smooth, "Alpha")
+    colour = (g.op(unreal.MaterialExpressionMultiply, colour[0], colour[1], albedo, ""), "")
+    rough = (g.op(unreal.MaterialExpressionMultiply, rough[0], rough[1], smooth, ""), "")
+    return colour, rough
+
+
+def porosity_blend(g, names):
+    """each layer's porosity as a constant, weight blended like the layers themselves."""
+    b = g.node(unreal.MaterialExpressionLandscapeLayerBlend, x=-400)
+    layers = []
+    for name in names:
+        li = unreal.LayerBlendInput()
+        li.set_editor_property("layer_name", name)
+        li.set_editor_property("blend_type", unreal.LandscapeLayerBlendType.LB_WEIGHT_BLEND)
+        layers.append(li)
+    b.set_editor_property("layers", layers)
+    for name in names:
+        c = g.node(unreal.MaterialExpressionConstant,
+                   r=R.porosity(name, T.WET_POROSITY, T.WET_POROSITY_DEFAULT))
+        g.wire(c, "", b, f"Layer {name}")
+    return b
+
+
 def colour_layer(g, rgb):
     c = g.node(unreal.MaterialExpressionConstant3Vector, constant=unreal.LinearColor(*rgb, 1.0))
     flat = g.node(unreal.MaterialExpressionConstant3Vector, constant=unreal.LinearColor(0, 0, 1, 1))
@@ -306,6 +399,7 @@ def run(ctx):
     if not found:
         raise RuntimeError("no landscape in the level, run step_terrain first")
     mel = unreal.MaterialEditingLibrary
+    wet_tex = import_wet(ctx) if T.GROUND_WET else None
     tools = unreal.AssetToolsHelpers.get_asset_tools()
     mat = ctx.timed("create_material", tools.create_asset, T.GROUND_MATERIAL_NAME, ctx.folder(NAME),
                     unreal.Material, unreal.MaterialFactoryNew())
@@ -334,6 +428,10 @@ def run(ctx):
         else:
             outs = colour_layer(g, step[2])
             made.append({"layer": name, "colour": [round(v, 4) for v in step[2]]})
+        if name in T.SURFACE_TINT:
+            outs["base_colour"] = tinted(g, outs["base_colour"], T.SURFACE_TINT[name])
+        if T.GROUND_MOSS and name == T.MOSS_LAYER:
+            outs["base_colour"] = mossy(g, outs["base_colour"], noise)
         ht = height_blend and "height" in outs
         if ht:
             outs["height"] = shaped_height(g, name, outs["height"], noise)
@@ -357,6 +455,10 @@ def run(ctx):
     if T.GROUND_MACRO:
         final["base_colour"], final["roughness"] = macro_variation(g, noise, final["base_colour"],
                                                                    final["roughness"])
+    if wet_tex is not None:
+        final["base_colour"], final["roughness"] = wet_values(
+            g, ctx, wp, wet_tex, porosity_blend(g, [s[1] for s in plan]), final["base_colour"],
+            final["roughness"])
     for c in channels:
         src, out = final[c]
         if not mel.connect_material_property(src, out, getattr(unreal.MaterialProperty, PROPERTY[c])):

@@ -125,6 +125,32 @@ ANTI_TILE_NOISE_TILES = 6.0
 ANTI_TILE_STEPS = 8.0
 ANTI_TILE_CHANNEL = "B"
 ANTI_TILE_BLEND = (0.2, 0.8)
+# a layer's base colour times a linear colour, for a scan whose albedo is off its real ground's (step 3,
+# the trail). empty is the scans as they are
+SURFACE_TINT = {}
+# S2 wet: darker and smoother where build.json's wet score is high (unreal/wet.png, one pixel per vertex),
+# by Lagarde's porous wet surface ("water drop 3b, physically based wet surfaces", 2013): factor =
+# lerp(1, 0.2, porosity), albedo times lerp(1, factor, wet level), roughness times lerp(1, factor,
+# 0.5 * wet level) (ground_rules.wet_factors). 0.2 is his. the score is how wet ground tends to be, not
+# standing water, so the wet level is the score times WET_LEVEL_MAX, tuned from frames
+GROUND_WET = False
+WET_TEXTURE_NAME = "T_s2s_wet"
+WET_DARKEST = 0.2
+WET_LEVEL_MAX = 0.6
+# porosity per paint layer, 0 to 1. Lagarde says 0.5 may be the more physical top of the scale, so soils sit
+# there. grass blades shed water, so less. a layer not named takes WET_POROSITY_DEFAULT
+WET_POROSITY = {"forest_floor": 0.5, "grass": 0.25, "bare_soil": 0.5, "rock": 0.4, "gravel": 0.5,
+                "asphalt": 0.4, "water_bed": 0.5}
+WET_POROSITY_DEFAULT = 0.5
+# S2 moss on rock: a green tint on the rock layer only, where the ground is steeper than the start, in
+# patches from the noise. a value change inside the rock layer, no new layer
+GROUND_MOSS = False
+MOSS_LAYER = "rock"
+MOSS_SLOPE_DEG = (40.0, 15.0)
+MOSS_TINT = (0.55, 0.75, 0.35)
+MOSS_COVER = 0.6
+MOSS_TILE_M = 5.0
+MOSS_CHANNEL = "G"
 
 # route C: real relief on a nanite landscape from the same height maps. experimental, off by default.
 # magnitude and centre are the megascans master material's own (M_MS_Srf displacement_scaling), centred

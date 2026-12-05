@@ -213,3 +213,43 @@ def test_every_s1_switch_is_a_bool_and_the_layers_are_real_names():
         assert isinstance(getattr(T, s), bool), s
     assert set(T.ANTI_TILE_LAYERS) <= {"forest_floor", "grass", "bare_soil", "rock", "gravel", "asphalt",
                                        "water_bed"}
+
+
+def test_wet_factors_by_hand_from_lagarde():
+    # porosity 1, fully wet: factor 0.2, albedo 0.2, roughness lerp(1, 0.2, 0.5) = 0.6
+    a, r = R.wet_factors(1.0, 1.0, 0.2, 1.0)
+    print(a, r)
+    assert a == pytest.approx(0.2)
+    assert r == pytest.approx(0.6)
+    # dry is untouched whatever the porosity
+    assert R.wet_factors(0.0, 0.7, 0.2, 1.0) == (1.0, 1.0)
+    # porosity 0.5 at score 0.5 and level max 0.6: factor 0.6, level 0.3, albedo 0.88, roughness 0.94
+    a, r = R.wet_factors(0.5, 0.5, 0.2, 0.6)
+    print(a, r)
+    assert a == pytest.approx(0.88)
+    assert r == pytest.approx(0.94)
+
+
+def test_every_layer_has_a_porosity_in_range():
+    for name in ("forest_floor", "grass", "bare_soil", "rock", "gravel", "asphalt", "water_bed", "other"):
+        p = R.porosity(name, T.WET_POROSITY, T.WET_POROSITY_DEFAULT)
+        assert 0.0 <= p <= 1.0
+    with pytest.raises(ValueError):
+        R.porosity("x", {"x": 1.5}, 0.5)
+
+
+class Sw:
+    """a stand-in tuning with every switch off."""
+    NOISE_TEXTURE = T.NOISE_TEXTURE
+    WET_TEXTURE_NAME = T.WET_TEXTURE_NAME
+    GROUND_MACRO = GROUND_NOISY_BAND = GROUND_ANTI_TILE = GROUND_MOSS = GROUND_WET = False
+
+
+def test_extra_textures_follow_the_switches():
+    off = Sw()
+    print(R.extra_textures(off))
+    assert R.extra_textures(off) == []
+    on = Sw()
+    on.GROUND_MOSS, on.GROUND_WET = True, True
+    print(R.extra_textures(on))
+    assert R.extra_textures(on) == ["T_Default_MacroVariation", "T_s2s_wet"]

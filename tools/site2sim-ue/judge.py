@@ -76,8 +76,21 @@ def material_fails(mat, paint_layers, want):
     if mat["samplers"] > want["max_samplers"]:
         fails.append(f"the material takes {mat['samplers']} own samplers, "
                      f"the limit is {want['max_samplers']}")
+    extra = want.get("extra", [])
+    for t in extra:
+        if t not in used:
+            fails.append(f"the material does not read {t}")
+    wet = want.get("wet")
+    if wet is not None:
+        got = (mat.get("made") or {}).get(wet["name"])
+        size = [wet["width"], wet["height"]]
+        if got is None:
+            fails.append(f"no {wet['name']} beside the material")
+        elif got["size"] != size or got["srgb"]:
+            fails.append(f"{wet['name']} is {got['size']} srgb {got['srgb']}, want {size} linear")
     fact = (f"material {name} compiled clean, {len(surfaced)}/{len(surfaced)} surfaces read their "
-            f"{len(want['suffixes'])} textures, {len(used)} textures on {mat['samplers']} own samplers")
+            f"{len(want['suffixes'])} textures" + (f" plus {', '.join(extra)}" if extra else "") +
+            f", {len(used)} textures on {mat['samplers']} own samplers")
     return fails, None if fails else fact
 
 

@@ -167,6 +167,24 @@ def sampler_kind(compression, srgb):
     return "SAMPLERTYPE_COLOR" if srgb else "SAMPLERTYPE_LINEAR_COLOR"
 
 
+def porosity(layer, table, default):
+    p = table.get(layer, default)
+    if not 0.0 <= p <= 1.0:
+        raise ValueError(f"{layer}: a porosity is 0 to 1, got {p}")
+    return p
+
+
+def extra_textures(t):
+    """the texture names the material must read beside the surfaces', from the tuning's switches: the
+    noise when a part that wants it is on, the wet score when wet is on."""
+    out = set()
+    if t.GROUND_MACRO or t.GROUND_NOISY_BAND or t.GROUND_ANTI_TILE or t.GROUND_MOSS:
+        out.add(t.NOISE_TEXTURE.rsplit("/", 1)[-1].split(".")[0])
+    if t.GROUND_WET:
+        out.add(t.WET_TEXTURE_NAME)
+    return sorted(out)
+
+
 def world_axes_planes():
     """the three projections of a world-axes layer, as (name, world position mask, normal mask) pairs.
     each plane samples along one world axis and is weighted by how much the ground faces that axis."""

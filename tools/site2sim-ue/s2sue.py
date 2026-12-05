@@ -37,7 +37,7 @@ sys.path.insert(0, str(ROOT / "tools" / "ue-kit"))
 sys.path.insert(0, str(ROOT / "ue" / "Plugins" / "Site2SimBuild" / "Content" / "Python"))
 import kitmcp  # noqa: E402
 import uekit  # noqa: E402
-from site2sim_build import light_rules, tuning  # noqa: E402
+from site2sim_build import ground_rules, light_rules, tuning  # noqa: E402
 
 # loads the level with every world partition actor, then sets the console variables. execute_python
 # returns the last expression and allows only top level imports
@@ -170,6 +170,16 @@ def wants_trees(build):
     return bool((build.get("trees") or {}).get("assets"))
 
 
+def ground_want(cfg, build, t=tuning):
+    """what the material line holds the ground material to: s2sue.json's surface rules, plus the noise and
+    wet textures the tuning's switches turn on, and the wet texture's size from build.json."""
+    want = {**cfg["ground_material"], "extra": ground_rules.extra_textures(t)}
+    if t.GROUND_WET and build.get("wet"):
+        want["wet"] = {"name": t.WET_TEXTURE_NAME, "width": build["wet"]["width"],
+                       "height": build["wet"]["height"]}
+    return want
+
+
 def do_check(args, cfg, run_dir, rec):
     pkg = Path(args.package).resolve()
     build = load(pkg / "unreal" / "build.json")
@@ -192,7 +202,7 @@ def do_check(args, cfg, run_dir, rec):
     drop = cfg["start_drop_cm"] if "start" in build else None
     paint = build.get("paint_layers", [])
     # build.json 0.4.0 names a surface per paint layer, and then the ground material is checked too
-    ground = (paint, cfg["ground_material"]) if any(p.get("surface") for p in paint) else None
+    ground = (paint, ground_want(cfg, build)) if any(p.get("surface") for p in paint) else None
     rb = load(out)
     # the light line is judged when the level holds what the light step made
     tagged = (rb.get("light") or {}).get("tagged")

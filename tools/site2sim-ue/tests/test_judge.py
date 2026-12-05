@@ -133,3 +133,38 @@ def test_no_ground_check_without_surfaces():
     # a build.json before 0.4.0: the material is not judged, as before
     fails, facts, _ = J.judge(cps(), with_mat(None), 5, 2, 2)
     assert fails == [] and not any(f.startswith("material") for f in facts)
+
+
+# lane gp step 2: the noise and the wet score are read too when their switches are on
+WET = {"name": "T_s2s_wet", "width": 2017, "height": 2017}
+WANT2 = {**WANT, "extra": ["T_Default_MacroVariation", "T_s2s_wet"], "wet": WET}
+
+
+def mat2(wet_size=(2017, 2017), srgb=False, noise=True, wet=True):
+    m = mat()
+    if noise:
+        m["textures"].append("/Engine/EngineMaterials/T_Default_MacroVariation.T_Default_MacroVariation")
+    if wet:
+        m["textures"].append("/Game/Sites/s/step_ground_material/T_s2s_wet.T_s2s_wet")
+        m["made"] = {"T_s2s_wet": {"size": list(wet_size), "srgb": srgb, "compression": "TC_GRAYSCALE"}}
+    return m
+
+
+def test_the_material_line_reads_the_noise_and_the_wet_score():
+    fails, facts, _ = J.judge(cps(), with_mat(mat2()), 5, 2, 2, None, (PAINT, WANT2))
+    print(fails, facts[0])
+    assert fails == []
+    assert facts[0] == ("material M_s2s_ground compiled clean, 1/1 surfaces read their 4 textures plus "
+                        "T_Default_MacroVariation, T_s2s_wet, 6 textures on 3 own samplers")
+
+
+def test_the_material_line_fails_without_the_noise_or_the_wet_score_or_at_the_wrong_size():
+    cases = [(mat2(noise=False), ["the material does not read T_Default_MacroVariation"]),
+             (mat2(wet=False), ["the material does not read T_s2s_wet", "no T_s2s_wet beside the material"]),
+             (mat2(wet_size=(1024, 1024)),
+              ["T_s2s_wet is [1024, 1024] srgb False, want [2017, 2017] linear"]),
+             (mat2(srgb=True), ["T_s2s_wet is [2017, 2017] srgb True, want [2017, 2017] linear"])]
+    for m, want in cases:
+        fails, _, _ = J.judge(cps(), with_mat(m), 5, 2, 2, None, (PAINT, WANT2))
+        print(fails)
+        assert fails == want
