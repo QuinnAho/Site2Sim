@@ -1,6 +1,7 @@
 """hard filters, the score and the rank. every number below was worked out by hand first."""
 import copy
 
+import fkrank
 import pytest
 from fkrank import hard_filter, rank, score
 from fkscan import parse_scan_area
@@ -79,3 +80,11 @@ def test_the_real_tuning_names_every_weight_and_region(tuning):
     assert set(tuning["weights"]) == {"wanted_tag", "region_up", "region_down", "unwanted_tag", "category", "texel"}
     assert set(tuning["tier_px"]) == {"raw", "high", "mid", "low"}
     assert tuning["regions"]["eastern_forest"]["up"]
+
+
+def test_prerank_puts_wanted_titles_first_and_unwanted_last(tuning):
+    need = {"wanted": ["forest"], "unwanted": ["desert"], "region_family": "eastern_forest", "categories": ["Soil"]}
+    res = [{"listingId": "a", "title": "Desert Sand", "category": "Soil"},
+           {"listingId": "b", "title": "Plain Dirt", "category": "Soil"},
+           {"listingId": "c", "title": "Forest Floor", "category": "Soil"}]
+    assert fkrank.prerank(res, need, tuning) == ["c", "b", "a"]

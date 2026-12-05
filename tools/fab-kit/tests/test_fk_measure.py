@@ -98,3 +98,10 @@ def test_tiling_ignores_the_zero_lag_window():
 def test_tiling_reads_colour_images():
     rgb = (np.stack([square_tile()] * 3, axis=-1) * 255).astype(np.uint8)
     assert m.tiling_score(rgb, 0.05) == pytest.approx(1.0)
+
+
+def test_mean_lab_of_grey_has_no_chroma():
+    import numpy as np
+    lab = m.mean_lab(np.full((8, 8, 3), 255, dtype=np.uint8))
+    assert abs(lab[0] - 100) < 0.01 and abs(lab[1]) < 0.01 and abs(lab[2]) < 0.01
+    assert m.mean_lab(np.zeros((8, 8, 3), dtype=np.uint8))[0] < 0.01

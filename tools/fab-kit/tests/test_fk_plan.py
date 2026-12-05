@@ -52,3 +52,9 @@ def test_on_disk_lists_the_three_kind_folders(tmp_path):
     (tmp_path / "Fab" / "Megascans" / "Surfaces" / "file.uasset").write_text("x")
     assert fkplan.on_disk(tmp_path) == {"surface": {"a_x"}, "3d": {"b_y"}, "plant": {"c_z"}}
     assert fkplan.on_disk(tmp_path / "nowhere") == {"surface": set(), "3d": set(), "plant": set()}
+
+
+def test_slug_makes_a_folder_prefix_from_a_title():
+    assert fkplan.slug("Silvery Glade Fern!") == "silvery_glade_fern"
+    assert fkplan.slug("A " + "word " * 20, limit=12) == "a_word_word"
+    assert fkplan.slug("***") == ""

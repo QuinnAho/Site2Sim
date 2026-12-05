@@ -92,3 +92,25 @@ def rank(details, need, tuning):
                        "scan_m": side, "reasons": why})
     ranked.sort(key=lambda r: (-r["score"], r["title"] or "", r["listingId"]))
     return {"ranked": ranked, "rejected": rejected}
+
+
+def prerank(results, need, tuning):
+    """listing ids of search results, best first, from what a search reply holds (title, category, rating).
+
+    the search reply has no tags, so this is a cheap word score on the title, run before the details cap
+    cuts the list. a result with an unwanted word in the title goes last, never dropped.
+    """
+    w = {**tuning["weights"], **(need.get("weights") or {})}
+    fam = tuning["regions"].get(need.get("region_family"), {"up": [], "down": []})
+    cats = {c.lower() for c in need.get("categories") or []}
+    out = []
+    for r in results:
+        have = set(WORD.findall((r.get("title") or "").lower()))
+        pts = (w["wanted_tag"] * len(_hits(need.get("wanted"), have)) + w["region_up"] * len(_hits(fam["up"], have))
+               - w["region_down"] * len(_hits(fam["down"], have)) - w["unwanted_tag"] * len(_hits(need.get("unwanted"), have)))
+        if cats and (r.get("category") or "").lower() in cats:
+            pts += w["category"]
+        pts += 0.1 * (r.get("rating") or 0)
+        out.append((-pts, r.get("title") or "", r["listingId"]))
+    out.sort()
+    return [x[2] for x in out]
