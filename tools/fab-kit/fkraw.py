@@ -70,7 +70,10 @@ class Replay:
         f = self.pages.get(search_key(args))
         if f is None:
             return {"results": []}  # a query this need did not ask when it was saved
-        return json.loads((self.dir / f).read_text(encoding="utf-8"))
+        page = json.loads((self.dir / f).read_text(encoding="utf-8"))
+        # only listings whose details were saved can be ranked again
+        page["results"] = [r for r in page.get("results", []) if (self.dir / "details" / f"{r['listingId']}.json").is_file()]
+        return page
 
     def details(self, listing_id):
         return json.loads((self.dir / "details" / f"{listing_id}.json").read_text(encoding="utf-8"))

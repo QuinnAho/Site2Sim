@@ -136,3 +136,37 @@ def test_a_replay_with_nothing_saved_fails(tmp_path):
     f.write_text(json.dumps({"needs": []}))
     code, lines = run(["scout", str(f), "--runs", str(tmp_path / "r"), "--replay", str(tmp_path / "nope")], None)
     assert code == 1 and lines[-1].startswith("FAIL")
+
+
+def test_a_replay_ranks_only_listings_whose_details_were_saved(tmp_path):
+    from fkraw import Replay, search_key
+    (tmp_path / "details").mkdir()
+    (tmp_path / "search").mkdir()
+    (tmp_path / "details" / "a.json").write_text("{}")
+    (tmp_path / "search" / "0.json").write_text(json.dumps({"results": [{"listingId": "a"}, {"listingId": "b"}]}))
+    (tmp_path / "index.json").write_text(json.dumps([{"key": search_key({"k": 1}), "file": "search/0.json"}]))
+    assert [r["listingId"] for r in Replay(tmp_path).search({"k": 1})["results"]] == ["a"]
+
+
+def test_only_picks_needs_and_an_unknown_one_fails(tmp_path, details, install_first):
+    needs = json.loads((ASSETS / "needs_hocking_hills_ground.json").read_text(encoding="utf-8"))
+    f = tmp_path / "needs.json"
+    f.write_text(json.dumps(needs))
+    code, lines = run(["scout", str(f), "--dry", "--only", "ferns,sedge", "--runs", str(tmp_path / "r")])
+    assert code == 0 and "2 needs" in lines[-1]
+    code, lines = run(["scout", str(f), "--dry", "--only", "nope", "--runs", str(tmp_path / "r")])
+    assert code == 1 and "unknown needs" in lines[-1]
+
+
+def test_a_later_need_sees_what_an_earlier_one_installed(tmp_path, details, install_first):
+    needs = json.loads((ASSETS / "needs_hocking_hills_ground.json").read_text(encoding="utf-8"))
+    need = next(n for n in needs["needs"] if n["id"] == "mossy_forest_floor")
+    f = tmp_path / "needs.json"
+    f.write_text(json.dumps({"needs": [need, {**need, "id": "again"}]}))
+    content = tmp_path / "Content"
+    content.mkdir()
+    s = FakeSession(content, details={d["listingId"]: d for d in details.values()}, install_first=install_first)
+    code, _ = run(["scout", str(f), "--content", str(content), "--runs", str(tmp_path / "r")], lambda rec: s)
+    assert code == 0
+    new = json.loads(next((tmp_path / "r").glob("*/catalogue_new.json")).read_text())
+    assert len({r["listing_id"] for r in new}) == len(new)  # no listing installed twice

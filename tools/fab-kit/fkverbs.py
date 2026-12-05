@@ -189,7 +189,7 @@ def scout(session, need, catalogue, content_dir, tuning, today, install=True, to
                                       "tier": need["tier"], "source": SOURCE, "license": LICENSE,
                                       "free": True, "ai_generated": bool(d.get("aiGenerated")),
                                       "published": (d.get("publishedAt") or "")[:10], "pulled": today,
-                                      "measures": row.get("measures", {})})
+                                      "measures": got})
         rows.append(row)
     return {"need": need["id"], "searched": len(found), "detailed": len(details), "rows": rows,
             "rejected": ranked["rejected"], "log": log}
