@@ -149,7 +149,7 @@ ANTI_TILE_MIP = 6
 # camera by its own height map, the engine's BumpOffset, one more height read per layer (two on an
 # anti-tiled one). the relief is the megascans master material's displacement (DISPLACEMENT_MAGNITUDE_CM),
 # so the depth shown is the scan's own. shading only: no vertex, height or collision moves (D-022)
-GROUND_PARALLAX = False
+GROUND_PARALLAX = True
 PARALLAX_LAYERS = ("forest_floor", "grass", "bare_soil", "gravel", "water_bed")
 PARALLAX_RELIEF_CM = 4.0
 PARALLAX_REFERENCE = 0.5
