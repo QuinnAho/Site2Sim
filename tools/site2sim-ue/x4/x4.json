@@ -53,6 +53,8 @@
     "stat_groups": ["SkinningSceneExtension", "NaniteStreaming"],
     "owners": ["DynamicWind", "Nanite", "GPUScene"],
     "rhi_show": 40,
+  "rhi_top_all": 60,
+  "frame_config": "tools/site2sim-ue/s2sue.json",
     "command_wait_sec": 3.0,
     "ref_pose_settle_sec": 20.0,
     "log_stable_polls": 3,
