@@ -208,6 +208,44 @@ Pipeline only, on `ground-cover` after the cover maps. Talus under cliffs, stone
 
 **Not in this part:** anything Unreal. Rocks sunk into the ground and sized by the field are the Unreal half's job (the row's `sink_cm` and `scale`). A water surface on the streams is its own lane.
 
+**Done, step 4 part 1 (2026-12-05, run):** branch `ground-cover`, pipeline only. `score_cliff_foot.py` and `score_channel.py` are two new derived layers, `layers/cliff_foot.tif` and `layers/channel.tif` (0 to 1, float32, recorded in site.json like the four scores). The cliff foot is 1 minus the distance to the nearest cliff cell over 25 m, kept only on cells lower than that cliff cell. The channel reuses `moisture.py`'s sink fill and multiple flow direction on a 2 m grid, a cell is channel from 2 ha of catchment, 1 falling to 0 over 4 m, held to 0 beyond 40 m of a mapped flowline or waterbody (no lines, no channel). The model takes `fields` on a group: three factors at the field's 0, 0.5 and 1, linear between, `ground_cover.py` is version 2. The four groups and nine class rows are in the rule file with the numbers of the table above (a group with no `light` or `wet` in the table has 1, 1, 1). The classes reuse the installed scans of the scatter rows under new names (`talus_boulder`, `talus_rubble`, `apron_rubble`, `apron_mossy_stones`, `apron_pebbles`, `stream_pebbles`, `stream_mossy_stones`, `litter_leaves`, `litter_branches`), branch `ground_plants` so they count as stored. build.json is 0.10.0: each group has a `fields` object, and the schema's version pattern takes two digits. `unreal/cover_2.png` holds talus_apron, stream_stones, litter and a spare. Two checks (`scores.cliff_foot`, `scores.channel`), each with a fault that fails once. The 7 old groups' maps are unchanged to the step, tested on random inputs and on the real site (old and new `cover_0` and `cover_1` differ by 0). On the real site: `PASS gate all - 899 tests`, and `PASS validate hocking_hills - 56 checks, 51 passed`.
+
+Measured on the real site (one pixel is 1 m):
+
+| Field | Over 0 | Over 0.5 |
+|---|---|---|
+| cliff_foot | 7.30% | 4.55% |
+| channel | 2.40% | 1.36% (cells of value 1: 0.78%) |
+
+The channel's mean offset from the mapped flowlines: the channel's centre cells lie 21.5 m from the nearest mapped line on average (median 15.3 m), and the mapped lines lie 43.2 m from the nearest channel on average (median 12.2 m). A few of the 20 mapped lines run on ground with under 2 ha of catchment, so the second mean is pulled out by them. The lines and the lidar terrain disagree by tens of metres, as [[Known]] says.
+
+| Group | Mean cover | Share over 0.5 |
+|---|---|---|
+| talus_near | 0.028 | 2.7% |
+| talus_apron | 0.040 | 4.1% |
+| stream_stones | 0.010 | 1.0% |
+| litter | 0.582 | 75.2% |
+
+| Class (all enabled) | Density at cover 1 per m2 | On the 256 m patch | On the whole site |
+|---|---|---|---|
+| talus_boulder | 0.02 | 26 | 2,262 |
+| talus_rubble | 0.15 | 192 | 16,963 |
+| apron_rubble | 0.1 | 122 | 16,206 |
+| apron_mossy_stones | 0.1 | 122 | 16,206 |
+| apron_pebbles | 0.3 | 367 | 48,617 |
+| stream_pebbles | 0.5 | 575 | 20,239 |
+| stream_mossy_stones | 0.15 | 172 | 6,072 |
+| litter_leaves | 0.15 | 2,618 | 355,081 |
+| litter_branches | 0.05 | 873 | 118,360 |
+
+The four groups add 5,067 stored instances on the patch, 3,491 of them litter. All enabled classes now put 25,459 on the patch (the step 3 classes read 20,392 against 19,870 before, since the moisture change). The cap rose from 50,000 to 62,500, which is 2.5 times what the four add, the same headroom the first cap had.
+
+**Looking at it:** pictures are `.runs/lying/fields_and_groups.png` (the whole site, six panels) and `.runs/lying/crop_cliff_meets_stream.png` (a 300 m crop at 1 m where a long cliff meets a stream, 8,510 cliff cells and 2,838 channel cells in it). The talus sits on the floor side of every wall and falls off with distance. Not one cell of cover for `talus_near` or `talus_apron` is on ground that is not lower than its nearest cliff cell (the sum is 0.0000 of the total). The channel runs down the valley floors and the gorge, and it is thin along the gorge and wider on the lake's flat. The mapped blue lines sit beside it, 15 m or more in most of the crop, and one runs over the cliff face. Cliff foot also lights a few hollows near a wall (a round bowl in the crop), since the floor of a hollow is lower than the cliff cell beside it. Litter covers three quarters of the site over 0.5, that is the forest floor at its default, so it is the biggest count of the four and its density is the one to look at first in Unreal.
+
+**What changed from the table:** the starting numbers were kept. The class densities are mine (the scatter rows' densities are for the old scatter graph, 0.0005 boulders per m2 would put nothing under a wall), starting values, none looked at in Unreal. `unreal.cover_shows` leaves out a group whose named field is 0 over the whole site: the 126 m gorge fixture is smaller than a 2 ha catchment and has no channel. The fixture's expected files, `site.json`, `build.json` and `ATTRIBUTION.md` were remade and the two new layers added. The size limit on the fixture went from 1.2 to 1.3 MB.
+
+**Not verified (step 4 part 1):** nothing seen in Unreal. Every number is a starting value. The channel reads 2 ha of catchment on one site only, and the fixture is too small to test the channel on a real stream. The class densities are guesses. The pre-push hook was not run.
+
 ## Scope, if A is picked
 
 1. **Pipeline:** a `ground_plants` section in the rule file (lane r1's pattern): rows of plant, asset, paint layers, moisture classes, density per m2, canopy response, scale range, slope limit, cull distance. The moisture layer in the default path. Checks: every row's asset is listed with source, date and license, and the densities add up per layer.
