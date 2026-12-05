@@ -17,6 +17,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import fkcatalogue  # noqa: E402
+import fkraw  # noqa: E402
 import fkverbs  # noqa: E402
 
 ROOT = HERE.parents[1]
@@ -38,6 +39,8 @@ def build_parser():
             p.add_argument("needs", nargs="?", default=str(ASSETS / "needs_hocking_hills_ground.json"))
             p.add_argument("--no-install", action="store_true", help="search, read and rank only")
             p.add_argument("--top", type=int)
+            p.add_argument("--save-raw", metavar="DIR", help="save every raw reply here, for a replay")
+            p.add_argument("--replay", metavar="DIR", help="rank from saved raw replies, no editor, no install")
     return ap
 
 
@@ -78,7 +81,14 @@ def run_scout(args, tuning, catalogue, session_factory, out, rec, run_dir):
         rec["counts"] = {"needs": len(needs), "up_to_installs": total}
         return f"dry, {len(needs)} needs, up to {total} installs, no editor call made"
     results, new_rows, today = [], [], fkverbs.stamp_today()
-    with session_factory(rec) as s:
+    if args.replay:
+        make = lambda rec: fkraw.Replay(args.replay)  # noqa: E731
+        args.no_install = True
+    elif args.save_raw:
+        make = lambda rec: fkraw.RawSaver(session_factory(rec), args.save_raw)  # noqa: E731
+    else:
+        make = session_factory
+    with make(rec) as s:
         for n in needs:
             r = fkverbs.scout(s, n, catalogue, args.content, tuning, today, install=not args.no_install, top=args.top)
             results.append(r)

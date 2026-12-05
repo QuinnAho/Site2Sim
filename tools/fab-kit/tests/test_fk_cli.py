@@ -107,3 +107,32 @@ def test_scout_writes_its_tables_to_the_run_folder(tmp_path, details, install_fi
     d = next((tmp_path / "r").glob("*-fabkit-scout"))
     assert (d / "scout.md").read_text().startswith("## mossy_forest_floor")
     assert json.loads((d / "catalogue_new.json").read_text()) == []
+
+
+def test_saved_raw_replies_replay_to_the_same_table_with_no_editor(tmp_path, details, install_first):
+    needs = json.loads((ASSETS / "needs_hocking_hills_ground.json").read_text(encoding="utf-8"))
+    need = next(n for n in needs["needs"] if n["id"] == "mossy_forest_floor")
+    f = tmp_path / "needs.json"
+    f.write_text(json.dumps({"needs": [need]}))
+    content = tmp_path / "Content"
+    content.mkdir()
+    s = FakeSession(content, details={d["listingId"]: d for d in details.values()}, install_first=install_first)
+    raw = tmp_path / "raw"
+    base = ["scout", str(f), "--content", str(content)]
+    code, _ = run([*base, "--runs", str(tmp_path / "r1"), "--no-install", "--save-raw", str(raw)], lambda rec: s)
+    assert code == 0 and (raw / "index.json").is_file() and list((raw / "details").glob("*.json"))
+
+    def boom(rec):
+        raise AssertionError("a replay must not open a session")
+    code, _ = run([*base, "--runs", str(tmp_path / "r2"), "--replay", str(raw)], boom)
+    assert code == 0
+    a = next((tmp_path / "r1").glob("*/scout.md")).read_text()
+    b = next((tmp_path / "r2").glob("*/scout.md")).read_text()
+    assert a == b and "mossy_forest_floor" in a
+
+
+def test_a_replay_with_nothing_saved_fails(tmp_path):
+    f = tmp_path / "needs.json"
+    f.write_text(json.dumps({"needs": []}))
+    code, lines = run(["scout", str(f), "--runs", str(tmp_path / "r"), "--replay", str(tmp_path / "nope")], None)
+    assert code == 1 and lines[-1].startswith("FAIL")
