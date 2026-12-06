@@ -713,3 +713,13 @@ Newest last. A changed decision gets a new entry, and the old one is marked supe
 - **Left open:** whether the pick also covers the other items waiting on the owner. It is read as the five ground cover picks only.
 - **Fallback:** every route sits behind its switch on the lane's branch.
 
+## D-066 The ground work merges, the ground gets 3 ms, and the turf pull has its go
+
+- **Status:** said by the owner, 2026-12-06, after the frames of lane gg.
+- **What was said:** go on the turf pull. A budget of 3 ms is fine. Continue, and start to merge all this in: it looks far better.
+- **The reading:**
+  1. The merge: the whole ground stack went to main the same hour, through an integration branch gated after each step. First `geometry-ground` with `ground-plants` and `ground-cover` under it, then `ground-surface`. The surface work is on by default: blending, anti-tiling, wet, moss and the one-tap parallax. Grass, the leaf tiles and both calibrations stay behind their switches, off.
+  2. The ground's budget is 3 ms of GPU time over the floor, at 1080p on the 8 GB card. It sets the leaf tile's part count and end cull.
+  3. The turf pull: a free Quixel turf or short lawn scan through the asset tools, then the lawn tile again. It also confirms the reading of D-040 for the ground's free Quixel installs.
+- **Challenged:** one flag. The surface lane's frames were handed over and never answered one by one, so its merge is read from "all this". One conflict came up, in the golden fixture's build file. It was rebuilt from the merged code and checked field by field: every value equals one side or the other.
+- **Fallback:** each merge is one commit on main. Reverting `0a56099` takes the surface back out, and `9b2c223` the rest.

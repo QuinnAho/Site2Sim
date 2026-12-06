@@ -578,3 +578,11 @@ Append-only. Read the tail, never the whole note.
 - **Seen by the orchestrator:** `.wt/gg/.runs/gg/block2c/sheets/leaf_final/` works at eye height, from 10 m and from 60 m up, with too many fresh green leaves for autumn. `sheets/lawn_r4_vox/` is not a lawn.
 - **Not verified:** where the cost goes inside the scene render (masked leaves on Nanite's slower raster path is the builder's reading, not measured), the cost with trees on, Lumen on the tiles, the tile on a slope.
 - **Next:** the pass breakdown and one opaque tile on the fixture, then the site step behind a switch. The cost budget for the ground and a turf source for the lawn are the owner's calls.
+
+### 4:30 AM, Dec 6  The ground work is on main
+
+- **What happened:** the owner looked at the leaf floor, said it looks far better, and said to merge (D-066). Four branches went to main through an integration branch: `geometry-ground`, with `ground-plants` and `ground-cover` under it, then `ground-surface`. The owner also set the ground's budget at 3 ms and gave the go for a turf pull for the lawn. Earlier the owner reverted the stray test edit, and main's gate passed again at 868 tests.
+- **The one conflict:** the golden fixture's `build.json`, whole file, since both sides had remade it. It was rebuilt from the merged code and compared field by field with both sides: 1,621 fields, 558 the same on both, 1,059 from the geometry side, 4 from the surface side, none from neither, no key lost.
+- **Evidence:** the gate on the integration branch after each merge: `PASS gate all (156.4s) - 1005 tests, 15 skipped, lint clean` at `9b2c223`, then `PASS gate all (132.2s) - 1021 tests, 15 skipped, lint clean` at `0a56099`. Main was fast-forwarded to each and pushed.
+- **Not verified:** nothing was built in Unreal from the merged main. The default site build with the surface on has not run since the merge.
+- **Next:** the turf pull and the lawn tile, the leaf tile's cost against 3 ms, then the site step.

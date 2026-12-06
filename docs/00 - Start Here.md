@@ -1,5 +1,5 @@
 ---
-updated: 2026-11-30
+updated: 2026-12-06
 ---
 # Site2Sim: Start Here
 
@@ -13,10 +13,10 @@ This vault is the project's memory. Every session reads this note and [[Board]] 
 | Phase | Stage 1, data in hand, is built on the first site: Hocking Hills, Ohio (D-016). The package holds terrain, layers, ground masks, trees and the engine's files, with 35 checks. Stage 2, the level, has five steps on main, all built in the owner's project: the real terrain ([[2a terrain level]]), the ground material from seven Megascans surfaces ([[2b ground material]]), the light with Lumen and a real sky ([[2c lighting]]), the ground scatter on a 256 m patch ([[2d scatter]]), and every tree of the site as a PVE oak ([[2e trees]]). Every paint weight and tree place reads back exactly. Order: [[Roadmap]]. On the pipeline since: nature rules for cliff trees ([[n1 nature cliffs]]), a shared world anchor ([[g1 world anchor]]) and a land-use rule file ([[r1 land use rules]]), species by landform behind a switch ([[n2 nature species]]), and a judge of tree form with bands from every Quixel tree ([[tf tree form]]). Since the night of 2026-11-30: four ground score layers ([[gp ground plants]], step 1) and one tree per crown from the canopy, 92,020 trees with a closed canopy ([[tc tree crowns]]) |
 | Done | Two research passes: [[Research Index]]. The `uv` environment, the gate with CI, the Unreal kit, the frame maths, the flight log slot with its first reader, the fetch modules ([[1b fetch]]), and the site package with its validator and the first two validation rungs ([[1c package]]). Research on 2026-11-29 for nature's rules: [[Tree Form Rules]], [[Species by Landform]], [[Forest Structure Rules]], [[Gorge Walls and Recess Caves]], [[PVE Growth Data]], [[PVE Craft]]. Every free Quixel tree installed and its bones dumped: [[Quixel Tree Library]] |
 | Design | The target: [[Architecture]]. The proof: [[Validation]]. Outside software: [[Third Party]] |
-| Latest report | The Devlog of 2026-11-30: the night run (research, gp step 1, lanes tc and n1u merged), then the evening's picks (D-059), the memory script and the wet texture. Before it: [[2026-11-29 Night Run]] |
+| Latest report | The Devlog of 2026-12-06: the ground work is on main, with the surface on by default and the leaf floor proven on a fixture. Before it: the Devlog of 2026-11-30 and [[2026-11-29 Night Run]] |
 | Example data | Two public flights in `data/` (not in git): `data/README.md` |
 | Direction | Generation only for now, no flight stack (D-016). Landscape first: natural terrain before anything urban (D-007). Trees from PVE, other assets from Megascans through the Fab library (D-008, D-016) |
-| Next | Run x4 step 8 in Unreal to find what holds video memory on the tc level ([[Tree Memory Budget]]), then the Unreal part of gp step 2, the surface ([[gp ground plants]]). Calls are on the [[Board]] |
+| Next | The lawn's turf pull, the leaf tile's cost against the 3 ms budget, then the forest floor as Nanite assembly tiles on the site ([[gg geometry ground]], D-066). Calls are on the [[Board]] |
 | Unreal project | Blueprint-only, committed as a baseline. The real-size landscape builds from the package by one command ([[2a terrain level]]). The PVE and wind plugins and Nanite foliage are on (D-028). C++ returns as a plugin when the sim slice needs it (D-009) |
 | Repo | Public. Push is allowed. Unreal project in `ue/`, vault in `docs/`, pipeline in `pipeline/` |
 | Engine | UE 5.9.0 (CL 60738873), launcher build |
