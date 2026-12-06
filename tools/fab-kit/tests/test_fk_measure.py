@@ -105,3 +105,54 @@ def test_mean_lab_of_grey_has_no_chroma():
     lab = m.mean_lab(np.full((8, 8, 3), 255, dtype=np.uint8))
     assert abs(lab[0] - 100) < 0.01 and abs(lab[1]) < 0.01 and abs(lab[2]) < 0.01
     assert m.mean_lab(np.zeros((8, 8, 3), dtype=np.uint8))[0] < 0.01
+
+
+def test_rms_contrast_is_std_over_mean():
+    # Y 0.1 and 0.3: mean 0.2, population std 0.1, contrast 0.5. scaling the image changes nothing
+    assert m.rms_contrast(np.array([0.1, 0.3])) == pytest.approx(0.5)
+    assert m.rms_contrast(np.array([0.2, 0.6])) == pytest.approx(0.5)
+    assert m.rms_contrast(np.full(5, 0.4)) == 0.0 and m.rms_contrast(np.zeros(5)) == 0.0
+
+
+def test_mean_saturation_hsv():
+    # red 1, grey 0, (200,100,100) is (200 - 100) / 200 = 0.5, mean 0.5. black counts 0
+    img = np.array([[[255, 0, 0], [128, 128, 128], [200, 100, 100]]], dtype=np.uint8)
+    assert m.mean_saturation(img) == pytest.approx(0.5)
+    assert m.mean_saturation(np.zeros((2, 2, 3), dtype=np.uint8)) == 0.0
+
+
+def test_linear_luminance_of_white_and_green():
+    assert m.linear_luminance(np.full((2, 2, 3), 255, dtype=np.uint8))[0, 0] == pytest.approx(1.0)
+    # pure green sRGB 255 is linear (0, 1, 0), Y = 0.7151522
+    assert m.linear_luminance(np.array([[[0, 255, 0]]], dtype=np.uint8))[0, 0] == pytest.approx(0.7151522)
+
+
+def test_blur_size_arithmetic():
+    # 1920 px, 90 deg: a pixel is 2 * d / 1920 m. at 10 m that is 10.417 mm, over a 1 m scan of 2048
+    # texels (0.488 mm) is 21.33 texels, nearest odd 21. 2 m: 4.27 -> 5. 100 m: 213.3 -> 213
+    assert m.blur_size(2, 1 / 2048) == 5
+    assert m.blur_size(10, 1 / 2048) == 21
+    assert m.blur_size(100, 1 / 2048) == 213
+    assert m.blur_size(0.001, 1 / 2048) == 1  # finer than a texel: no blur
+
+
+def test_box_blur_spreads_one_pixel_and_keeps_the_sum():
+    a = np.zeros((6, 6))
+    a[2, 2] = 9.0
+    b = m.box_blur(a, 3)
+    assert b[1:4, 1:4] == pytest.approx(np.ones((3, 3)))  # 9 spread over 3 x 3 is 1 each
+    assert b.sum() == pytest.approx(9.0) and b[0, 0] == 0.0
+    # wraps like a tile: a pixel on the corner reaches the far edges
+    a = np.zeros((6, 6))
+    a[0, 0] = 9.0
+    b = m.box_blur(a, 3)
+    assert b[5, 5] == pytest.approx(1.0) and b[1, 1] == pytest.approx(1.0)
+
+
+def test_blur_lowers_contrast_of_speckle_not_of_flat_colour():
+    rng = np.random.default_rng(1)
+    speck = (rng.integers(0, 2, (32, 32, 1)) * 200 + 20).astype(np.uint8).repeat(3, axis=2)
+    c0 = m.blurred_stats(speck, 1)[0]
+    assert m.blurred_stats(speck, 9)[0] < c0 / 2
+    flat = np.full((8, 8, 3), (60, 120, 40), dtype=np.uint8)
+    assert m.blurred_stats(flat, 5)[1] == pytest.approx((120 - 40) / 120, abs=1e-6)

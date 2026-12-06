@@ -102,3 +102,61 @@ def tiling_score(image, window_frac):
     mask = np.ones_like(ac, dtype=bool)
     mask[np.ix_(np.arange(-wy, wy + 1) % h, np.arange(-wx, wx + 1) % w)] = False
     return float(ac[mask].max())
+
+
+LUMA = np.array([0.2126729, 0.7151522, 0.0721750])
+
+
+def linear_luminance(image):
+    """linear luminance Y per pixel (rec 709 weights on linear light), shape (h, w) for an image."""
+    return srgb_to_linear(_unit(image)) @ LUMA
+
+
+def rms_contrast(y):
+    """RMS contrast of a luminance array: standard deviation over mean. the ratio, so a darker image
+    of the same pattern scores the same. a flat or black array scores 0."""
+    y = np.asarray(y, dtype=np.float64)
+    m = float(y.mean())
+    return float(y.std() / m) if m > 1e-12 else 0.0
+
+
+def mean_saturation(image):
+    """mean HSV saturation, (max - min) / max over the sRGB encoded channels, 0 to 1. what a screen
+    shows, so it reads the same as a picker. black pixels count 0."""
+    a = _unit(image)
+    hi, lo = a.max(axis=-1), a.min(axis=-1)
+    return float(np.where(hi > 0, (hi - lo) / np.where(hi > 0, hi, 1), 0.0).mean())
+
+
+def blur_size(distance_m, texel_m, width_px=1920, fov_deg=90.0):
+    """odd box width in texels for one screen pixel at a distance: a pixel of a width_px wide view with
+    fov_deg spans 2 * d * tan(fov / 2) / width_px metres, divided by the texel size, to the nearest odd."""
+    px_m = 2.0 * distance_m * np.tan(np.radians(fov_deg) / 2.0) / width_px
+    return max(1, 2 * int(round((px_m / texel_m - 1) / 2)) + 1)
+
+
+def box_blur(gray, size):
+    """moving average of a 2d array over a size x size box (size odd), edges wrapped as a tile repeats.
+    the stand-in for a viewing distance: detail finer than a screen pixel averages out."""
+    a = np.asarray(gray, dtype=np.float64)
+    if size <= 1:
+        return a
+    r = size // 2
+    for axis in (0, 1):
+        n = a.shape[axis]
+        r_ = min(r, n // 2)
+        p = np.concatenate([np.take(a, np.arange(-r_, 0) % n, axis=axis), a,
+                            np.take(a, np.arange(0, r_) % n, axis=axis)], axis=axis)
+        c = np.cumsum(p, axis=axis)
+        c = np.concatenate([np.zeros_like(np.take(c, [0], axis=axis)), c], axis=axis)
+        w = 2 * r_ + 1
+        a = (np.take(c, np.arange(w, w + n), axis=axis) - np.take(c, np.arange(0, n), axis=axis)) / w
+    return a
+
+
+def blurred_stats(image, size):
+    """rms contrast of luminance and mean saturation after a box blur of the colour channels."""
+    lin = srgb_to_linear(_unit(image))
+    blurred = np.stack([box_blur(lin[..., i], size) for i in range(3)], axis=-1)
+    enc = np.where(blurred <= 0.0031308, blurred * 12.92, 1.055 * np.clip(blurred, 0, None) ** (1 / 2.4) - 0.055)
+    return rms_contrast(blurred @ LUMA), mean_saturation(enc)
