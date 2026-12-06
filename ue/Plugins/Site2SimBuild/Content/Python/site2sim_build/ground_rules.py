@@ -219,6 +219,43 @@ def albedo_gain(layer, scan_id, measured, targets):
     return t / m
 
 
+def layer_calibration(layer, scan_id, table, measured, mean_rgb, albedo_calibrated):
+    """the steps that bring one layer's colour to its measured reference, or None when it has no row.
+    returns brightness (a gain, target / measured, None when the albedo switch already scales the layer
+    to a published value or the row has no target), saturation (a scale, None at 1) and contrast
+    ((mean rgb, scale), None at 1). a scale of 1 is no node in the material."""
+    row = table.get(layer)
+    if row is None:
+        return None
+    target = row.get("brightness_target")
+    sat, con = row.get("saturation_scale", 1.0), row.get("contrast_scale", 1.0)
+    if target is not None and not 0 < target < 1:
+        raise ValueError(f"{layer}: a brightness target is a linear albedo over 0 and under 1, got {target}")
+    if sat < 0 or con < 0:
+        raise ValueError(f"{layer}: a saturation or contrast scale is 0 or more, got {sat} and {con}")
+    gain = None
+    if target is not None and not albedo_calibrated:
+        gain = albedo_gain(layer, scan_id, measured, {layer: target})
+    mean = mean_rgb.get(scan_id)
+    return {"brightness": gain, "saturation": None if sat == 1.0 else sat,
+            "contrast": None if con == 1.0 or mean is None else (tuple(mean), con)}
+
+
+def calibrate_colour(rgb, steps):
+    """what the material does to one linear colour under layer_calibration's steps, in the same order:
+    saturation toward the Rec 709 luminance, contrast about the scan's mean, then the brightness gain."""
+    r = tuple(rgb)
+    if steps["saturation"] is not None:
+        y = 0.2126729 * r[0] + 0.7151522 * r[1] + 0.0721750 * r[2]
+        r = tuple(y + steps["saturation"] * (c - y) for c in r)
+    if steps["contrast"] is not None:
+        mean, k = steps["contrast"]
+        r = tuple(m + k * (c - m) for c, m in zip(r, mean, strict=True))
+    if steps["brightness"] is not None:
+        r = tuple(c * steps["brightness"] for c in r)
+    return tuple(max(c, 0.0) for c in r)
+
+
 def porosity(layer, table, default):
     p = table.get(layer, default)
     if not 0.0 <= p <= 1.0:

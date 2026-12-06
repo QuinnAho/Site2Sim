@@ -331,3 +331,42 @@ def test_the_calibration_switch_carries_the_sunny_16_exposure():
     assert T.LIGHT_PRESETS["clear_day_sunny16"]["exposure"]["ev100"] == 15.0
     assert T.LIGHT_PRESET == ("clear_day_sunny16" if T.GROUND_ALBEDO_CALIBRATE else "clear_day")
     assert T.LIGHT_PRESETS[T.LIGHT_PRESET]["exposure"]["ev100"] in (12.5, 15.0)
+
+
+CAL = (T.LAYER_CALIBRATION, T.SCAN_ALBEDO_MEASURED, T.SCAN_MEAN_RGB)
+
+
+def test_grass_calibration_by_hand():
+    steps = R.layer_calibration("grass", "oilpq0", *CAL, False)
+    print(steps)
+    # gain 0.05 / 0.102 = 0.49020. contrast 1 is no node
+    assert steps["brightness"] == pytest.approx(0.49020, abs=1e-4) and steps["contrast"] is None
+    out = R.calibrate_colour(T.SCAN_MEAN_RGB["oilpq0"], steps)
+    print(out)
+    # the scan mean (0.086, 0.1172, 0.0247) has Y 0.103889. 0.84 of the way from grey: R 0.088862, G 0.115070,
+    # B 0.037371, times 0.4902: 0.043561, 0.056407, 0.018319. the luminance is 0.103889 * 0.4902 = 0.050926
+    assert out == pytest.approx((0.043561, 0.056407, 0.018319), abs=2e-6)
+    y = 0.2126729 * out[0] + 0.7151522 * out[1] + 0.072175 * out[2]
+    assert y == pytest.approx(0.050926, abs=2e-6)
+
+
+def test_albedo_switch_takes_the_brightness_and_keeps_the_rest():
+    steps = R.layer_calibration("grass", "oilpq0", *CAL, True)
+    assert steps["brightness"] is None and steps["saturation"] == pytest.approx(0.84)
+    assert R.layer_calibration("rock", "wgoradh", *CAL, False) is None
+
+
+def test_contrast_scale_pivots_on_the_mean_and_neutral_values_change_nothing():
+    table = {"x": {"contrast_scale": 0.5}}
+    steps = R.layer_calibration("x", "s", table, {}, {"s": (0.1, 0.1, 0.1)}, False)
+    # (0.2 - 0.1) * 0.5 + 0.1 = 0.15 and (0.04 - 0.1) * 0.5 + 0.1 = 0.07
+    assert R.calibrate_colour((0.2, 0.04, 0.1), steps) == pytest.approx((0.15, 0.07, 0.1))
+    neutral = R.layer_calibration("x", "s", {"x": {}}, {}, {"s": (0.1, 0.1, 0.1)}, False)
+    assert R.calibrate_colour((0.2, 0.04, 0.1), neutral) == pytest.approx((0.2, 0.04, 0.1))
+
+
+def test_a_bad_calibration_row_fails_loudly():
+    with pytest.raises(ValueError):
+        R.layer_calibration("x", "s", {"x": {"brightness_target": 1.5}}, {"s": 0.1}, {}, False)
+    with pytest.raises(ValueError):
+        R.layer_calibration("x", "s", {"x": {"saturation_scale": -1}}, {}, {}, False)

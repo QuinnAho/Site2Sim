@@ -29,7 +29,7 @@ SAMPLER = {"base_colour": "SAMPLERTYPE_COLOR", "normal": "SAMPLERTYPE_NORMAL", "
 # lane gp step 2's parts, recorded per build so a frame set says which were on
 SWITCHES = ("GROUND_MACRO", "GROUND_DISTANCE_BLEND", "GROUND_HEIGHT_CONTRAST", "GROUND_NOISY_BAND",
             "GROUND_ANTI_TILE", "GROUND_PARALLAX", "GROUND_RENORMALISE", "GROUND_WET", "GROUND_MOSS",
-            "GROUND_ALBEDO_CALIBRATE")
+            "GROUND_ALBEDO_CALIBRATE", "GROUND_LAYER_CALIBRATE")
 
 
 def load(path):
@@ -351,6 +351,23 @@ def tinted(g, colour, rgb):
     return (g.op(unreal.MaterialExpressionMultiply, colour[0], colour[1], c, ""), "")
 
 
+def calibrated(g, colour, steps):
+    """the layer's colour through layer_calibration's steps, the same order as ground_rules.calibrate_colour."""
+    if steps["saturation"] is not None:
+        d = g.node(unreal.MaterialExpressionDesaturation,
+                   luminance_factors=unreal.LinearColor(0.2126729, 0.7151522, 0.0721750, 0.0))
+        g.wire(colour[0], colour[1], d, "")
+        g.wire(g.node(unreal.MaterialExpressionConstant, r=1.0 - steps["saturation"]), "", d, "Fraction")
+        colour = (d, "")
+    if steps["contrast"] is not None:
+        mean, k = steps["contrast"]
+        pivot = g.node(unreal.MaterialExpressionConstant3Vector, constant=unreal.LinearColor(*mean, 1.0))
+        colour = (g.lerp(pivot, "", colour[0], colour[1], g.node(unreal.MaterialExpressionConstant, r=k)), "")
+    if steps["brightness"] is not None:
+        colour = tinted(g, colour, (steps["brightness"],) * 3)
+    return colour
+
+
 def mossy(g, colour, noise):
     """the moss tint on one layer, where the ground is steeper than MOSS_SLOPE_DEG's start, in noise
     patches: lerp(colour, colour * tint, slope mask * patch * cover). the slope from the vertex normal's
@@ -496,7 +513,7 @@ def run(ctx):
     ctx.out["debug_weights"] = debug
     fade = camera_fade(g, wp) if T.GROUND_DISTANCE_BLEND and not debug else None
     made, inputs = [], {c: [] for c in channels}
-    weights, alphas, gains = {}, [], {}
+    weights, alphas, gains, calib = {}, [], {}, {}
     for step in plan:
         kind, name = step[0], step[1]
         if kind == "surface":
@@ -523,6 +540,12 @@ def run(ctx):
             if gain is not None:
                 outs["base_colour"] = tinted(g, outs["base_colour"], (gain, gain, gain))
             gains[name] = None if gain is None else round(gain, 3)
+            steps = (R.layer_calibration(name, step[2]["scan_id"], T.LAYER_CALIBRATION, T.SCAN_ALBEDO_MEASURED,
+                                         T.SCAN_MEAN_RGB, T.GROUND_ALBEDO_CALIBRATE)
+                     if T.GROUND_LAYER_CALIBRATE and kind == "surface" else None)
+            if steps is not None:
+                outs["base_colour"] = calibrated(g, outs["base_colour"], steps)
+                calib[name] = {k: v for k, v in steps.items() if v is not None}
             if name in T.SURFACE_TINT:
                 outs["base_colour"] = tinted(g, outs["base_colour"], T.SURFACE_TINT[name])
         if T.GROUND_MOSS and name == T.MOSS_LAYER and not debug:
@@ -579,6 +602,7 @@ def run(ctx):
     ctx.out["ground_nodes"] = g.made
     ctx.out["noise_samples"] = noise.samples
     ctx.out["albedo_gains"] = gains
+    ctx.out["layer_calibration"] = calib
     ctx.out["switches"] = {s: getattr(T, s) for s in SWITCHES}
     if T.GROUND_DISPLACEMENT:
         mat.set_editor_property("enable_tessellation", True)

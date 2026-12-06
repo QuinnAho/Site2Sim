@@ -197,6 +197,32 @@ LAYER_ALBEDO_TARGET = {
     "asphalt": 0.12,        # worn asphalt, Lagarde 2011
     "water_bed": 0.17,      # bare soil, Lagarde 2011, darkened by the wet score where it is wet
 }
+# grass calibration (lane gp, "Grass contrast", 2026-12-05): the owner saw the lawn brighter and more
+# saturated than what sits around it. measured first, see the lane note's table. the scan itself is near
+# the published grass (mean luminance 0.104 against 0.12, physicallybased.info), its speckle at the viewing
+# distances is under the aerial lawn's, so the lawn sat out of place by its brightness and saturation
+# against dark neighbours at an exposure 2.5 stops over sunny 16. each value is per layer and a scale of 1
+# is no node in the material. switch off and the layer is the scan as it was.
+GROUND_LAYER_CALIBRATE = True
+LAYER_CALIBRATION = {
+    "grass": {
+        # linear albedo shown at the exposure in LIGHT_PRESET. 0.102 scan to 0.05: the aerial image's lawn is
+        # 0.54 of its asphalt in luminance (paint layer over 0.9, canopy under 2 m, shadow out), the frame
+        # read 1.10 from the air, so 0.102 * 0.54 / 1.10 = 0.050. with GROUND_ALBEDO_CALIBRATE on the
+        # published 0.12 (LAYER_ALBEDO_TARGET) is used instead and this is skipped
+        "brightness_target": 0.05,
+        # linear chroma kept: the scan's colour sits 0.76 to 0.86 of the way from grey that the published
+        # grass colour (0.105, 0.133, 0.041 linear, physicallybased.info) does, mean 0.84 over the blue,
+        # green and red offsets
+        "saturation_scale": 0.84,
+        # speckle: scan 0.25 at 2 m and 0.15 at 10 m (rms of luminance over mean, box blur of a pixel's
+        # footprint), the aerial lawn 0.19 at 1 m, so no cut is measured: 1 (starting value)
+        "contrast_scale": 1.0,
+    },
+}
+# each scan's mean linear base colour (r, g, b), the base colour texture exported and read (lane gp), the
+# point the contrast scale pivots on
+SCAN_MEAN_RGB = {"oilpq0": (0.0860, 0.1172, 0.0247)}
 # a layer's base colour times a linear colour, for a scan whose albedo is off its real ground's (step 3,
 # the trail). empty is the scans as they are
 SURFACE_TINT = {}
