@@ -18,9 +18,10 @@ On main now:
 - Lane [[gg geometry ground]], blocks 1 and 2, on a fixture: a judge that tells geometry from a flat material, and the leaf floor as a 2 m Nanite assembly tile with Preserve Area. Inside the budget of 3 ms (D-066) since part E: 65 parts at a 20 m end cull, 2.6 ms, or 130 opaque parts at 20 m, about 2.3 ms. The lawn, from three free turf scans over the grass surface: 1.9 ms at 15 m with no grass shadow, not a mown lawn yet. Both stop in a hard line of colour. Frames: `.wt/gg/.runs/gg/block2e/`, `l2/sheets/` for the leaves and `g1/sheets/` for the lawn.
 - Both calibrations, the albedo with its exposure and the grass layer, are built and off.
 
-Next two steps:
+Next three steps:
 1. The tiles' colour and their end, on the fixture (part F, running): a tint toward the surface under each tile, then staggered end culls so the cover thins instead of stopping. The two tile picks are the orchestrator's to take on its frames, each kept as a value in a recipe file (D-067): opaque or masked leaves, turf tiles or the grass surface alone.
-2. The site step: the forest floor as leaf tiles behind a switch, on a level of its own, measured with trees on. Then colour against the aerial ratios, and parallax on bare ground inside 50 m ([[Parallax for the Far Field]]). The owner's later steer, layers that read the site, is near the end of [[gg geometry ground]].
+2. Guards on the cost measure (D-068), no Unreal, once part F is in: one tag per cost row, a row marked void when its post processing state differs from its floor's, and a routes file checked before the editor starts.
+3. The site step: the forest floor as leaf tiles behind a switch, on a level of its own, measured with trees on. Then colour against the aerial ratios, and parallax on bare ground inside 50 m ([[Parallax for the Far Field]]). The owner's later steer, layers that read the site, is near the end of [[gg geometry ground]].
 
 **Frames for the owner (tc, merged on D-057):** fly `/Game/Sites/hocking_hills_crowns/hocking_hills_crowns` beside lane tl's `/Game/Sites/hocking_hills_trees/hocking_hills_trees`. Or open `.runs/tc-level/cmp_forest_above_300m.png` (tl left, tc right), then `.runs/tc-level/frames/`. The crown outlines on the aerial image: `.wt/tc/.runs/tc/crowns_dense_canopy_x1.png`.
 
