@@ -1,0 +1,259 @@
+"""lane gg block 1, the engine side of the patch fixture. runs inside the kit's windowed editor, called one
+function at a time by gg_fixture_mcp.py (JSON in, JSON out, an async function is awaited so the editor ticks).
+
+build     a new level with one flat 126 m landscape (127 x 127 vertices, 1 m quads, nanite off), a sun, a sky
+          light and an atmosphere, the cover map as a texture, one grass type with one variety (the nanite
+          patch) read from the map's red through the landscape material's grass output
+hold      the level viewport realtime on a pose (grass grows only near a view that draws), returns the
+          number of grass components on the landscape proxies
+depth     a scene capture of the pose's scene depth into a float target, written as raw float32 cm
+mask      the engine's capture tool in the nanite mask view (green nanite, red not), as a png
+cull, swap_map, console, nanite_stats_shot   the knobs the driver turns between frames
+nothing here judges: geometry_judge.py does, outside the engine.
+"""
+import array
+import asyncio
+import base64
+import os
+import runpy
+
+import unreal
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+EAL = unreal.EditorAssetLibrary
+GRASS_NAME = "gg"
+FOLDER = "/Game/Sites/_probe/gg_fixture"
+CAPTURE_TOOLSET = "SceneCaptureToolset.SceneCaptureToolset"
+st = {}
+
+
+def _world():
+    return unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
+
+
+def console(cmd):
+    unreal.SystemLibrary.execute_console_command(_world(), cmd)
+    return cmd
+
+
+def _cover_probe():
+    """the cover fixture's map import (no srgb, no mips, nearest, clamp), reused, not copied."""
+    if "cover" not in st:
+        os.environ["S2S_MODE"] = "frames"
+        st["cover"] = runpy.run_path(os.path.join(HERE, "cover_fixture_probe.py"), run_name="gg_cover")
+    return st["cover"]
+
+
+def _set(obj, prop, value, said):
+    try:
+        obj.set_editor_property(prop, value)
+        said[f"{type(obj).__name__}.{prop}"] = "ok"
+    except Exception as ex:  # noqa: BLE001 - the probe records what the engine said
+        said[f"{type(obj).__name__}.{prop}"] = f"FAILED {type(ex).__name__}: {ex}"[:200]
+
+
+def _grass_type(fx, said):
+    gt = unreal.AssetToolsHelpers.get_asset_tools().create_asset("LGT_gg", FOLDER, unreal.LandscapeGrassType,
+                                                                 unreal.LandscapeGrassTypeFactory())
+    v = unreal.GrassVariety()
+    v.set_editor_property("grass_mesh", EAL.load_asset(fx["mesh"]))
+    v.set_editor_property("grass_density", unreal.PerPlatformFloat(fx["density_per_100m2"]))
+    v.set_editor_property("end_cull_distance", unreal.PerPlatformInt(int(fx["end_cull_m"] * 100)))
+    _set(v, "start_cull_distance", unreal.PerPlatformInt(0), said)
+    gt.set_editor_property("grass_varieties", [v])
+    EAL.save_loaded_asset(gt, False)
+    return gt
+
+
+def _material(fx, tex, gt, said):
+    """lit, a plain soil colour, the map's red into the grass output. the same texture read as
+    cover_fixture_probe's material, so a texel stays on its vertex."""
+    mel = unreal.MaterialEditingLibrary
+    mat = unreal.AssetToolsHelpers.get_asset_tools().create_asset("M_gg", FOLDER, unreal.Material,
+                                                                  unreal.MaterialFactoryNew())
+    n = fx["vertices"]
+    coords = mel.create_material_expression(mat, unreal.MaterialExpressionLandscapeLayerCoords, -900, 0)
+    for k, val in (("mapping_type", unreal.TerrainCoordMappingType.TCMT_XY), ("mapping_scale", float(n)),
+                   ("mapping_pan_u", 0.5 / n), ("mapping_pan_v", 0.5 / n)):
+        _set(coords, k, val, said)
+    s = mel.create_material_expression(mat, unreal.MaterialExpressionTextureSample, -600, 0)
+    for k, val in (("texture", tex),
+                   ("sampler_source", unreal.SamplerSourceMode.SSM_CLAMP_WORLD_GROUP_SETTINGS),
+                   ("sampler_type", unreal.MaterialSamplerType.SAMPLERTYPE_LINEAR_COLOR),
+                   ("mip_value_mode", unreal.TextureMipValueMode.TMVM_MIP_LEVEL), ("const_mip_value", 0)):
+        _set(s, k, val, said)
+    mel.connect_material_expressions(coords, "", s, "UVs")
+    out = mel.create_material_expression(mat, unreal.MaterialExpressionLandscapeGrassOutput, -300, 0)
+    gi = unreal.GrassInput()
+    gi.set_editor_property("name", GRASS_NAME)
+    gi.set_editor_property("grass_type", gt)
+    out.set_editor_property("grass_types", [gi])
+    said["connect tex.R -> grass"] = mel.connect_material_expressions(s, "R", out, GRASS_NAME)
+    soil = mel.create_material_expression(mat, unreal.MaterialExpressionConstant3Vector, -300, 200)
+    soil.set_editor_property("constant", unreal.LinearColor(*fx["soil_rgb"], 1.0))
+    mel.connect_material_property(soil, "", unreal.MaterialProperty.MP_BASE_COLOR)
+    rough = mel.create_material_expression(mat, unreal.MaterialExpressionConstant, -300, 350)
+    rough.set_editor_property("r", 0.9)
+    mel.connect_material_property(rough, "", unreal.MaterialProperty.MP_ROUGHNESS)
+    errors = mel.recompile_material(mat)
+    if errors:
+        raise RuntimeError(f"the fixture material does not compile: {[str(e) for e in errors][:3]}")
+    EAL.save_loaded_asset(mat, False)
+    return mat
+
+
+def _light(said):
+    eas = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
+    sun = eas.spawn_actor_from_class(unreal.DirectionalLight, unreal.Vector(0, 0, 1000),
+                                     unreal.Rotator(roll=0, pitch=-40, yaw=-60))
+    _set(sun.light_component, "atmosphere_sun_light", True, said)
+    eas.spawn_actor_from_class(unreal.SkyAtmosphere, unreal.Vector(0, 0, 0))
+    sky = eas.spawn_actor_from_class(unreal.SkyLight, unreal.Vector(0, 0, 500))
+    _set(sky.light_component, "real_time_capture", True, said)
+    _set(sky.light_component, "mobility", unreal.ComponentMobility.MOVABLE, said)
+
+
+def build(fx):
+    """the fixture level, from fx (fixture.json's values, with dir). returns what the engine said."""
+    said = {}
+    if EAL.does_directory_exist(FOLDER):
+        EAL.delete_directory(FOLDER)
+    lvl = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
+    if not lvl.new_level(fx["level"], True):
+        raise RuntimeError(f"new_level failed for {fx['level']}")
+    q, n = fx["quad_cm"], fx["vertices"]
+    half = (n - 1) * q / 2
+    les = unreal.get_editor_subsystem(unreal.LandscapeEditorSubsystem)
+    # create_landscape takes the middle. 1 component of 2 x 2 sections of 63 quads is 127 vertices a side
+    ls = les.create_landscape(unreal.Vector(half, half, 0.0), unreal.Rotator(0, 0, 0),
+                              unreal.Vector(q, q, 100),
+                              unreal.IntPoint(1, 1), 2, (n - 1) // 2, None, 1)
+    _set(ls, "enable_nanite", False, said)
+    lo, ext = ls.get_actor_bounds(False)
+    said["landscape_bounds_cm"] = [[round(lo.x - ext.x), round(lo.y - ext.y)], [round(lo.x + ext.x),
+                                                                                round(lo.y + ext.y)]]
+    cov = _cover_probe()
+    tex = cov["import_map"]({**fx, "map": fx["maps"][fx["map"]]}, "map", FOLDER)
+    gt = _grass_type(fx, said)
+    st["gt"], st["fx"] = gt.get_path_name(), fx
+    ls.set_editor_property("landscape_material", _material(fx, tex, gt, said))
+    _light(said)
+    said["saved"] = lvl.save_current_level()
+    for c in fx["cvars"]:
+        console(c)
+    console("grass.FlushCache")
+    return said
+
+
+def swap_map(name):
+    fx = st["fx"]
+    _cover_probe()["import_map"]({**fx, "map": fx["maps"][name]}, "map", FOLDER)
+    console("grass.FlushCache")
+    return f"map {name} in, flushed"
+
+
+def cull(end_m):
+    """the variety's end cull, then a flush so the grass is built again."""
+    gt = EAL.load_asset(st["gt"])
+    vs = list(gt.get_editor_property("grass_varieties"))
+    vs[0].set_editor_property("end_cull_distance", unreal.PerPlatformInt(int(end_m * 100)))
+    gt.set_editor_property("grass_varieties", vs)
+    EAL.save_loaded_asset(gt, False)
+    console("grass.FlushCache")
+    return int(gt.get_editor_property("grass_varieties")[0].get_editor_property("end_cull_distance").default)
+
+
+def _loc_rot(pose):
+    loc, rot = pose["location"], pose["rotation"]
+    return (unreal.Vector(loc["x"], loc["y"], loc["z"]),
+            unreal.Rotator(roll=rot["roll"], pitch=rot["pitch"], yaw=rot["yaw"]))
+
+
+def hold(pose):
+    loc, rot = _loc_rot(pose)
+    unreal.get_editor_subsystem(unreal.LevelEditorSubsystem).editor_set_viewport_realtime(True)
+    unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).set_level_viewport_camera_info(loc, rot)
+    n = 0
+    for a in unreal.get_editor_subsystem(unreal.EditorActorSubsystem).get_all_level_actors():
+        if isinstance(a, unreal.LandscapeProxy):
+            n += len(a.get_components_by_class(unreal.HierarchicalInstancedStaticMeshComponent))
+    return n
+
+
+async def depth(pose, out_path, settle):
+    """scene depth (cm along the view axis) into a float target, raw float32 rows top down."""
+    loc, rot = _loc_rot(pose)
+    eas = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
+    cap = eas.spawn_actor_from_class(unreal.SceneCapture2D, loc, rot, transient=True)
+    try:
+        comp = cap.capture_component2d
+        w, h = pose["width"], pose["height"]
+        rt = unreal.RenderingLibrary.create_render_target2d(_world(), w, h,
+                                                            unreal.TextureRenderTargetFormat.RTF_RGBA32F)
+        comp.set_editor_properties({"texture_target": rt,
+                                    "capture_source": unreal.SceneCaptureSource.SCS_SCENE_DEPTH,
+                                    "capture_every_frame": False, "capture_on_movement": False,
+                                    "always_persist_rendering_state": True, "fov_angle": pose["fov"]})
+        for i in range(settle):
+            comp.capture_scene()
+            if i % 8 == 7:
+                await asyncio.sleep(0.05)
+        px = unreal.RenderingLibrary.read_render_target_raw(_world(), rt, False)
+        if isinstance(px, tuple):
+            # a bool return and the out array: keep the array
+            px = next(x for x in px if hasattr(x, "__len__"))
+        vals = array.array("f", (c.r for c in px))
+        if len(vals) != w * h:
+            raise RuntimeError(f"read {len(vals)} depth values, want {w * h}")
+        with open(out_path, "wb") as f:
+            vals.tofile(f)
+        return {"path": out_path, "n": len(vals), "min": min(vals), "max": max(vals)}
+    finally:
+        cap.destroy_actor()
+
+
+async def mask(pose, out_path):
+    """the engine's capture tool in the nanite visualisation, sub-mode Mask."""
+    from toolset_registry import execute_tool
+    from verify_kit import rules
+
+    loc, rot = pose["location"], pose["rotation"]
+    worlds = (await execute_tool(CAPTURE_TOOLSET, "ListWorlds", {})).get("returnValue")
+    args = rules.capture_args(rules.editor_world(worlds), loc, rot, pose["fov"], "VisualizeNanite",
+                              pose["width"], pose["height"], 1.0)
+    args["options"]["visualizationSubMode"] = "Mask"
+    answer = await execute_tool(CAPTURE_TOOLSET, "Capture", args)
+    image = rules.find_image(answer)
+    if not image or not image[1]:
+        raise RuntimeError(f"no image from the mask capture: {str(answer)[:300]}")
+    with open(out_path, "wb") as f:
+        f.write(base64.b64decode(image[1]))
+    rv = answer.get("returnValue") if isinstance(answer, dict) else None
+    return {"path": out_path, "warnings": rv.get("warnings", []) if isinstance(rv, dict) else []}
+
+
+async def viewport_shot(out_path, wait_sec):
+    """the level viewport as it draws, with whatever overlay is on (NaniteStats), through the capture tool."""
+    from toolset_registry import execute_tool
+    from verify_kit import rules
+
+    await asyncio.sleep(wait_sec)
+    answer = await execute_tool(CAPTURE_TOOLSET, "CaptureEditorViewport", {})
+    image = rules.find_image(answer)
+    if not image or not image[1]:
+        return {"path": None, "answer": str(answer)[:300]}
+    with open(out_path, "wb") as f:
+        f.write(base64.b64decode(image[1]))
+    return {"path": out_path}
+
+
+def variety(mesh, density_per_100m2):
+    """the one variety's mesh and density, then a flush so the grass is built again."""
+    gt = EAL.load_asset(st["gt"])
+    vs = list(gt.get_editor_property("grass_varieties"))
+    vs[0].set_editor_property("grass_mesh", EAL.load_asset(mesh))
+    vs[0].set_editor_property("grass_density", unreal.PerPlatformFloat(density_per_100m2))
+    gt.set_editor_property("grass_varieties", vs)
+    EAL.save_loaded_asset(gt, False)
+    console("grass.FlushCache")
+    return f"{mesh} at {density_per_100m2} per 100 m2"

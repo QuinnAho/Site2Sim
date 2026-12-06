@@ -1,0 +1,319 @@
+"""lane gg block 1, the patch fixture driven from outside the engine. opens the kit's windowed editor (grass
+grows only near a view that draws), builds the fixture through gg_probe.py, takes the frames, measures the
+cost, stops the editor, then judges with geometry_judge.py.
+
+    cd pipeline && uv run python ../tools/site2sim-ue/probes/gg_fixture_mcp.py <out dir> <nanite mesh path>
+env UEKIT_UPROJECT names the project. the card is polled with nvidia-smi the whole run, and the run stops
+past the stop line. the frames look north along the fixture's middle, so the left of a frame is the west.
+order: the full map with grass on (proof frames, lit frames), grass.Enable 0 (the flat ground), the cost at
+end cull 30, 60 and 100 m and with the grass off, then the half map (west 0, east 1).
+--variants '[["label", "/Game/mesh", density per 100 m2], ...]' runs only the full map's checks for each mesh
+and density instead, and counts the grass instances the engine built from its LogGrass verbose line.
+"""
+
+import argparse
+import json
+import math
+import os
+import re
+import subprocess
+import sys
+import threading
+import time
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[2]
+X4 = HERE.parent / "x4"
+sys.path.insert(0, str(ROOT / "tools" / "ue-kit"))
+sys.path.insert(0, str(HERE.parent))
+sys.path.insert(0, str(X4))
+import geometry_judge  # noqa: E402
+import kitmcp  # noqa: E402
+import uekit  # noqa: E402
+import x4_5_measure as M  # noqa: E402
+import x4_8_memory as MEM  # noqa: E402
+
+LEVEL = "/Game/Sites/_probe/gg_fixture/gg_fixture"
+N, QUAD = 127, 100.0
+MID_X = 6350.0  # the half map's split: column 63 is 0, 64 is 1, so the cover rises over x 63 to 64 m
+TARGET_Y = 6300.0
+W, H, FOV = 1280, 768, 90.0
+FIXTURE = {"vertices": N, "quad_cm": QUAD, "density_per_100m2": 200.0, "end_cull_m": 60.0,
+           "soil_rgb": [0.10, 0.075, 0.05], "level": LEVEL,
+           "cvars": ["r.Streaming.FullyLoadUsedTextures 1", "grass.GrassMap.MaxComponentsRendering 16",
+                     "grass.MaxCreatePerFrame 64", "grass.Enable 1"]}
+CULLS_M = (30.0, 60.0, 100.0)
+STOP_MIB = 7800
+POLL_SEC = 2.0
+GROW_POLL_SEC, GROW_STILL, GROW_LIMIT_SEC = 5.0, 3, 300.0
+# after the components hold, their instances and the patch's textures still arrive
+GROW_TAIL_SEC = 25.0
+OFF_WAIT_SEC = 8.0
+DEPTH_SETTLE = 16
+LIT_SETTLE = 64
+PERF_CVARS = ["t.MaxFPS 0", "r.VSync 0", "t.IdleWhenNotForeground 0"]
+WARMUP_SEC, MEASURE_SEC = 5.0, 6.0
+BYTES_PER_INSTANCE = 48
+# LandscapeGrass.cpp, the verbose line each built grass component writes: component, mesh, cell, instances
+BUILT = re.compile(r"ASYNC GRASS INSTANCES COMPLETE (\S+) (\S+) (-?\d+) (-?\d+) \((\d+)\)")
+
+
+def pose(name, y, z, pitch):
+    return {"name": name, "location": {"x": MID_X, "y": y, "z": z},
+            "rotation": {"pitch": pitch, "yaw": -90.0, "roll": 0.0}, "fov": FOV, "width": W, "height": H}
+
+
+# the check pose looks at the fixture's middle from 10 m back at 20 degrees down
+BACK = 1000.0
+CHECK = pose("back10_pitch20", TARGET_Y + BACK, BACK * math.tan(math.radians(20.0)), -20.0)
+EYE = pose("eye_1p7m", TARGET_Y + BACK, 170.0, -10.0)
+UP60 = pose("up_60m", TARGET_Y + 6000.0 / math.tan(math.radians(60.0)), 6000.0, -60.0)
+
+
+def maps(out):
+    full = np.zeros((N, N, 4), np.uint8)
+    full[..., 0], full[..., 3] = 255, 255
+    half = full.copy()
+    half[:, :64, 0] = 0  # columns are engine x, so columns 0 to 63 are the west half
+    Image.fromarray(full, "RGBA").save(out / "map_full.png")
+    Image.fromarray(half, "RGBA").save(out / "map_half.png")
+    return {"full": "map_full.png", "half": "map_half.png"}
+
+
+class Card:
+    """nvidia-smi every POLL_SEC on a thread: the peak, and a flag past the stop line."""
+
+    def __init__(self):
+        self.peak, self.over, self.series, self.stop = 0, False, [], False
+        self.t = threading.Thread(target=self.run, daemon=True)
+
+    def read(self):
+        r = subprocess.run(["nvidia-smi", "--query-gpu=memory.used", "--format=csv,noheader,nounits"],
+                           capture_output=True, text=True)
+        return int(r.stdout.strip().splitlines()[0])
+
+    def run(self):
+        t0 = time.monotonic()
+        while not self.stop:
+            v = self.read()
+            self.series.append([round(time.monotonic() - t0, 1), v])
+            self.peak = max(self.peak, v)
+            self.over = self.over or v > STOP_MIB
+            time.sleep(POLL_SEC)
+
+
+def kit(*args):
+    r = subprocess.run([sys.executable, str(ROOT / "tools" / "ue-kit" / "uekit.py"), *args],
+                       capture_output=True, text=True, env={**os.environ, "MSYS_NO_PATHCONV": "1"})
+    line = r.stdout.strip().splitlines()[-1] if r.stdout.strip() else r.stderr.strip()[-300:]
+    print(line)
+    return r.returncode
+
+
+CALL = """import sys, importlib, inspect, json
+sys.path.insert(0, {d!r}) if {d!r} not in sys.path else None
+_m = importlib.import_module({mod!r}) if {keep!r} else importlib.reload(importlib.import_module({mod!r}))
+_r = _m.{fn}(*json.loads({args!r}))
+_r = (await _r) if inspect.isawaitable(_r) else _r
+json.dumps(_r, default=str)
+"""
+
+
+class Engine:
+    def __init__(self, s, cfg, card):
+        self.s, self.cfg, self.card, self.rec = s, cfg, card, {"steps": []}
+
+    def call(self, folder, mod, fn, *args, keep=True):
+        if self.card.over:
+            raise RuntimeError(f"the card passed {STOP_MIB} MiB (peak {self.card.peak})")
+        code = CALL.format(d=str(folder), mod=mod, keep=keep, fn=fn, args=json.dumps(list(args)))
+        t0 = time.monotonic()
+        while True:
+            try:
+                v = kitmcp.tool(self.s, self.cfg["verify_kit"]["python_toolset"], "execute_python",
+                                {"script": {"content": code, "language": "Python"}}, self.rec,
+                                time.monotonic)[1]
+                break
+            except kitmcp.McpFail as e:
+                if self.cfg["mcp"]["busy_marker"] not in str(e) or time.monotonic() - t0 > 900:
+                    raise
+                time.sleep(self.cfg["mcp"]["ready_retry_sec"])
+        try:
+            return json.loads(v) if isinstance(v, str) else v
+        except ValueError:
+            return v
+
+    def gg(self, fn, *args):
+        return self.call(HERE, "gg_probe", fn, *args)
+
+    def grow(self, p, limit=GROW_LIMIT_SEC):
+        """the viewport held on the pose until the grass components hold, then the tail wait."""
+        t0, counts = time.monotonic(), []
+        while time.monotonic() - t0 < limit:
+            counts.append(int(self.gg("hold", p)))
+            if len(counts) >= GROW_STILL and counts[-1] > 0 and len(set(counts[-GROW_STILL:])) == 1:
+                break
+            time.sleep(GROW_POLL_SEC)
+        time.sleep(GROW_TAIL_SEC)
+        return {"counts": counts, "sec": round(time.monotonic() - t0, 1)}
+
+    def lit(self, p, folder, name):
+        args = {"location": p["location"], "rotation": p["rotation"], "fov": p["fov"], "width": p["width"],
+                "height": p["height"], "name": name, "out_dir": str(folder), "route": "view_state",
+                "settle_frames": LIT_SETTLE, "ray_tracing": False, "mode": "Lit"}
+        return kitmcp.tool(self.s, self.cfg["verify_kit"]["toolset"], "capture_frame", args, self.rec,
+                           time.monotonic)[1]
+
+    def checks(self, out, tag):
+        """mask and depth at the check pose, the case for the judge."""
+        m = self.gg("mask", CHECK, str(out / "frames" / f"mask_{tag}.png"))
+        d = self.gg("depth", CHECK, str(out / "frames" / f"depth_{tag}.f32"), DEPTH_SETTLE)
+        print(f"{tag}: mask {m}, depth {d}")
+        return {"mask": m["path"], "depth": d["path"], "depth_range_cm": [d["min"], d["max"]],
+                "meta": {"width": W, "height": H, "fov": FOV}}
+
+    def log_slice(self, log, cmd):
+        off = log.stat().st_size if log.exists() else 0
+        self.call(X4, "x4_8_memory", "engine_command", cmd, 3.0)
+        return MEM.read_log_from(log, off, 3, 0.5)
+
+    def cost(self, out, log, tag):
+        self.grow(CHECK)
+        r = self.call(X4, "x4_5_measure", "engine_measure", LEVEL, CHECK, PERF_CVARS, WARMUP_SEC, MEASURE_SEC,
+                      [])
+        means = M.csv_means(r.pop("csv_lines")) if r.get("csv") else {}
+        r.pop("tick_ms", None)
+        gs = MEM.parse_rhi_resources(self.log_slice(log, "rhi.DumpResourceMemory summary Name=GPUScene"))
+        self.gg("console", "r.Nanite.ShowStats 1")
+        shot = self.gg("viewport_shot", str(out / "frames" / f"nanitestats_{tag}.png"), 2.0)
+        self.gg("console", "r.Nanite.ShowStats 0")
+        row = {"tag": tag, **means, "vram_used_mb": r.get("vram_used_mb"), "gpuscene_mib": gs["shown_mib"],
+               "gpuscene_resources": gs["matched"], "nanitestats_png": shot.get("path"),
+               "card_peak_mib": self.card.peak}
+        print("cost:", row)
+        return row
+
+
+def built_instances(text):
+    """the instances per built grass cell in a log slice, the last build of each cell kept, and the sum."""
+    cells = {m.group(1, 2, 3, 4): int(m.group(5)) for m in BUILT.finditer(text)}
+    return {"cells": len(cells), "instances": sum(cells.values())}
+
+
+def variants(e, out, log, vs, res):
+    e.gg("console", "log LogGrass Verbose")
+    for label, mesh, density in vs:
+        off = log.stat().st_size
+        print(e.gg("variety", mesh, density))
+        g = e.grow(CHECK, GROW_LIMIT_SEC * 2)
+        built = built_instances(MEM.read_log_from(log, off, 3, 0.5))
+        print(f"{label}: {built}, grow {g}")
+        res["cases"].append({"name": label, "want": "cover", "mesh": mesh, "density_per_100m2": density,
+                             "built": built, "grow": g, **e.checks(out, label)})
+        e.lit(EYE, out / "frames" / "variants", f"{label}__{EYE['name']}")
+
+
+def full(e, out, log, res):
+    """the whole block 1 sequence on the full map, then the half map."""
+    # 1. the full map, grass on: the proof frames and the lit after frames
+    res["grow"]["full_on"] = e.grow(CHECK, GROW_LIMIT_SEC * 2)
+    print("grow:", res["grow"]["full_on"])
+    res["cases"].append({"name": "full_on", "want": "cover", **e.checks(out, "full_on")})
+    for p in (CHECK, EYE, UP60):
+        res["grow"][f"lit_{p['name']}"] = e.grow(p)
+        e.lit(p, out / "frames" / "after", p["name"])
+    # 2. grass.Enable 0, the flat ground: true fails, and the lit before frames
+    e.gg("console", "grass.Enable 0")
+    time.sleep(OFF_WAIT_SEC)
+    e.gg("hold", CHECK)
+    res["cases"].append({"name": "full_off", "want": "flat", **e.checks(out, "full_off")})
+    for p in (CHECK, EYE, UP60):
+        e.gg("hold", p)
+        e.lit(p, out / "frames" / "before", p["name"])
+    # 3. the cost, grass off first, then each end cull
+    res["cost"].append(e.cost(out, log, "grass_off"))
+    e.gg("console", "grass.Enable 1")
+    for r in CULLS_M:
+        res["cull_set_cm"] = e.gg("cull", r)
+        res["cost"].append({**e.cost(out, log, f"cull_{int(r)}m"), "end_cull_m": r})
+    e.gg("cull", FIXTURE["end_cull_m"])
+    # 4. the half map
+    print(e.gg("swap_map", "half"))
+    res["grow"]["half_on"] = e.grow(CHECK, GROW_LIMIT_SEC * 2)
+    half = e.checks(out, "half_on")
+    for region, want in (("west", "flat"), ("east", "cover")):
+        res["cases"].append({"name": f"half_{region}", "want": want, "region": region, **half})
+    e.lit(CHECK, out / "frames", "half_map_back10")
+
+
+def sheets(out):
+    before, after = out / "frames" / "before", out / "frames" / "after"
+    r = subprocess.run([sys.executable, str(HERE / "pair_sheet.py"), str(before), str(after),
+                        str(out / "sheets")], capture_output=True, text=True)
+    print(r.stdout.strip()[-400:], r.stderr.strip()[-400:])
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("out")
+    ap.add_argument("mesh")
+    ap.add_argument("--variants", help="a JSON list of [label, mesh, density per 100 m2], see the top")
+    ap.add_argument("--results", default="results.json")
+    a = ap.parse_args()
+    out = Path(a.out).resolve()
+    for d in ("frames/before", "frames/after", "frames/variants", "sheets", "logs"):
+        (out / d).mkdir(parents=True, exist_ok=True)
+    fx = {**FIXTURE, "mesh": a.mesh, "dir": str(out), "maps": maps(out), "map": "full"}
+    cfg = uekit.load_config()
+    log = cfg["uproject_path"].parent / "Saved" / "Logs" / f"{cfg['uproject_path'].stem}.log"
+    mod = kitmcp.load_client_module(uekit.find_engine(cfg["uproject_path"]))
+    url = kitmcp.url_for(cfg["mcp_ports"]["editor"], cfg)
+    if kitmcp.answers(mod, url, cfg["mcp"]["probe_timeout_sec"]):
+        print("FAIL gg fixture - an editor already answers on the MCP port, not using it")
+        return 1
+    card = Card()
+    card.peak = card.read()
+    res = {"fixture": {k: v for k, v in fx.items() if k != "dir"}, "card_before_mib": card.peak,
+           "poses": [CHECK, EYE, UP60], "cases": [], "cost": [], "grow": {}}
+    card.t.start()
+    if kit("editor") != 0:
+        print("FAIL gg fixture - the editor did not start")
+        return 1
+    err = None
+    try:
+        with kitmcp.Session(mod, url, cfg["mcp"]["timeout_sec"]) as s:
+            e = Engine(s, cfg, card)
+            res["build"] = e.call(HERE, "gg_probe", "build", fx, keep=False)
+            print("build:", res["build"])
+            if a.variants:
+                variants(e, out, log, json.loads(a.variants), res)
+            else:
+                full(e, out, log, res)
+    except Exception as ex:  # noqa: BLE001 - the run's finished parts are still judged
+        err = f"{type(ex).__name__}: {str(ex)[:400]}"
+        print("ERROR:", err)
+    finally:
+        kit("editor", "--stop")
+        card.stop = True
+        res.update(card_peak_mib=card.peak, card_series=card.series, error=err)
+        base = next((c for c in res["cost"] if c["tag"] == "grass_off"), None)
+        for c in res["cost"]:
+            if base and c.get("GPUSceneInstanceCount") is not None:
+                c["grass_instances"] = c["GPUSceneInstanceCount"] - base["GPUSceneInstanceCount"]
+                c["grass_mib_at_48b"] = round(c["grass_instances"] * BYTES_PER_INSTANCE / 2**20, 3)
+        (out / a.results).write_text(json.dumps(res, indent=2, default=str), encoding="utf-8")
+    if not a.variants:
+        sheets(out)
+    code = geometry_judge.judge(out / a.results) if res["cases"] else 1
+    if err:
+        print(f"FAIL gg fixture - {err}")
+        return 1
+    return code
+
+
+if __name__ == "__main__":
+    sys.exit(main())

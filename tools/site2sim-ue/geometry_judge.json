@@ -1,0 +1,13 @@
+{
+  "_about": "lane gg block 1, the geometry judge's numbers. check A reads the nanite mask view (green nanite, red not): a pixel is green when its green is at least channel_min and dominance times its red, red the other way round, anything else (black sky, grey edges) is not ground. check B fits a plane to each tile of a float scene depth frame and calls a tile rough over rough_cm of rms. a tile with any depth past max_depth_cm or not over 0 is sky or off the landscape and is left out. the halves leave out a band of mid_band of the width around the middle column, where patches from one half reach over the line. the pass and flat limits are starting values set before the first run, none tuned on frames.",
+  "nanite_channel_min": 64,
+  "nanite_dominance": 1.5,
+  "tile_px": 64,
+  "rough_cm": 1.0,
+  "max_depth_cm": 15000.0,
+  "mid_band": 0.125,
+  "a_pass_min": 0.5,
+  "a_flat_max": 0.05,
+  "b_pass_min": 0.5,
+  "b_flat_max": 0.05
+}
