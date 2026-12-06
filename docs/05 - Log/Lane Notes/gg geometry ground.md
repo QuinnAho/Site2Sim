@@ -247,6 +247,10 @@ Proof on the nine plain varieties (1,425,636 instances), off and on in turn thre
 
 **Not verified (block 2 C):** the pass breakdown inside the scene render. The cost of 30 parts. The lawn's cost at 30 and 100 m with Voxelize. Leaves in the air were looked for in 1280 x 768 frames only. Lumen on the grass. The 2.2 ms reading of part A's second session.
 
+**Checked by the orchestrator (2026-12-06):** the gate on `ad65f4f`, `PASS gate all (130.6s) - 1005 tests, 15 skipped, lint clean`. Seen: `sheets/leaf_final/eye_1p7m.png` is a closed floor of layered leaves with shadows and a few half buried branches, the best ground so far, with too many fresh green leaves for autumn. `sheets/lawn_r4_vox/eye_1p7m.png` is clover and rough grass with bare patches and a band where the voxels take over, not a lawn. The 3 ms line in the brief was the orchestrator's own number, not the owner's: the budget for the ground is the owner's call.
+
+**Where it stands:** the route is proven on look and by both checks, for leaves. Open, in the order recommended: read the pass breakdown and run one tile with an opaque material, to learn whether the mask is the cost. Then the site step with the leaf tile behind a switch, at a cull and a part count the cost allows, measured with trees on. The lawn waits for a turf source.
+
 ### Block 3: the site
 
 The forest floor and the lawn on the site level through the winning route, then colour from a runtime virtual texture tuned to the aerial ratios, then the far field in parallax ([[Parallax for the Far Field]]).
