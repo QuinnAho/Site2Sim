@@ -1,95 +1,121 @@
 ---
 updated: 2026-12-05
 type: approaches
-source: two research notes of 2026-12-05, [[Landscape Level Ground Cover (Engine)]] (UE 5.9 source and shaders) and [[Landscape Level Ground Cover (Practice)]] (web pages and talks). Read, not run. Nothing was built or measured.
+source: four research notes of 2026-12-05, [[What Makes Ground Look Real]], [[Geometry Ground in UE 5.9]], [[Landscape Level Ground Cover (Engine)]] and [[Landscape Level Ground Cover (Practice)]]. Read, not run. Nothing was built or measured.
 ---
 # Ground cover technique: approaches
 
-The owner's steer (D-061, D-062): the ground reads flat, no random spread, each region covered by a landscape-level technique, parallax leaves seen to work, somewhat physically based, from the open data. Research first, then a pick.
+The owner's steer (D-061 to D-064): the ground reads flat, no random spread, every region covered by a landscape-level technique, real ground is mostly geometry, somewhat physically based from the open data. The aerial image is a colour and contrast reference, never a texture.
 
 ## The short answer
 
-1. Forest floor: try a parallax occlusion (POM) leaf layer over the whole region, masked by the region map. It is the technique the owner named.
-2. Expect to add a dense leaf layer near the camera, drawn by the landscape's own grass system from the same map.
-3. Lawn: landscape grass at full density, blades taking the ground colour from a runtime virtual texture (RVT).
-4. Moss and wet ground: a Substrate slab later. Nanite displacement last.
-5. First step is one fixture level and a measured cost on the 8 GB card.
+1. Build the ground as geometry, not as a material.
+2. Use the landscape's own grass system with Nanite patch meshes, one density map per region.
+3. One patch is about 1 m across and holds many leaves or blades. That needs 1.5 to 3 instances per m2, not 20 to 60.
+4. Lawn blades go the same way, as solid clump meshes.
+5. Parallax is for the far field only. First step is one small fixture, a geometry check and a measured frame cost.
 
-## Where the notes disagree with the steer
+## What the first version got wrong
 
-The practice note found no source where parallax alone carries a forest floor. Every floor it could open puts small meshes over a material floor. Epic's own Paragon used POM with pixel depth offset (PDO), but on foliage and ground, and the one shipped ground use found (RDR2) was ruts, not leaf cover.
-The engine note found that POM relief shows in the main view only. PDO is off in every shadow pass, virtual shadow maps never see the relief, and Lumen traces a plain height field. PDO also runs the ray march twice, in the prepass and the base pass.
-So option A alone gives depth you see but that casts and receives no real shadow, at double cost. The practice note also says it breaks at grazing angles and at layer blends. That is a forum report, not measured.
-Two smaller splits. The notes disagree on grass density units: the engine note read the source (per 100 m2, cap 10 per m2 per variety), the practice note quotes a forum (per 10 m2). The source wins. And "parallax only matters in the first 10 to 20 m" is an inference, not a finding.
+It led with parallax leaves. That is a flat material: no outline, no shadow.
+The numbers now say:
+- Today's ground (about 0.8 tufts per m2) is two to four orders under real. A closed oak-hickory floor has 100 to 250 readable leaves per m2. A lawn has 6,000 to 15,000 blades.
+- Nobody draws every piece. Shipped floors are thin (Electric Dreams: 0.32 dead leaves per m2) and use patch meshes, where one instance carries 0.25 to 1 m2.
+- Geometry shows only out to a point (2 pixels at 1080p, 90 degrees). A blade to 1.4 m, a twig to 2.4 m, a leaf to 48 m, a tuft to 96 m. Past that only mean colour shows.
 
-## The forest floor
+## What the ground needs
 
-| Option | What | Read |
-|---|---|---|
-| A | POM leaf layer alone, whole region, masked by the region map | The named technique and no mesh. A material function, scriptable from Python. Height from the leaf scan. No shipped source for it alone. No shadow, and cost doubled by PDO. Tangent basis works on a landscape |
-| B | A, plus a dense leaf layer near the camera from the landscape grass system, same region map | The grass system fills a whole region at a set density, so it is coverage and not placement. Matches what shipped work does (small meshes over a material floor). Instances: about 113,000 per variety within 60 m at the cap. Nanite meshes allowed, cost not measured |
-| C | Nanite displacement | Weakest in 5.9. Scale bug on a landscape with a Z scale, PDO skipped, and the Nanite landscape keeps two copies in memory |
+Counts are mostly estimates (E) from the research.
 
-**Recommendation: A first, expect B.** C last.
+| Region | Pieces per m2 | Relief | Shows out to | Open data that sets the amount |
+|---|---|---|---|---|
+| Mown lawn | 6,000 to 15,000 blades | 0.5 to 1 cm | blade 1.4 m, 5 cm edge 24 m | NDVI, land cover, OSM grass |
+| Rough grass | 1,000 to 3,000 stems | 40 to 120 cm | tuft 96 m | land cover, NDVI, canopy height under 1.5 m |
+| Forest floor, closed | 100 to 250 leaves (maple 200 to 500), 35 small, 4 medium, 0.7 large twigs | 2 cm median, 5 cm at 90th | leaf 48 m, twig 1 to 3 m | FIA depth and twigs by county, canopy cover and LAI, forest type |
+| Forest floor, gap | 50 to 150 leaves plus low plants | 10 to 60 cm | 48 m | canopy gap mask, FIA understory cover |
+| Trail | 0 to 30 leaves, roots, stones | 1 to 10 cm | stone 24 m | OSM path, lidar terrain |
+| Cliff foot, stream bed | 100 to 400 stones or cobbles | 3 to 50 cm | 24 to 190 m | slope, stream lines |
 
-## Lawn grass
+## Option: the forest floor
 
-| Option | What | Read |
-|---|---|---|
-| L1 | Grass system at full density, blades read ground colour from an RVT | The route Epic staff advise. Grass only reads the RVT, so it works. Known faults: stretching at the landscape edge, banding, range limit. One RVT holds colour with normal and roughness, height needs another. About 3 cm a texel at defaults over 2 km, so go coarser |
-| L2 | Grass system alone | Simpler. Blades and ground colour will not match, which is the flat look again |
+| Route | Read |
+|---|---|
+| 1. Grass system, Nanite litter patch varieties (leaf scans, twigs, stones) | Full geometric cover now. Nanite varieties accepted. One density channel drives many varieties. No limit on varieties. Recommended |
+| 2. PCG GPU spawner on the same density maps | Plugin is not experimental, but its culling cells are. Python reach not tried. Second to try |
+| 3. Nanite assembly litter tile, placed by the grass system | Assemblies are experimental and off. A tile has to be baked. Third |
+| Real displacement of the surface | See below. Fine relief, no pieces |
+| Parallax | Far field only, with its mean colour set to the geometry's average. No outline, no shadow, and the shadow pass never sees it |
 
-**Recommendation: L1.** Sample at the blade pivot, blend toward the ground at the root.
+## Option: the lawn
 
-## Moss and wet ground
+| Route | Read |
+|---|---|
+| 1. Grass system, three solid blade clump varieties at 10 per m2 | Cap is 10 per m2 per variety. So one clump stands for hundreds of blades. Recommended |
+| 2. PCG GPU spawner, near range | Same maps. Not tried |
+| 3. Displacement on a uniform-scale landscape | Fine relief only. Needs the scale call below |
 
-| Option | What | Read |
-|---|---|---|
-| M1 | One Substrate slab, fuzz and haze driven by the wet map, now | Fuzz gives moss its sheen, haze and darker albedo give wet. One slab stays simple, so decals still work. Layer blend does not blend slabs, so blend scalars per layer, then feed one slab. Python pin names unchecked |
-| M2 | Same, later | Leaves the leaf layer first |
+## Option: real displacement
 
-**Recommendation: M2.** Shell moss has no engine feature and no shipped use found.
+- The fault: the landscape actor is scaled (100, 100, 25), so a local unit moves a point by the scale. Flat ground moves 25 and a wall 100. That is the measured 4x.
+- Fix 1: scale (100, 100, 100). Exact. Cost: the height step goes from 0.195 cm to 0.78 cm and the height encoding changes.
+- Fix 2: keep Z 25, scale the magnitude by 1/25, mask walls by slope. Flat is exact only.
+- The landscape's scale is how real heights are stored. Changing it is a call for the owner.
+- Read from the shader. Not run.
 
-## Edges between regions
+## Option: colour and contrast agreement
 
-The notes say height blending of scan height maps is the standard, with noise-broken masks. Painted or data driven. Meshes sink in with PDO plus a dither under TAA. No source found for transition bands. The POM layer needs its edge faded by the mask so the offset goes to 0 with no tear.
+| Route | Read |
+|---|---|
+| Runtime virtual texture colour read at the blade pivot, blended to the ground at the root | The route Epic staff advise. Grass only reads it, so it works. Faults: stretching at the edge, banding, range limit. Not measured |
+| Aerial image as the reference (D-064) | Measured, never put on the ground. Absolute level from published reflectance. The image gives ratios between surfaces and the lawn's own contrast. Shadow pixels masked out |
+
+## Budget on the 8 GB card
+
+- Headroom: 7,987 MiB stop, 6,338 MiB peak seen, so about 1,240 MiB after a 25 percent margin.
+- 48 bytes per instance in GPU Scene. 6.3 M resident instances is about 290 MiB. Memory is not the limit.
+- The three real limits: 65,536 instances per component, one component created per frame, and 4.19 M visible Nanite clusters. Shadow cost too. None measured.
+- A 1 m patch needs 1.5 to 3 instances per m2. At 2 per m2 and 100 m reach: 208,658 resident, 9.6 MiB.
+- Over: 100 m reach at 60 per m2.
+
+## The check: is this ground geometry
+
+- Capture the ground at 20 degrees pitch with the Nanite mask view. Green share of ground pixels is high for geometry, red for a flat material.
+- Fit a plane to each 64 x 64 depth tile. Geometry is well above 0 cm RMS. A flat material, even with a normal map, is about 0.
+- Each check needs one true pass and one true fail. None has run. Grass cannot be tagged for custom depth, so use the windowed editor.
 
 ## Recommendation (mine, to be challenged)
 
-Prove A on a small fixture level first and measure it on the 8 GB card. Then B for the near field. Lawn with L1. Substrate later. Displacement last.
+1. The grass system with Nanite patch meshes for both forest floor and lawn, driven by the per-region density maps.
+2. Prove it first on a small fixture with the geometry check and a measured frame cost.
+3. Colour agreement next.
+4. A displacement test on a fixture with an even scale, to learn what it gives, before anyone touches the real landscape's scale.
+5. Parallax only as the far-field material.
+
 Where the notes push back:
-- "One frame" is too small. The engine note's fixture needs a slope, a half-buried rock and trunk, a mask edge and a sun shadow check.
-- The practice note ranks the mesh layer first and POM as a short-range trial. The engine note ranks POM first. I follow the engine note and the owner.
-- No note gives a measured cost for POM or RVT on a mid-range card.
+- The lawn route in the engine research is clump varieties at the 10 per m2 cap, not patches. A patch lawn is my extension and untested.
+- Patches may float or sink on a lower landscape LOD, and co-planar patches may z-fight. Fixes are guesses until tried.
+- Displacement is the weakest part: two fixes, both with a cost.
 
 ## The order, if the owner agrees
 
-1. Fixture level: 100 m flat patch, a 30 degree slope, a buried rock and trunk. Proof: frames at 2 m, 10 m and from the air.
-2. A: the POM leaf layer behind a switch. Proof: step-count debug frames and frame time on the 8 GB card.
-3. B: the grass system leaf layer from the same map. Proof: instance count and frame time, with and without.
-4. L1: lawn with the RVT. Proof: a frame where blade and ground colour match, and the RVT memory measured.
-5. M2: Substrate fuzz and wet. Proof: a wet hollow frame and one pin-name check from Python.
-
-## Physically based, from the open data
-
-- Where: the paint layers set the bounds. The per-region density maps come from canopy height (light and leaf fall), terrain moisture and slope, and aerial greenness on open ground. The wet map drives fuzz, haze and wet.
-- How much: each map sets the layer's strength per region. Every value carries its source or "starting value".
-- Size and height: from the real scans. The leaf layer's relief is its own scan height, about 3 cm on a 2 m tile (ratio 0.015). Nothing moves the ground (D-022).
+1. Fixture: one 126 m landscape, one grass type, one Nanite leaf patch at density 200. Proof: the Nanite mask and depth-fit checks, one pass and one fail.
+2. Half-zero density map. Proof: green share follows the map.
+3. Frame cost at 30, 60 and 100 m reach. Proof: GPU Scene MiB, `stat nanite` and `stat gpu` against the 48 byte figure.
+4. Lawn blade clumps, then colour from the virtual texture. Proof: frames where blade and ground colour match the aerial ratios.
+5. Displacement on an even-scale fixture. Proof: wall depth against the height read-back.
 
 ## Picks for the owner
 
-1. **Forest floor:** A then B if needed (recommended), A only, or B first.
-2. **Lawn colour:** RVT colour on the blades (recommended), or grass alone.
-3. **Moss and wet:** Substrate later (recommended), or now.
-4. **Displacement:** last (recommended), or drop it.
-5. **Parked accents (ferns, branches, rocks):** come back later as accents (recommended), or stay parked.
+1. **Forest floor and lawn:** grass system with Nanite patches (recommended), or PCG GPU spawner first.
+2. **Landscape scale for displacement:** test on a fixture first (recommended), change the real landscape, or drop displacement.
+3. **Parallax:** far field only (recommended), or drop it.
+4. **Colour:** virtual texture colour, tuned to the aerial image (recommended), or by eye.
+5. **Ferns, branches, rocks:** come back later as accents (recommended), or stay parked.
 
 ## Not verified
 
-- Nothing was run. HLSL came from strings in .uasset files, pin names for POM and the slab are unchecked.
-- No measured cost for POM steps, PDO, RVT size or grass counts on the 8 GB card.
-- Lumen and surface cache with PDO. Nanite grass cost.
-- Grass density cap and fps drops are UE4 era forum reports. The source reading says per 100 m2.
-- The Paragon thread is UE4 era. Self shadow and TAA remarks may differ in 5.9.
-- Rows tagged SUMMARY in the practice note.
-- No source for transition bands, or for cover percentages at this site.
+- Nothing was run.
+- Counts marked E: blades per tiller, leaves per m2, twig lengths, trail, cliff and stream counts.
+- Scan triangle counts, build time per grass cell, Lumen cost per Nanite instance, shadow raster time, live shadow pool size.
+- `OverrideMaterial` on a Nanite landscape, Nanite against landscape z-fight, Python reach of PCG and assembly classes.
+- RVT pool size at 2 km, and the far-field colour hand-off. No perception study of geometry against texture was found.

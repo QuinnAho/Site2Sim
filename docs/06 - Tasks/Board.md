@@ -25,7 +25,7 @@ In flight:
 - gp step 2, the surface, is handed over on `ground-surface` (`.wt/gp2`, `b4455bd`, 903 tests) and waits for the owner's look. Fly `/Game/Sites/hocking_hills_ground/hocking_hills_ground`, or open the sheets in `.wt/gp2/.runs/gp2/sheets/`. Works: leaves through grass by height, the trail as dirt. Not yet: the grass from the air, the car park edges, lit bare soil, moss. Its plumbing lets a worktree build in the owner's project (`UEKIT_UPROJECT`, `s2sue --project`). One pick is open from it: each scan held to a published albedo with the exposure at the sunny 16 value is built and off, since the canopy shade went black with trees in.
 - gp step 3 part 2 on `ground-plants` (`.wt/gp3`, `434dfcc`, 973 tests), narrowed by D-062 to the lawn through the grass system. Its first builder stopped at 6:20 PM on the fixture clause: four runs, none proved the cover map drives the grass, and it found why ([[Known]], the landscape grass line). The grass step, the leaf litter group and the plant branch are written behind switches, all off. A second opus builder started at 6:30 PM: the fixture proof by frames in a windowed editor, then the lawn with before and after frames. The scattered groups stay parked.
 - The grass's contrast: the owner said at 7:10 PM that the green grass has more contrast than is realistic. A sonnet builder on `ground-surface` measures the grass scan and the lit frames against published reflectance and the site's own aerial lawns, then calibrates the layer as data behind a switch, with before and after frames.
-- Research for D-063, real ground is mostly geometry: [[What Makes Ground Look Real]] and [[Geometry Ground in UE 5.9]], two sonnet researchers. The approaches note is rewritten geometry first when they land.
+- Research for D-063 is done: [[What Makes Ground Look Real]] and [[Geometry Ground in UE 5.9]]. The approaches note is rewritten geometry first and waits for the owner's pick.
 
 Next three steps:
 1. Gate and look at gp step 2's frames when its builder reports, then the level to fly goes to the owner.
@@ -40,7 +40,7 @@ The Unreal slot is shared by polling ([[Known]]).
 
 ## Waiting on the owner
 
-0. **How the ground gets covered: five picks** in [[Ground Cover Technique - Approaches]] (D-062). The forest floor (a parallax leaf layer first, then a dense leaf layer from the grass system if needed), the lawn's colour through a runtime virtual texture, Substrate for moss and wet later, displacement last, and whether ferns, branches and rocks come back as accents. Nothing of it is built until the pick.
+0. **How the ground gets covered: five picks** in [[Ground Cover Technique - Approaches]], rewritten geometry first at 8:00 PM (D-062, D-063). The route (the landscape's grass system with Nanite patch meshes for forest floor and lawn, recommended, or the PCG GPU spawner first), the landscape's scale for displacement (test on a fixture first), parallax as the far field only, colour through a runtime virtual texture tuned to the aerial image, and whether ferns, branches and rocks come back as accents. Nothing of it is built until the pick.
 0. **From the day run of 2026-12-05 (D-060):**
    - The readings to confirm or drop: step 4 of the ground lane (talus, stream stones, litter) was taken as inside the ask, and the free Quixel installs for the ground were taken as covered by D-040.
    - Three branches wait for a look before they merge: `ground-surface`, `ground-cover`, and what ap part 2 installs and picks.
