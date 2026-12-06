@@ -22,10 +22,12 @@ from shapely import affinity
 
 from site2sim.fetch import RECORD_NAME, array_sha256, file_sha256
 from site2sim.package import ATTRIBUTION, BUILD_JSON, HEIGHT_PNG, MANIFEST, read_json, write_json
-from site2sim.package.manifest import ground_materials_block, scatter_assets_block
+from site2sim.package.manifest import ground_cover_block, ground_materials_block, scatter_assets_block
 from site2sim.package.unreal import read_png8, read_png16, write_png8, write_png16
 from site2sim.process import tree_place as place
+from site2sim.process.engine_cover import read_rgba8, unpack, write_rgba8
 from site2sim.process.ground import CLASS_FILE, paint_file, surface_file
+from site2sim.process.ground_cover import group_stats
 from site2sim.process.ground_tuning import SURFACES
 from site2sim.process.site_grid import GridLayer, SiteGrid, write_cog
 from site2sim.process.tree_tuning import MIN_TREE_M
@@ -57,6 +59,10 @@ def rehash(folder: Path) -> None:
         b["trees"]["sha256"] = file_sha256(folder / b["trees"]["file"])
     if "checkpoints" in b:
         b["checkpoints"]["sha256"] = file_sha256(folder / b["checkpoints"]["file"])
+    if "wet" in b:
+        b["wet"]["sha256"] = file_sha256(folder / b["wet"]["file"])
+    for f in b.get("ground_cover", {}).get("files", []):
+        f["sha256"] = file_sha256(folder / f["file"])
     write_json(folder / BUILD_JSON, b)
     m = read_json(folder / MANIFEST)
     for lay in m["layers"]:
@@ -504,6 +510,127 @@ def checkpoint_height_off(folder: Path) -> None:
     rehash(folder)
 
 
+def wet_png_flipped(folder: Path) -> None:
+    # the wet image written upside down, as a writer that forgets the north-up row order gives
+    p = Path(folder) / "unreal/wet.png"
+    write_png8(p, np.flipud(read_png8(p)).copy())
+    rehash(folder)
+
+
+def wet_png_wrong_size(folder: Path) -> None:
+    # the wet image one row and one column short of the paint layers, with build.json's size kept honest
+    p = Path(folder) / "unreal/wet.png"
+    img = read_png8(p)[:-1, :-1].copy()
+    write_png8(p, img)
+    _edit_json(folder, BUILD_JSON, lambda b: b["wet"].update(width=img.shape[1], height=img.shape[0]))
+    rehash(folder)
+
+
+def _cover_edit(folder: Path, change) -> None:
+    """change(images) on the decoded cover images, written back, build.json's size and mean kept honest."""
+    folder = Path(folder)
+    block = read_json(folder / BUILD_JSON)["ground_cover"]
+    paths = [folder / f["file"] for f in block["files"]]
+    images = [read_rgba8(p) for p in paths]
+    images = change(images) or images
+    for p, img in zip(paths, images, strict=True):
+        write_rgba8(p, img)
+
+    def sync(b):
+        for f, img in zip(b["ground_cover"]["files"], images, strict=True):
+            f.update(width=img.shape[1], height=img.shape[0])
+        covers = unpack(images, [g["group"] for g in b["ground_cover"]["groups"]])
+        for g in b["ground_cover"]["groups"]:
+            g.update(group_stats(covers[g["group"]]))
+    _edit_json(folder, BUILD_JSON, sync)
+    rehash(folder)
+
+
+def cover_png_flipped(folder: Path) -> None:
+    # the cover images written upside down, as a writer that forgets the north-up row order gives
+    _cover_edit(folder, lambda ims: [np.flipud(i).copy() for i in ims])
+
+
+def cover_png_wrong_size(folder: Path) -> None:
+    # the cover images one row and one column short of the paint layers, with build.json's size kept honest
+    _cover_edit(folder, lambda ims: [i[:-1, :-1].copy() for i in ims])
+
+
+def cover_outside_bound(folder: Path) -> None:
+    # a group with cover on ground its paint layers do not hold, as a writer that drops the bound gives
+    folder = Path(folder)
+    b = read_json(folder / BUILD_JSON)
+    layers = next(g["layers"] for g in b["ground_cover"]["groups"] if g["group"] == "lawn")
+    weights = sum(read_png8(folder / p["file"]).astype(np.int32)
+                  for p in b["paint_layers"] if p["name"] in layers)
+
+    def fill(images):
+        images[0][..., 0][weights == 0] = 200
+
+    _cover_edit(folder, fill)
+
+
+def cover_group_blank(folder: Path) -> None:
+    # a group that never fires, a factor of 0 where it should be 1
+    def blank(images):
+        images[0][..., 2] = 0
+
+    _cover_edit(folder, blank)
+
+
+def _height_of(folder: Path) -> np.ndarray:
+    lay = next(x for x in read_json(Path(folder) / MANIFEST)["layers"] if x["id"] == "height")
+    with rasterio.open(Path(folder) / lay["file"]) as ds:
+        return ds.read(1)
+
+
+def cliff_foot_above_wall(folder: Path) -> None:
+    # a cliff foot value on the highest ground of the site, as a writer that forgets the "lower than" rule
+    # gives: nothing there is lower than a cliff cell
+    h = _height_of(folder)
+    r, c = np.unravel_index(int(np.argmax(h)), h.shape)
+
+    def poke(d, tr):
+        d = d.copy()
+        d[max(r - 1, 0):r + 2, max(c - 1, 0):c + 2] = 1.0
+        return d, tr
+    _rewrite_layer(folder, "cliff_foot", poke)
+    _set_stats(folder, "cliff_foot")
+    rehash(folder)
+
+
+def channel_outside_bound(folder: Path) -> None:
+    # a channel on every cell, as a writer that drops the bound of the mapped lines gives: it invents streams
+    _rewrite_layer(folder, "channel", lambda d, tr: (np.ones_like(d), tr))
+    _set_stats(folder, "channel")
+    rehash(folder)
+
+
+def cover_class_without_date(folder: Path) -> None:
+    # an enabled plant class with no published date, in build.json and in site.json alike
+    folder = Path(folder)
+
+    def drop(b):
+        next(c for c in b["ground_cover"]["classes"] if c["class"] == "lady_fern")["published"] = None
+    _edit_json(folder, BUILD_JSON, drop)
+    m = read_json(folder / MANIFEST)
+    b = read_json(folder / BUILD_JSON)
+    m["ground_cover"] = ground_cover_block(b["ground_cover"], b["paint_layers"])
+    write_json(folder / MANIFEST, m)
+    rehash(folder)
+
+
+def cover_densities_x1000(folder: Path) -> None:
+    # every plant class a thousand times denser, a unit mix-up between per m2 and per 100 m2 or worse
+    def dense(b):
+        for c in b["ground_cover"]["classes"]:
+            c["density_per_m2"] *= 1000
+            c["expected_count"] = {k: (None if v is None else v * 1000)
+                                   for k, v in c["expected_count"].items()}
+    _edit_json(folder, BUILD_JSON, dense)
+    rehash(folder)
+
+
 def start_at_origin(folder: Path) -> None:
     # the player start left at the engine origin, under the terrain, as a build file without it gives
     _edit_json(folder, BUILD_JSON, lambda b: b["start"]["location_cm"].update(x=0.0, y=0.0, z=0.0))
@@ -626,6 +753,23 @@ FAULTS = [
           ("trees.cliffs",), cliff_trunks_left_on_face),
     Fault("checkpoint_height_off", "a checkpoint height that is not the image's", ("unreal.checkpoints",),
           checkpoint_height_off),
+    Fault("wet_png_flipped", "the wet image upside down", ("unreal.wet",), wet_png_flipped),
+    Fault("wet_png_wrong_size", "the wet image off the paint layers' size", ("unreal.wet",),
+          wet_png_wrong_size),
+    Fault("cover_png_flipped", "the cover images upside down", ("unreal.cover",), cover_png_flipped),
+    Fault("cover_png_wrong_size", "the cover images off the paint layers' size", ("unreal.cover",),
+          cover_png_wrong_size),
+    Fault("cover_outside_bound", "cover on ground the paint layers do not hold", ("unreal.cover_bound",),
+          cover_outside_bound),
+    Fault("cover_group_blank", "a plant group that never shows", ("unreal.cover_shows",), cover_group_blank),
+    Fault("cliff_foot_above_wall", "a cliff foot value on ground above the wall", ("scores.cliff_foot",),
+          cliff_foot_above_wall),
+    Fault("channel_outside_bound", "a channel far from any mapped line", ("scores.channel",),
+          channel_outside_bound),
+    Fault("cover_class_without_date", "an enabled plant class with no published date",
+          ("unreal.cover_classes",), cover_class_without_date),
+    Fault("cover_densities_x1000", "plant densities a thousand times too high", ("unreal.cover_cap",),
+          cover_densities_x1000),
     Fault("start_at_origin", "a player start under the ground", ("unreal.build_matches",), start_at_origin),
     Fault("surface_on_wrong_layer", "two layers' surfaces swapped, roads that look like grass",
           ("unreal.surfaces",), surface_on_wrong_layer),

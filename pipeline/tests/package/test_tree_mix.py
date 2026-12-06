@@ -232,4 +232,8 @@ def test_a_pack_only_file_gives_the_golden_trees_and_build_as_before_the_mix(tmp
           want["trees"]["sha256"][:12])
     assert got_csv == want_csv
     assert got["trees"]["sha256"] == want["trees"]["sha256"]
+    # the stored build.json is from before 0.8.0, so the wet and cover blocks and the version are left out
+    got.pop("wet")
+    got.pop("ground_cover")
+    got["schema_version"] = want["schema_version"]
     assert strip(got) == strip(want)

@@ -17,7 +17,7 @@ from site2sim.frames.grid_transform import first_vertex
 from site2sim.frames.height_encoding import CM_PER_M, MID, STEPS_PER_SCALE, HeightEncoding
 from site2sim.frames.landscape_layout import Layout
 
-BUILD_SCHEMA_VERSION = "0.7.0"
+BUILD_SCHEMA_VERSION = "0.10.0"
 PAINT_BIT_DEPTH = 8
 PNG_BIT_DEPTH = 16
 

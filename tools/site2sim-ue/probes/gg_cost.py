@@ -1,0 +1,99 @@
+"""lane gg block 2 part c, the cost rows read and judged, pure, no unreal. used by gg_fixture_mcp.py.
+
+profile()   one GPU profiler capture (the engine's PerfToolset TriggerGPUProfile answer, a tree of
+            {Name, InclusiveMs, Children}) to the graphics queue's total and its biggest passes.
+over()      each cost row's GPU ms over the same session's floor (the mean of the grass off rows).
+proof()     the measure's proof: off and on in turn, n times each, on a load known to be heavy. it passes
+            when every on row reads over the floor by at least min_over_ms and the repeats of each side agree
+            within repeat_tol of their mean. the numbers are in gg_cost.json.
+"""
+import json
+import statistics
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+
+
+def tuning():
+    return json.loads((HERE / "gg_cost.json").read_text(encoding="utf-8"))
+
+
+def _roots(answer):
+    """the list of queue roots inside a tool answer, wherever the registry put it."""
+    if isinstance(answer, str):
+        try:
+            answer = json.loads(answer)
+        except ValueError:
+            return []
+    if isinstance(answer, list):
+        if answer and all(isinstance(x, dict) and "InclusiveMs" in x for x in answer):
+            return answer
+        for x in answer:
+            got = _roots(x)
+            if got:
+                return got
+    if isinstance(answer, dict):
+        for v in answer.values():
+            got = _roots(v)
+            if got:
+                return got
+    return []
+
+
+def profile(answer, top=8):
+    """the graphics queue's ms and its top passes, biggest first. None when the answer holds no tree."""
+    roots = _roots(answer)
+    if not roots:
+        return None
+    by = {r.get("Name", ""): r for r in roots}
+    g = next((r for n, r in by.items() if "graphics" in n.lower()), roots[0])
+    # the queue wraps its passes in one "Frame n" node (and sometimes a scene node), so step down to the
+    # first node with more than one child, where the passes are
+    node = g
+    while len(node.get("Children", [])) == 1:
+        node = node["Children"][0]
+    kids = sorted(node.get("Children", []), key=lambda c: -float(c.get("InclusiveMs", 0.0)))
+    return {"graphics_ms": round(float(g.get("InclusiveMs", 0.0)), 3),
+            "queues": {n: round(float(r.get("InclusiveMs", 0.0)), 3) for n, r in by.items()},
+            "top": [[c.get("Name", ""), round(float(c.get("InclusiveMs", 0.0)), 3)] for c in kids[:top]]}
+
+
+def median_of(profiles, key="graphics_ms"):
+    vals = [p[key] for p in profiles if p]
+    return round(statistics.median(vals), 3) if vals else None
+
+
+def over(rows, key="GPUTime", floor_tag="grass_off"):
+    """each row with key_over_floor: its key minus the mean of the rows tagged floor_tag (or starting with
+    it), and the floor itself. rows without the key are left as they are."""
+    floor = [r[key] for r in rows if r.get("tag", "").startswith(floor_tag) and r.get(key) is not None]
+    base = statistics.mean(floor) if floor else None
+    out = []
+    for r in rows:
+        r = dict(r)
+        if base is not None and r.get(key) is not None:
+            r[f"{key}_over_floor"] = round(r[key] - base, 3)
+        out.append(r)
+    return {"floor": round(base, 3) if base is not None else None, "rows": out}
+
+
+def spread(vals):
+    """the largest distance from the mean, as a share of the mean."""
+    m = statistics.mean(vals)
+    return max(abs(v - m) for v in vals) / m if m else float("inf")
+
+
+def proof(off, on, t=None):
+    """off and on: the same measure's readings, grass off and on in turn. returns the verdict and why."""
+    t = t or tuning()
+    if len(off) < t["repeats"] or len(on) < t["repeats"] or None in off or None in on:
+        return {"ok": False, "why": f"want {t['repeats']} readings each side, got {off} and {on}"}
+    floor, load = statistics.mean(off), statistics.mean(on)
+    s_off, s_on = spread(off), spread(on)
+    seen = min(on) - max(off)
+    ok = seen >= t["min_over_ms"] and s_off <= t["repeat_tol"] and s_on <= t["repeat_tol"]
+    return {"ok": ok, "floor": round(floor, 3), "load": round(load, 3), "over": round(load - floor, 3),
+            "worst_gap": round(seen, 3), "spread_off": round(s_off, 3), "spread_on": round(s_on, 3),
+            "why": "the load reads over the floor and the repeats agree" if ok else
+            f"gap {seen:.2f} ms (want {t['min_over_ms']}), spreads {s_off:.2f} and {s_on:.2f} "
+            f"(want {t['repeat_tol']})"}

@@ -47,6 +47,8 @@ from site2sim.process import (
 from site2sim.process import ground as ground_step
 from site2sim.process import trees as tree_step
 from site2sim.process.checkpoints import pick_checkpoints, start_block
+from site2sim.process.engine_cover import write_cover
+from site2sim.process.engine_wet import write_wet
 from site2sim.process.land_use_rules import RulesError, load_rules, use_rules
 from site2sim.process.site_grid import (
     DerivedRule,
@@ -75,6 +77,8 @@ LAYERS = {
     "wet": "site2sim.process.score_wet",
     "steep": "site2sim.process.score_steep",
     "open_ground": "site2sim.process.score_open",
+    "cliff_foot": "site2sim.process.score_cliff_foot",
+    "channel": "site2sim.process.score_channel",
 }
 # derived layers built only when their switch is on, so a package with it off is as it was. moisture is
 # also built when rule n2 is on, which needs it. the four scores follow score_tuning.enabled alone
@@ -82,7 +86,12 @@ SWITCHED = {
     "moisture": lambda: score_tuning.enabled() or species_landform.enabled(),
     "light": score_tuning.enabled, "wet": score_tuning.enabled,
     "steep": score_tuning.enabled, "open_ground": score_tuning.enabled,
+    "cliff_foot": score_tuning.enabled, "channel": score_tuning.enabled,
 }
+# the four score layers the cover maps are made from
+SCORE_LAYERS = ("light", "wet", "steep", "open_ground")
+# the two fields a cover group may name beside the scores (lane gp step 4)
+FIELD_LAYERS = ("cliff_foot", "channel")
 # layers a package cannot be without
 REQUIRED = ("height",)
 # slots only checks read (rung v1). process builds nothing from them, it only lists them in site.json
@@ -207,11 +216,16 @@ def make_derived(stage: Path, req: Request, layer_id: str, built: dict[str, Laye
         extra["water"] = water
     if hasattr(mod, "stream_zone"):  # the wet score also reads the hydrography vectors
         grid = site_grid(req)
-        geoms = []
+        geoms, lakes = [], []
         for v in vectors or []:
             if v.vf.id in mod.VECTOR_IDS:
-                geoms += list(shapely.from_wkb(v.vf.table.column("geometry").to_numpy()))
+                found = list(shapely.from_wkb(v.vf.table.column("geometry").to_numpy()))
+                geoms += found
+                if v.vf.id in getattr(mod, "LAKE_IDS", ()):
+                    lakes += found
         extra["zone"] = mod.stream_zone(geoms, (grid.rows, grid.cols), grid.transform)
+        if hasattr(mod, "lake_mask"):
+            extra["lake"] = mod.lake_mask(lakes, (grid.rows, grid.cols), grid.transform)
     data = mod.derive({i: built[i].layer.data for i in rule.inputs}, req.pitch_m, **extra)
     n_empty = int(np.count_nonzero(~np.isfinite(data)))
     if n_empty:
@@ -330,8 +344,11 @@ def checkpoints_block(doc: dict, sha256: str) -> dict:
 
 
 def make_engine_files(stage: Path, req: Request, height: LayerOut, extra: dict | None = None,
-                      weights=None) -> EngineOut:
-    """height.png, checkpoints.json and build.json. weights are the paint layers in table order, or None."""
+                      weights=None, wet=None, scores=None) -> EngineOut:
+    """height.png, checkpoints.json, wet.png, the cover maps and build.json. weights are the paint layers
+    in table order, or None. wet is the wet layer's array, or None for no wet.png and no wet block. scores
+    are the light, wet, steep and open_ground arrays by layer id: with weights and the first three, they
+    give unreal/cover_<n>.png and the ground_cover block, and without them there is neither."""
     d = height.layer.data
     enc = encoding_for_relief(float(d.min()), float(d.max()))
     png = stage / HEIGHT_PNG
@@ -348,6 +365,15 @@ def make_engine_files(stage: Path, req: Request, height: LayerOut, extra: dict |
     write_json(cp, doc)
     build["checkpoints"] = checkpoints_block(doc, file_sha256(cp))
     build["start"] = start_block(values, build)
+    wet_entry = write_wet(stage, wet)
+    if wet_entry:
+        build["wet"] = wet_entry
+    if scores:
+        cover_entry = write_cover(stage, build, weights, list(ground_tuning.NAMES), scores.get("light"),
+                                  scores.get("wet"), scores.get("steep"), scores.get("open_ground"),
+                                  {n: scores[n] for n in FIELD_LAYERS if n in scores})
+        if cover_entry:
+            build["ground_cover"] = cover_entry
     write_json(stage / BUILD_JSON, build)
     return EngineOut(enc, build, file_sha256(png), file_sha256(stage / BUILD_JSON), file_sha256(cp))
 
@@ -416,7 +442,10 @@ def _run_process(req: Request, root: Path | None, rules_file: Path | None) -> Pr
             trees = tree_step.write_trees(stage, table, grid)
             trees.seconds = time.perf_counter() - t0
         engine = make_engine_files(stage, req, layers[0], engine_extra(ground, trees, req.site_id),
-                                   ground.weights if ground is not None else None)
+                                   ground.weights if ground is not None else None,
+                                   next((lay.layer.data for lay in layers if lay.rule.layer == "wet"), None),
+                                   {lay.rule.layer: lay.layer.data for lay in layers
+                                    if lay.rule.layer in SCORE_LAYERS + FIELD_LAYERS})
         credits = [(lay.rule.layer, lay.record["source"]) for lay in layers]
         credits += [(v.vf.id, v.record["source"]) for v in vectors]
         if rules_file is not None:

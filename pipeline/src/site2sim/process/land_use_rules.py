@@ -71,9 +71,44 @@ def rules_problems(doc) -> list[tuple[str, str]]:
                 out.append((f"scatter.classes.{cname}.{key}", f"{row[key]} runs backwards"))
         if row["weight"][1] > 1:
             out.append((f"scatter.classes.{cname}.weight", f"{row['weight']} is above 1"))
+    if "ground_cover" in doc:
+        out += cover_problems(doc["ground_cover"], names)
     if "trees" in doc:
         out += tree_problems(doc["trees"])
     return sorted(out)
+
+
+def cover_problems(c: dict, layer_names: list[str]) -> list[tuple[str, str]]:
+    """the ground_cover section's cross checks, on a section that fits the schema: a group's layers are
+    paint layers, a class names a group, a megaplant is a ground_plants instance, a pcg group's classes
+    are ground_plants, a class with no scan id is not enabled, an enabled one has a published date, and
+    the ranges run forward. pure."""
+    out = []
+    known = ", ".join(layer_names)
+    for g, row in c["groups"].items():
+        for i, layer in enumerate(row["layers"]):
+            if layer not in layer_names:
+                out.append((f"ground_cover.groups.{g}.layers.{i}",
+                            f"{layer!r} is not a layer in surfaces.table ({known})"))
+    for n, row in c["classes"].items():
+        key = f"ground_cover.classes.{n}"
+        route = c["groups"].get(row["group"], {}).get("route")
+        if route is None:
+            out.append((f"{key}.group", f"{row['group']!r} is not a group in ground_cover.groups"))
+        if row["enabled"] and row["scan_id"] is None:
+            out.append((f"{key}.enabled", "enabled with no scan_id, a class that is not installed stays off"))
+        if row["enabled"] and row["published"] is None:
+            out.append((f"{key}.published", "enabled with no published date"))
+        if row["kind"] == "megaplant" and row["branch"] != "ground_plants":
+            out.append((f"{key}.branch", "a megaplant is skeletal, its branch is ground_plants"))
+        if route == "pcg" and row["branch"] != "ground_plants":
+            out.append((f"{key}.branch", "a pcg group's class is placed by the ground_plants branch"))
+        for k in ("scale", "cull_m", "weight"):
+            if row[k][0] > row[k][1]:
+                out.append((f"{key}.{k}", f"{row[k]} runs backwards"))
+        if row["weight"][1] > 1:
+            out.append((f"{key}.weight", f"{row['weight']} is above 1"))
+    return out
 
 
 def tree_problems(t: dict) -> list[tuple[str, str]]:
@@ -177,11 +212,18 @@ def rules_sha256(path: Path) -> str:
 def apply_rules(rules: dict) -> None:
     """put these rules into the tuning modules and the tree table, in place, so a name imported earlier
     sees them."""
-    from site2sim.process import ground_tuning, scatter_tuning, surface_tuning, tree_assets
+    from site2sim.process import (
+        ground_cover_tuning,
+        ground_tuning,
+        scatter_tuning,
+        surface_tuning,
+        tree_assets,
+    )
 
     ground_tuning.apply(rules)
     surface_tuning.apply(rules)
     scatter_tuning.apply(rules)
+    ground_cover_tuning.apply(rules)
     tree_assets.apply(rules)
 
 

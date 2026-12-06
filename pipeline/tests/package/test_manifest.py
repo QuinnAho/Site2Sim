@@ -26,7 +26,7 @@ def test_site_json_fits_its_schema(package):
     m = load(package / "site.json")
     errs = schema_errors(m, SITE_SCHEMA)
     print(list(m), errs)
-    assert m["schema_version"] == "0.9.0"
+    assert m["schema_version"] == "0.10.0"
     # 0.2.0 adds vectors and attribution after layers. every 0.1.0 field keeps its name and place.
     # 0.3.0 adds ground and trees after classes, only when the package has canopy and imagery.
     # 0.4.0 adds references, only when the request names a reference slot
@@ -77,8 +77,9 @@ def test_frame_and_provenance(package):
     assert f["geoid_offset_m"] is None and f["geoid_offset_reason"]
     assert f["grid"]["transform"] == [1.0, 0.0, -11.0, 0.0, -1.0, 11.0]
     outs = {o["file"]: o["sha256"] for o in m["provenance"]["outputs"]}
-    assert sorted(outs) == ["ATTRIBUTION.md", "layers/height.tif", "layers/moisture.tif",
-                            "layers/slope.tif", "layers/steep.tif", "layers/wet.tif", "unreal/build.json",
+    assert sorted(outs) == ["ATTRIBUTION.md", "layers/channel.tif", "layers/cliff_foot.tif",
+                            "layers/height.tif", "layers/moisture.tif", "layers/slope.tif",
+                            "layers/steep.tif", "layers/wet.tif", "unreal/build.json",
                             "unreal/checkpoints.json", "unreal/height.png"]
     for rel, h in outs.items():
         assert file_sha256(package / rel) == h

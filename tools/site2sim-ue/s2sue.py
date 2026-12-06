@@ -4,13 +4,16 @@ which needs numpy and pillow.
 
 build <package> --level <path> [--steps a,b] [--scatter-params json]: run the Site2SimBuild steps on a site
     package. when build.json has a scatter block, an editor process then runs the scatter graph and saves it.
+    the build fails when the steps that ran are not this checkout's own.
+build, check and frames take --project <uproject> to work in another checkout's project (env UEKIT_UPROJECT),
+    so a worktree builds its own plugin code in the main checkout's project, which holds the installed packs.
 check <package> --level <path> [--scatter-repeat dump] [--trees-repeat dump]: read the built level back in a
     second process and judge it against the package's unreal/checkpoints.json, the scatter's instances against
     its masks and the trees against the tree table.
 frames <package> --level <path> --poses <poses.json> --out <folder> [--route r] [--suffix s]
-    [--ray-tracing on|off]: open an editor, load the level, let its textures stream in, take each pose
-    once to warm it and once for real through a named capture route, and stop the editor. a frame fails
-    when it is blank or clips past s2sue.json's white and black limits.
+    [--ray-tracing on|off] [--wait-sec n] [--cvar 'name value']...: open an editor, load the level, let its
+    textures stream in, take each pose once to warm it and once for real through a named capture route, and
+    stop the editor. a frame fails when it is blank or clips past s2sue.json's white and black limits.
 view <pose> --poses <poses.json>: move the perspective view of an editor already running with its MCP
     server to a named pose. unreal 5.9 keeps a level's saved view where python cannot set it, so this is
     how a person gets put above the site.
@@ -34,7 +37,7 @@ sys.path.insert(0, str(ROOT / "tools" / "ue-kit"))
 sys.path.insert(0, str(ROOT / "ue" / "Plugins" / "Site2SimBuild" / "Content" / "Python"))
 import kitmcp  # noqa: E402
 import uekit  # noqa: E402
-from site2sim_build import light_rules, tuning  # noqa: E402
+from site2sim_build import ground_rules, light_rules, tuning  # noqa: E402
 
 # loads the level with every world partition actor, then sets the console variables. execute_python
 # returns the last expression and allows only top level imports
@@ -51,6 +54,23 @@ def _load(path, cvars):
         unreal.SystemLibrary.execute_console_command(world, c)
     return f"loaded {{len(guids)}} actor descs"
 _load({level!r}, {cvars!r})
+"""
+
+
+# grass grows only near a view that draws, and the kit's editor draws its viewport only when asked. so for
+# grass frames the viewport is made realtime, set to the pose, and the grass components on the landscape are
+# counted until they hold
+GRASS_VIEW = """import unreal
+def _view(loc, rot):
+    unreal.get_editor_subsystem(unreal.LevelEditorSubsystem).editor_set_viewport_realtime(True)
+    unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).set_level_viewport_camera_info(
+        unreal.Vector(*loc), unreal.Rotator(roll=rot[2], pitch=rot[0], yaw=rot[1]))
+    n = 0
+    for a in unreal.get_editor_subsystem(unreal.EditorActorSubsystem).get_all_level_actors():
+        if isinstance(a, unreal.LandscapeProxy):
+            n += len(a.get_components_by_class(unreal.HierarchicalInstancedStaticMeshComponent))
+    return n
+_view({loc!r}, {rot!r})
 """
 
 
@@ -98,11 +118,36 @@ def generate_args(cfg, level, params):
     return a + (["--env", f"S2S_SCATTER_PARAMS={params}"] if params else [])
 
 
+def own_code(cfg, root=ROOT):
+    """the build steps' folder in the checkout that runs this verb."""
+    return Path(root, cfg["build_runner"]).parent / "site2sim_build"
+
+
+def same_folder(a, b):
+    return os.path.normcase(str(Path(a).resolve())) == os.path.normcase(str(Path(b).resolve()))
+
+
+def check_code_from(info_path, want):
+    """the runner wrote where its steps were imported from. a build from another checkout's plugin is a
+    build of the wrong code, so it fails (a worktree builds in the main checkout's project)."""
+    info = load(info_path) if Path(info_path).is_file() else None
+    if not info or not info.get("code_from"):
+        raise Fail("the build runner did not say where its steps came from")
+    if not same_folder(info["code_from"], want):
+        raise Fail(f"the build ran the steps in {info['code_from']}, not this checkout's {want}")
+    return info["code_from"]
+
+
 def do_build(args, cfg, run_dir, rec):
-    env = {"S2S_PACKAGE": str(Path(args.package).resolve()), "S2S_LEVEL": args.level}
+    code_info = run_dir / "code_from.json"
+    env = {"S2S_PACKAGE": str(Path(args.package).resolve()), "S2S_LEVEL": args.level,
+           "S2S_CODE_FROM_OUT": str(code_info)}
     if args.steps:
         env["S2S_STEPS"] = args.steps
+    if getattr(args, "tuning", None):
+        env["S2S_TUNING"] = args.tuning
     line = uekit_call(cfg, run_args(cfg, cfg["build_runner"], env), rec)
+    rec["code_from"] = check_code_from(code_info, own_code(cfg))
     if not wants_generate(load(Path(args.package) / "unreal" / "build.json"), args.steps):
         return line
     # a PCG graph runs only in a ticking editor, so the scatter is generated by its own editor process
@@ -118,7 +163,9 @@ def scatter_line(build, cfg, dump_path, pkg_dir, repeat_path):
 
     dump = load(dump_path)
     again = load(repeat_path) if repeat_path else None
-    ok, line = SJ.judge(dump, SJ.load_package(pkg_dir), cfg["scatter"], again)
+    plants = {"on": bool(tuning.SCATTER_PLANTS and build.get("ground_cover")),
+              "replaced": list(tuning.SCATTER_PLANTS_REPLACES)}
+    ok, line = SJ.judge(dump, SJ.load_package(pkg_dir), cfg["scatter"], again, plants)
     return ok, line
 
 
@@ -144,6 +191,16 @@ def wants_trees(build):
     return bool((build.get("trees") or {}).get("assets"))
 
 
+def ground_want(cfg, build, t=tuning):
+    """what the material line holds the ground material to: s2sue.json's surface rules, plus the noise and
+    wet textures the tuning's switches turn on, and the wet texture's size from build.json."""
+    want = {**cfg["ground_material"], "extra": ground_rules.extra_textures(t)}
+    if t.GROUND_WET and build.get("wet"):
+        want["wet"] = {"name": t.WET_TEXTURE_NAME, "width": build["wet"]["width"],
+                       "height": build["wet"]["height"]}
+    return want
+
+
 def do_check(args, cfg, run_dir, rec):
     pkg = Path(args.package).resolve()
     build = load(pkg / "unreal" / "build.json")
@@ -166,7 +223,7 @@ def do_check(args, cfg, run_dir, rec):
     drop = cfg["start_drop_cm"] if "start" in build else None
     paint = build.get("paint_layers", [])
     # build.json 0.4.0 names a surface per paint layer, and then the ground material is checked too
-    ground = (paint, cfg["ground_material"]) if any(p.get("surface") for p in paint) else None
+    ground = (paint, ground_want(cfg, build)) if any(p.get("surface") for p in paint) else None
     rb = load(out)
     # the light line is judged when the level holds what the light step made
     tagged = (rb.get("light") or {}).get("tagged")
@@ -239,11 +296,13 @@ def do_frames(args, cfg, run_dir, rec):
         # an editor this verb did not open may be the owner's, so never use it
         raise Fail("an editor already answers on the MCP port, not using it")
     uekit_line = uekit_call(cfg, ["editor"], rec)
-    out = Path(args.out)
+    # the editor resolves a relative folder from its own, the engine binaries
+    out = Path(args.out).resolve()
     frames = []
     try:
         with kitmcp.Session(mod, url, kcfg["mcp"]["timeout_sec"]) as s:
-            script = {"content": FRAME_SCRIPT.format(level=args.level, cvars=cfg["frame_cvars"]),
+            cvars = cfg["frame_cvars"] + args.cvar
+            script = {"content": FRAME_SCRIPT.format(level=args.level, cvars=cvars),
                       "language": "Python"}
             _, loaded = kitmcp.tool(s, py, "execute_python", {"script": script}, rec, time.monotonic)
             if not str(loaded).startswith("loaded"):
@@ -255,18 +314,43 @@ def do_frames(args, cfg, run_dir, rec):
             def shot(p, folder, suffix=""):
                 # a view mode other than lit (collision, depth) only the engine's own tool can render
                 r = route if p.get("mode", "Lit") == "Lit" else cfg["frame_mode_route"]
-                a = capture_args(p, folder, r, cfg["frame_settle_frames"], rt, suffix)
+                settle = args.settle_frames or cfg["frame_settle_frames"]
+                a = capture_args(p, folder, r, settle, rt, suffix)
                 return kitmcp.tool(s, vk, "capture_frame", a, rec, time.monotonic)[1]
 
             # the first capture from a pose asks for its textures, the second sees them streamed in
             for p in poses:
                 shot(p, run_dir / "warmup")
-            time.sleep(cfg["frame_settle_sec"])
+            # the warm-up pass also makes the engine set a material's usage flag (grass on a fab material it
+            # was never instanced with) and compile it, minutes on a cold start: --wait-sec waits that out
+            time.sleep(args.wait_sec or cfg["frame_settle_sec"])
+            grass = rec.setdefault("grass_counts", {})
+
+            def grow(p):
+                """the view held on the pose until its grass components hold, or --grass-wait-sec passes."""
+                loc = [p["location"][k] for k in "xyz"]
+                rot = [p["rotation"][k] for k in ("pitch", "yaw", "roll")]
+                t0, counts = time.monotonic(), []
+                while time.monotonic() - t0 < args.grass_wait_sec:
+                    _, n = kitmcp.tool(s, py, "execute_python",
+                                       {"script": {"content": GRASS_VIEW.format(loc=loc, rot=rot),
+                                                   "language": "Python"}}, rec, time.monotonic)
+                    counts.append(int(n))
+                    if J.grass_settled(counts, cfg["grass_still_polls"]):
+                        break
+                    time.sleep(cfg["grass_poll_sec"])
+                # the grass meshes' textures are asked for only once the grass is there. shot sooner, a near
+                # blade draws its lowest mips: a flat grey card with no cut-out
+                time.sleep(cfg["grass_stream_sec"])
+                grass[p["name"]] = {"counts": counts, "sec": round(time.monotonic() - t0, 1)}
+
             for p in poses:
+                if args.grass_wait_sec:
+                    grow(p)
                 frames.append(shot(p, out, args.suffix))
     finally:
         uekit_call(cfg, ["editor", "--stop"], rec)
-    rec["metrics"] = {"frames": frames, "editor": uekit_line}
+    rec["metrics"] = {"frames": frames, "editor": uekit_line, "grass": rec.get("grass_counts")}
     # the clipping rule is for lit frames, a collision view is flat colour by design
     fails = []
     for p, f in zip(poses, frames, strict=True):
@@ -290,8 +374,12 @@ def main(argv=None):
         p = sub.add_parser(v)
         p.add_argument("package", help="the site package folder, sites/<id>")
         p.add_argument("--level", required=True, help="the level's content path, /Game/Sites/<id>/<id>")
+        p.add_argument("--project", help="a .uproject to build in instead of this checkout's, e.g. the main "
+                                         "checkout's from a worktree. sets env UEKIT_UPROJECT for the kit")
         if v == "build":
             p.add_argument("--steps", help="comma separated build steps, default all")
+            p.add_argument("--tuning", help="a JSON object of tuning names this build sets, e.g. "
+                                            "'{\"SCATTER_GRASS\": true}'. tuning.py's defaults stay")
             p.add_argument("--scatter-params", help="a JSON object of scatter graph parameters to set on the "
                                                     "volume before it runs, for a scratch build")
         if v == "check":
@@ -306,6 +394,18 @@ def main(argv=None):
             p.add_argument("--out", required=True)
             p.add_argument("--route", help="capture route by name, default s2sue.json's frame_route")
             p.add_argument("--suffix", default="", help="added to each frame's file name, e.g. __light")
+            p.add_argument("--settle-frames", type=int,
+                           help="run-up frames before each shot, default s2sue.json's frame_settle_frames. "
+                                "grass grows near the view over these frames")
+            p.add_argument("--wait-sec", type=float,
+                           help="seconds between the warm-up pass and the frames, default s2sue.json's "
+                                "frame_settle_sec")
+            p.add_argument("--grass-wait-sec", type=float, default=0.0,
+                           help="before each frame, hold a realtime view on the pose until the landscape's "
+                                "grass components hold, at most this long. 0 skips it")
+            p.add_argument("--cvar", action="append", default=[],
+                           help="a console variable set after s2sue.json's frame_cvars, e.g. "
+                                "'grass.Enable 0' for the frames before the grass. repeat for more")
             p.add_argument("--ray-tracing", choices=["on", "off"],
                            help="the capture's hardware ray tracing, default s2sue.json's frame_ray_tracing")
     args = ap.parse_args(argv)
@@ -322,6 +422,11 @@ def main(argv=None):
         if args.verb != "view" and not args.level.startswith("/Game/"):
             # git bash rewrites /Game/... into a windows path unless MSYS_NO_PATHCONV=1 is set
             raise Fail(f"level {args.level!r} is not a /Game/ path (from git bash, set MSYS_NO_PATHCONV=1)")
+        if getattr(args, "project", None):
+            # checked here, then handed on: the kit verbs this runs and its own config read both take it
+            uekit.use_project({}, args.project)
+            os.environ[uekit.PROJECT_ENV] = str(Path(args.project).resolve())
+        rec["project"] = os.environ.get(uekit.PROJECT_ENV)
         verbs = {"build": do_build, "check": do_check, "frames": do_frames, "view": do_view}
         note = verbs[args.verb](args, cfg, run_dir, rec)
         ok = True
@@ -329,6 +434,8 @@ def main(argv=None):
         ok, note = False, str(e)
     except kitmcp.McpFail as e:
         ok, note = False, f"mcp: {e}"
+    except uekit.Refuse as e:
+        ok, note = False, f"kit refused: {e}"
     except (OSError, ValueError, KeyError) as e:
         ok, note = False, f"setup error: {type(e).__name__}: {e}"
     dur = time.monotonic() - t0

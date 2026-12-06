@@ -3,9 +3,11 @@
 
 Standard library only, Windows only. Project facts live in tools/ue-kit.json.
 Verbs: info, run <script.py> [--ue-arg <switch>]... [--env KEY=VALUE]... [--no-progress-sec N],
-editor [--stop], mcp list|describe <toolset>|call <toolset> <tool> [--args <json>] [--expect <text>]...,
+editor [--stop] [--ue-arg <switch>]...,
+mcp list|describe <toolset>|call <toolset> <tool> [--args <json>] [--expect <text>]...,
 smoke <scenario.json> [--level <path>] [--no-open].
-info and run take --project <uproject> to replace the configured project for that call.
+info and run take --project <uproject> to replace the configured project for that call. env
+UEKIT_UPROJECT does the same for every verb, so a worktree can use the main checkout's project.
 A run passes only when the exit code is 0, the engine's result file says "ok"
 and the script wrote its own sentinel JSON (path in env UEKIT_SENTINEL).
 An mcp call passes only on a reply with content and no tool error. A smoke passes only
@@ -48,20 +50,26 @@ def git(args, cwd):
         return None
 
 
+PROJECT_ENV = "UEKIT_UPROJECT"
+
+
 def load_config():
+    """the kit's config, its runs under the checkout it runs from. env UEKIT_UPROJECT names another
+    project, so a worktree can build in the main checkout's project, which holds the installed packs."""
     root = Path(git(["rev-parse", "--show-toplevel"], HERE) or HERE.parents[1])
     cfg = json.loads((HERE.parent / "ue-kit.json").read_text(encoding="utf-8"))
     cfg["root"] = root
     cfg["uproject_path"] = (root / cfg["uproject"]).resolve()
+    use_project(cfg, os.environ.get(PROJECT_ENV), f"env {PROJECT_ENV}")
     return cfg
 
 
-def use_project(cfg, project):
-    """--project replaces the configured project for this call only."""
+def use_project(cfg, project, said="--project"):
+    """--project (or the env) replaces the configured project for this call only."""
     if project:
         path = Path(project).resolve()
         if path.suffix.lower() != ".uproject" or not path.is_file():
-            raise Refuse(f"--project is not an existing .uproject file: {project}")
+            raise Refuse(f"{said} is not an existing .uproject file: {project}")
         cfg["uproject_path"] = path
 
 
@@ -282,6 +290,8 @@ def do_editor(args, cfg, engine):
     exe = engine / "Engine/Binaries/Win64/UnrealEditor.exe"
     argv = [str(exe), str(cfg["uproject_path"]), "-ModelContextProtocolStartServer",
             f"-ModelContextProtocolPort={port}", "-LiveCoding=0"]
+    # a plugin or setting a trial needs goes on the command line, never in the project's files
+    argv += getattr(args, "ue_arg", [])
     flags = subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.DETACHED_PROCESS
     proc = subprocess.Popen(argv, env={**os.environ, "MSYS_NO_PATHCONV": "1"}, creationflags=flags,
                             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -349,6 +359,7 @@ def main(argv=None):
     r.add_argument("--no-progress-sec", type=int, help="watchdog limit for this run, default from the config")
     e = sub.add_parser("editor")
     e.add_argument("--stop", action="store_true")
+    e.add_argument("--ue-arg", action="append", default=[], help="engine switch, repeatable")
     add_mcp_parser(sub)
     s = sub.add_parser("smoke")
     s.add_argument("scenario")

@@ -18,13 +18,15 @@ from site2sim.validate import exit_code, run_validate
 from site2sim.validate import tuning as T
 from site2sim.validate.sampling import diff_fields
 
-FLOAT_LAYERS = ["height", "canopy", "slope", "moisture", "wet"]
+FLOAT_LAYERS = ["height", "canopy", "slope", "moisture", "wet", "cliff_foot", "channel"]
 CODE_LAYERS = ["imagery", "biome", "forest_type", "light", "steep", "open_ground"]
 OUTPUTS = [
     *[f"layers/{lid}.tif" for lid in FLOAT_LAYERS + CODE_LAYERS],
     "layers/biome.classes.json", "layers/forest_type.classes.json",
     "layers/vectors/flowlines.parquet", "layers/vectors/waterbodies.parquet",
-    "unreal/height.png", "unreal/build.json", "unreal/checkpoints.json", "ATTRIBUTION.md", "site.json",
+    "unreal/height.png", "unreal/build.json", "unreal/checkpoints.json", "unreal/wet.png",
+    "unreal/cover_0.png", "unreal/cover_1.png", "unreal/cover_2.png", "ATTRIBUTION.md",
+    "site.json",
     *[f"layers/surface_{n}.tif" for n in NAMES], "layers/surface_class.tif",
     *[f"unreal/layer_{n}.png" for n in NAMES], "layers/trees.parquet", "unreal/trees.csv",
 ]
@@ -56,7 +58,7 @@ def golden(tmp_path_factory):
 def test_fixture_stays_small():
     total = sum(p.stat().st_size for p in GOLDEN.rglob("*") if p.is_file())
     print("fixture bytes", total)
-    assert total < 1_200_000
+    assert total < 1_300_000
 
 
 def test_height_layer_matches_the_stored_one_within_1_mm(golden):
@@ -146,7 +148,7 @@ def test_build_and_manifest_match_the_stored_ones(golden):
 
 
 def test_older_manifests_and_build_files_still_fit(golden):
-    # site 0.3.0 to 0.9.0 and build 0.2.0 to 0.6.0 only add optional blocks, so a 0.2.0 manifest and a 0.1.0
+    # site 0.3.0 to 0.10.0 and build 0.2.0 to 0.6.0 only add optional blocks, so a 0.2.0 manifest and a 0.1.0
     # build file without them still fit, with every older field in its place
     from site2sim.package.schema import BUILD_SCHEMA, SITE_SCHEMA, schema_errors
 
@@ -157,11 +159,12 @@ def test_older_manifests_and_build_files_still_fit(golden):
     assert list(m)[:9] == old
     assert [c["name"] for c in m["classes"]] == list(NAMES)
     m["schema_version"], m["classes"] = "0.2.0", []
-    for k in ("ground", "ground_materials", "scatter_assets", "tree_assets", "trees", "references"):
+    for k in ("ground", "ground_materials", "scatter_assets", "tree_assets", "trees", "references",
+              "ground_cover"):
         m.pop(k, None)
     b = load(golden / "unreal/build.json")
     b["schema_version"] = "0.1.0"
-    for k in ("paint_layers", "trees", "checkpoints", "start", "scatter"):
+    for k in ("paint_layers", "trees", "checkpoints", "start", "scatter", "wet", "ground_cover"):
         b.pop(k)
     errs = schema_errors(m, SITE_SCHEMA) + schema_errors(b, BUILD_SCHEMA)
     print(errs)

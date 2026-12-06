@@ -1,5 +1,5 @@
 {
-  "schema_version": "0.9.0",
+  "schema_version": "0.10.0",
   "site_id": "hocking_hills_gorge",
   "request_sha256": "1857f17fd87eb5f26fb100359e753bc073d48f75d7805333995e4115bef3eed0",
   "request": {
@@ -563,18 +563,18 @@
     {
       "id": "moisture",
       "file": "layers/moisture.tif",
-      "sha256": "680cb02fd7b79a5e79d52b6cc609b67fa0b54c884291470f91cdb8c210914223",
-      "data_sha256": "204fffad3fe5f225f82c564f8e867d0203ff55750ca12a6b9ac0f3a6f93b478a",
+      "sha256": "c9660f7b501151781cec60a4e3104bea3153d4a302b42b05c6f12403aa9bd318",
+      "data_sha256": "83e4c468bb3d3907187de000d83594511df9bbfef96b1fed857b627a272630fd",
       "module": "moisture",
-      "module_version": 1,
+      "module_version": 2,
       "dtype": "float32",
       "units": "index 0 to 100, higher is wetter",
       "resampling": "none",
       "empty_cells": 0,
       "stats": {
-        "min": 0.43630436062812805,
-        "max": 54.62546157836914,
-        "mean": 17.988097348346013
+        "min": 8.085744857788086,
+        "max": 38.478580474853516,
+        "mean": 19.70182967849685
       },
       "datum_operation": {
         "from_crs": "EPSG:26917",
@@ -640,7 +640,7 @@
       "derived_from": [
         "height"
       ],
-      "method": "integrated moisture index from the height layer: block mean to a 10 m grid, sinks under 2 m filled, 0.50 hillshade (sun azimuth 22.5, altitude 45), 0.35 d8 flow accumulation (log, capped), 0.15 curvature (logistic), bilinear back to the site grid. iverson 1997, peters 2026"
+      "method": "integrated moisture index from the height layer: block mean to a 10 m grid, sinks under 2 m filled, 0.50 hillshade (sun azimuth 22.5, altitude 45), 0.35 flow accumulation (multiple flow direction after freeman 1991, exponent 1.1, log, capped), 0.15 curvature (logistic), gaussian (sigma 0.7 cell) on the coarse index, cubic spline back to the site grid. iverson 1997, peters 2026"
     },
     {
       "id": "light",
@@ -707,18 +707,18 @@
     {
       "id": "wet",
       "file": "layers/wet.tif",
-      "sha256": "c89b76f6203e36539ba853d3a833ba69b0114c55bd98572b250fa418a45b15c5",
-      "data_sha256": "84c4d81b2342bd99294a4d7152bcf833150b0f4334843495b94bc151f7fa1ef1",
+      "sha256": "996a16f71862edcf51047c0fa7b92434d2f077db146301eab2659740b631ebcf",
+      "data_sha256": "ec6238ee1db3008e91f83816d8712bd9359ccf8c38e41677b0ac934753d37896",
       "module": "score_wet",
-      "module_version": 1,
+      "module_version": 2,
       "dtype": "float32",
       "units": "score 0 to 1, higher is wetter",
       "resampling": "none",
       "empty_cells": 0,
       "stats": {
-        "min": 0.004363043699413538,
-        "max": 0.5462546348571777,
-        "mean": 0.1798809733882676
+        "min": 0.08085744827985764,
+        "max": 0.38478580117225647,
+        "mean": 0.19701829650950628
       },
       "datum_operation": {
         "from_crs": "EPSG:26917",
@@ -784,7 +784,7 @@
       "derived_from": [
         "moisture"
       ],
-      "method": "the moisture index over 100, plus 0.3 within 15.0 m of a mapped flowline or waterbody (the vector files hydrography wrote), capped at 1. starting values, none sourced for the site"
+      "method": "the moisture index over 100, plus 0.3 within 15.0 m of a mapped flowline or waterbody (the vector files hydrography wrote), capped at 1. inside a mapped waterbody polygon it is exactly 1. starting values, none sourced for the site"
     },
     {
       "id": "steep",
@@ -867,6 +867,171 @@
         "slope"
       ],
       "method": "from the 1 m terrain slope: flat under 10.0 degrees, talus from 25.0 to 40.0, cliff over 40.0, slope between. starting values, none sourced for the site"
+    },
+    {
+      "id": "cliff_foot",
+      "file": "layers/cliff_foot.tif",
+      "sha256": "97f201e7628b9ef84bbf4f2c81f9e3bbe6d32e6afcb60f52b98e782355279570",
+      "data_sha256": "9052e839e49b92dd3c344f6d693f91d039410418d480c8307f12171050972975",
+      "module": "score_cliff_foot",
+      "module_version": 1,
+      "dtype": "float32",
+      "units": "score 0 to 1, 1 right under a cliff",
+      "resampling": "none",
+      "empty_cells": 0,
+      "stats": {
+        "min": 0.0,
+        "max": 0.9599999785423279,
+        "mean": 0.10512365592304442
+      },
+      "datum_operation": {
+        "from_crs": "EPSG:26917",
+        "description": "Inverse of UTM zone 17N + NAD83 to WGS 84 (1) + axis order change (2D) + unknown",
+        "accuracy_m": 4.0,
+        "steps": [
+          {
+            "name": "Inverse of UTM zone 17N",
+            "accuracy_m": -1.0
+          },
+          {
+            "name": "NAD83 to WGS 84 (1)",
+            "accuracy_m": 4.0
+          },
+          {
+            "name": "axis order change (2D)",
+            "accuracy_m": -1.0
+          },
+          {
+            "name": "unknown",
+            "accuracy_m": -1.0
+          }
+        ],
+        "pipeline": "+proj=pipeline +step +inv +proj=utm +zone=17 +ellps=GRS80 +step +proj=tmerc +lat_0=39.42392 +lon_0=-82.54772 +k=1 +x_0=0 +y_0=0 +ellps=WGS84",
+        "better_but_unavailable": [
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (18) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (6) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (55) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (40) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (56) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (17) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (51) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (49) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (26) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (31) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (57) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (22) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (37) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (24) + axis order change (2D) + unknown"
+        ],
+        "proj_network": false,
+        "proj_version": "9.8.1"
+      },
+      "raw": {
+        "slot": "elevation",
+        "module": "usgs_3dep",
+        "module_version": 1,
+        "file": "raw/elevation/elevation.tif",
+        "record": "raw/elevation/fetch.json"
+      },
+      "source": {
+        "name": "USGS 3DEP 1 m DEM",
+        "address": [
+          "https://tnmaccess.nationalmap.gov/api/v1/products?datasets=Digital%20Elevation%20Model%20%28DEM%29%201%20meter&bbox=-82.548637%2C39.423208%2C-82.546803%2C39.424632&max=50&outputFormat=JSON",
+          "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/OH_Statewide_Phase2_2020_B20/TIFF/USGS_1M_17_x36y437_OH_Statewide_Phase2_2020_B20.tif"
+        ],
+        "release": "2023-11-02",
+        "license": "public domain",
+        "license_url": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
+        "credit": "U.S. Geological Survey, 3D Elevation Program (3DEP) 1 m DEM",
+        "accuracy": "not stated in the tile metadata, which points to the original project metadata and reports"
+      },
+      "derived_from": [
+        "steep",
+        "height"
+      ],
+      "method": "1 minus the distance to the nearest cliff cell (steep class 3) over 25.0 m, on cells lower than that cliff cell, else 0. starting value, from the recess caves note, not measured on the site"
+    },
+    {
+      "id": "channel",
+      "file": "layers/channel.tif",
+      "sha256": "67e6b96bd9cc67e4637fa01f96c8fe3bae336eb931eceecbcf697f236bc148e9",
+      "data_sha256": "ea9962a9ce8435854079af6eb7ef5a76008c3a1dca6ad90de16eb1f5dee1c1db",
+      "module": "score_channel",
+      "module_version": 1,
+      "dtype": "float32",
+      "units": "score 0 to 1, 1 on a channel cell",
+      "resampling": "none",
+      "empty_cells": 0,
+      "stats": {
+        "min": 0.0,
+        "max": 0.0,
+        "mean": 0.0
+      },
+      "datum_operation": {
+        "from_crs": "EPSG:26917",
+        "description": "Inverse of UTM zone 17N + NAD83 to WGS 84 (1) + axis order change (2D) + unknown",
+        "accuracy_m": 4.0,
+        "steps": [
+          {
+            "name": "Inverse of UTM zone 17N",
+            "accuracy_m": -1.0
+          },
+          {
+            "name": "NAD83 to WGS 84 (1)",
+            "accuracy_m": 4.0
+          },
+          {
+            "name": "axis order change (2D)",
+            "accuracy_m": -1.0
+          },
+          {
+            "name": "unknown",
+            "accuracy_m": -1.0
+          }
+        ],
+        "pipeline": "+proj=pipeline +step +inv +proj=utm +zone=17 +ellps=GRS80 +step +proj=tmerc +lat_0=39.42392 +lon_0=-82.54772 +k=1 +x_0=0 +y_0=0 +ellps=WGS84",
+        "better_but_unavailable": [
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (18) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (6) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (55) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (40) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (56) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (17) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (51) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (49) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (26) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (31) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (57) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (22) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (37) + axis order change (2D) + unknown",
+          "Inverse of UTM zone 17N + NAD83 to WGS 84 (24) + axis order change (2D) + unknown"
+        ],
+        "proj_network": false,
+        "proj_version": "9.8.1"
+      },
+      "raw": {
+        "slot": "elevation",
+        "module": "usgs_3dep",
+        "module_version": 1,
+        "file": "raw/elevation/elevation.tif",
+        "record": "raw/elevation/fetch.json"
+      },
+      "source": {
+        "name": "USGS 3DEP 1 m DEM",
+        "address": [
+          "https://tnmaccess.nationalmap.gov/api/v1/products?datasets=Digital%20Elevation%20Model%20%28DEM%29%201%20meter&bbox=-82.548637%2C39.423208%2C-82.546803%2C39.424632&max=50&outputFormat=JSON",
+          "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/OH_Statewide_Phase2_2020_B20/TIFF/USGS_1M_17_x36y437_OH_Statewide_Phase2_2020_B20.tif"
+        ],
+        "release": "2023-11-02",
+        "license": "public domain",
+        "license_url": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
+        "credit": "U.S. Geological Survey, 3D Elevation Program (3DEP) 1 m DEM",
+        "accuracy": "not stated in the tile metadata, which points to the original project metadata and reports"
+      },
+      "derived_from": [
+        "height"
+      ],
+      "method": "multiple flow direction (the moisture module's) on a 2.0 m grid, a cell is channel from 2.0 ha of catchment, 1 falling to 0 over 4.0 m, 0 beyond 40.0 m of a mapped flowline or waterbody. starting values, none sourced for the site"
     },
     {
       "id": "open_ground",
@@ -1072,7 +1237,7 @@
   ],
   "attribution": {
     "file": "ATTRIBUTION.md",
-    "sha256": "ad88a0eaaf833ba004a5a880208eb8114e4fe0010efefdd0b79ab83ae0d2f0de"
+    "sha256": "592f779d37dda92e329ff9d4576c509b2380a08dd748b8775fdbd8b320ee7270"
   },
   "classes": [
     {
@@ -1571,6 +1736,456 @@
       "published": "2026-11-07"
     }
   ],
+  "ground_cover": {
+    "module": "ground_cover",
+    "module_version": 2,
+    "method": "cover = bound * light[class] * wet(w) * steep[class] * open[class] * field(f) per plant group, bound the group's paint layers' weights summed (0 to 1), wet linear between its factors at 0, 0.5 and 1, open used only where an open ground class is set, field factors linear between 0, 0.5 and 1 of a named field (cliff_foot, channel) where a group names one. factors from the land-use rules' ground_cover section, starting values, none measured on a site",
+    "source": "land-use rules, ground_cover section. starting values from docs/03 Ground Placement from Site Data section 4 and Forest Structure Rules S4 and S9, none measured on a site",
+    "inputs": [
+      "light",
+      "wet",
+      "steep",
+      "open_ground",
+      "cliff_foot",
+      "channel",
+      "forest_floor",
+      "grass",
+      "bare_soil",
+      "rock",
+      "water_bed"
+    ],
+    "classes": [
+      {
+        "class": "grass_clumps",
+        "group": "lawn",
+        "kind": "static",
+        "enabled": true,
+        "scan_id": "rbdoo",
+        "title": "Grass Clumps",
+        "source": "Fab, Quixel Megascans",
+        "listing": "https://www.fab.com/listings/d22b2fc3-9389-4d39-894c-5369a7e49ddf",
+        "license": "Fab Professional license, free listing",
+        "date": "2026-12-05",
+        "published": "2026-11-07"
+      },
+      {
+        "class": "clover",
+        "group": "lawn",
+        "kind": "static",
+        "enabled": false,
+        "scan_id": "rbDjZ",
+        "title": "Clover",
+        "source": "Fab, Quixel Megascans",
+        "listing": "https://www.fab.com/listings/85f9bb9b-e583-4e5c-9cfa-347b74ea73ca",
+        "license": "Fab Professional license, free listing",
+        "date": "2026-12-05",
+        "published": null
+      },
+      {
+        "class": "tall_grass",
+        "group": "rough_grass",
+        "kind": "static",
+        "enabled": true,
+        "scan_id": "rbEkI",
+        "title": "Tall Grass",
+        "source": "Fab, Quixel Megascans",
+        "listing": "https://www.fab.com/listings/d0e4e978-f881-4cc0-865e-faeb15ec70b9",
+        "license": "Fab Professional license, free listing",
+        "date": "2026-12-05",
+        "published": "2026-11-07"
+      },
+      {
+        "class": "lady_fern",
+        "group": "floor_fern",
+        "kind": "static",
+        "enabled": true,
+        "scan_id": "wdvlditia",
+        "title": "Lady Fern",
+        "source": "Fab, Quixel Megascans",
+        "listing": "https://www.fab.com/listings/3eead001-af7f-4b65-afcc-89c368f089bc",
+        "license": "Fab Professional license, free listing",
+        "date": "2026-12-05",
+        "published": "2026-11-06"
+      },
+      {
+        "class": "wood_sorrel",
+        "group": "floor_forb",
+        "kind": "static",
+        "enabled": true,
+        "scan_id": "wcwmchzja",
+        "title": "Wood Sorrel",
+        "source": "Fab, Quixel Megascans",
+        "listing": "https://www.fab.com/listings/c30ed226-e544-4a10-9314-6c9601afdaec",
+        "license": "Fab Professional license, free listing",
+        "date": "2026-12-05",
+        "published": "2026-11-06"
+      },
+      {
+        "class": "violet_wood_sorrel",
+        "group": "floor_forb",
+        "kind": "static",
+        "enabled": false,
+        "scan_id": null,
+        "title": "Violet Wood Sorrel",
+        "source": "Fab, Quixel Megascans",
+        "listing": "https://www.fab.com/listings/bdcf3408-c6bc-4541-9fd7-378848b27705",
+        "license": "Fab Professional license, free listing",
+        "date": "2026-12-05",
+        "published": null
+      },
+      {
+        "class": "wood_anemone",
+        "group": "floor_forb",
+        "kind": "megaplant",
+        "enabled": true,
+        "scan_id": "Plant_Wood_Anemone",
+        "title": "Megaplants: Wood Anemone",
+        "source": "Fab, Quixel Megaplants",
+        "listing": "https://www.fab.com/listings/636348cc-22c5-49ea-b93c-ff60af8384c7",
+        "license": "Fab Professional license, free listing",
+        "date": "2026-12-05",
+        "published": "2026-11-06"
+      },
+      {
+        "class": "bracken_fern",
+        "group": "ridge_heath",
+        "kind": "static",
+        "enabled": true,
+        "scan_id": "seEoW",
+        "title": "Bracken Fern",
+        "source": "Fab, Quixel Megascans",
+        "listing": "https://www.fab.com/listings/b4bf4ef7-f341-48ee-b851-c3297909485d",
+        "license": "Fab Professional license, free listing",
+        "date": "2026-12-05",
+        "published": "2026-11-06"
+      },
+      {
+        "class": "bilberry",
+        "group": "ridge_heath",
+        "kind": "megaplant",
+        "enabled": true,
+        "scan_id": "Plant_Bilberry",
+        "title": "Megaplants: Bilberry",
+        "source": "Fab, Quixel Megaplants",
+        "listing": "https://www.fab.com/listings/5ed2fbb3-9da1-4718-847e-5b02dd2beedc",
+        "license": "Fab Professional license, free listing",
+        "date": "2026-12-05",
+        "published": "2026-11-06"
+      },
+      {
+        "class": "dense_flat_sedge",
+        "group": "wet_edge",
+        "kind": "static",
+        "enabled": false,
+        "scan_id": null,
+        "title": "Dense Flat Sedge",
+        "source": "Fab, Quixel Megascans",
+        "listing": "https://www.fab.com/listings/5e0951cc-d00c-4a1b-9b00-9e7e33b193bb",
+        "license": "Fab Professional license, free listing",
+        "date": "2026-12-05",
+        "published": null
+      },
+      {
+        "class": "small_balsam",
+        "group": "wet_edge",
+        "kind": "megaplant",
+        "enabled": true,
+        "scan_id": "Plant_Small_Balsam",
+        "title": "Megaplants: Small Balsam",
+        "source": "Fab, Quixel Megaplants",
+        "listing": "https://www.fab.com/listings/c9ceb7a5-a730-4bc8-8f36-677a47c4ba10",
+        "license": "Fab Professional license, free listing",
+        "date": "2026-12-05",
+        "published": "2026-11-06"
+      },
+      {
+        "class": "moss_clusters",
+        "group": "moss",
+        "kind": "static",
+        "enabled": false,
+        "scan_id": null,
+        "title": "Icelandic Moss Clusters",
+        "source": "Fab, Quixel Megascans",
+        "listing": "https://www.fab.com/listings/d97d55d3-4dbb-4afd-be86-b42519f8ddb0",
+        "license": "Fab Professional license, free listing",
+        "date": "2026-12-05",
+        "published": null
+      },
+      {
+        "class": "talus_boulder",
+        "group": "talus_near",
+        "kind": "static",
+        "enabled": true,
+        "scan_id": "vd3ffgp",
+        "title": "Sandstone Boulder",
+        "source": "Fab, Quixel Megascans",
+        "listing": "https://www.fab.com/listings/87b23d7e-5250-441f-aea7-d94dda164d19",
+        "license": "Fab Professional license, free listing",
+        "date": "2026-12-05",
+        "published": "2026-11-06"
+      },
+      {
+        "class": "talus_rubble",
+        "group": "talus_near",
+        "kind": "static",
+        "enabled": true,
+        "scan_id": "vmiibgl",
+        "title": "Small Sandstone",
+        "source": "Fab, Quixel Megascans",
+        "listing": "https://www.fab.com/listings/5928d71d-32d6-4b4d-bd97-daffbcbd404a",
+        "license": "Fab Professional license, free listing",
+        "date": "2026-12-05",
+        "published": "2026-11-06"
+      },
+      {
+        "class": "apron_rubble",
+        "group": "talus_apron",
+        "kind": "static",
+        "enabled": true,
+        "scan_id": "vmiibgl",
+        "title": "Small Sandstone",
+        "source": "Fab, Quixel Megascans",
+        "listing": "https://www.fab.com/listings/5928d71d-32d6-4b4d-bd97-daffbcbd404a",
+        "license": "Fab Professional license, free listing",
+        "date": "2026-12-05",
+        "published": "2026-11-06"
+      },
+      {
+        "class": "apron_mossy_stones",
+        "group": "talus_apron",
+        "kind": "static",
+        "enabled": true,
+        "scan_id": "tliiadmva",
+        "title": "Mossy Stones Pack",
+        "source": "Fab, Quixel Megascans",
+        "listing": "https://www.fab.com/listings/f6c02c9f-fed3-4e77-b71c-9124a8981e93",
+        "license": "Fab Professional license, free listing",
+        "date": "2026-12-05",
+        "published": "2026-11-07"
+      },
+      {
+        "class": "apron_pebbles",
+        "group": "talus_apron",
+        "kind": "static",
+        "enabled": true,
+        "scan_id": "vdkjab2iw",
+        "title": "Small Stones Pack",
+        "source": "Fab, Quixel Megascans",
+        "listing": "https://www.fab.com/listings/40e4d6ab-ea19-4f41-a981-cd1e7d8c67ec",
+        "license": "Fab Professional license, free listing",
+        "date": "2026-12-05",
+        "published": "2026-11-06"
+      },
+      {
+        "class": "stream_pebbles",
+        "group": "stream_stones",
+        "kind": "static",
+        "enabled": true,
+        "scan_id": "vdkjab2iw",
+        "title": "Small Stones Pack",
+        "source": "Fab, Quixel Megascans",
+        "listing": "https://www.fab.com/listings/40e4d6ab-ea19-4f41-a981-cd1e7d8c67ec",
+        "license": "Fab Professional license, free listing",
+        "date": "2026-12-05",
+        "published": "2026-11-06"
+      },
+      {
+        "class": "stream_mossy_stones",
+        "group": "stream_stones",
+        "kind": "static",
+        "enabled": true,
+        "scan_id": "tliiadmva",
+        "title": "Mossy Stones Pack",
+        "source": "Fab, Quixel Megascans",
+        "listing": "https://www.fab.com/listings/f6c02c9f-fed3-4e77-b71c-9124a8981e93",
+        "license": "Fab Professional license, free listing",
+        "date": "2026-12-05",
+        "published": "2026-11-07"
+      },
+      {
+        "class": "litter_leaves",
+        "group": "leaf_litter",
+        "kind": "static",
+        "enabled": true,
+        "scan_id": "rbtpO",
+        "title": "Dead Leaves",
+        "source": "Fab, Quixel Megascans",
+        "listing": "https://www.fab.com/listings/1b8a6ba2-0883-468c-8bdf-b46b93babe59",
+        "license": "Fab Professional license, free listing",
+        "date": "2026-12-05",
+        "published": "2026-11-05"
+      },
+      {
+        "class": "litter_branches",
+        "group": "litter",
+        "kind": "static",
+        "enabled": true,
+        "scan_id": "wd0pcgibw",
+        "title": "Oak Tree Branch",
+        "source": "Fab, Quixel Megascans",
+        "listing": "https://www.fab.com/listings/953581bd-9d41-4769-9f73-ecc010ca135e",
+        "license": "Fab Professional license, free listing",
+        "date": "2026-12-05",
+        "published": "2026-11-06"
+      },
+      {
+        "class": "glade_fern",
+        "group": "floor_fern",
+        "kind": "static",
+        "enabled": true,
+        "scan_id": "xf5lebcqx",
+        "title": "Silvery Glade Fern",
+        "source": "Fab, Quixel Megascans",
+        "listing": "https://www.fab.com/listings/981de672-418c-4e86-9c98-ebf78b9004fe",
+        "license": "Fab Professional license, free listing",
+        "date": "2026-12-05",
+        "published": "2026-11-06"
+      },
+      {
+        "class": "meadow_grass",
+        "group": "rough_grass",
+        "kind": "static",
+        "enabled": true,
+        "scan_id": "skFjJ",
+        "title": "Rough Meadow Grass",
+        "source": "Fab, Quixel Megascans",
+        "listing": "https://www.fab.com/listings/82b4a272-5e9a-4113-a393-e513772da73f",
+        "license": "Fab Professional license, free listing",
+        "date": "2026-12-05",
+        "published": "2026-11-06"
+      },
+      {
+        "class": "wild_tall_grass",
+        "group": "rough_grass",
+        "kind": "static",
+        "enabled": true,
+        "scan_id": "rbEla",
+        "title": "Tall Grass",
+        "source": "Fab, Quixel Megascans",
+        "listing": "https://www.fab.com/listings/cce05344-1e2b-4cba-a022-28fc5cab1781",
+        "license": "Fab Professional license, free listing",
+        "date": "2026-12-05",
+        "published": "2026-11-07"
+      },
+      {
+        "class": "swamp_grass",
+        "group": "wet_edge",
+        "kind": "static",
+        "enabled": true,
+        "scan_id": "tefocd1r",
+        "title": "Swamp Grass",
+        "source": "Fab, Quixel Megascans",
+        "listing": "https://www.fab.com/listings/528ba6d3-d7af-4287-804c-41a03664cd11",
+        "license": "Fab Professional license, free listing",
+        "date": "2026-12-05",
+        "published": "2026-11-06"
+      },
+      {
+        "class": "rock_moss",
+        "group": "moss",
+        "kind": "static",
+        "enabled": true,
+        "scan_id": "tixkdaafa",
+        "title": "Nordic Forest Cluster Rock Moss",
+        "source": "Fab, Quixel Megascans",
+        "listing": "https://www.fab.com/listings/d1d80f44-2edc-4304-a7b2-e5001d68bcc1",
+        "license": "Fab Professional license, free listing",
+        "date": "2026-12-05",
+        "published": "2026-11-07"
+      },
+      {
+        "class": "talus_slab_tall",
+        "group": "talus_near",
+        "kind": "static",
+        "enabled": true,
+        "scan_id": "vmkicft",
+        "title": "Sandstone Boulder",
+        "source": "Fab, Quixel Megascans",
+        "listing": "https://www.fab.com/listings/49944d4a-fd12-498e-9afb-0e19e131e0f8",
+        "license": "Fab Professional license, free listing",
+        "date": "2026-12-05",
+        "published": "2026-11-06"
+      },
+      {
+        "class": "talus_slab",
+        "group": "talus_near",
+        "kind": "static",
+        "enabled": true,
+        "scan_id": "vmkicct",
+        "title": "Sandstone Boulder",
+        "source": "Fab, Quixel Megascans",
+        "listing": "https://www.fab.com/listings/5cffab4f-0e7b-4bc8-b4eb-5dac01facd96",
+        "license": "Fab Professional license, free listing",
+        "date": "2026-12-05",
+        "published": "2026-11-06"
+      },
+      {
+        "class": "apron_mossy_boulder",
+        "group": "talus_apron",
+        "kind": "static",
+        "enabled": true,
+        "scan_id": "wfstcdnaw",
+        "title": "Mossy Forest Boulder",
+        "source": "Fab, Quixel Megascans",
+        "listing": "https://www.fab.com/listings/8cf6b5fa-fc74-4e00-aa37-8cb239bf9782",
+        "license": "Fab Professional license, free listing",
+        "date": "2026-12-05",
+        "published": "2026-11-06"
+      },
+      {
+        "class": "stream_cobbles",
+        "group": "stream_stones",
+        "kind": "static",
+        "enabled": true,
+        "scan_id": "ujjkdhwiw",
+        "title": "Small Stone",
+        "source": "Fab, Quixel Megascans",
+        "listing": "https://www.fab.com/listings/22ca9859-b5db-4421-acf3-9bf36563f121",
+        "license": "Fab Professional license, free listing",
+        "date": "2026-12-05",
+        "published": "2026-11-06"
+      },
+      {
+        "class": "stream_rounded",
+        "group": "stream_stones",
+        "kind": "static",
+        "enabled": true,
+        "scan_id": "ulfubbliw",
+        "title": "Rounded Cobble",
+        "source": "Fab, Quixel Megascans",
+        "listing": "https://www.fab.com/listings/06b63e03-9b1f-49c0-bfb8-1e5b67eba2dd",
+        "license": "Fab Professional license, free listing",
+        "date": "2026-12-05",
+        "published": "2026-11-05"
+      },
+      {
+        "class": "litter_leaves_b",
+        "group": "leaf_litter",
+        "kind": "static",
+        "enabled": true,
+        "scan_id": "rbrkA",
+        "title": "Dead Leaves",
+        "source": "Fab, Quixel Megascans",
+        "listing": "https://www.fab.com/listings/18413375-db4d-4dc2-8889-2b6dfc4f0b82",
+        "license": "Fab Professional license, free listing",
+        "date": "2026-12-05",
+        "published": "2026-11-05"
+      },
+      {
+        "class": "litter_leaves_c",
+        "group": "leaf_litter",
+        "kind": "static",
+        "enabled": true,
+        "scan_id": "rbtnZ",
+        "title": "Dead Leaves",
+        "source": "Fab, Quixel Megascans",
+        "listing": "https://www.fab.com/listings/8cc80963-3ff2-4592-9b72-b73db18ed494",
+        "license": "Fab Professional license, free listing",
+        "date": "2026-12-05",
+        "published": "2026-11-06"
+      }
+    ]
+  },
   "trees": {
     "module": "canopy_crowns",
     "module_version": 1,
@@ -2010,6 +2625,8 @@
         "light": "none",
         "wet": "none",
         "steep": "none",
+        "cliff_foot": "none",
+        "channel": "none",
         "open_ground": "none"
       },
       "height_encoding": {
@@ -2067,7 +2684,7 @@
       },
       {
         "file": "layers/moisture.tif",
-        "sha256": "680cb02fd7b79a5e79d52b6cc609b67fa0b54c884291470f91cdb8c210914223"
+        "sha256": "c9660f7b501151781cec60a4e3104bea3153d4a302b42b05c6f12403aa9bd318"
       },
       {
         "file": "layers/light.tif",
@@ -2075,11 +2692,19 @@
       },
       {
         "file": "layers/wet.tif",
-        "sha256": "c89b76f6203e36539ba853d3a833ba69b0114c55bd98572b250fa418a45b15c5"
+        "sha256": "996a16f71862edcf51047c0fa7b92434d2f077db146301eab2659740b631ebcf"
       },
       {
         "file": "layers/steep.tif",
         "sha256": "edd8ede96a545c82f5611f436df51be2351fbed1b4abf2ebf5edf8fb04fb5a99"
+      },
+      {
+        "file": "layers/cliff_foot.tif",
+        "sha256": "97f201e7628b9ef84bbf4f2c81f9e3bbe6d32e6afcb60f52b98e782355279570"
+      },
+      {
+        "file": "layers/channel.tif",
+        "sha256": "67e6b96bd9cc67e4637fa01f96c8fe3bae336eb931eceecbcf697f236bc148e9"
       },
       {
         "file": "layers/open_ground.tif",
@@ -2162,6 +2787,18 @@
         "sha256": "31ce452acbe4f71c430aaac99960e0e8100e03dfc40fe0463abeb959e58ee6ab"
       },
       {
+        "file": "unreal/cover_0.png",
+        "sha256": "a372295bb842c057b3b2ee1c00feef3c388c200b06556b17cb7b303dec926936"
+      },
+      {
+        "file": "unreal/cover_1.png",
+        "sha256": "cd69c9ec033cbbec20c6c9106a1f93d05d7f3931984dcc990cf453d6c6117dca"
+      },
+      {
+        "file": "unreal/cover_2.png",
+        "sha256": "0576941546c9b0b126b3d660b05ab539d38c295e3f9a040b08f2238b5f5c3139"
+      },
+      {
         "file": "unreal/height.png",
         "sha256": "4b8df730ad8da67fa97561963a2f7c0743d253466800c0d0bcbc07544b5c6dc2"
       },
@@ -2171,11 +2808,11 @@
       },
       {
         "file": "unreal/build.json",
-        "sha256": "bd3d5b8edb02769eb181d93b50b86531595c6d61632d4f2282bdf7a471fcde9d"
+        "sha256": "c1caba4f553681ba5981cc895e0e2dfd588510da269a95580ca5fc69fe857cfe"
       },
       {
         "file": "ATTRIBUTION.md",
-        "sha256": "ad88a0eaaf833ba004a5a880208eb8114e4fe0010efefdd0b79ab83ae0d2f0de"
+        "sha256": "592f779d37dda92e329ff9d4576c509b2380a08dd748b8775fdbd8b320ee7270"
       }
     ]
   },
@@ -2194,6 +2831,8 @@
       "layers/light.tif",
       "layers/wet.tif",
       "layers/steep.tif",
+      "layers/cliff_foot.tif",
+      "layers/channel.tif",
       "layers/open_ground.tif",
       "layers/vectors/flowlines.parquet",
       "layers/vectors/waterbodies.parquet",
@@ -2214,6 +2853,9 @@
       "layers/surface_class.tif",
       "layers/trees.parquet",
       "unreal/trees.csv",
+      "unreal/cover_0.png",
+      "unreal/cover_1.png",
+      "unreal/cover_2.png",
       "unreal/height.png",
       "unreal/checkpoints.json",
       "unreal/build.json",

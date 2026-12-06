@@ -221,3 +221,40 @@ def finish_class(g, pts, p):
 def surface_class(g, land, p):
     """a class with its own surface sampler over the patch."""
     return finish_class(g, surface_points(g, land, p["rate"], p["seed"]), p)
+
+
+def texture_data(g, texture, channel, centre, size):
+    """a Get Texture Data node reading one channel of a cover map, placed absolutely so texel i's centre is
+    on vertex i (centre and size from cover_rules.texture_transform), read bilinearly."""
+    n = g.node(unreal.PCGTextureSamplerSettings)
+    s = n.get_settings()
+    s.set_editor_property("texture", texture)
+    s.set_editor_property("use_absolute_transform", True)
+    s.set_editor_property("transform", unreal.Transform(location=unreal.Vector(*centre),
+                                                        rotation=unreal.Rotator(0, 0, 0),
+                                                        scale=unreal.Vector(*size)))
+    s.set_editor_property("color_channel", getattr(unreal.PCGTextureColorChannel, channel))
+    s.set_editor_property("filter", unreal.PCGTextureFilter.BILINEAR)
+    return n
+
+
+def cover_points(g, land, texture, rate, seed, extent_cm):
+    """points over the landscape at rate per m2 where the cover map is over 0, each point's density its
+    cover. the map is the sampler's bounding shape. the points are small, so a rate over 1 per m2 holds."""
+    s = g.node(unreal.PCGSurfaceSamplerSettings, points_per_squared_meter=rate, seed=seed,
+               point_extents=unreal.Vector(extent_cm, extent_cm, extent_cm))
+    g.wire(land, s, b_pin="Surface")
+    g.wire(texture, s, a_pin=pin_labels(texture.output_pins)[0], b_pin="Bounding Shape")
+    return s
+
+
+def keep_by_cover(g, pts):
+    """keep each point with a chance equal to its density: -1 to 0 of noise added, kept from 0.001."""
+    n = g.node(unreal.PCGAttributeNoiseSettings, mode=unreal.PCGAttributeNoiseMode.ADD, noise_min=-1.0,
+               noise_max=0.0, input_source=selector(unreal.PCGAttributePropertyInputSelector, "$Density"),
+               output_target=selector(unreal.PCGAttributePropertyOutputSelector, "$Density"))
+    g.wire(pts, n)
+    g.wire(g.param("Seed"), n, b_pin="Seed")
+    f = g.node(unreal.PCGDensityFilterSettings, lower_bound=0.001, upper_bound=1.0)
+    g.wire(n, f)
+    return f

@@ -232,6 +232,52 @@
       "mode": "Lit",
       "width": 1280,
       "height": 720
+    },
+    {
+      "name": "blend_grass_leaves_2m",
+      "why": "2 m from where grass and forest_floor both weigh about 128 (vertex col 984 row 403, 110 and 145), on the grass side, looking across the edge at it",
+      "target_cm": {
+        "x": -2400.0,
+        "y": -60500.0,
+        "z": 26638.2
+      },
+      "location": {
+        "x": -2490.9,
+        "y": -60562.0,
+        "z": 26788.6
+      },
+      "rotation": {
+        "pitch": -53.83,
+        "yaw": 34.31,
+        "roll": 0.0
+      },
+      "fov": 60,
+      "mode": "Lit",
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "name": "blend_grass_leaves_10m",
+      "why": "10 m from the same grass and forest_floor edge point, back on the grass side and 6 m up, looking across the edge at it",
+      "target_cm": {
+        "x": -2400.0,
+        "y": -60500.0,
+        "z": 26638.2
+      },
+      "location": {
+        "x": -3060.8,
+        "y": -60950.9,
+        "z": 27287.4
+      },
+      "rotation": {
+        "pitch": -39.06,
+        "yaw": 34.31,
+        "roll": 0.0
+      },
+      "fov": 60,
+      "mode": "Lit",
+      "width": 1280,
+      "height": 720
     }
   ]
 }

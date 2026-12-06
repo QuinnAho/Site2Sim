@@ -4,7 +4,7 @@ Generated from the source block of every layer in site.json. Do not edit by hand
 
 ## USGS 3DEP 1 m DEM
 
-- Layers: height, slope, moisture, wet, steep
+- Layers: height, slope, moisture, wet, steep, cliff_foot, channel
 - License: public domain
 - License terms: https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits
 - Credit: U.S. Geological Survey, 3D Elevation Program (3DEP) 1 m DEM

@@ -206,6 +206,24 @@ def scatter_assets_block(scatter: dict) -> list[dict]:
     return [{k: c[k] for k in SCATTER_FIELDS} for c in scatter["classes"]]
 
 
+COVER_FIELDS = ("class", "group", "kind", "enabled", "scan_id", "title", "source", "listing", "license",
+                "date", "published")
+
+
+def ground_cover_block(cover: dict, paint_layers: list[dict]) -> dict:
+    """the module, version and method of the cover maps, what they were made from and the source, date and
+    license of each plant class, read off build.json's own ground_cover block."""
+    from site2sim.process import ground_cover as step
+    from site2sim.process.ground_cover_tuning import GROUPS
+
+    layers = [p["name"] for p in paint_layers if any(p["name"] in g["layers"] for g in GROUPS.values())]
+    named = {n for g in cover["groups"] for n in g.get("fields", {})}
+    fields = [n for n in ("cliff_foot", "channel") if n in named]
+    return {"module": cover["module"], "module_version": cover["module_version"], "method": cover["method"],
+            "source": step.SOURCE, "inputs": ["light", "wet", "steep", "open_ground", *fields, *layers],
+            "classes": [{k: c[k] for k in COVER_FIELDS} for c in cover["classes"]]}
+
+
 def tree_assets_block(trees: dict) -> list[dict]:
     """source, date and license of every tree pack in use, read off build.json's own trees block."""
     from site2sim.process import tree_assets
@@ -292,6 +310,8 @@ def output_files(layers, vectors, engine, attribution_sha: str, ground=None, tre
             outs.append({"file": lay.classes_file, "sha256": lay.classes_sha256})
     outs += [{"file": v.file, "sha256": v.sha256} for v in vectors]
     outs += ground_files(ground, trees)
+    outs += [{"file": f["file"], "sha256": f["sha256"]}
+             for f in engine.build.get("ground_cover", {}).get("files", [])]
     outs += [
         {"file": HEIGHT_PNG, "sha256": engine.png_sha256},
         {"file": BUILD_JSON, "sha256": engine.build_sha256},
@@ -341,6 +361,8 @@ def manifest(req: Request, layers, vectors, engine, tools: dict, attribution_sha
         extra["ground_materials"] = ground_materials_block(engine.build.get("paint_layers", []))
     if engine.build.get("scatter"):
         extra["scatter_assets"] = scatter_assets_block(engine.build["scatter"])
+    if engine.build.get("ground_cover"):
+        extra["ground_cover"] = ground_cover_block(engine.build["ground_cover"], engine.build["paint_layers"])
     if trees:
         extra["trees"] = trees_block(trees, req.seed)
     if engine.build.get("trees", {}).get("assets"):

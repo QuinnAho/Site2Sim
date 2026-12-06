@@ -184,7 +184,7 @@ def landform_species(drawn: np.ndarray, group: np.ndarray, cells: np.ndarray, he
     an = moisture.analyse(height, pitch)
     imi_grid = moisture_layer
     if imi_grid is None:
-        imi_grid = moisture.upsample_bilinear(an.imi, height.shape, an.k)
+        imi_grid = moisture.upsample_index(an.imi, height.shape, an.k)
     imi = imi_grid.ravel()[cells].astype(np.float64)
     gorge = moisture.upsample_nearest(an.gorge, height.shape, an.k).ravel()[cells]
     stream = np.zeros(len(cells), bool) if streams is None else streams.ravel()[cells]

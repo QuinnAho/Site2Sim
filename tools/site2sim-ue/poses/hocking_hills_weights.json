@@ -1,0 +1,25 @@
+{
+  "site_id": "hocking_hills",
+  "units": "engine cm and degrees, X east, Y south, Z up",
+  "how": "lane gp step 2, the weight check pose, read off the paint and height images",
+  "poses": [
+    {
+      "name": "weights_top",
+      "why": "straight down from 45 m over a 40 m square where grass, forest_floor and gravel meet with partial weights (vertex col 1240 row 160), outside the scatter patch and with no trees, for the weight check (weights_frame.py)",
+      "location": {
+        "x": 23200.0,
+        "y": -84800.0,
+        "z": 31494.4
+      },
+      "rotation": {
+        "pitch": -90.0,
+        "yaw": 0.0,
+        "roll": 0.0
+      },
+      "fov": 50,
+      "mode": "Lit",
+      "width": 1280,
+      "height": 720
+    }
+  ]
+}

@@ -111,6 +111,75 @@
         }
       }
     },
+    "ground_cover": {
+      "type": "object",
+      "description": "the cover maps of lane gp step 3: plant groups with their factor tables, and the plant classes in them. optional: a file without it takes the default file's. layer names, group names and the rule that an installed class has a scan id are checked by the loader.",
+      "additionalProperties": false,
+      "required": ["groups", "classes"],
+      "properties": {
+        "_about": {"type": "string"},
+        "groups": {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 16,
+          "propertyNames": {"pattern": "^[a-z0-9_]+$"},
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["route", "layers", "light", "wet", "steep"],
+            "properties": {
+              "route": {"enum": ["grass_type", "pcg"]},
+              "layers": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+              "light": {"$ref": "#/$defs/factors3"},
+              "wet": {"$ref": "#/$defs/factors3"},
+              "steep": {"$ref": "#/$defs/factors4"},
+              "open": {"$ref": "#/$defs/factors4"},
+              "fields": {
+                "type": "object",
+                "description": "named fields built from the terrain (cliff_foot, channel), each three factors at the field's 0, 0.5 and 1 with a straight line between. a group naming none is made as before.",
+                "additionalProperties": false,
+                "properties": {
+                  "cliff_foot": {"$ref": "#/$defs/factors3"},
+                  "channel": {"$ref": "#/$defs/factors3"}
+                }
+              }
+            }
+          }
+        },
+        "classes": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {"pattern": "^[a-z0-9_]+$"},
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["group", "kind", "enabled", "scan_id", "title", "listing", "published", "branch",
+                         "density_param", "density_per_m2", "scale", "slope_max_deg", "cull_m", "weight",
+                         "sink_cm", "source", "license", "date"],
+            "properties": {
+              "group": {"type": "string", "minLength": 1},
+              "kind": {"enum": ["static", "megaplant"]},
+              "enabled": {"type": "boolean"},
+              "scan_id": {"type": ["string", "null"], "minLength": 1},
+              "title": {"type": "string", "minLength": 1},
+              "listing": {"type": "string", "pattern": "^https://www[.]fab[.]com/listings/[0-9a-f-]{36}$"},
+              "published": {"oneOf": [{"$ref": "#/$defs/date"}, {"type": "null"}]},
+              "branch": {"enum": ["grass", "ground_plants"]},
+              "density_param": {"type": "string", "pattern": "^[A-Za-z]+Density$"},
+              "density_per_m2": {"type": "number", "exclusiveMinimum": 0},
+              "scale": {"$ref": "#/$defs/range"},
+              "slope_max_deg": {"type": "number", "exclusiveMinimum": 0, "maximum": 90},
+              "cull_m": {"$ref": "#/$defs/range"},
+              "weight": {"$ref": "#/$defs/range"},
+              "sink_cm": {"type": "number", "minimum": 0},
+              "source": {"type": "string", "minLength": 1},
+              "license": {"type": "string", "minLength": 1},
+              "date": {"$ref": "#/$defs/date"}
+            }
+          }
+        }
+      }
+    },
     "trees": {
       "type": "object",
       "description": "the tree assets, the rows each species draws from, the scale band and the mix by height. optional: a file without it takes the default file's. row names in species and mix are checked against assets by the loader.",
@@ -194,6 +263,8 @@
   "$defs": {
     "names": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
     "date": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
-    "range": {"type": "array", "items": {"type": "number", "minimum": 0}, "minItems": 2, "maxItems": 2}
+    "range": {"type": "array", "items": {"type": "number", "minimum": 0}, "minItems": 2, "maxItems": 2},
+    "factors3": {"type": "array", "items": {"type": "number", "minimum": 0, "maximum": 1}, "minItems": 3, "maxItems": 3},
+    "factors4": {"type": "array", "items": {"type": "number", "minimum": 0, "maximum": 1}, "minItems": 4, "maxItems": 4}
   }
 }

@@ -18,6 +18,7 @@ from site2sim.package import HEIGHT_PNG, SCHEMA_VERSION, read_json
 from site2sim.package.manifest import frame_block
 from site2sim.package.schema import BUILD_SCHEMA, SITE_SCHEMA, schema_errors
 from site2sim.package.unreal import build_json, encoding_from_dict, ground_build_fields
+from site2sim.process.engine_wet import WET_PNG, wet_block
 from site2sim.process.site_grid import site_grid
 from site2sim.request import request_hash, site_hash
 from site2sim.validate import tuning as T
@@ -255,6 +256,20 @@ def build_matches(pkg: SitePackage) -> Outcome:
         from site2sim.process.checkpoints import start_block
 
         want["start"] = start_block(pkg.height_png, want)
+    if pkg.path(WET_PNG).exists():
+        # 0.8.0: the wet image's size and hash from the file itself, its pixels are judged by unreal.wet
+        from site2sim.package.unreal import read_png8
+
+        want["wet"] = wet_block(read_png8(pkg.path(WET_PNG)), file_sha256(pkg.path(WET_PNG)))
+    if "ground_cover" in b:
+        # 0.9.0: the cover block from the files themselves, its pixels are judged by unreal.cover
+        from site2sim.process import engine_cover
+
+        files = b["ground_cover"]["files"]
+        if all(pkg.path(f["file"]).is_file() for f in files):
+            want["ground_cover"] = engine_cover.block_from_images(
+                b, [engine_cover.read_rgba8(pkg.path(f["file"])) for f in files],
+                [file_sha256(pkg.path(f["file"])) for f in files])
     problems += diff_fields(want, b, T.BUILD_FLOAT_TOLERANCE)
     return Outcome(not problems, len(problems), _first(problems, "matches"), "unreal/build.json")
 

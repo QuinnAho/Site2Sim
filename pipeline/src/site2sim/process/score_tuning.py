@@ -46,3 +46,18 @@ OPEN_NODATA = 0
 OPEN_CLASSES = ("grass", "bare", "rock", "water")  # codes 1, 2, 3, 4
 OPEN_NDVI_ROCK_MAX = 0.05
 OPEN_NDVI_GRASS_MIN = 0.2
+
+
+# cliff foot (lane gp step 4): 1 right under a cliff cell, falling straight to 0 at this many metres, and 0
+# on any cell not lower than its nearest cliff cell. starting value, set from the recess caves note's talus
+# apron reach, not measured on the site
+CLIFF_FOOT_REACH_M = 25.0
+
+# channel (lane gp step 4): where water runs on the measured terrain. flow accumulated by the moisture
+# module's multiple flow direction on a CHANNEL_CELL_M grid, a cell is channel from CHANNEL_AREA_HA of
+# catchment, then 1 falling to 0 over CHANNEL_FALLOFF_M. kept only within CHANNEL_BOUND_M of a mapped
+# flowline or waterbody, so no stream is invented. all starting values
+CHANNEL_CELL_M = 2.0
+CHANNEL_AREA_HA = 2.0
+CHANNEL_FALLOFF_M = 4.0
+CHANNEL_BOUND_M = 40.0

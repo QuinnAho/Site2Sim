@@ -16,6 +16,7 @@ import json
 import unreal
 
 from site2sim_build import common
+from site2sim_build import cover_rules as C
 from site2sim_build import scatter_graph as G
 from site2sim_build import scatter_rules as R
 from site2sim_build import tuning as T
@@ -24,7 +25,10 @@ NAME = "step_scatter"
 # the graph is made fresh each run, so its folder goes on a clear
 CLEAR_FOLDER = True
 # input name -> the file that makes it. a branch says which inputs it reads
-INPUTS = {"ground": "scatter_input_paint_weights", "trees": "scatter_input_trees_table"}
+INPUTS = {"ground": "scatter_input_paint_weights", "trees": "scatter_input_trees_table",
+          "cover": "scatter_input_cover_maps"}
+# the branch the cover groups grow in. its classes are build.json's ground_cover rows, not scatter rows
+PLANTS = "ground_plants"
 TYPES = {"int": unreal.PCGMetadataTypes.INTEGER32, "double": unreal.PCGMetadataTypes.DOUBLE}
 
 
@@ -57,7 +61,11 @@ def plans(ctx, scatter):
                "cluster_seed": T.SCATTER_CLUSTER_SEED, "sampler_seed": T.SCATTER_SAMPLER_SEED,
                "collision_min_cm": T.SCATTER_COLLISION_MIN_CM}
     out, missing = {}, []
+    skip = T.SCATTER_PLANTS_REPLACES if plants_on(ctx) else ()
+    ctx.out["scatter_branches_replaced"] = list(skip)
     for branch, classes in R.by_branch(scatter).items():
+        if branch in skip:
+            continue
         out[branch] = []
         floor = getattr(branch_module(branch), "FLOOR", False) and floor_inputs(ctx)
         for c in classes:
@@ -75,9 +83,34 @@ def plans(ctx, scatter):
                     floor["trees"], floor["box"], numbers["cluster_radius_m"] * R.CM_PER_M, R.class_seed(c["class"], numbers["cluster_seed"]),
                     T.SCATTER_FLOOR_RAW_PER_BUDGET)
             out[branch].append(plan)
+    if plants_on(ctx):
+        out[PLANTS] = plant_plans(ctx, scatter["parameters"], assets, numbers, missing)
     if missing:
         ctx.out["missing_meshes"] = missing
         raise RuntimeError("; ".join(missing))
+    return out
+
+
+def plants_on(ctx):
+    return T.SCATTER_PLANTS and bool(ctx.build.get("ground_cover"))
+
+
+def plant_plans(ctx, params, assets, numbers, missing):
+    """one plan per stored cover class (enabled static rows of the pcg groups), with its group's map."""
+    gc = ctx.build["ground_cover"]
+    out = []
+    for g, rows in C.groups(gc, C.PCG_ROUTE):
+        for c in rows:
+            paths = R.find_meshes(c["scan_id"], assets, T.FAB_MESH_ROOTS)
+            if not paths:
+                missing.append(R.missing_message(c))
+                continue
+            meshes = [unreal.EditorAssetLibrary.load_asset(p) for p in paths]
+            box = meshes[0].get_bounding_box()
+            plan = C.plant_plan(c, g, params, meshes, box.max.z - box.min.z, numbers)
+            plan["extent_cm"] = T.PLANT_POINT_EXTENT_CM
+            plan["mesh_height_cm"] = round(box.max.z - box.min.z, 1)
+            out.append(plan)
     return out
 
 
@@ -100,8 +133,9 @@ def build_graph(ctx, scatter, by_branch):
     ctx.out["scatter_branches"] = made
     ctx.out["scatter_nodes"] = g.made
     ctx.out["scatter_classes"] = {p["class"]: {"meshes": len(p["meshes"]), "rate": p["rate"],
-                                               "cluster": len(p["cluster"]), "cull_cm": p["cull"],
-                                               "collision": p["collision"]}
+                                               "cluster": len(p.get("cluster", ())), "cull_cm": p["cull"],
+                                               "collision": p["collision"],
+                                               "mesh_height_cm": p.get("mesh_height_cm")}
                                   for ps in by_branch.values() for p in ps}
     ctx.out["save_graph"] = unreal.EditorAssetLibrary.save_loaded_asset(pcg, False)
     return pcg
