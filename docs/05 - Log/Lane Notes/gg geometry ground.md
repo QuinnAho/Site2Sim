@@ -425,6 +425,21 @@ Against a mown park lawn (even, dense, 6 to 9 cm, no bare ground, no line where 
 
 **Not verified (block 2 E):** why the post processing pass switches between 1.6 and 0.5 ms, and whether the switch shows in the frames. The lawn rows read three times (two here). Rows read once (all but the three repeated). Check A at the picked culls. The opaque tile's look at more than 1280 x 768 and its cost read three times. Lumen's async cost against the frame time. A second start cull try. The lawn at eye height judged by anyone but this builder.
 
+**Checked by the orchestrator (2026-12-06):** the gate on `65b65cc`, `PASS gate all (133.3s) - 1029 tests, 15 skipped, lint clean`. Seen, five sheets. The 65 part leaf floor at eye height is closed and layered. From 10 m back it is a bright yellow green disc that stops dead on a dark brown surface. The opaque tile at eye height is hard to tell from the masked one. The lawn over the grass surface shows no soil, with pale tops and a hard edge at 15 m, and from 10 m the grass surface alone reads more like a lawn than the tile on it. The line is colour first: the scans are fresh and light, the surfaces under them dark. On the site that disc would follow the camera, so colour and the end of the tiles come before the site step: part F.
+
+### Block 2 part F: the tile wears its surface's colour, and ends without a line
+
+Set on 2026-12-06. Both tiles fit the budget and both stop in a hard line, mostly of colour. One builder, the Unreal slot.
+
+1. **Measure the gap.** The tile's mean base colour against the surface under it, as a colour distance (CIEDE2000, the asset kit's function), from a base colour frame. For the lawn, also whether the pale tops are base colour or shine.
+2. **Bring the colour over.** The scans' own material settings first, set on copies: a tint toward the surface, with the leaf to leaf variation kept.
+3. **The end of the tiles.** First the engine's own way: the same tiles as more varieties with staggered end culls, so the cover thins over the last metres. Then a fade in a copy of the material, two tries at most.
+4. **Both leaf tiles:** 65 masked parts and 130 opaque parts, so the owner picks on frames.
+5. **Cost again**, three reads each, against 3 ms.
+6. **Frames:** eye height and 10 m back, before and after.
+
+The target: no line seen from 10 m back, a colour distance of 5 or less, and 3 ms or less.
+
 ### Block 3: the site
 
 The forest floor and the lawn on the site level through the winning route, then colour from a runtime virtual texture tuned to the aerial ratios, then the far field in parallax ([[Parallax for the Far Field]]).

@@ -9,23 +9,24 @@ Phase: stage 2, the level, on the first site: Hocking Hills, Ohio (D-016). Stage
 
 ## In progress
 
-**State on 2026-12-06, after the turf pull (D-066): one builder in `.wt/gg` holds the Unreal slot, on the tiles inside 3 ms** ([[gg geometry ground]], block 2 part E). The turf pull is on main, its code gated at `e8889e3` (`PASS gate all (132.4s) - 1022 tests, 15 skipped, lint clean`).
+**State on 2026-12-06, after the tiles fit 3 ms (D-066): one builder in `.wt/gg` holds the Unreal slot, on the tiles' colour and where they end** ([[gg geometry ground]], block 2 part F). Parts D and E are on main, the code gated at `65b65cc` (`PASS gate all (133.3s) - 1029 tests, 15 skipped, lint clean`).
 
 On main now:
 - The surface, on by default: blending, anti-tiling, wet and moss, the one-tap parallax ([[gp ground plants]], step 2). Not yet: the grass from the air, the car park edges, lit bare soil, moss.
 - The cover maps, and talus, stream stones and litter from two terrain fields.
 - Grass through the landscape's grass system, behind `SCATTER_GRASS`, off. The lawn at 15 clumps per m2 reads as a rough meadow.
-- Lane [[gg geometry ground]], blocks 1 and 2, on a fixture: a judge that tells geometry from a flat material, and the leaf floor as a 2 m Nanite assembly tile with Preserve Area (cover 0.982, relief 3.26 cm). It costs 5.45, 8.71 and 9.82 ms of GPU time at an end cull of 30, 60 and 100 m, against a budget of 3 ms (D-066). The lawn tile is not yet, after the turf pull too: three free turf scans (kikuyu and two clump scans), and the best round hides 0.46 of the soil at 5.70 ms at 30 m. Frames: `.wt/gg/.runs/gg/block2c/sheets/` for the leaves, `.wt/gg/.runs/gg/block2d/r3/sheets/` for the turf.
+- Lane [[gg geometry ground]], blocks 1 and 2, on a fixture: a judge that tells geometry from a flat material, and the leaf floor as a 2 m Nanite assembly tile with Preserve Area. Inside the budget of 3 ms (D-066) since part E: 65 parts at a 20 m end cull, 2.6 ms, or 130 opaque parts at 20 m, about 2.3 ms. The lawn, from three free turf scans over the grass surface: 1.9 ms at 15 m with no grass shadow, not a mown lawn yet. Both stop in a hard line of colour. Frames: `.wt/gg/.runs/gg/block2e/`, `l2/sheets/` for the leaves and `g1/sheets/` for the lawn.
 - Both calibrations, the albedo with its exposure and the grass layer, are built and off.
 
 Next two steps:
-1. The tiles inside 3 ms, on the fixture, over the surfaces the build uses (part E, running): where the GPU time goes, one tile with an opaque material, the leaf tile's part count and end cull, and the lawn's fourth round over the grass surface with no grass shadow.
+1. The tiles' colour and their end, on the fixture (part F, running): a tint toward the surface under each tile, then staggered end culls so the cover thins instead of stopping.
 2. The site step: the forest floor as leaf tiles behind a switch, on a level of its own, measured with trees on. Then colour against the aerial ratios, and parallax on bare ground inside 50 m ([[Parallax for the Far Field]]). The owner's later steer, layers that read the site, is near the end of [[gg geometry ground]].
 
 **Frames for the owner (tc, merged on D-057):** fly `/Game/Sites/hocking_hills_crowns/hocking_hills_crowns` beside lane tl's `/Game/Sites/hocking_hills_trees/hocking_hills_trees`. Or open `.runs/tc-level/cmp_forest_above_300m.png` (tl left, tc right), then `.runs/tc-level/frames/`. The crown outlines on the aerial image: `.wt/tc/.runs/tc/crowns_dense_canopy_x1.png`.
 
 ## Waiting on the owner
 
+0. **Two picks on the ground tiles, on part F's frames.** The leaf floor as 65 masked parts (2.6 ms) or 130 opaque parts (about 2.3 ms, leaf edges a little straighter). The lawn as turf tiles to 15 m (1.9 ms) or the grass surface alone, which from 10 m reads more like a lawn today.
 0. **Experimental features, where they are on (D-065).** Taken: each sits behind its own switch, on in the lane's levels and off in the default build until the owner's look. A word flips the defaults instead.
 0. **Epic's PCG grass recipe on the GPU: now or later.** Taken as later, since a tile needs under one instance per m2.
 0. **The sky fill, then the albedo and exposure correction: go or later.** The grass contrast measure found leaf litter and asphalt 4 to 5 times too dark and the exposure 2.5 stops over the sunny 16 value. The cure is built and off on `ground-surface`, since canopy shade went black with trees in.
@@ -53,7 +54,7 @@ Standing unless the owner objects: "the owner" as the public wording, and the ki
 
 ## Next, not started
 
-The Unreal queue, in order: the tiles inside 3 ms, the site step.
+The Unreal queue, in order: the tiles' colour and end, the site step.
 
 | Lane | What | Unreal | Blocked by |
 |---|---|---|---|

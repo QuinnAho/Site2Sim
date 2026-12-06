@@ -16,7 +16,7 @@ This vault is the project's memory. Every session reads this note and [[Board]] 
 | Latest report | The Devlog of 2026-12-06: the ground work is on main, with the surface on by default and the leaf floor proven on a fixture. Before it: the Devlog of 2026-11-30 and [[2026-11-29 Night Run]] |
 | Example data | Two public flights in `data/` (not in git): `data/README.md` |
 | Direction | Generation only for now, no flight stack (D-016). Landscape first: natural terrain before anything urban (D-007). Trees from PVE, other assets from Megascans through the Fab library (D-008, D-016) |
-| Next | The leaf tile and the lawn tile inside the 3 ms budget, over the surfaces the build uses (the turf pull alone did not make a lawn), then the forest floor as Nanite assembly tiles on the site ([[gg geometry ground]], D-066). Calls are on the [[Board]] |
+| Next | The tiles' colour and where they end (both fit the 3 ms budget, both stop in a hard line of colour), then the forest floor as Nanite assembly tiles on the site ([[gg geometry ground]], D-066). Calls are on the [[Board]] |
 | Unreal project | Blueprint-only, committed as a baseline. The real-size landscape builds from the package by one command ([[2a terrain level]]). The PVE and wind plugins and Nanite foliage are on (D-028). C++ returns as a plugin when the sim slice needs it (D-009) |
 | Repo | Public. Push is allowed. Unreal project in `ue/`, vault in `docs/`, pipeline in `pipeline/` |
 | Engine | UE 5.9.0 (CL 60738873), launcher build |

@@ -597,3 +597,14 @@ Append-only. Read the tail, never the whole note.
 - **The bar was wrong for a lawn:** it asked the geometry to hide a soil colour. Under a real lawn the ground is green, and common practice is a grass surface for the colour with blades only near the camera.
 - **Not verified:** the two clump scans' species, the tile over the grass surface, shadows off at 15 and 60 m, Lumen.
 - **Next:** part E on the fixture, over the surfaces the build uses: where the GPU time goes, an opaque tile, the leaf tile's part count and end cull inside 3 ms, and the lawn's fourth round at a short end cull with no grass shadow.
+
+### Dec 6, later still  Both ground tiles fit 3 ms, and both stop in a hard line
+
+- **What happened:** part E of lane [[gg geometry ground]], on the fixture, now over the surfaces the build uses in place of a flat soil colour.
+- **Where the time goes:** three quarters of the leaf tile's cost is the Nanite raster (`Nanite::VisBuffer`, 0.29 to 4.46 ms), then lighting the extra pixels (0.6 ms) and the base pass (0.3 ms). Shadows add little for leaves. The leaf mask is about 40 percent of the cost: an opaque tile reads 3.45 ms against 5.62 at 30 m, and looks close to the masked one, since the scans are cut out in their geometry.
+- **The picks:** leaf litter at 65 parts, a 20 m end cull and shadows on, 2.6 ms over the floor (2.66, 2.61, 2.60). The lawn at 15 m with no grass shadow, 1.9 ms (1.87, 1.89). The grass shadow alone costs the lawn 2 ms.
+- **The measure:** the floor moved between sessions because the post processing pass switches between 1.6 and 0.5 ms on its own. Every row is now read against a floor in the same state, and repeats agree within 0.12 ms.
+- **Evidence:** `geometry-ground` at `65b65cc`, gated by the orchestrator: `PASS gate all (133.3s) - 1029 tests, 15 skipped, lint clean`. Builder: opus, high, 91 minutes.
+- **Seen by the orchestrator:** `.wt/gg/.runs/gg/block2e/`. The leaf floor works at eye height. From 10 m back it is a bright yellow green disc that stops dead on the brown surface. The lawn shows no soil over the grass surface, with pale tops and a hard edge at 15 m. A start cull does not soften the edge: Nanite keeps only the end cull.
+- **Not verified:** why the post pass switches, most rows read once, the opaque tile's cost read three times, Lumen's async cost against the frame.
+- **Next:** part F on the fixture: a tint toward the surface under each tile, staggered end culls so the cover thins, then the site step.
