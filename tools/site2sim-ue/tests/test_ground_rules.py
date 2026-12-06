@@ -370,3 +370,12 @@ def test_a_bad_calibration_row_fails_loudly():
         R.layer_calibration("x", "s", {"x": {"brightness_target": 1.5}}, {"s": 0.1}, {}, False)
     with pytest.raises(ValueError):
         R.layer_calibration("x", "s", {"x": {"saturation_scale": -1}}, {}, {}, False)
+
+
+def test_layer_calibration_ships_off_and_off_is_the_old_material():
+    # never run in Unreal, so it stays off until framed and seen. off must mean no steps and no nodes
+    assert T.GROUND_LAYER_CALIBRATE is False
+    src = (PLUGIN / "site2sim_build" / "step_ground_material.py").read_text(encoding="utf-8")
+    assert 'if T.GROUND_LAYER_CALIBRATE and kind == "surface" else None' in src
+    # the step only builds nodes when it gets steps, so off leaves the scan colour as it was
+    assert "if steps is not None:" in src

@@ -203,7 +203,8 @@ LAYER_ALBEDO_TARGET = {
 # distances is under the aerial lawn's, so the lawn sat out of place by its brightness and saturation
 # against dark neighbours at an exposure 2.5 stops over sunny 16. each value is per layer and a scale of 1
 # is no node in the material. switch off and the layer is the scan as it was.
-GROUND_LAYER_CALIBRATE = True
+# off until its frames exist and the owner has seen them: its material nodes have never run in Unreal.
+GROUND_LAYER_CALIBRATE = False
 LAYER_CALIBRATION = {
     "grass": {
         # linear albedo shown at the exposure in LIGHT_PRESET. 0.102 scan to 0.05: the aerial image's lawn is
