@@ -358,6 +358,19 @@ Block 1: `/Game/Sites/_probe/gg_fixture/gg_fixture`, and the sheets under `.wt/g
 - The judge is pure and knows nothing of the route.
 - A patch is a row in the rule file: mesh, density, cull.
 
+## Later: layers that read the site
+
+Raised by the owner on 2026-12-06, during the turf pull, for later: how the grass and leaf layers are built should take context from the landscape that was picked, and from its data. No go yet.
+
+The orchestrator's reading, not confirmed: the cover maps already say where a layer goes. The package should also say what it is made of.
+
+- The leaf mix from the forest type and the tree species above.
+- Litter depth and cover from the canopy, the slope and where leaves collect.
+- Mown lawn, meadow or bare ground from the land use.
+- The season from the site's date.
+
+The seam is there: a tile's recipe is a data file, so a site's data can pick one or fill one. Weigh it with block 3.
+
 ## Stop
 
 - The same proof fails three times.

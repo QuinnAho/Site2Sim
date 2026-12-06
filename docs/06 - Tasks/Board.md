@@ -21,7 +21,7 @@ On main now:
 Next three steps:
 1. The turf pull (go, D-066): a free Quixel turf or short lawn scan through `tools/fab-kit`, then the lawn tile again on the fixture.
 2. The leaf tile's cost, on the fixture: where the GPU time goes, one tile with an opaque material, then the part count and end cull that fit 3 ms.
-3. The site step: the forest floor as leaf tiles behind a switch, on a level of its own, measured with trees on. Then colour against the aerial ratios, and parallax on bare ground inside 50 m ([[Parallax for the Far Field]]).
+3. The site step: the forest floor as leaf tiles behind a switch, on a level of its own, measured with trees on. Then colour against the aerial ratios, and parallax on bare ground inside 50 m ([[Parallax for the Far Field]]). The owner's later steer, layers that read the site, is near the end of [[gg geometry ground]].
 
 Steps 1 and 2 both need the Unreal slot, one after the other. It is shared by polling ([[Known]]).
 
