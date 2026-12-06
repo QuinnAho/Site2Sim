@@ -488,6 +488,19 @@ Both inside 3 ms, and the measure's proof passes for both (`results_l2.json`, th
 
 **Not verified (block 2 F):** any colour control that works; the material copy fallback; the fade; the lawn (gap, pale tops, tint, tail, cost, frames, and which of turf or surface alone is better); the spread's cost against a single 20 m end in the same session; Check A with the spread; the masked tile's cost in the 1.6 ms post state.
 
+**Checked by the orchestrator (2026-12-06):** the gate on `72aca07`, `PASS gate all (163.1s) - 1051 tests, 15 skipped, lint clean`. Seen, the opaque tile's two sheets with the exposure held: the end breaks into ragged patches, which works as a shape, and the leaves are a pale bright carpet on a dark brown surface. Not yet. The numbers say which side may be off. The leaf scans' base colour is 0.13 to 0.17 and the forest floor scan's is 0.02. The ground contrast measure found that surface 4 to 5 times too dark, and its cure, the albedo calibration, is built and off ([[gp ground plants]]). The orchestrator's reading, not checked against the albedo table yet: tinting the leaves down to the surface would move the side that is nearer right. So the next try lifts the surface first, on the fixture, then tints only the gap that is left: part G.
+
+### Block 2 part G: lift the surface, then tint what is left
+
+Set on 2026-12-06, not started. One builder, the Unreal slot.
+
+1. The fixture's surface with the build's albedo calibration on, and the gap measured again. The leaf scans and the surface each against a measured leaf litter albedo, from the albedo table.
+2. The gap that is left: a copy of the foliage parent with a multiply tint, by part F's rule.
+3. The lawn, which part F did not reach: its gap, the pale tops, the tail, its cost, and turf against the surface alone.
+4. Frames with the exposure held.
+
+The target stays: a colour distance of 5 or less, no line from 10 m back, 3 ms or less. Whether the calibration goes on in the default build is the owner's call, on the [[Board]].
+
 ### Block 3: the site
 
 The forest floor and the lawn on the site level through the winning route, then colour from a runtime virtual texture tuned to the aerial ratios, then the far field in parallax ([[Parallax for the Far Field]]).

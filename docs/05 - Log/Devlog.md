@@ -608,3 +608,16 @@ Append-only. Read the tail, never the whole note.
 - **Seen by the orchestrator:** `.wt/gg/.runs/gg/block2e/`. The leaf floor works at eye height. From 10 m back it is a bright yellow green disc that stops dead on the brown surface. The lawn shows no soil over the grass surface, with pale tops and a hard edge at 15 m. A start cull does not soften the edge: Nanite keeps only the end cull.
 - **Not verified:** why the post pass switches, most rows read once, the opaque tile's cost read three times, Lumen's async cost against the frame.
 - **Next:** part F on the fixture: a tint toward the surface under each tile, staggered end culls so the cover thins, then the site step.
+
+### Dec 6, evening  The tiles end in patches for 2 ms, and their colour does not move
+
+- **What happened:** part F of lane [[gg geometry ground]], leaves only. The lawn was not reached.
+- **The end of the tiles:** the same three leaf tiles as six varieties ending at 12, 14, 16, 18 and 20 m, the total density kept. The hard circle is gone and the cover breaks into patches. It costs less than one end at 20 m: 2.00, 1.95, 1.94 ms over the floor for 130 opaque parts, 2.18, 2.31, 2.15 for 65 masked parts.
+- **The colour:** measured from the base colour buffer. The leaf scans read 0.13 to 0.17 and the forest floor surface 0.02, a colour distance of 23 to 25 against a target of 5. The scans' own tint switch does not reach the base colour, set live or baked into the copies. No working control was found.
+- **Taken (D-067):** 130 opaque parts is the default leaf tile, with the masked tile kept as a variant in the recipe. The tint rule and its source sit in the recipe, not applied.
+- **The orchestrator's reading:** the surface is the side that is off. The contrast measure of lane gp found it 4 to 5 times too dark, and its cure is built and off. Tinting the leaves down would move the side that is nearer right. Not checked against the albedo table yet.
+- **Also today:** D-067, tuning picks are taken and kept as data. D-068, a mistake becomes a check, with three guards on the cost measure queued.
+- **Evidence:** `geometry-ground` at `72aca07`, gated by the orchestrator: `PASS gate all (163.1s) - 1051 tests, 15 skipped, lint clean`. Builder: opus, high, 42 minutes.
+- **Seen by the orchestrator:** `.wt/gg/.runs/gg/block2f/l2/sheets/leaf_opqt_spread/`, exposure held. A ragged end that works as a shape, and a pale bright carpet on a dark brown surface. Not yet.
+- **Not verified:** any colour control that works, the material copy, the whole lawn, check A with the spread ends.
+- **Next:** the guards, then part G: the surface with the albedo calibration on the fixture, a tint for the gap that is left, and the lawn.
