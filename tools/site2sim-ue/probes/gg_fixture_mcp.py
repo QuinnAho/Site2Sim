@@ -11,7 +11,7 @@ end cull 30, 60 and 100 m and with the grass off, then the half map (west 0, eas
 and density instead, and counts the grass instances the engine built from its LogGrass verbose line.
 --routes <routes.json> runs block 2's routes instead: a JSON list of {"label", "varieties": [[mesh,
 density per 100 m2], ...], "end_cull_m", "poses": [pose names], "occlusion": bool, "place": mesh or null,
-"cost": bool, "check_poses": [pose names judged besides the check pose]}.
+"cost": bool, "check_poses": [pose names judged besides the check pose], "cvars": [console lines set first]}.
 the before frames (grass off) come first, then for each route its varieties, the checks, the built
 count, the cost row, the visible nanite peaks, the lit frames and a before and after sheet per route.
 """
@@ -269,6 +269,8 @@ def routes(e, out, log, rs, res):
         label = r["label"]
         t0 = time.monotonic()
         off = log.stat().st_size
+        for c in r.get("cvars", []):
+            e.gg("console", c)
         print(e.gg("varieties", r["varieties"], r["end_cull_m"]))
         g = e.grow(CHECK, ROUTE_GROW_SEC)
         built = built_instances(MEM.read_log_from(log, off, 3, 0.5))

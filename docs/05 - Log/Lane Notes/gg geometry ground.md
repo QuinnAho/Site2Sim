@@ -147,6 +147,40 @@ Part A, one builder:
 
 Part B, a second builder after part A: **Epic's PCG grass recipe on the GPU**, reading the same grass map, with no cap of 10 per m2.
 
+### Block 2 part A, run (2026-12-06)
+
+Same fixture and pose as block 1. Outputs in `.wt/gg/.runs/gg/block2/` (not in git): `s1/` (routes 1 and 2 round 1), `s2/` (rounds 2 to 4 and the voxel setting), `logs/`, `routes_s*.json`. Plugins went on the command line only (`uekit.py editor --ue-arg`, new).
+
+**Run, not read:** nine Nanite leaf copies (`gg_patch_make.py`, `GG_JOBS`), the assembly tiles (`gg_tile_make.py`, recipe `gg_tile.json`), routes 1 and 2 by the grass system, checks A and B, built counts, occlusion queries 0 and 1, the shape preservation trio, lit frames. **Read, not run:** the part-cap fix (not needed, below), the CSV GPU time's meaning across sessions.
+
+**The assembly builder works from Python** with `-EnablePlugins=NaniteAssemblyEditorUtils` in a commandlet: `NaniteAssemblyStaticMeshBuilder.begin_new_static_mesh_assembly_build`, `add_assembly_parts` per part mesh, `finish_assembly_build`. A 2 m tile of 130 leaves is about 170,000 Nanite triangles and 7 material slots. The finished tile **draws as a grass variety** (2,704 per variety, 8,112 in all). A plain actor of the same tile also draws (`s1/frames/r2_tile_round1_placed_eye.png`). The parts were Nanite copies, and the Fab oak branch (already Nanite) went in as is. Masked leaves draw on parts.
+
+| Route | A | B median | B share > 1 cm | Instances or parts | GPU ms (same session floor) | Card peak MiB | Verdict |
+|---|---|---|---|---|---|---|---|
+| 1, plain, 9 leaves x 1000 per 100 m2 | **0.975** | 0.50 cm | 0.00 | 1,425,636 instances | 15.18 | 6,553 | Not yet: closed but flat |
+| 2 round 1, 130 leaves, 2 to 4 twigs, tilt 4, lift 0-4 | **0.981** | 5.56 cm | **1.00** | 8,112 tiles, about 1.08 M parts | 13.47 | 6,364 | Not yet: a carpet of branches |
+| 2 round 2, no twigs, tilt 4, lift 0-4 | 0.47 | 1.45 cm | **1.00** | 8,112 tiles, 1.05 M parts | 2.26 (floor 2.21) | 6,346 | Not yet: A fails (shape preservation, below) |
+| 2 round 3, tilt 8, lift 0-6 | 0.46 | 2.22 cm | **1.00** | same | 2.19 | 6,346 | Not yet: same |
+| 2 round 4, tilt 12, lift 0-8 | 0.45 | 3.15 cm | **1.00** | same | 2.20 | 6,346 | Not yet: same |
+| 2 round 2 tile, Preserve Area, 1 variety at 50 | **0.999** | 1.26 cm | **0.99** | 8,100 tiles | not measured | 6,346 | **Works** |
+
+- The card column is the peak up to that row. The whole-session peaks: 6,983 MiB (session 1) and 6,346 MiB (session 2), under the 7,800 stop.
+- Session 1's floor was not measured, so its GPU times only compare with each other (route 1 costs 1.7 ms more than round 1). Session 2's GPU time read 2.2 ms with the grass on or off, so it did not see the grass: **the cost of the winning route is not known.** GPU Scene: 80.8 MiB for route 1, 16.8 MiB for the tiles.
+- Rounds 2 to 4 drew no twigs: `twigs` was [0, 1] and seeds 1 to 3 all drew 0. The 2 to 4 of round 1 is far too many (about 1.5 branches per m2).
+- **Why rounds 2 to 4 fail A:** with shape preservation None, Nanite thins the masked leaves as it simplifies, so the floor opens with distance (A 0.50 at the check pose, 0.14 at 60 m up, 0.0 at 120 m). Preserve Area keeps it closed. The part cap was not the cause, so `r.Nanite.MaxVisibleAssemblyParts` stayed at 262,144.
+
+*The voxel setting* (round 2 tile s1, one variety at 50 per 100 m2, end cull 300 m), check A at the check pose, 60 m up and 120 m up: None 0.50, 0.14, 0.00. Preserve Area 0.999, 0.999, 0.998. Voxelize 0.968, 0.998, 0.997. Preserve Area keeps the colour of the near floor. Voxelize also closes the floor but shifts it to a flat yellow green (`s2/frames/vox_*/up_60m.png`). The 120 m up lit frames are blown out white in all three and the before frame, so only the mask is read there.
+
+*Occlusion queries* `r.InstanceCulling.OcclusionQueries` 0 against 1, check pose: route 1 15.18 against 15.27 ms, round 1 13.47 against 13.45 ms. No gain.
+
+*Visible Nanite clusters:* still not read. `GetStatCounters` reads stat groups, and `STATGROUP_Nanite` has no visible cluster counter (read in the source). A cap of 64 on `r.Nanite.MaxVisibleClusters` and on the part cap for 3 s logged no overflow line, though `NaniteFeedback.cpp` should log one. Not traced further.
+
+*Frames:* sheets in `s1/sheets/<route>/` and `s2/sheets/<route>/`, before (grass off) left. Eye height for rounds 3 and 4 shows a closed, lumpy leaf floor with its own shadows and no leaf in the air. Route 1 reads as fine noise from 10 m. A real hardwood floor in autumn looks closest to round 4 near the camera: overlapping leaves in drifts, a few sticks, no soil.
+
+**Best route:** the assembly tile with Preserve Area. Next: one run of round 4's tile with Preserve Area and 0 to 1 twigs, with the eye frame and a cost row against its own floor.
+
+**Not verified (block 2 A):** the winning route's cost, an eye frame of the Preserve Area tile, visible clusters, the twig count on a tile that has one, Lumen, the 120 m lit look.
+
 Later, with block 4: a displaced tile on an even-scale patch.
 
 ### Block 3: the site
