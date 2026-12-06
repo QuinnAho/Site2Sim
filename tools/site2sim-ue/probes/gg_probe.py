@@ -9,6 +9,8 @@ hold      the level viewport realtime on a pose (grass grows only near a view th
 depth     a scene capture of the pose's scene depth into a float target, written as raw float32 cm
 mask      the engine's capture tool in the nanite mask view (green nanite, red not), as a png
 cull, swap_map, console, nanite_stats_shot   the knobs the driver turns between frames
+varieties the grass type's varieties (block 2), with an end cull and a shadow switch
+measure   the cost window (block 2 part c): CSV profiler and GPU profiler captures at a pose
 nothing here judges: geometry_judge.py does, outside the engine.
 """
 import array
@@ -259,9 +261,9 @@ def variety(mesh, density_per_100m2):
     return f"{mesh} at {density_per_100m2} per 100 m2"
 
 
-def varieties(rows, end_m):
-    """block 2: the grass type's varieties, one per [mesh, density per 100 m2] row, all at one end cull,
-    then a flush so the grass is built again."""
+def varieties(rows, end_m, shadow=True):
+    """block 2: the grass type's varieties, one per [mesh, density per 100 m2] row, all at one end cull and
+    one shadow setting, then a flush so the grass is built again."""
     gt = EAL.load_asset(st["gt"])
     vs = []
     for mesh, density in rows:
@@ -270,11 +272,84 @@ def varieties(rows, end_m):
         v.set_editor_property("grass_density", unreal.PerPlatformFloat(density))
         v.set_editor_property("start_cull_distance", unreal.PerPlatformInt(0))
         v.set_editor_property("end_cull_distance", unreal.PerPlatformInt(int(end_m * 100)))
+        v.set_editor_property("cast_dynamic_shadow", bool(shadow))
         vs.append(v)
     gt.set_editor_property("grass_varieties", vs)
     EAL.save_loaded_asset(gt, False)
     console("grass.FlushCache")
-    return f"{len(vs)} varieties, end cull {end_m} m"
+    return f"{len(vs)} varieties, end cull {end_m} m, shadow {bool(shadow)}"
+
+
+def viewport_size():
+    got = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_level_viewport_size()
+    if isinstance(got, tuple):
+        got = next((x for x in got if hasattr(x, "x")), None)
+    return [got.x, got.y] if got is not None else None
+
+
+GPU_TOOLSET = "PerfToolset.GpuProfilerToolset"
+
+
+async def measure(pose, cvars, warmup, seconds, invalidate, profiles):
+    """block 2 part c, the cost window: the level viewport realtime on the pose, the CSV profiler over
+    seconds, then profiles GPU profiler captures. with invalidate the level viewport is invalidated on every
+    slate tick, so every frame draws the scene: the engine's GPU profiler tool notes that an agent-driven
+    editor otherwise draws slate-only frames even with realtime on (GpuProfilerToolset.cpp)."""
+    import glob
+    import time
+
+    from toolset_registry import execute_tool
+
+    world = _world()
+    lvl = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
+    for c in cvars:
+        unreal.SystemLibrary.execute_console_command(world, c)
+    lvl.editor_set_viewport_realtime(True)
+    loc, rot = _loc_rot(pose)
+    unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).set_level_viewport_camera_info(loc, rot)
+    ticks = []
+
+    def tick(dt):
+        ticks.append(dt)
+        if invalidate:
+            lvl.editor_invalidate_viewports()
+
+    handle = unreal.register_slate_post_tick_callback(tick)
+    try:
+        await asyncio.sleep(warmup)
+        csv_dir = os.path.join(unreal.Paths.project_saved_dir(), "Profiling", "CSV")
+        before = set(glob.glob(os.path.join(csv_dir, "*.csv")))
+        n0 = len(ticks)
+        unreal.SystemLibrary.execute_console_command(world, "csvprofile start")
+        t0 = time.perf_counter()
+        await asyncio.sleep(seconds / 2)
+        p = await asyncio.create_subprocess_exec("nvidia-smi", "--query-gpu=memory.used",
+                                                 "--format=csv,noheader,nounits",
+                                                 stdout=asyncio.subprocess.PIPE)
+        vram = int((await p.communicate())[0].decode().strip().splitlines()[0])
+        await asyncio.sleep(seconds / 2)
+        unreal.SystemLibrary.execute_console_command(world, "csvprofile stop")
+        wall = time.perf_counter() - t0
+        n1 = len(ticks)
+        new = []
+        for _ in range(40):  # the profiler writes its file a few frames after stop
+            await asyncio.sleep(0.25)
+            new = sorted(set(glob.glob(os.path.join(csv_dir, "*.csv"))) - before, key=os.path.getmtime)
+            if new:
+                await asyncio.sleep(1.0)
+                break
+        lines = open(new[-1], encoding="utf-8", errors="replace").read().splitlines() if new else []
+        caps = []
+        for _ in range(profiles):
+            try:
+                caps.append(await execute_tool(GPU_TOOLSET, "TriggerGPUProfile", {"MinInclusiveMs": 0.1}))
+            except Exception as ex:  # noqa: BLE001 - the probe records what the engine said
+                caps.append({"error": f"{type(ex).__name__}: {ex}"[:300]})
+    finally:
+        unreal.unregister_slate_post_tick_callback(handle)
+    return {"csv": os.path.basename(new[-1]) if new else None, "csv_lines": lines, "vram_used_mb": vram,
+            "ticks_in_window": n1 - n0, "wall_sec": round(wall, 2), "viewport": viewport_size(),
+            "invalidate": bool(invalidate), "profiles": caps}
 
 
 def cvar_int(name):

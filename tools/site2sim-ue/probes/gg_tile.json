@@ -1,19 +1,20 @@
 {
-  "_about": "lane gg block 2 route 2, the litter tile's recipe. a square tile of tile_cm a side, centred on its pivot. leaves are spread over a jittered grid so the cover is even, each part is one of the leaf meshes, with a random yaw, a tilt up to tilt_max_deg in a random direction and a lift inside lift_cm. twigs lie flat with a random yaw, their count inside twigs. the tuning rounds override these with env GG_TILE.",
+  "_about": "lane gg, the leaf litter tile's recipe. a square tile of tile_cm a side, centred on its pivot. parts are spread over a jittered grid so the cover is even, each part one of part_meshes (equal odds without part_weights), with a random yaw, a tilt up to tilt_max_deg in a random direction and a lift inside lift_cm. the seeds in twig_seeds get one twig lying flat with a random yaw, the others none. shape is the tile's nanite shape preservation, the part meshes are copies made with the same. the tuning rounds override these with env GG_TILE.",
   "tile_cm": 200.0,
-  "leaves": 130,
+  "parts": 130,
   "tilt_max_deg": 4.0,
   "lift_cm": [0.0, 4.0],
-  "twigs": [2, 4],
+  "twig_seeds": [1],
   "seeds": [1, 2, 3],
+  "shape": "PRESERVE_AREA",
   "folder": "/Game/Sites/_probe/gg_tile",
   "name": "SM_gg_tile",
-  "leaf_meshes": [
-    "/Game/Sites/_probe/gg_patch/SM_gg_rbtpO_VarA_nanite", "/Game/Sites/_probe/gg_patch/SM_gg_rbtpO_VarB_nanite",
-    "/Game/Sites/_probe/gg_patch/SM_gg_rbtpO_VarC_nanite", "/Game/Sites/_probe/gg_patch/SM_gg_rbrkA_VarA_nanite",
-    "/Game/Sites/_probe/gg_patch/SM_gg_rbrkA_VarB_nanite", "/Game/Sites/_probe/gg_patch/SM_gg_rbrkA_VarC_nanite",
-    "/Game/Sites/_probe/gg_patch/SM_gg_rbtnZ_VarA_nanite", "/Game/Sites/_probe/gg_patch/SM_gg_rbtnZ_VarB_nanite",
-    "/Game/Sites/_probe/gg_patch/SM_gg_rbtnZ_VarC_nanite"
+  "part_meshes": [
+    "/Game/Sites/_probe/gg_patch/SM_gg_rbtpO_VarA_nanite_pa", "/Game/Sites/_probe/gg_patch/SM_gg_rbtpO_VarB_nanite_pa",
+    "/Game/Sites/_probe/gg_patch/SM_gg_rbtpO_VarC_nanite_pa", "/Game/Sites/_probe/gg_patch/SM_gg_rbrkA_VarA_nanite_pa",
+    "/Game/Sites/_probe/gg_patch/SM_gg_rbrkA_VarB_nanite_pa", "/Game/Sites/_probe/gg_patch/SM_gg_rbrkA_VarC_nanite_pa",
+    "/Game/Sites/_probe/gg_patch/SM_gg_rbtnZ_VarA_nanite_pa", "/Game/Sites/_probe/gg_patch/SM_gg_rbtnZ_VarB_nanite_pa",
+    "/Game/Sites/_probe/gg_patch/SM_gg_rbtnZ_VarC_nanite_pa"
   ],
-  "twig_mesh": "/Game/Fab/Megascans/3D/debris_branch_wd0pcgibw/Medium/wd0pcgibw_tier_2/StaticMeshes/wd0pcgibw_tier_2"
+  "twig_mesh": "/Game/Sites/_probe/gg_patch/SM_gg_wd0pcgibw_nanite_pa"
 }

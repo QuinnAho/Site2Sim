@@ -14,6 +14,11 @@ density per 100 m2], ...], "end_cull_m", "poses": [pose names], "occlusion": boo
 "cost": bool, "check_poses": [pose names judged besides the check pose], "cvars": [console lines set first]}.
 the before frames (grass off) come first, then for each route its varieties, the checks, the built
 count, the cost row, the visible nanite peaks, the lit frames and a before and after sheet per route.
+block 2 part c: the routes file may be {"floor_repeats": n, "routes": [...]} for n floor rows first, and a
+route takes "shadow" (false: no dynamic shadow from the grass), "checks" (false: cost only) and
+"ab_repeats" (n: grass off and on in turn n times each, the measure's proof, judged by gg_cost.proof).
+the cost row is the CSV profiler's GPUTime and FrameTime means over 6 s at the check pose with the level
+viewport invalidated every tick, and the median of 5 GPU profiler captures (gg_probe.measure).
 """
 
 import argparse
@@ -36,7 +41,9 @@ X4 = HERE.parent / "x4"
 sys.path.insert(0, str(ROOT / "tools" / "ue-kit"))
 sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(X4))
+sys.path.insert(0, str(HERE))
 import geometry_judge  # noqa: E402
+import gg_cost  # noqa: E402
 import kitmcp  # noqa: E402
 import uekit  # noqa: E402
 import x4_5_measure as M  # noqa: E402
@@ -62,6 +69,7 @@ DEPTH_SETTLE = 16
 LIT_SETTLE = 64
 PERF_CVARS = ["t.MaxFPS 0", "r.VSync 0", "t.IdleWhenNotForeground 0"]
 WARMUP_SEC, MEASURE_SEC = 5.0, 6.0
+PROFILES = 5  # GPU profiler captures after each CSV window, the median is kept
 BYTES_PER_INSTANCE = 48
 # LandscapeGrass.cpp, the verbose line each built grass component writes: component, mesh, cell, instances
 BUILT = re.compile(r"ASYNC GRASS INSTANCES COMPLETE (\S+) (\S+) (-?\d+) (-?\d+) \((\d+)\)")
@@ -102,7 +110,8 @@ class Card:
     """nvidia-smi every POLL_SEC on a thread: the peak, and a flag past the stop line."""
 
     def __init__(self):
-        self.peak, self.over, self.series, self.stop = 0, False, [], False
+        # win is the peak since the last route started, so each route gets its own peak
+        self.peak, self.win, self.over, self.series, self.stop = 0, 0, False, [], False
         self.t = threading.Thread(target=self.run, daemon=True)
 
     def read(self):
@@ -116,6 +125,7 @@ class Card:
             v = self.read()
             self.series.append([round(time.monotonic() - t0, 1), v])
             self.peak = max(self.peak, v)
+            self.win = max(self.win, v)
             self.over = self.over or v > STOP_MIB
             time.sleep(POLL_SEC)
 
@@ -195,23 +205,27 @@ class Engine:
         self.call(X4, "x4_8_memory", "engine_command", cmd, 3.0)
         return MEM.read_log_from(log, off, 3, 0.5)
 
-    def cost(self, out, log, tag, grow=True):
+    def cost(self, out, log, tag, grow=True, invalidate=True):
+        """one cost row at the check pose (block 2 part c): the CSV profiler's FrameTime and GPUTime means
+        over MEASURE_SEC with the level viewport invalidated every tick, then GPU profiler captures."""
         if grow:
             self.grow(CHECK)
         else:
             self.gg("hold", CHECK)
-        r = self.call(X4, "x4_5_measure", "engine_measure", LEVEL, CHECK, PERF_CVARS, WARMUP_SEC, MEASURE_SEC,
-                      [])
+        r = self.gg("measure", CHECK, PERF_CVARS, WARMUP_SEC, MEASURE_SEC, invalidate, PROFILES)
         means = M.csv_means(r.pop("csv_lines")) if r.get("csv") else {}
-        r.pop("tick_ms", None)
+        caps = [gg_cost.profile(c) for c in r.pop("profiles", [])]
         gs = MEM.parse_rhi_resources(self.log_slice(log, "rhi.DumpResourceMemory summary Name=GPUScene"))
-        self.gg("console", "r.Nanite.ShowStats 1")
-        shot = self.gg("viewport_shot", str(out / "frames" / f"nanitestats_{tag}.png"), 2.0)
-        self.gg("console", "r.Nanite.ShowStats 0")
-        row = {"tag": tag, **means, "vram_used_mb": r.get("vram_used_mb"), "gpuscene_mib": gs["shown_mib"],
-               "gpuscene_resources": gs["matched"], "nanitestats_png": shot.get("path"),
-               "card_peak_mib": self.card.peak}
-        print("cost:", row)
+        shot = self.gg("viewport_shot", str(out / "frames" / f"viewport_{tag}.png"), 1.0)
+        row = {"tag": tag, **means, **{k: r.get(k) for k in ("vram_used_mb", "viewport", "ticks_in_window",
+                                                              "wall_sec", "invalidate")},
+               "profile_graphics_ms": gg_cost.median_of(caps), "profiles_read": sum(1 for c in caps if c),
+               "profile_top": next((c["top"] for c in caps if c), None),
+               "gpuscene_mib": gs["shown_mib"], "viewport_png": shot.get("path"),
+               "card_route_peak_mib": self.card.win, "card_peak_mib": self.card.peak}
+        show = ("tag", "frames", "FrameTime", "GPUTime", "profile_graphics_ms", "viewport", "invalidate",
+                "card_route_peak_mib")
+        print("cost:", {k: row.get(k) for k in show})
         return row
 
 
@@ -253,8 +267,37 @@ def peaks(e, log, p):
     return got
 
 
+def grass_off_rows(e, out, log, tags, invalidate=True):
+    e.gg("console", "grass.Enable 0")
+    time.sleep(OFF_WAIT_SEC)
+    rows = [e.cost(out, log, t, grow=False, invalidate=invalidate) for t in tags]
+    e.gg("console", "grass.Enable 1")
+    return rows
+
+
+def ab(e, out, log, label, n, first):
+    """block 2 part c, the measure's proof: grass off and on in turn, n times each, the on rows regrown. the
+    first on row is the route's own cost row. the second off and on also read once without the viewport
+    invalidated, the measure part a used."""
+    on, off = [first], []
+    for i in range(1, n + 1):
+        tags = [f"grass_off_ab{i}"] + ([f"grass_off_ab{i}_noinv"] if i == 2 else [])
+        rows = grass_off_rows(e, out, log, tags[:1])
+        if i == 2:
+            rows += grass_off_rows(e, out, log, tags[1:], invalidate=False)
+        off += rows
+        if i < n:
+            on.append(e.cost(out, log, f"{label}_ab{i + 1}"))
+            if i == 1:
+                on.append(e.cost(out, log, f"{label}_ab{i + 1}_noinv", grow=False, invalidate=False))
+    return off, on
+
+
 def routes(e, out, log, rs, res):
-    """block 2: the before frames with the grass off, then each route."""
+    """block 2: the before frames with the grass off, then each route. rs is a list of routes, or
+    {"floor_repeats": n, "routes": [...]} for n floor rows at the start."""
+    floor_n = rs.get("floor_repeats", 1) if isinstance(rs, dict) else 1
+    rs = rs["routes"] if isinstance(rs, dict) else rs
     e.gg("console", "log LogGrass Verbose")
     e.gg("console", "grass.Enable 0")
     time.sleep(OFF_WAIT_SEC)
@@ -263,24 +306,35 @@ def routes(e, out, log, rs, res):
         e.gg("hold", POSES[n])
         e.lit(POSES[n], out / "frames" / "before", n)
     # the same session's floor with no grass, the row each route's cost is read against
-    res["cost"].append(e.cost(out, log, "grass_off", grow=False))
+    for i in range(floor_n):
+        res["cost"].append(e.cost(out, log, "grass_off" if i == 0 else f"grass_off_{i + 1}", grow=False))
     e.gg("console", "grass.Enable 1")
     for r in rs:
         label = r["label"]
         t0 = time.monotonic()
+        e.card.win = 0
         off = log.stat().st_size
         for c in r.get("cvars", []):
             e.gg("console", c)
-        print(e.gg("varieties", r["varieties"], r["end_cull_m"]))
+        print(e.gg("varieties", r["varieties"], r["end_cull_m"], r.get("shadow", True)))
         g = e.grow(CHECK, ROUTE_GROW_SEC)
         built = built_instances(MEM.read_log_from(log, off, 3, 0.5))
         print(f"{label}: {built}, grow {g}")
         row = {"name": label, "want": "cover", "varieties": r["varieties"], "end_cull_m": r["end_cull_m"],
-               "built": built, "grow": g, "grow_sec": round(time.monotonic() - t0, 1), **e.checks(out, label)}
-        row["peaks"] = peaks(e, log, CHECK)
-        print(f"{label}: peaks {row['peaks']}")
+               "shadow": r.get("shadow", True), "built": built, "grow": g,
+               "grow_sec": round(time.monotonic() - t0, 1)}
+        if r.get("checks", True):
+            row.update(e.checks(out, label))
+            row["peaks"] = peaks(e, log, CHECK)
+            print(f"{label}: peaks {row['peaks']}")
         if r.get("cost", True):
             row["cost"] = e.cost(out, log, label)
+            res["cost"].append(row["cost"])
+        if r.get("ab_repeats"):
+            a_off, a_on = ab(e, out, log, label, r["ab_repeats"], row["cost"])
+            res["cost"] += a_off + a_on[1:]
+            row["ab"] = {"off": [x["tag"] for x in a_off], "on": [x["tag"] for x in a_on]}
+        row["card_route_peak_mib"] = e.card.win
         if r.get("occlusion"):
             e.gg("console", "r.InstanceCulling.OcclusionQueries 1")
             row["cost_occlusion_1"] = e.cost(out, log, f"{label}_occ1")
@@ -296,7 +350,8 @@ def routes(e, out, log, rs, res):
             e.lit(EYE, out / "frames", f"{label}_placed_eye")
             e.gg("unplace")
             e.gg("console", "grass.Enable 1")
-        res["cases"].append(row)
+        # a cost-only route has no frames to judge, so it is kept apart from the judge's cases
+        res.setdefault("cases" if r.get("checks", True) else "cost_only", []).append(row)
         for n in r.get("check_poses", []):
             e.grow(POSES[n])
             m = e.gg("mask", POSES[n], str(out / "frames" / f"mask_{label}@{n}.png"))
@@ -305,6 +360,26 @@ def routes(e, out, log, rs, res):
                                  "depth": d["path"], "meta": {"width": W, "height": H, "fov": FOV}})
         (out / "routes_partial.json").write_text(json.dumps(res, indent=2, default=str), encoding="utf-8")
         route_sheet(out, label)
+
+
+def summarise(res):
+    """each cost row over the session's floor, and the measure's proof for each route with ab rows, by the
+    CSV GPU time and by the GPU profiler. the rows read without invalidation are left out of the proof."""
+    rows = res["cost"]
+    res["over_floor"] = {k: gg_cost.over([r for r in rows if not r["tag"].endswith("_noinv")], k)
+                         for k in ("GPUTime", "profile_graphics_ms", "FrameTime")}
+    by = {r["tag"]: r for r in rows}
+    floors = [r for r in rows if r["tag"].startswith("grass_off") and not r["tag"].endswith("_noinv")]
+    for c in res["cases"] + res.get("cost_only", []):
+        if not c.get("ab"):
+            continue
+        on = [by[t] for t in c["ab"]["on"] if not t.endswith("_noinv") and t in by]
+        off = [by[t] for t in c["ab"]["off"] if not t.endswith("_noinv") and t in by]
+        # the session's first floor rows and the ab floor rows together, the first three kept
+        off = (off + [f for f in floors if f not in off])[:len(on)]
+        c["proof"] = {k: gg_cost.proof([x.get(k) for x in off], [x.get(k) for x in on])
+                      for k in ("GPUTime", "profile_graphics_ms")}
+        print(f"{c['name']} proof:", c["proof"])
 
 
 def route_sheet(out, label):
@@ -406,6 +481,7 @@ def main():
             if base and c.get("GPUSceneInstanceCount") is not None:
                 c["grass_instances"] = c["GPUSceneInstanceCount"] - base["GPUSceneInstanceCount"]
                 c["grass_mib_at_48b"] = round(c["grass_instances"] * BYTES_PER_INSTANCE / 2**20, 3)
+        summarise(res)
         (out / a.results).write_text(json.dumps(res, indent=2, default=str), encoding="utf-8")
     if not (a.variants or a.routes):
         sheets(out)

@@ -1,0 +1,19 @@
+{
+  "_about": "lane gg, the mown lawn tile's recipe, read by gg_tile_make.py with env GG_RECIPE=gg_lawn.json. the same layout as the leaf tile: parts on a jittered grid, drawn by part_weights (grass clumps 5 each, clover 1 each, so one part in six is clover). each part is scaled in height only, to stand inside height_cm above the ground, so the clump keeps its real spread and the blades stand at a mown height. the part meshes are nanite copies with preserve area, and the tile has it too. no twigs.",
+  "tile_cm": 200.0,
+  "parts": 60,
+  "tilt_max_deg": 6.0,
+  "lift_cm": [0.0, 0.0],
+  "height_cm": [6.0, 10.0],
+  "twig_seeds": [],
+  "seeds": [1, 2, 3],
+  "shape": "PRESERVE_AREA",
+  "folder": "/Game/Sites/_probe/gg_lawn",
+  "name": "SM_gg_lawn",
+  "part_meshes": [
+    "/Game/Sites/_probe/gg_lawn/SM_gg_rbdoo_VarA_nanite_pa", "/Game/Sites/_probe/gg_lawn/SM_gg_rbdoo_VarB_nanite_pa",
+    "/Game/Sites/_probe/gg_lawn/SM_gg_rbdoo_VarC_nanite_pa", "/Game/Sites/_probe/gg_lawn/SM_gg_rbDjZ_VarA_nanite_pa",
+    "/Game/Sites/_probe/gg_lawn/SM_gg_rbDjZ_VarB_nanite_pa", "/Game/Sites/_probe/gg_lawn/SM_gg_rbDjZ_VarC_nanite_pa"
+  ],
+  "part_weights": [5, 5, 5, 1, 1, 1]
+}

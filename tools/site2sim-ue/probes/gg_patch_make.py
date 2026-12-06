@@ -1,5 +1,5 @@
 """lane gg: nanite copies of scan meshes. runs as `uekit.py run` (commandlet).
-env GG_SOURCE is the scan mesh's path, GG_DEST the copy's path under /Game/Sites/_probe/gg_patch/. or env
+env GG_SOURCE is the scan mesh's path, GG_DEST the copy's path under a probe folder (FOLDERS). or env
 GG_JOBS, a JSON list of {"source", "dest", "shape"} for many copies in one run, where shape (optional) is the
 nanite shape preservation by its enum name: NONE, PRESERVE_AREA or VOXELIZE. the fab asset is only read: the
 copy is made, nanite is turned on for it, and only the copy is saved. the sentinel holds each copy's triangle
@@ -11,7 +11,7 @@ import os
 import unreal
 
 EAL = unreal.EditorAssetLibrary
-FOLDERS = ("/Game/Sites/_probe/gg_patch/", "/Game/Sites/_probe/gg_tile/")
+FOLDERS = ("/Game/Sites/_probe/gg_patch/", "/Game/Sites/_probe/gg_tile/", "/Game/Sites/_probe/gg_lawn/")
 
 
 def copy(src, dest, shape=None):

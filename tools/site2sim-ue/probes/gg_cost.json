@@ -1,0 +1,7 @@
+{
+  "_about": "lane gg block 2 part c, the GPU time measure's proof. grass off and on in turn, repeats times each, at the check pose. the lowest on reading must stand min_over_ms over the highest off reading, and each side's readings must sit within repeat_tol of their mean. budget_60m_ms is the cost over the floor at end cull 60 m past which the tile is tried with fewer parts.",
+  "repeats": 3,
+  "min_over_ms": 1.0,
+  "repeat_tol": 0.10,
+  "budget_60m_ms": 3.0
+}
