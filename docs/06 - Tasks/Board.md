@@ -45,7 +45,6 @@ The Unreal slot is shared by polling ([[Known]]).
 0. **The ground's frame cost: a budget.** The leaf floor costs 8.7 ms of GPU time at 60 m on the fixture. The builder was held to 3 ms, which was the orchestrator's own number. The owner's number sets the cull distance and the part count.
 0. **A turf source for the lawn: go or later.** The installed clump scans cannot make a mown lawn. A free Quixel pull through the asset tools is the next try, on the same reading as D-040.
 0. **Epic's PCG grass recipe on the GPU: now or later.** Taken as later, since a tile needs under one instance per m2.
-0. **A stray edit in the main checkout, for the owner to revert.** On 2026-12-05 an agent wrote 20 lines into `tools/site2sim-ue/tests/test_ground_rules.py` on main by a relative path. It is uncommitted, and its own revert was denied. It breaks main's gate while it is there. The command: `git checkout -- tools/site2sim-ue/tests/test_ground_rules.py` in the main checkout.
 0. **The sky fill, then the albedo and exposure correction: go or later.** The grass contrast measure found leaf litter and asphalt 4 to 5 times too dark and the exposure 2.5 stops over the sunny 16 value. The cure is built and off on `ground-surface`, since canopy shade went black with trees in.
 0. **From the day run of 2026-12-05 (D-060):**
    - The readings to confirm or drop: step 4 of the ground lane (talus, stream stones, litter) was taken as inside the ask, and the free Quixel installs for the ground were taken as covered by D-040.
