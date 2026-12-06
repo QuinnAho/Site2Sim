@@ -181,6 +181,18 @@ Same fixture and pose as block 1. Outputs in `.wt/gg/.runs/gg/block2/` (not in g
 
 **Not verified (block 2 A):** the winning route's cost, an eye frame of the Preserve Area tile, visible clusters, the twig count on a tile that has one, Lumen, the 120 m lit look.
 
+**Checked by the orchestrator (2026-12-06):** the gate on `99237e3`, `PASS gate all (130.7s) - 994 tests, 15 skipped, lint clean`. A second reading of the saved frames with other maths agrees: the Preserve Area tile reads 0.998 green with every depth tile rough, shape None reads 0.29 at the check pose and 0.14 from 60 m up. Seen: route 1 is a closed, flat, noisy carpet. The tile is layered leaves with their own shadows near the camera. From 60 m up Preserve Area holds a closed floor and None thins to soil. Its colour is yellow green where a real autumn floor is brown, which is block 3's colour step.
+
+### Block 2 part C: the tile's cost, and a lawn tile
+
+Set on 2026-12-06. The assembly tile with Preserve Area is the route. Two things are missing before the site: what it costs, and the same route for the lawn.
+
+1. **A GPU time measure that sees the grass.** The same session, the same pose, grass off and on in turn, three times each. Proven on route 1, which is known to be heavy.
+2. **The leaf tile, final recipe.** Round 4's tilt and lift with Preserve Area, twigs so that about one tile in three has one. Checks A and B, eye height frames, and the cost at end cull 30, 60 and 100 m, with the grass casting shadows and without.
+3. **A lawn tile.** The grass clump scans and the clover as parts of a 2 m tile with Preserve Area, enough parts to close the ground, at a mown height. The same checks, frames and cost.
+
+Part B, Epic's PCG recipe on the GPU, waits: the tile needs under one instance per m2, so the grass system's cap of 10 is no longer in the way. It comes back if the cost says the grass system is the bottleneck.
+
 Later, with block 4: a displaced tile on an even-scale patch.
 
 ### Block 3: the site
