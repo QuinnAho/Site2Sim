@@ -568,3 +568,13 @@ Append-only. Read the tail, never the whole note.
 - **Seen by the orchestrator:** `.wt/gg/.runs/gg/block2/s2/sheets/`. The tile near the camera is layered leaves with their own shadows, the best ground so far. From 60 m up it is a closed, even floor. Not yet: the colour is yellow green where an autumn floor is brown, and no eye height frame of the Preserve Area tile exists.
 - **Not verified:** what the tile costs (the GPU time measure did not see the grass in the second session), visible Nanite clusters, a tile with a twig on it, Lumen on the tile.
 - **Next:** part C on the fixture: a cost measure that works, the final leaf recipe, and a lawn tile by the same route. Epic's PCG recipe on the GPU waits, since a tile needs under one instance per m2.
+
+### 3:20 AM, Dec 6  The leaf floor looks right and costs too much, and the lawn needs another source
+
+- **What happened:** part C of lane [[gg geometry ground]] measured the assembly tile and tried the same route for a lawn. The leaf tile's final recipe (130 parts, tilt up to 12 degrees, lift 0 to 8 cm, Preserve Area, a branch on one tile in three placed thinly) reads 0.982 cover and 3.26 cm of relief. It costs 5.45, 8.71 and 9.82 ms of GPU time over the floor at an end cull of 30, 60 and 100 m. 65 parts keeps the floor closed at 5.10 ms. Shadows are only 0.5 ms of it.
+- **The measure:** the CSV profiler's GPU time over 6 s, with each session's own floor measured three times. Proven on the nine plain varieties: 15.2 ms on against 5.5 off, repeats within 1 percent, and the engine's GPU profiler agrees.
+- **The lawn:** not yet after four rounds. The wild clump scans squashed to 6 to 10 cm read as rough pasture with clover and bare spots. The best round closes the ground with Voxelize at 0.911 cover and 10.2 ms, with a visible band at 12 m. It needs a turf source.
+- **Evidence:** `geometry-ground` at `ad65f4f`, gated by the orchestrator: `PASS gate all (130.6s) - 1005 tests, 15 skipped, lint clean`.
+- **Seen by the orchestrator:** `.wt/gg/.runs/gg/block2c/sheets/leaf_final/` works at eye height, from 10 m and from 60 m up, with too many fresh green leaves for autumn. `sheets/lawn_r4_vox/` is not a lawn.
+- **Not verified:** where the cost goes inside the scene render (masked leaves on Nanite's slower raster path is the builder's reading, not measured), the cost with trees on, Lumen on the tiles, the tile on a slope.
+- **Next:** the pass breakdown and one opaque tile on the fixture, then the site step behind a switch. The cost budget for the ground and a turf source for the lawn are the owner's calls.

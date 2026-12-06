@@ -29,9 +29,9 @@ In flight:
 - Two research notes for the lane's later blocks are in, with 14 claims traced in the source: [[Engine Features for the Ground, 5.8 and 5.9]] and [[Parallax for the Far Field]]. The parallax note corrects the approaches note: parallax pays only inside about 50 m, so it serves bare ground near the camera, and the far field is colour and a normal map.
 
 Next three steps:
-1. Gate block 2 part C when its builder reports, and look at its frames.
-2. The site: the forest floor and the lawn as assembly tiles, behind a switch, on a level of its own. Then colour, then parallax on bare ground.
-3. Epic's PCG grass recipe on the GPU waits. It comes back if the cost says the grass system is the bottleneck.
+1. On the fixture, one short session: read where the leaf tile's GPU time goes, and run one tile with an opaque material to learn whether the mask is the cost.
+2. The site step: the forest floor as leaf tiles behind a switch, on a level of its own, at the cull and part count the cost allows, measured with trees on. The assembly plugin goes on the command line.
+3. Then colour against the aerial ratios, and parallax on bare ground inside 50 m ([[Parallax for the Far Field]]).
 
 The Unreal slot is shared by polling ([[Known]]).
 
@@ -42,6 +42,9 @@ The Unreal slot is shared by polling ([[Known]]).
 ## Waiting on the owner
 
 0. **Experimental features, where they are on (D-065).** Taken: each sits behind its own switch, on in the lane's levels and off in the default build until the owner's look. A word flips the defaults instead.
+0. **The ground's frame cost: a budget.** The leaf floor costs 8.7 ms of GPU time at 60 m on the fixture. The builder was held to 3 ms, which was the orchestrator's own number. The owner's number sets the cull distance and the part count.
+0. **A turf source for the lawn: go or later.** The installed clump scans cannot make a mown lawn. A free Quixel pull through the asset tools is the next try, on the same reading as D-040.
+0. **Epic's PCG grass recipe on the GPU: now or later.** Taken as later, since a tile needs under one instance per m2.
 0. **A stray edit in the main checkout, for the owner to revert.** On 2026-12-05 an agent wrote 20 lines into `tools/site2sim-ue/tests/test_ground_rules.py` on main by a relative path. It is uncommitted, and its own revert was denied. It breaks main's gate while it is there. The command: `git checkout -- tools/site2sim-ue/tests/test_ground_rules.py` in the main checkout.
 0. **The sky fill, then the albedo and exposure correction: go or later.** The grass contrast measure found leaf litter and asphalt 4 to 5 times too dark and the exposure 2.5 stops over the sunny 16 value. The cure is built and off on `ground-surface`, since canopy shade went black with trees in.
 0. **From the day run of 2026-12-05 (D-060):**
