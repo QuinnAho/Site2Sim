@@ -251,6 +251,21 @@ Proof on the nine plain varieties (1,425,636 instances), off and on in turn thre
 
 **Where it stands:** the route is proven on look and by both checks, for leaves. Open, in the order recommended: read the pass breakdown and run one tile with an opaque material, to learn whether the mask is the cost. Then the site step with the leaf tile behind a switch, at a cull and a part count the cost allows, measured with trees on. The lawn waits for a turf source.
 
+### Block 2 part D: the turf pull, and the lawn tile again
+
+Set on 2026-12-06. Go: D-066. Part C's lawn failed on its source: wild clumps squashed flat. This part pulls a turf source and builds the tile again. One builder, the Unreal slot.
+
+1. **The need.** One new row, `lawn_turf`, in `tools/site2sim-ue/assets/needs_hocking_hills_ground.json`: a short, dense lawn or turf plant, free Quixel. Query words such as lawn, turf, mown grass, short grass, lawn grass. Mid tier, 3 installs at most.
+2. **Scout, then install.** `scout --only lawn_turf --no-install` first, and the ranked table goes here with each candidate's species. A cool-season turf fits Ohio. A warm-season one, such as kikuyu, is a stand-in by form and is named as one. Then the top picks: 3 installs and 1 GB at most. Each gets a catalogue row with source, date and license.
+3. **Mesh facts** for each new scan: triangles, footprint, blade height, blend mode, Nanite.
+4. **The turf tile**, a new recipe file beside `gg_lawn.json`, which stays as the baseline. Nanite copies with Preserve Area under `/Game/Sites/_probe/gg_lawn/`. Real size first: a height scale only where the scan stands over 10 cm, and the scale is named.
+5. **Checks, frames and cost**, as in part C: checks A and B at the check pose, the three sheets, and the cost over the session's floor at an end cull of 15, 30 and 60 m.
+6. Four recipe rounds at most.
+
+The target: check A at 0.9 or more, half of check B's tiles over 1 cm, 3 ms or less over the floor at the picked end cull (D-066), and at eye height a mown park lawn: even, dense, 6 to 9 cm tall, no soil, no band where a far form takes over.
+
+Past the tile's end cull the lawn is the ground material's job, the grass surface already on main.
+
 ### Block 3: the site
 
 The forest floor and the lawn on the site level through the winning route, then colour from a runtime virtual texture tuned to the aerial ratios, then the far field in parallax ([[Parallax for the Far Field]]).

@@ -9,7 +9,7 @@ Phase: stage 2, the level, on the first site: Hocking Hills, Ohio (D-016). Stage
 
 ## In progress
 
-**State at 4:30 AM on 2026-12-06 (D-066): no agent running, the Unreal slot free, every ground branch on main at `0a56099`** (`PASS gate all (132.2s) - 1021 tests, 15 skipped, lint clean`).
+**State on 2026-12-06, later (D-066): one builder on the turf pull in `.wt/gg` holds the Unreal slot** ([[gg geometry ground]], block 2 part D). Every ground branch is on main at `0a56099` (`PASS gate all (132.2s) - 1021 tests, 15 skipped, lint clean`).
 
 On main now:
 - The surface, on by default: blending, anti-tiling, wet and moss, the one-tap parallax ([[gp ground plants]], step 2). Not yet: the grass from the air, the car park edges, lit bare soil, moss.
