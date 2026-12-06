@@ -47,7 +47,12 @@ def profile(answer, top=8):
         return None
     by = {r.get("Name", ""): r for r in roots}
     g = next((r for n, r in by.items() if "graphics" in n.lower()), roots[0])
-    kids = sorted(g.get("Children", []), key=lambda c: -float(c.get("InclusiveMs", 0.0)))
+    # the queue wraps its passes in one "Frame n" node (and sometimes a scene node), so step down to the
+    # first node with more than one child, where the passes are
+    node = g
+    while len(node.get("Children", [])) == 1:
+        node = node["Children"][0]
+    kids = sorted(node.get("Children", []), key=lambda c: -float(c.get("InclusiveMs", 0.0)))
     return {"graphics_ms": round(float(g.get("InclusiveMs", 0.0)), 3),
             "queues": {n: round(float(r.get("InclusiveMs", 0.0)), 3) for n, r in by.items()},
             "top": [[c.get("Name", ""), round(float(c.get("InclusiveMs", 0.0)), 3)] for c in kids[:top]]}

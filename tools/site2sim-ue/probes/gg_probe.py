@@ -261,9 +261,10 @@ def variety(mesh, density_per_100m2):
     return f"{mesh} at {density_per_100m2} per 100 m2"
 
 
-def varieties(rows, end_m, shadow=True):
+def varieties(rows, end_m, shadow=True, jitter=None):
     """block 2: the grass type's varieties, one per [mesh, density per 100 m2] row, all at one end cull and
-    one shadow setting, then a flush so the grass is built again."""
+    one shadow setting, then a flush so the grass is built again. jitter is the grid's placement jitter
+    (the engine's default is a jittered grid at 1.0)."""
     gt = EAL.load_asset(st["gt"])
     vs = []
     for mesh, density in rows:
@@ -273,11 +274,13 @@ def varieties(rows, end_m, shadow=True):
         v.set_editor_property("start_cull_distance", unreal.PerPlatformInt(0))
         v.set_editor_property("end_cull_distance", unreal.PerPlatformInt(int(end_m * 100)))
         v.set_editor_property("cast_dynamic_shadow", bool(shadow))
+        if jitter is not None:
+            v.set_editor_property("placement_jitter", float(jitter))
         vs.append(v)
     gt.set_editor_property("grass_varieties", vs)
     EAL.save_loaded_asset(gt, False)
     console("grass.FlushCache")
-    return f"{len(vs)} varieties, end cull {end_m} m, shadow {bool(shadow)}"
+    return f"{len(vs)} varieties, end cull {end_m} m, shadow {bool(shadow)}, jitter {jitter}"
 
 
 def viewport_size():

@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-05
+updated: 2026-12-06
 type: lane
 ---
 # Lane gg: the geometry ground
@@ -194,6 +194,58 @@ Set on 2026-12-06. The assembly tile with Preserve Area is the route. Two things
 Part B, Epic's PCG recipe on the GPU, waits: the tile needs under one instance per m2, so the grass system's cap of 10 is no longer in the way. It comes back if the cost says the grass system is the bottleneck.
 
 Later, with block 4: a displaced tile on an even-scale patch.
+
+### Block 2 part C, run (2026-12-06)
+
+Same fixture and check pose. Three editor sessions, outputs in `.wt/gg/.runs/gg/block2c/` (not in git): `s1/` (the measure's proof), `s2/` (leaf tiles c4 and c12, lawn 60 and 90 parts), `s3/` (65 parts, the final leaf, lawn rounds 3 and 4), `logs/`, `routes_s*.json`, `sheets/<recipe>/`.
+
+**Run, not read:** Preserve Area copies of the nine leaves, the oak branch and the six grass and clover meshes (`gg_patch_make.py`), the tiles (`gg_tile_make.py`, now one maker for `gg_tile.json` and `gg_lawn.json`), the measure and its proof, checks A and B, built counts, every cost row, the lit frames. **Read, not run:** why part A's second session read 2.2 ms (below), the pass breakdown under the scene render.
+
+**The measure** (`gg_probe.measure`, `gg_cost.py`, numbers in `gg_cost.json`). The number is the CSV profiler's `GPUTime` column, its mean over 6 s at the check pose, the level viewport realtime and invalidated on every slate tick, 1085 x 870 in every row. A second number rides along: the median of 5 captures of the engine's GPU profiler tool (`PerfToolset.GpuProfilerToolset.TriggerGPUProfile`), its graphics queue total. Each session measures its own floor three times with the grass off, and every cost below is GPU ms over that floor.
+
+Proof on the nine plain varieties (1,425,636 instances), off and on in turn three times (`s1/results_s1.json`): off 5.47, 5.45, 5.45 ms, on 15.19, 15.32, 15.20 ms. The load reads 9.78 ms over the floor, the repeats agree within 0.2 and 0.6 percent. The GPU profiler agrees: 4.90 off, 14.88 on. **Pass**, first try. Without the invalidation the same session read 5.40 off and 15.07 on, so the invalidation was not what part A's second session missed. That session's 2.2 ms floor is still not explained, and its tile costs are void. The floor moves between sessions (5.46 ms in s1, 4.03 ms in s2 and s3), which is why each row is read against its own session.
+
+| Recipe | A | B median | B > 1 cm | Tiles | Parts | GPU over floor, 30 / 60 / 100 m | Card peak MiB | Verdict |
+|---|---|---|---|---|---|---|---|---|
+| leaf c4: 130 parts, tilt 4, lift 0-4 | 0.980 | 2.68 cm | 1.00 | 8,112 | 1.06 M | 5.34 / 8.68 / 10.00 | 5,755 | Not yet: cost, and the same branch repeats at 10 m |
+| leaf c12: 130 parts, tilt 12, lift 0-8 | 0.983 | 3.32 cm | 1.00 | 8,112 | 1.06 M | 5.48 / 8.85 / 10.05 | 5,776 | Picked: the best look |
+| leaf c12, 65 parts | 0.976 | 4.10 cm | 1.00 | 8,112 | 0.53 M | - / 5.10 / - | 5,728 | Not yet: still over 3 ms |
+| **leaf final**: c12, twig tile at 5 per 100 m2 | 0.982 | 3.26 cm | 1.00 | 8,041 | 1.05 M | 5.45 / 8.71 / 9.82 | 6,407 | **Works** on the look, **not yet** on cost |
+| lawn p60: 60 parts, 50 per 100 m2 | 0.181 | 2.71 cm | 1.00 | 8,112 | 0.49 M | 10.10 / 12.36 / 12.72 | 6,424 | Not yet: soil between the tiles |
+| lawn p90: 90 parts, 50 per 100 m2 | 0.707 | 3.38 cm | 1.00 | 8,112 | 0.73 M | 17.03 / 20.74 / 21.73 | 5,892 | Not yet: holes, 20 ms |
+| lawn r3: p60 tiles at 100 per 100 m2 | 0.564 | 3.95 cm | 1.00 | 15,987 | 0.96 M | 18.00 / 22.31 / 23.07 | 5,871 | Not yet: a weedy pasture, 22 ms |
+| **lawn r4**: r3 with the tile Voxelize | **0.911** | 3.28 cm | 1.00 | 15,987 | 0.96 M | - / 10.22 / - | 5,857 | **Not yet**: closed, but a seam at 12 m, clover-heavy, 10 ms |
+
+- Floors: s2 4.03 ms (4.02, 4.02, 4.04), s3 4.04 ms (4.05, 4.03, 4.03). Frame ms over the floor at 60 m: leaf final 4.3, lawn r4 4.2, lawn r3 16.2 (floor 11.9, the editor is game thread bound).
+- Tiles are the engine's built count (`LogGrass`). Every cell is built at every cull, so the cull changes only what is drawn. Parts are tiles times parts per tile.
+- **Shadows** at 60 m: c12 8.85 with the grass casting dynamic shadows, 8.32 without (0.5 ms). c4 8.68 and 8.40.
+- **65 parts** (the brief's fallback past 3 ms): A 0.983 to 0.976, so the floor stays closed (one layer of leaves, a little dark soil between), and the cost drops from 8.85 to 5.10 ms. Still over 3 ms. Cost falls with parts (8.85 at 130, 5.10 at 65), so a straight line meets 3 ms near 30 parts, which would open the floor. Not run.
+- Most of the cost is the main view, not shadows or building: masked leaves and grass blades go down Nanite's programmable raster, and every layer near the camera is shaded. The lawn costs more per tile than the leaves because its blades overlap more. The pass breakdown under `SceneRender - ViewFamilies` was not read (the capture holds it, the parser stops one level up).
+- Card peaks per session: 6,364, 6,492 and 6,407 MiB, with about 1,970 before the editor. Under the 7,800 stop.
+
+**Twigs.** One tile in three (seed 1) has one branch, checked in the maker's output (`logs/tile_c12.json`: s1 1 twig, s2 and s3 none). At 50 tiles per 100 m2 that is a branch every 6 m2, the same Fab branch each time, and it reads as a repeat at 10 m (`sheets/leaf_c4/back10_pitch20.png`). The final recipe keeps the tile and places the twig tile at 5 per 100 m2 and the other two at 22.5: a branch every 20 m2, half buried by the lifted leaves. A was unchanged (0.982).
+
+**The lawn.** The clump and clover scans are scaled in height only, z scale 0.25 to 0.78 (clumps 0.25 to 0.49 of a 20 to 25 cm top, clover 0.41 to 0.78 of a 13 to 15 cm top), so each part stands 6 to 10 cm. Four rounds, the cap: 60 parts, 90 parts, 60 parts at double the placement, and the same with the tile Voxelize. With Preserve Area the thin blades vanish with distance (only the clover shows from 60 m up, `sheets/lawn_p90/up_60m.png`). Voxelize closes the far floor and halves the cost, but switches at about 12 m with a visible band. Near the camera every round reads as short rough grass with clover and bare spots, a pasture more than a mown lawn: the scans are wild clumps, not turf, and squashing them lays the blades flat instead of making them dense.
+
+**Frames, looked at** (`sheets/<recipe>/`, before left):
+
+| Sheet | Verdict | Why |
+|---|---|---|
+| leaf final, eye height | Works | A closed autumn floor of layered leaves with their own shadows, branches half buried, no leaf in the air seen |
+| leaf final, 10 m back | Works | No tile repeat seen. The colour is yellow green where a real floor is brown (block 3's colour step) |
+| leaf final, 60 m up | Works | Closed to the far edge, branches show as fine dark lines |
+| lawn r4, eye height | Not yet | Rough grass and clover with bare soil spots, not a mown lawn |
+| lawn r4, 10 m back | Not yet | A band at about 12 m where the voxels take over |
+| lawn r4, 60 m up | Works for the far look | A closed even green floor |
+
+**The final recipes**, for the site step:
+
+- **Leaf litter** (`gg_tile.json`): a 2 m Nanite assembly tile of 130 parts on a jittered 12 x 12 grid, each one of the nine leaf scans (rbtpO, rbrkA, rbtnZ, Var A to C) as a Nanite copy with Preserve Area, random yaw, tilt up to 12 degrees in a cone, lift 0 to 8 cm. Tile Preserve Area. Seeds 1, 2, 3, seed 1 with one oak branch (wd0pcgibw, Nanite copy, Preserve Area) lying flat. Placed by the grass system at 5, 22.5 and 22.5 per 100 m2, end cull 60 m, dynamic shadows on.
+- **Lawn** (`gg_lawn.json`): a 2 m Nanite assembly tile of 60 parts on a jittered 8 x 8 grid, grass clumps (rbdoo Var A to C) at weight 5 each and clover (rbDjZ Var A to C) at 1 each, Nanite copies with Preserve Area, random yaw, tilt up to 6 degrees, height scaled to 6 to 10 cm, no lift. Tile Voxelize. Seeds 1, 2, 3 at 33.3 per 100 m2 each, end cull 60 m. Not yet: the best of four rounds, kept so the next try starts from it.
+
+**Next:** cost is the gap for both. The leaf floor needs about a third of its cost: fewer parts with bigger leaf clusters, or a shorter end cull for the tile with a far field from block 3's material. The lawn needs a different source: a turf scan or Nanite foliage built for density, not wild clumps squashed flat. Both are new lanes, for the owner.
+
+**Not verified (block 2 C):** the pass breakdown inside the scene render. The cost of 30 parts. The lawn's cost at 30 and 100 m with Voxelize. Leaves in the air were looked for in 1280 x 768 frames only. Lumen on the grass. The 2.2 ms reading of part A's second session.
 
 ### Block 3: the site
 

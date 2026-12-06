@@ -15,7 +15,8 @@ density per 100 m2], ...], "end_cull_m", "poses": [pose names], "occlusion": boo
 the before frames (grass off) come first, then for each route its varieties, the checks, the built
 count, the cost row, the visible nanite peaks, the lit frames and a before and after sheet per route.
 block 2 part c: the routes file may be {"floor_repeats": n, "routes": [...]} for n floor rows first, and a
-route takes "shadow" (false: no dynamic shadow from the grass), "checks" (false: cost only) and
+route takes "shadow" (false: no dynamic shadow from the grass), "jitter" (the grid's placement jitter),
+"checks" (false: cost only) and
 "ab_repeats" (n: grass off and on in turn n times each, the measure's proof, judged by gg_cost.proof).
 the cost row is the CSV profiler's GPUTime and FrameTime means over 6 s at the check pose with the level
 viewport invalidated every tick, and the median of 5 GPU profiler captures (gg_probe.measure).
@@ -316,7 +317,7 @@ def routes(e, out, log, rs, res):
         off = log.stat().st_size
         for c in r.get("cvars", []):
             e.gg("console", c)
-        print(e.gg("varieties", r["varieties"], r["end_cull_m"], r.get("shadow", True)))
+        print(e.gg("varieties", r["varieties"], r["end_cull_m"], r.get("shadow", True), r.get("jitter")))
         g = e.grow(CHECK, ROUTE_GROW_SEC)
         built = built_instances(MEM.read_log_from(log, off, 3, 0.5))
         print(f"{label}: {built}, grow {g}")

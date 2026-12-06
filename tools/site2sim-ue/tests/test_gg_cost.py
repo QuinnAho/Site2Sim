@@ -54,6 +54,11 @@ def test_profile_reads_the_graphics_queue_wherever_it_sits():
         assert p["graphics_ms"] == 12.5 and p["top"][0] == ["Nanite::VisBuffer", 6.0]
         assert p["queues"]["Async Compute"] == 1.0
     assert C.profile({"returnValue": []}) is None
+    wrapped = [{"Name": "Graphics", "InclusiveMs": 12.5, "Children": [{"Name": "Frame 7", "InclusiveMs": 12.4,
+                                                                       "Children": tree[0]["Children"]}]}]
+    p = C.profile(wrapped)
+    print("wrapped:", p)
+    assert p["graphics_ms"] == 12.5 and p["top"] == [["Nanite::VisBuffer", 6.0], ["BasePass", 3.0]]
     assert C.median_of([{"graphics_ms": 3.0}, None, {"graphics_ms": 5.0}, {"graphics_ms": 4.0}]) == 4.0
 
 
