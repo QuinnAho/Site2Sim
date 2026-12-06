@@ -9,21 +9,18 @@ Phase: stage 2, the level, on the first site: Hocking Hills, Ohio (D-016). Stage
 
 ## In progress
 
-**State on 2026-12-06, later (D-066): one builder on the turf pull in `.wt/gg` holds the Unreal slot** ([[gg geometry ground]], block 2 part D). Every ground branch is on main at `0a56099` (`PASS gate all (132.2s) - 1021 tests, 15 skipped, lint clean`).
+**State on 2026-12-06, after the turf pull (D-066): one builder in `.wt/gg` holds the Unreal slot, on the tiles inside 3 ms** ([[gg geometry ground]], block 2 part E). The turf pull is on main, its code gated at `e8889e3` (`PASS gate all (132.4s) - 1022 tests, 15 skipped, lint clean`).
 
 On main now:
 - The surface, on by default: blending, anti-tiling, wet and moss, the one-tap parallax ([[gp ground plants]], step 2). Not yet: the grass from the air, the car park edges, lit bare soil, moss.
 - The cover maps, and talus, stream stones and litter from two terrain fields.
 - Grass through the landscape's grass system, behind `SCATTER_GRASS`, off. The lawn at 15 clumps per m2 reads as a rough meadow.
-- Lane [[gg geometry ground]], blocks 1 and 2, on a fixture: a judge that tells geometry from a flat material, and the leaf floor as a 2 m Nanite assembly tile with Preserve Area (cover 0.982, relief 3.26 cm). It costs 5.45, 8.71 and 9.82 ms of GPU time at an end cull of 30, 60 and 100 m, against a budget of 3 ms (D-066). The lawn tile is not yet. Frames: `.wt/gg/.runs/gg/block2c/sheets/`.
+- Lane [[gg geometry ground]], blocks 1 and 2, on a fixture: a judge that tells geometry from a flat material, and the leaf floor as a 2 m Nanite assembly tile with Preserve Area (cover 0.982, relief 3.26 cm). It costs 5.45, 8.71 and 9.82 ms of GPU time at an end cull of 30, 60 and 100 m, against a budget of 3 ms (D-066). The lawn tile is not yet, after the turf pull too: three free turf scans (kikuyu and two clump scans), and the best round hides 0.46 of the soil at 5.70 ms at 30 m. Frames: `.wt/gg/.runs/gg/block2c/sheets/` for the leaves, `.wt/gg/.runs/gg/block2d/r3/sheets/` for the turf.
 - Both calibrations, the albedo with its exposure and the grass layer, are built and off.
 
-Next three steps:
-1. The turf pull (go, D-066): a free Quixel turf or short lawn scan through `tools/fab-kit`, then the lawn tile again on the fixture.
-2. The leaf tile's cost, on the fixture: where the GPU time goes, one tile with an opaque material, then the part count and end cull that fit 3 ms.
-3. The site step: the forest floor as leaf tiles behind a switch, on a level of its own, measured with trees on. Then colour against the aerial ratios, and parallax on bare ground inside 50 m ([[Parallax for the Far Field]]). The owner's later steer, layers that read the site, is near the end of [[gg geometry ground]].
-
-Steps 1 and 2 both need the Unreal slot, one after the other. It is shared by polling ([[Known]]).
+Next two steps:
+1. The tiles inside 3 ms, on the fixture, over the surfaces the build uses (part E, running): where the GPU time goes, one tile with an opaque material, the leaf tile's part count and end cull, and the lawn's fourth round over the grass surface with no grass shadow.
+2. The site step: the forest floor as leaf tiles behind a switch, on a level of its own, measured with trees on. Then colour against the aerial ratios, and parallax on bare ground inside 50 m ([[Parallax for the Far Field]]). The owner's later steer, layers that read the site, is near the end of [[gg geometry ground]].
 
 **Frames for the owner (tc, merged on D-057):** fly `/Game/Sites/hocking_hills_crowns/hocking_hills_crowns` beside lane tl's `/Game/Sites/hocking_hills_trees/hocking_hills_trees`. Or open `.runs/tc-level/cmp_forest_above_300m.png` (tl left, tc right), then `.runs/tc-level/frames/`. The crown outlines on the aerial image: `.wt/tc/.runs/tc/crowns_dense_canopy_x1.png`.
 
@@ -56,7 +53,7 @@ Standing unless the owner objects: "the owner" as the public wording, and the ki
 
 ## Next, not started
 
-The Unreal queue, in order: the turf pull with the lawn tile, the leaf tile's cost, the site step.
+The Unreal queue, in order: the tiles inside 3 ms, the site step.
 
 | Lane | What | Unreal | Blocked by |
 |---|---|---|---|

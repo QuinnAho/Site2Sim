@@ -586,3 +586,14 @@ Append-only. Read the tail, never the whole note.
 - **Evidence:** the gate on the integration branch after each merge: `PASS gate all (156.4s) - 1005 tests, 15 skipped, lint clean` at `9b2c223`, then `PASS gate all (132.2s) - 1021 tests, 15 skipped, lint clean` at `0a56099`. Main was fast-forwarded to each and pushed.
 - **Not verified:** nothing was built in Unreal from the merged main. The default site build with the surface on has not run since the merge.
 - **Next:** the turf pull and the lawn tile, the leaf tile's cost against 3 ms, then the site step.
+
+### Dec 6, later  The turf pull: three turf scans, and still not a lawn inside 3 ms
+
+- **What happened:** part D of lane [[gg geometry ground]]. The asset kit scouted a new need, `lawn_turf`, and installed three free Quixel scans, 55 MB: kikuyu grass (a warm-season lawn grass, a stand-in by form for Ohio) and two short clump scans with no species stated. All are masked cards or blades, 20 to 52 cm tall, scaled in height only to 6 to 9 cm. Three rounds of the 2 m assembly tile on the fixture.
+- **The numbers:** the best round (96 parts, tile Voxelize, one seed on a 1.96 m grid) hides 0.459 of the soil against a bar of 0.9, with 0.99 of the depth tiles over 1 cm. It costs 3.98, 5.70 and 6.54 ms over the floor at an end cull of 15, 30 and 60 m. The grass shadow is a third of that: 3.71 ms at 30 m without it.
+- **Why:** blades this thin are under a pixel at 10 m, so closing the soil with geometry needs about four times the parts, over 10 ms.
+- **Evidence:** `geometry-ground` at `e8889e3`, gated by the orchestrator: `PASS gate all (132.4s) - 1022 tests, 15 skipped, lint clean`. Builder: opus, high, 59 minutes.
+- **Seen by the orchestrator:** `.wt/gg/.runs/gg/block2d/r3/sheets/`. Short green plants with brown soil between them at eye height, bare patches in a repeat from 10 m, a pale floor with soil specks from 60 m up. Not a lawn.
+- **The bar was wrong for a lawn:** it asked the geometry to hide a soil colour. Under a real lawn the ground is green, and common practice is a grass surface for the colour with blades only near the camera.
+- **Not verified:** the two clump scans' species, the tile over the grass surface, shadows off at 15 and 60 m, Lumen.
+- **Next:** part E on the fixture, over the surfaces the build uses: where the GPU time goes, an opaque tile, the leaf tile's part count and end cull inside 3 ms, and the lawn's fourth round at a short end cull with no grass shadow.

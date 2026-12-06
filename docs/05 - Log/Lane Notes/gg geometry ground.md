@@ -323,6 +323,21 @@ Every scan stands over 10 cm, so every part is scaled in height only to 6 to 9 c
 
 **Not verified (block 2 D):** the species of the two Grass Clumps scans. The tile over the lawn-coloured ground. Shadows off at 15 and 60 m. A at the picked end cull (A was read at 60 m only). Kikuyu alone against the mix. The pass breakdown inside the scene render. Lumen.
 
+**Checked by the orchestrator (2026-12-06):** the gate on `e8889e3`, `PASS gate all (132.4s) - 1022 tests, 15 skipped, lint clean`. Seen, `r3/sheets/`: at eye height short green plants with brown soil between them over about half the ground. From 10 m back the bare patches repeat. From 60 m up a pale yellow green floor with soil specks in a faint grid. Not a lawn. The bar was the orchestrator's and fits leaves, not blades: check A at 0.9 asks the geometry to hide the soil, and under a real lawn the ground is green. Common practice is a grass surface for the lawn's colour and blades only near the camera. So the fourth round, unused here, is the tile over the grass surface at a short end cull with no grass shadow. It is in part E.
+
+### Block 2 part E: the tiles inside 3 ms, over their real surfaces
+
+Set on 2026-12-06. The budget is 3 ms of GPU time over the floor (D-066). The leaf tile reads 5.45 ms at 30 m and the turf tile 5.70 ms. Both were judged over a flat soil colour, which no site has: on a site the forest floor surface lies under the leaves and the grass surface under the lawn. One builder, the Unreal slot.
+
+1. **Where the time goes.** The GPU profiler's passes one level under the scene render, for the floor and for the leaf tile, and the raw capture kept on disk. Pure, with tests.
+2. **Is the mask the cost.** One leaf tile whose parts wear an opaque copy of their material, same session, same pose.
+3. **A real surface under the tile.** An option on the fixture: the forest floor surface the build uses, or its grass surface, in place of the soil colour. Read only.
+4. **The leaf tile's fit.** Parts of 130 and 65, end cull of 15, 20 and 30 m, the grass shadow on and off. The pick is the look that holds inside 3 ms, over the forest floor surface.
+5. **The lawn's fourth round.** Part D's best tile over the grass surface, end cull 15 and 30 m, no grass shadow.
+6. **Frames:** eye height and 10 m back, where the end of the tiles shows. Check A is read inside the end cull only.
+
+The target: 3 ms or less over the floor for each, a floor that still reads closed at eye height, and no hard line where the tiles end.
+
 ### Block 3: the site
 
 The forest floor and the lawn on the site level through the winning route, then colour from a runtime virtual texture tuned to the aerial ratios, then the far field in parallax ([[Parallax for the Far Field]]).
