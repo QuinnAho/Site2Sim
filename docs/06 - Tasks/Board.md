@@ -22,8 +22,8 @@ Done, on a branch, gated by the orchestrator, waiting with the ground lane for t
 - `ground-cover` (`.wt/gc`, `3fdf4f9`, 901 tests): the cover maps (11 groups in 3 images), moisture version 2 without flow streaks, and talus, stream stones and litter from two terrain fields. A verifier with its own code passed 7 of 8 checks, and its two finds are fixed: the lake now reads fully wet, and the package's cap number is current.
 
 In flight:
-- gp step 2, the surface, on `ground-surface` (`.wt/gp2`), an opus builder, in Unreal. Its plumbing lets a worktree build in the owner's project (`UEKIT_UPROJECT`, `s2sue --project`). Macro variation is in, and the first frames showed no visible gain, so it was told to push further and to fix the near white trails.
-- gp step 3 part 2, grass types and the plant branch with talus, stones and litter, on `ground-plants` (`.wt/gp3`), an opus builder, in Unreal. Started about 5:00 PM.
+- gp step 2, the surface, is handed over on `ground-surface` (`.wt/gp2`, `b4455bd`, 903 tests) and waits for the owner's look. Fly `/Game/Sites/hocking_hills_ground/hocking_hills_ground`, or open the sheets in `.wt/gp2/.runs/gp2/sheets/`. Works: leaves through grass by height, the trail as dirt. Not yet: the grass from the air, the car park edges, lit bare soil, moss. Its plumbing lets a worktree build in the owner's project (`UEKIT_UPROJECT`, `s2sue --project`). One pick is open from it: each scan held to a published albedo with the exposure at the sunny 16 value is built and off, since the canopy shade went black with trees in.
+- gp step 3 part 2 on `ground-plants` (`.wt/gp3`, `434dfcc`, 973 tests), narrowed by D-062 to the lawn through the grass system. Its first builder stopped at 6:20 PM on the fixture clause: four runs, none proved the cover map drives the grass, and it found why ([[Known]], the landscape grass line). The grass step, the leaf litter group and the plant branch are written behind switches, all off. A second opus builder started at 6:30 PM: the fixture proof by frames in a windowed editor, then the lawn with before and after frames. The scattered groups stay parked.
 
 Next three steps:
 1. Gate and look at gp step 2's frames when its builder reports, then the level to fly goes to the owner.
@@ -38,6 +38,7 @@ The Unreal slot is shared by polling ([[Known]]).
 
 ## Waiting on the owner
 
+0. **How the ground gets covered: five picks** in [[Ground Cover Technique - Approaches]] (D-062). The forest floor (a parallax leaf layer first, then a dense leaf layer from the grass system if needed), the lawn's colour through a runtime virtual texture, Substrate for moss and wet later, displacement last, and whether ferns, branches and rocks come back as accents. Nothing of it is built until the pick.
 0. **From the day run of 2026-12-05 (D-060):**
    - The readings to confirm or drop: step 4 of the ground lane (talus, stream stones, litter) was taken as inside the ask, and the free Quixel installs for the ground were taken as covered by D-040.
    - The aerial image's colour as a score when picking a surface: the research says it keeps D-022 as a tie-break only ([[Fab Asset Pull]], section 6). Yes or no.
