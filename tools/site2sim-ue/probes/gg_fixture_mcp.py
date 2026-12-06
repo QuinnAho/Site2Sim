@@ -18,6 +18,8 @@ block 2 part c: the routes file may be {"floor_repeats": n, "routes": [...]} for
 route takes "shadow" (false: no dynamic shadow from the grass), "jitter" (the grid's placement jitter),
 "checks" (false: cost only) and
 "ab_repeats" (n: grass off and on in turn n times each, the measure's proof, judged by gg_cost.proof).
+part e: a route may take "start_cull_m", and --surface <scan id> draws that build surface as the ground.
+each cost row keeps its raw GPU profiler captures in logs/profile_<tag>.json and the scene render's passes.
 the cost row is the CSV profiler's GPUTime and FrameTime means over 6 s at the check pose with the level
 viewport invalidated every tick, and the median of 5 GPU profiler captures (gg_probe.measure).
 """
@@ -45,6 +47,7 @@ sys.path.insert(0, str(X4))
 sys.path.insert(0, str(HERE))
 import geometry_judge  # noqa: E402
 import gg_cost  # noqa: E402
+import gg_ground  # noqa: E402
 import kitmcp  # noqa: E402
 import uekit  # noqa: E402
 import x4_5_measure as M  # noqa: E402
@@ -215,13 +218,20 @@ class Engine:
             self.gg("hold", CHECK)
         r = self.gg("measure", CHECK, PERF_CVARS, WARMUP_SEC, MEASURE_SEC, invalidate, PROFILES)
         means = M.csv_means(r.pop("csv_lines")) if r.get("csv") else {}
-        caps = [gg_cost.profile(c) for c in r.pop("profiles", [])]
+        raw = r.pop("profiles", [])
+        # the raw captures kept on disk (part e), so a breakdown can be read again without a session
+        (out / "logs" / f"profile_{tag}.json").write_text(json.dumps(raw, indent=1, default=str),
+                                                          encoding="utf-8")
+        caps = [gg_cost.profile(c) for c in raw]
         gs = MEM.parse_rhi_resources(self.log_slice(log, "rhi.DumpResourceMemory summary Name=GPUScene"))
         shot = self.gg("viewport_shot", str(out / "frames" / f"viewport_{tag}.png"), 1.0)
         row = {"tag": tag, **means, **{k: r.get(k) for k in ("vram_used_mb", "viewport", "ticks_in_window",
                                                               "wall_sec", "invalidate")},
                "profile_graphics_ms": gg_cost.median_of(caps), "profiles_read": sum(1 for c in caps if c),
                "profile_top": next((c["top"] for c in caps if c), None),
+               "profile_scene_ms": gg_cost.median_of(caps, "scene_ms"),
+               "profile_passes": gg_cost.median_passes(caps),
+               "profile_compute_passes": gg_cost.median_passes(caps, "compute_passes"),
                "gpuscene_mib": gs["shown_mib"], "viewport_png": shot.get("path"),
                "card_route_peak_mib": self.card.win, "card_peak_mib": self.card.peak}
         show = ("tag", "frames", "FrameTime", "GPUTime", "profile_graphics_ms", "viewport", "invalidate",
@@ -282,7 +292,9 @@ def ab(e, out, log, label, n, first):
     invalidated, the measure part a used."""
     on, off = [first], []
     for i in range(1, n + 1):
-        tags = [f"grass_off_ab{i}"] + ([f"grass_off_ab{i}_noinv"] if i == 2 else [])
+        # the route's label in the floor tags (part e): two routes with ab rows must not share a tag, or the
+        # proof reads the last route's floor and the saved captures overwrite each other
+        tags = [f"grass_off_{label}_ab{i}"] + ([f"grass_off_{label}_ab{i}_noinv"] if i == 2 else [])
         rows = grass_off_rows(e, out, log, tags[:1])
         if i == 2:
             rows += grass_off_rows(e, out, log, tags[1:], invalidate=False)
@@ -317,11 +329,13 @@ def routes(e, out, log, rs, res):
         off = log.stat().st_size
         for c in r.get("cvars", []):
             e.gg("console", c)
-        print(e.gg("varieties", r["varieties"], r["end_cull_m"], r.get("shadow", True), r.get("jitter")))
+        print(e.gg("varieties", r["varieties"], r["end_cull_m"], r.get("shadow", True), r.get("jitter"),
+                   r.get("start_cull_m", 0.0)))
         g = e.grow(CHECK, ROUTE_GROW_SEC)
         built = built_instances(MEM.read_log_from(log, off, 3, 0.5))
         print(f"{label}: {built}, grow {g}")
         row = {"name": label, "want": "cover", "varieties": r["varieties"], "end_cull_m": r["end_cull_m"],
+               "start_cull_m": r.get("start_cull_m", 0.0),
                "shadow": r.get("shadow", True), "built": built, "grow": g,
                "grow_sec": round(time.monotonic() - t0, 1)}
         if r.get("checks", True):
@@ -438,12 +452,17 @@ def main():
     ap.add_argument("--routes", help="a JSON file of block 2 routes, see the top")
     ap.add_argument("--results", default="results.json")
     ap.add_argument("--ue-arg", action="append", default=[], help="an editor switch, repeatable")
+    ap.add_argument("--surface", help="part e: a ground scan id drawn in place of the soil colour")
     a = ap.parse_args()
     out = Path(a.out).resolve()
     for d in ("frames/before", "frames/after", "frames/variants", "sheets", "logs"):
         (out / d).mkdir(parents=True, exist_ok=True)
     fx = {**FIXTURE, "mesh": a.mesh, "dir": str(out), "maps": maps(out), "map": "full"}
     cfg = uekit.load_config()
+    if a.surface:
+        have = gg_ground.asset_paths(cfg["uproject_path"].parent / "Content")
+        fx["surface"] = gg_ground.surface(a.surface, have)
+        print("surface:", fx["surface"])
     log = cfg["uproject_path"].parent / "Saved" / "Logs" / f"{cfg['uproject_path'].stem}.log"
     mod = kitmcp.load_client_module(uekit.find_engine(cfg["uproject_path"]))
     url = kitmcp.url_for(cfg["mcp_ports"]["editor"], cfg)

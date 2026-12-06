@@ -1,7 +1,9 @@
 """lane gg block 2 part c, the cost rows read and judged, pure, no unreal. used by gg_fixture_mcp.py.
 
 profile()   one GPU profiler capture (the engine's PerfToolset TriggerGPUProfile answer, a tree of
-            {Name, InclusiveMs, Children}) to the graphics queue's total and its biggest passes.
+            {Name, InclusiveMs, Children}) to the graphics queue's total, its biggest nodes, and the passes
+            one level under the scene render (part e).
+median_passes()  each pass's median over a row's captures.
 over()      each cost row's GPU ms over the same session's floor (the mean of the grass off rows).
 proof()     the measure's proof: off and on in turn, n times each, on a load known to be heavy. it passes
             when every on row reads over the floor by at least min_over_ms and the repeats of each side agree
@@ -40,26 +42,76 @@ def _roots(answer):
     return []
 
 
-def profile(answer, top=8):
-    """the graphics queue's ms and its top passes, biggest first. None when the answer holds no tree."""
+def _fork(node):
+    """step down through single-child wrappers ("Frame n" and the like) to the first node that splits."""
+    while len(node.get("Children", [])) == 1:
+        node = node["Children"][0]
+    return node
+
+
+def _biggest(node, top):
+    kids = sorted(node.get("Children", []), key=lambda c: -float(c.get("InclusiveMs", 0.0)))
+    return [[c.get("Name", ""), round(float(c.get("InclusiveMs", 0.0)), 3)] for c in kids[:top]]
+
+
+def _find(node, word):
+    """the first node, breadth first, whose name holds word."""
+    todo = [node]
+    while todo:
+        n = todo.pop(0)
+        if word in n.get("Name", "").lower():
+            return n
+        todo += n.get("Children", [])
+    return None
+
+
+def _passes(sr, n, inner="Scene"):
+    """the scene render's passes: under its wrappers the render graph puts most passes in one "Scene" scope
+    and a few (streaming) beside it, so the scope is opened and its siblings kept beside its children."""
+    if sr is None:
+        return []
+    node = _fork(sr)
+    if node.get("Name") == inner:
+        return _biggest(node, n)
+    flat = []
+    for c in node.get("Children", []):
+        flat += c.get("Children", []) if c.get("Name") == inner else [c]
+    return _biggest({"Children": flat}, n)
+
+
+def profile(answer, top=8, passes=12, scene="scenerender"):
+    """the graphics queue's ms, its top nodes, and the scene render's own passes one level under it (part e),
+    biggest first, on the graphics queue and on the async compute queue. None when the answer holds no
+    tree."""
     roots = _roots(answer)
     if not roots:
         return None
     by = {r.get("Name", ""): r for r in roots}
     g = next((r for n, r in by.items() if "graphics" in n.lower()), roots[0])
-    # the queue wraps its passes in one "Frame n" node (and sometimes a scene node), so step down to the
-    # first node with more than one child, where the passes are
-    node = g
-    while len(node.get("Children", [])) == 1:
-        node = node["Children"][0]
-    kids = sorted(node.get("Children", []), key=lambda c: -float(c.get("InclusiveMs", 0.0)))
+    c = next((r for n, r in by.items() if "compute" in n.lower()), None)
+    node = _fork(g)
+    sr = _find(node, scene)
     return {"graphics_ms": round(float(g.get("InclusiveMs", 0.0)), 3),
             "queues": {n: round(float(r.get("InclusiveMs", 0.0)), 3) for n, r in by.items()},
-            "top": [[c.get("Name", ""), round(float(c.get("InclusiveMs", 0.0)), 3)] for c in kids[:top]]}
+            "top": _biggest(node, top),
+            "scene_ms": round(float(sr.get("InclusiveMs", 0.0)), 3) if sr else None,
+            "passes": _passes(sr, passes),
+            "compute_passes": _passes(_find(c, scene), passes) if c else []}
+
+
+def median_passes(profiles, key="passes"):
+    """each pass's median ms over the captures that hold it, biggest first, so one capture's odd frame
+    does not set the breakdown."""
+    seen = {}
+    for p in profiles:
+        for name, ms in (p or {}).get(key, []):
+            seen.setdefault(name, []).append(ms)
+    rows = [[n, round(statistics.median(v), 3), len(v)] for n, v in seen.items()]
+    return sorted(rows, key=lambda r: -r[1])
 
 
 def median_of(profiles, key="graphics_ms"):
-    vals = [p[key] for p in profiles if p]
+    vals = [p[key] for p in profiles if p and p.get(key) is not None]
     return round(statistics.median(vals), 3) if vals else None
 
 

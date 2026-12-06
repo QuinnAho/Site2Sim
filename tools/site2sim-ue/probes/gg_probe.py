@@ -91,17 +91,53 @@ def _material(fx, tex, gt, said):
     gi.set_editor_property("grass_type", gt)
     out.set_editor_property("grass_types", [gi])
     said["connect tex.R -> grass"] = mel.connect_material_expressions(s, "R", out, GRASS_NAME)
-    soil = mel.create_material_expression(mat, unreal.MaterialExpressionConstant3Vector, -300, 200)
-    soil.set_editor_property("constant", unreal.LinearColor(*fx["soil_rgb"], 1.0))
-    mel.connect_material_property(soil, "", unreal.MaterialProperty.MP_BASE_COLOR)
-    rough = mel.create_material_expression(mat, unreal.MaterialExpressionConstant, -300, 350)
-    rough.set_editor_property("r", 0.9)
-    mel.connect_material_property(rough, "", unreal.MaterialProperty.MP_ROUGHNESS)
+    if fx.get("surface"):
+        _surface(mat, fx["surface"], said)
+    else:
+        soil = mel.create_material_expression(mat, unreal.MaterialExpressionConstant3Vector, -300, 200)
+        soil.set_editor_property("constant", unreal.LinearColor(*fx["soil_rgb"], 1.0))
+        mel.connect_material_property(soil, "", unreal.MaterialProperty.MP_BASE_COLOR)
+        rough = mel.create_material_expression(mat, unreal.MaterialExpressionConstant, -300, 350)
+        rough.set_editor_property("r", 0.9)
+        mel.connect_material_property(rough, "", unreal.MaterialProperty.MP_ROUGHNESS)
     errors = mel.recompile_material(mat)
     if errors:
         raise RuntimeError(f"the fixture material does not compile: {[str(e) for e in errors][:3]}")
     EAL.save_loaded_asset(mat, False)
     return mat
+
+
+SURFACE_SAMPLER = {"base_colour": "SAMPLERTYPE_COLOR", "normal": "SAMPLERTYPE_NORMAL",
+                   "orm": "SAMPLERTYPE_MASKS"}
+
+
+def _surface(mat, surface, said):
+    """part e: the build's surface in place of the soil colour, read only. its base colour, normal and
+    roughness (orm's g) straight down, tiled at the scan's real size as the build tiles it (world xy times
+    uv_per_cm). no anti-tile, no parallax: the build's extras are not part of the cost under test."""
+    mel = unreal.MaterialEditingLibrary
+    wp = mel.create_material_expression(mat, unreal.MaterialExpressionWorldPosition, -1200, 400)
+    m = mel.create_material_expression(mat, unreal.MaterialExpressionComponentMask, -1050, 400)
+    for k, v in (("r", True), ("g", True), ("b", False), ("a", False)):
+        m.set_editor_property(k, v)
+    mel.connect_material_expressions(wp, "", m, "")
+    uv = mel.create_material_expression(mat, unreal.MaterialExpressionMultiply, -900, 400)
+    uv.set_editor_property("const_b", float(surface["uv_per_cm"]))
+    mel.connect_material_expressions(m, "", uv, "A")
+    reads = {}
+    for i, (key, path) in enumerate(sorted(surface["textures"].items())):
+        t = mel.create_material_expression(mat, unreal.MaterialExpressionTextureSample, -600, 400 + 250 * i)
+        _set(t, "texture", EAL.load_asset(path), said)
+        _set(t, "sampler_type", getattr(unreal.MaterialSamplerType, SURFACE_SAMPLER[key]), said)
+        _set(t, "sampler_source", unreal.SamplerSourceMode.SSM_WRAP_WORLD_GROUP_SETTINGS, said)
+        mel.connect_material_expressions(uv, "", t, "UVs")
+        reads[key] = t
+    P = unreal.MaterialProperty
+    said["surface base colour"] = mel.connect_material_property(reads["base_colour"], "RGB", P.MP_BASE_COLOR)
+    if "normal" in reads:
+        said["surface normal"] = mel.connect_material_property(reads["normal"], "RGB", P.MP_NORMAL)
+    if "orm" in reads:
+        said["surface roughness"] = mel.connect_material_property(reads["orm"], "G", P.MP_ROUGHNESS)
 
 
 def _light(said):
@@ -261,17 +297,17 @@ def variety(mesh, density_per_100m2):
     return f"{mesh} at {density_per_100m2} per 100 m2"
 
 
-def varieties(rows, end_m, shadow=True, jitter=None):
+def varieties(rows, end_m, shadow=True, jitter=None, start_m=0.0):
     """block 2: the grass type's varieties, one per [mesh, density per 100 m2] row, all at one end cull and
     one shadow setting, then a flush so the grass is built again. jitter is the grid's placement jitter
-    (the engine's default is a jittered grid at 1.0)."""
+    (the engine's default is a jittered grid at 1.0). start_m is the start cull (part e, the tiles' end)."""
     gt = EAL.load_asset(st["gt"])
     vs = []
     for mesh, density in rows:
         v = unreal.GrassVariety()
         v.set_editor_property("grass_mesh", EAL.load_asset(mesh))
         v.set_editor_property("grass_density", unreal.PerPlatformFloat(density))
-        v.set_editor_property("start_cull_distance", unreal.PerPlatformInt(0))
+        v.set_editor_property("start_cull_distance", unreal.PerPlatformInt(int(start_m * 100)))
         v.set_editor_property("end_cull_distance", unreal.PerPlatformInt(int(end_m * 100)))
         v.set_editor_property("cast_dynamic_shadow", bool(shadow))
         if jitter is not None:
@@ -280,7 +316,7 @@ def varieties(rows, end_m, shadow=True, jitter=None):
     gt.set_editor_property("grass_varieties", vs)
     EAL.save_loaded_asset(gt, False)
     console("grass.FlushCache")
-    return f"{len(vs)} varieties, end cull {end_m} m, shadow {bool(shadow)}, jitter {jitter}"
+    return f"{len(vs)} varieties, cull {start_m} to {end_m} m, shadow {bool(shadow)}, jitter {jitter}"
 
 
 def viewport_size():

@@ -338,6 +338,93 @@ Set on 2026-12-06. The budget is 3 ms of GPU time over the floor (D-066). The le
 
 The target: 3 ms or less over the floor for each, a floor that still reads closed at eye height, and no hard line where the tiles end.
 
+### Block 2 part E, run (2026-12-06)
+
+Same fixture, poses and measure as part C. Four editor sessions, outputs in `.wt/gg/.runs/gg/block2e/` (not in git): `l1/`, `l2/` (leaves), `g1/`, `g2/` (lawn), each with `frames/`, `sheets/`, `results_*.json` and `logs/profile_<tag>.json` (the raw GPU profiler captures), plus `routes_*.json`, `logs/` and the makers' sentinels (`opq_make_sentinel.json`, `tile_opq.json`). A first try of `l1` stopped on a malformed routes file before any route, so it is not counted.
+
+**Run, not read:** the parser and its tests, the surface option, the opaque parts and tile, every cost row, the pass breakdowns, the lit frames, one start cull try. **Read, not run:** why the post processing pass switches between 1.6 and 0.5 ms (below), Lumen's async compute cost against the frame.
+
+**Code.** `gg_cost.profile` now also returns `scene_ms` and `passes`, the scene render's passes biggest first, top 12, read inside the render graph's `Scene` scope with the few passes beside it, and the same for the async compute queue (`compute_passes`). `median_passes` takes each pass's median over a row's 5 captures. Each cost row saves its raw captures to `logs/profile_<tag>.json`. `gg_ground.py` (new, pure) finds a build surface the way the ground step does (tier, size, folder rule, real tile size from the land use rules), and `gg_fixture_mcp.py --surface <scan id>` draws its base colour, normal and roughness at that size in place of the soil colour. The default is still the soil colour. `gg_patch_make.py` takes `"opaque": true` per job: each slot gets a new instance of its own material with the blend mode forced opaque, one per parent, so the tile keeps the masked tile's 6 to 7 materials. A route takes `start_cull_m`. The ab floor rows now carry the route's label: two routes with ab rows used to share the tags, so the proof read the last route's floor and the saved captures overwrote each other (found here, the numbers below are read by hand from the row order).
+
+**The floor moves with one pass.** Every session's floor read 5.6 ms, against 4.2 ms in this part's first try and 4.0 to 5.5 ms before. The captures say why: `PostProcessing` reads either 1.6 ms or 0.5 ms and switches between rows on its own (in `l2` between two routes, in `g1` right after the floor rows). Every row below is read against floor rows in the same post state (checked per row from the saved captures). Rows that switched state from their floor are void and were read again.
+
+**Where the time goes** (`l1`, the GPU profiler's medians of 5 captures, graphics queue, ms, over the forest floor surface, all three rows in the 1.6 ms post state):
+
+| Pass | Floor | Leaf 130 parts, 30 m | Opaque 130 parts, 30 m |
+|---|---|---|---|
+| Nanite::VisBuffer | 0.29 | 4.46 | 2.42 |
+| RenderDeferredLighting | 0.51 | 1.07 | 1.07 |
+| PostProcessing | 1.60 | 1.67 | 1.67 |
+| ShadowDepths | 0.60 | 0.67 | 0.63 |
+| BasePass | 0.10 (1 of 5) | 0.38 | 0.37 |
+| LumenSceneUpdate | - | 0.26 | 0.28 |
+| Nanite::Streaming | 0.11 | 0.21 | 0.28 |
+| Graphics queue total | 5.09 | 10.71 | 8.68 |
+| Async compute: DiffuseIndirectAndAO | 1.56 | 2.05 | 2.09 |
+| Async compute: LumenSceneLighting | 0.47 | 0.79 | 0.83 |
+
+Three quarters of the leaf tile's cost is the Nanite raster (`Nanite::VisBuffer`, +4.2 ms), then lighting the extra pixels (+0.6 ms) and the base pass (+0.3 ms). Shadows add little (+0.1 ms in the pass, 0.3 ms in the rows). Lumen on the async queue grows by 0.8 ms and runs beside the frame.
+
+**Is the mask the cost: about 40 percent.** The opaque tile, same parts, same layout, same session: 3.45 ms over the floor at 30 m against 5.62 masked, a 2.2 ms drop, all of it in the raster (4.46 to 2.42 ms). At 20 m it read about 2.3 ms (one row). The look was meant to be wrong, and at eye height it is close to right: the leaf scans are cut out in their geometry, so the opaque leaves show only slightly straighter edges (`crop_opq_vs_masked.png`, eye height, masked left).
+
+**Rows** (GPU ms over a floor in the same post state, forest floor surface, built 8,041 tiles each; three numbers are three reads, `ab_repeats`):
+
+| Setup | Parts | End cull | Shadow | GPU over floor, ms |
+|---|---|---|---|---|
+| leaf c12 | 130 | 30 m | on | 5.62 |
+| leaf c12 | 130 | 30 m | off | 5.32 |
+| leaf c12 | 130 | 20 m | on | 4.23 |
+| leaf c12 | 130 | 20 m | off | 3.98 |
+| leaf c12 | 130 | 15 m | on | 3.35 (`l1`), 3.49, 3.37, 3.38 (`l2`) |
+| leaf c12 | 130 | 15 m | off | 3.16 (`l1`), 3.09, 3.13, 3.11 (`l2`) |
+| leaf p65 | 65 | 30 m | on | 3.44 |
+| leaf p65 | 65 | 30 m | off | 3.16 |
+| **leaf p65** | **65** | **20 m** | **on** | **2.58 (`l1`), 2.66, 2.61, 2.60 (`l2`)** |
+| leaf p65 | 65 | 20 m | off | 2.32 |
+| leaf p65 | 65 | 15 m | on | 2.24 |
+| leaf p65 | 65 | 15 m | off | 2.00 |
+| opaque 130 | 130 | 30 m | on | 3.45 |
+| opaque 130 | 130 | 20 m | on | 2.34 |
+| **turf r3** (grass surface, 4,225 tiles) | 96 | **15 m** | **off** | **1.87, 1.89 (`g2`)** |
+| turf r3 | 96 | 30 m | off | 2.59, 2.32 (`g2`) |
+| turf r3 | 96 | 15 m | on | 3.89 (`g2`) |
+
+- Floors (CSV GPU time): `l1` 5.62 (5.62, 5.61, 5.64), `l2` 5.64 (5.64, 5.66, 5.63) then 5.53 and 4.18 in the ab floor rows, `g1` 5.69 (5.68, 5.69, 5.69), `g2` 5.66 (5.66, 5.65, 5.66) and 5.58 to 5.64 in the ab floor rows. Every floor sits inside 3 to 7 ms, every built count inside 4,000 to 40,000. Card peaks 6,628, 6,666, 6,700 and 6,033 MiB, under the 7,800 stop.
+- `g1`'s three lawn rows all ran in the 0.5 ms post state against floors in the 1.6 ms state, so they are void as costs (0.24, 0.65 and 2.34 ms as read) and `g2` read them again with ab floor rows between, all in one state. `g1`'s frames stand.
+- The lawn's grass shadow costs 2 ms at 15 m (3.89 against 1.88), as part D found at 30 m.
+- The three reads of each repeated row agree within 0.12 ms, far inside the 0.7 ms noise part D saw. The noise was the post pass switching.
+- `l2`'s own proof lines (in `results_l2.json`) read every route against the last route's floor, the tag bug above. Read against their own ab floors the rows are as in the table.
+
+**The end of the tiles.** At every end cull the tiles stop in a hard line: a bright yellow green disc of leaves on a darker brown surface (`l2/sheets/leaf_p65_cull20/back10_pitch20.png`). The line is mostly colour: the leaf scans are greener and lighter than the forest floor scan, and the exposure darkens the surface past them. Start cull, one try (`leaf_p65_cull20_start15`, 15 to 20 m): no change seen, as the engine source says it should be: the Nanite scene proxy keeps only the end cull (`NaniteResources.cpp`, `SetInstanceCullDistance_RenderThread` drops the start). A fade at the tiles' end needs the material (a distance dither or a colour blend toward the surface), not the grass type. The second try was not spent.
+
+**Frames, looked at** (`<session>/sheets/<route>/`, before left):
+
+| Sheet | Verdict | Why |
+|---|---|---|
+| leaf p65 20 m, eye height (`l2`) | Works | A closed floor of layered leaves with their shadows and half buried branches over the forest floor surface |
+| leaf p65 20 m, 10 m back (`l2`) | Not yet | A hard line where the tiles end at 20 m, and one dark gap between tiles on the right |
+| leaf c12 15 m no shadow, eye height (`l2`) | Works | Denser than 65 parts, though without the grass shadow the leaves lose their dark gaps and read flatter |
+| leaf c12 15 m, 10 m back (`l2`) | Not yet | The hard line comes in to 15 m |
+| leaf c12 30 m, eye height (`l1`) | Works | The look of part C over the real surface |
+| leaf c12 30 m, 10 m back (`l1`) | Not yet | The line at 30 m |
+| leaf opaque 30 m, eye height (`l1`) | Works | Close to the masked tile at 1280 x 768, slightly straighter leaf edges |
+| leaf opaque 20 m, 10 m back (`l2`) | Not yet | Closed, the same line at the end |
+| turf 15 m no shadow, eye height (`g1`) | Not yet | No soil any more: the grass surface fills the gaps, even and green near the camera. Pale yellow white tops from about 5 m on, and a hard line at 15 m |
+| turf 15 m no shadow, 10 m back (`g1`) | Not yet | A pale disc on a darker green surface with a hard edge |
+| turf 30 m no shadow, 10 m back (`g1`) | Not yet | The same, and a faint grid of the one tile |
+| turf 15 m with shadow, eye height (`g1`) | Not yet | Darker clumps give depth near the camera, but rougher, and the same pale tops and line, for 2 ms more |
+
+Against a mown park lawn (even, dense, 6 to 9 cm, no bare ground, no line where the tiles end): even yes, no bare ground yes, height yes by the maker's numbers; dense near the camera only, and a hard line at the end. Not yet.
+
+**The picks**, written into the recipes for the site step:
+
+- **Leaf litter** (`gg_tile.json`): 65 parts (`SM_gg_tile_c12p65`), end cull 20 m, grass shadow on, placed at 5, 22.5 and 22.5 per 100 m2. **2.6 ms** over the floor, three reads. Check A 0.976 (part C, read at 60 m; the end cull does not change the cover inside it). Runner up: 130 parts at 15 m with no shadow, 3.1 ms, just over. Not yet on the line where the tiles end.
+- **Lawn** (`gg_turf.json`): part D's round 3 tile unchanged (96 parts, Voxelize, seed 1 alone at 26 per 100 m2, jitter 0), end cull 15 m, grass shadow off. **1.9 ms** over the floor, two reads. Runner up: 30 m without shadow, 2.3 to 2.6 ms. Not yet on the look: pale tops and the line at 15 m.
+
+**Answer:** the leaf floor fits 3 ms: 65 parts at a 20 m end cull with shadows, 2.6 ms, closed at eye height. The 130 part look fits only past 3 ms (3.1 at 15 m without shadow), or opaque (about 2.3 ms at 20 m, one read). The raster is the cost and the mask is 40 percent of it. The lawn fits too: 1.9 ms at 15 m with no grass shadow, and over the grass surface no soil shows, but it is not a mown lawn yet. Neither ends cleanly: both tiles stop in a hard line, which a start cull cannot soften on Nanite. Ways on, for the owner: an opaque leaf tile (the mask buys little look for 2.2 ms), a fade at the tiles' end in the tile material, and the tiles' colour brought to the surface they sit on.
+
+**Not verified (block 2 E):** why the post processing pass switches between 1.6 and 0.5 ms, and whether the switch shows in the frames. The lawn rows read three times (two here). Rows read once (all but the three repeated). Check A at the picked culls. The opaque tile's look at more than 1280 x 768 and its cost read three times. Lumen's async cost against the frame time. A second start cull try. The lawn at eye height judged by anyone but this builder.
+
 ### Block 3: the site
 
 The forest floor and the lawn on the site level through the winning route, then colour from a runtime virtual texture tuned to the aerial ratios, then the far field in parallax ([[Parallax for the Far Field]]).

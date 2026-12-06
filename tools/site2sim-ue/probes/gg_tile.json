@@ -1,14 +1,14 @@
 {
-  "_about": "lane gg, the leaf litter tile's recipe. a square tile of tile_cm a side, centred on its pivot. parts are spread over a jittered grid so the cover is even, each part one of part_meshes (equal odds without part_weights), with a random yaw, a tilt up to tilt_max_deg in a random direction and a lift inside lift_cm. the seeds in twig_seeds get one twig lying flat with a random yaw, the others none. shape is the tile's nanite shape preservation, the part meshes are copies made with the same. the tuning rounds override these with env GG_TILE. placement is not read by the maker: it is how the grass system places the tiles, density per 100 m2 by seed (the twig tile rarer, so a branch every 20 m2), all seeds at one end cull, picked in block 2 part c.",
+  "_about": "lane gg, the leaf litter tile's recipe. a square tile of tile_cm a side, centred on its pivot. parts are spread over a jittered grid so the cover is even, each part one of part_meshes (equal odds without part_weights), with a random yaw, a tilt up to tilt_max_deg in a random direction and a lift inside lift_cm. the seeds in twig_seeds get one twig lying flat with a random yaw, the others none. shape is the tile's nanite shape preservation, the part meshes are copies made with the same. the tuning rounds override these with env GG_TILE. placement is not read by the maker: it is how the grass system places the tiles, density per 100 m2 by seed (the twig tile rarer, so a branch every 20 m2), all seeds at one end cull, picked in block 2 part c. part e cut the parts from 130 to 65 and the end cull from 60 to 20 m so the tile fits 3 ms of GPU time over the forest floor surface (2.6 ms, shadow on).",
   "tile_cm": 200.0,
-  "parts": 130,
+  "parts": 65,
   "tilt_max_deg": 12.0,
   "lift_cm": [0.0, 8.0],
   "twig_seeds": [1],
   "seeds": [1, 2, 3],
   "shape": "PRESERVE_AREA",
   "folder": "/Game/Sites/_probe/gg_tile",
-  "name": "SM_gg_tile_c12",
+  "name": "SM_gg_tile_c12p65",
   "part_meshes": [
     "/Game/Sites/_probe/gg_patch/SM_gg_rbtpO_VarA_nanite_pa", "/Game/Sites/_probe/gg_patch/SM_gg_rbtpO_VarB_nanite_pa",
     "/Game/Sites/_probe/gg_patch/SM_gg_rbtpO_VarC_nanite_pa", "/Game/Sites/_probe/gg_patch/SM_gg_rbrkA_VarA_nanite_pa",
@@ -17,5 +17,5 @@
     "/Game/Sites/_probe/gg_patch/SM_gg_rbtnZ_VarC_nanite_pa"
   ],
   "twig_mesh": "/Game/Sites/_probe/gg_patch/SM_gg_wd0pcgibw_nanite_pa",
-  "placement": {"density_per_100m2": {"1": 5.0, "2": 22.5, "3": 22.5}, "end_cull_m": 60.0, "dynamic_shadow": true}
+  "placement": {"density_per_100m2": {"1": 5.0, "2": 22.5, "3": 22.5}, "end_cull_m": 20.0, "dynamic_shadow": true}
 }
