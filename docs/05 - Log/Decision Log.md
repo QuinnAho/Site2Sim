@@ -698,3 +698,18 @@ Newest last. A changed decision gets a new entry, and the old one is marked supe
 - **Challenged:** nothing.
 - **Fallback:** the switch off gives today's grass.
 
+## D-065 The ground cover picks: every recommended route, the engine's own features first, all on Nanite
+
+- **Status:** said by the owner, 2026-12-05, in the evening, on the five picks in [[Ground Cover Technique - Approaches]].
+- **What was said:** go with every recommended method. Use the engine's experimental features as much as possible, and try them before anything custom. Everything on Nanite is good. Good parallax is still needed. Make sure what 5.8 and 5.9 added is used. Continue.
+- **The reading:**
+  1. The five picks are taken as recommended: the landscape's grass system with Nanite patch meshes for the forest floor and the lawn, displacement tested on a fixture before anyone touches the real landscape's scale, parallax as the far field, colour through a runtime virtual texture tuned to the aerial ratios, and ferns, branches and rocks back later as accents.
+  2. It is the go for a build lane: [[gg geometry ground]], on `geometry-ground`.
+  3. Engine first. Before any custom mesh bake, shader or placement code, the engine's own route is tried, an experimental one included. The routes the approaches note ranked second and third (the PCG GPU spawner, Nanite assemblies) move up: each is tried on the fixture beside the grass system and judged by the same checks and the same cost table.
+  4. All on Nanite. Every ground mesh is a Nanite mesh. A scan that ships as masked cards gets a Nanite copy or is replaced.
+  5. Parallax is a deliverable with its own proof. It carries the ground wherever geometry does not reach: past the patches' range, and on bare surfaces.
+  6. Two research notes come before the routes that depend on them: what 5.8 and 5.9 added that serves the level, with each feature's label and switch, and the parallax recipe.
+- **Challenged:** one flag. The project's rule keeps an experimental feature behind a switch that is off by default. The reading keeps the rule: each feature gets its switch, the lane's levels are built with them on, and a default flips only after the owner's look. A word from the owner flips the defaults instead.
+- **Left open:** whether the pick also covers the other items waiting on the owner. It is read as the five ground cover picks only.
+- **Fallback:** every route sits behind its switch on the lane's branch.
+
