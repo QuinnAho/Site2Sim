@@ -30,12 +30,13 @@ def texture_paths(scan_id, asset_paths, root, tier, tier_dir, size, suffixes):
     asset_paths are package paths as list_assets gives them (with or without the .object part). a
     surface folder ends in _<scan id>, and holds <tier>/<scan id>_<tier_dir>/Textures/T_<scan id>_<size>_<suffix>.
     """
-    have = {p.split(".")[0] for p in asset_paths}
-    folders = sorted({p[len(root) + 1:].split("/")[0] for p in have if p.startswith(root + "/")})
-    for folder in [f for f in folders if f.endswith("_" + scan_id)]:
+    # unreal paths ignore case, and fab names some sizes 4k, others 4K
+    have = {p.split(".")[0].lower(): p.split(".")[0] for p in asset_paths}
+    folders = sorted({p[len(root) + 1:].split("/")[0] for p in have.values() if p.startswith(root + "/")})
+    for folder in [f for f in folders if f.lower().endswith("_" + scan_id.lower())]:
         base = f"{root}/{folder}/{tier}/{scan_id}_{tier_dir}/Textures/T_{scan_id}_{size}_"
-        found = {k: base + s for k, s in suffixes.items()}
-        if all(v in have for v in found.values()):
+        found = {k: have.get((base + s).lower()) for k, s in suffixes.items()}
+        if all(found.values()):
             return {k: f"{v}.{v.rsplit('/', 1)[1]}" for k, v in found.items()}
     return None
 
@@ -79,9 +80,29 @@ def height_blend_alpha(w, h):
     return min(1.0, max(0.0001, lerp(-1.0, 1.0, w) + h))
 
 
+def blended(colours, weights, heights):
+    """one channel of the engine's layer blend: each layer's share by height_blend_alpha, divided by the
+    sum only when it is over 1 (a height of None is a weight blended layer, share w)."""
+    alphas = [w if h is None else height_blend_alpha(w, h) for w, h in zip(weights, heights, strict=True)]
+    total = sum(alphas)
+    return sum(c * a for c, a in zip(colours, alphas, strict=True)) / max(total, 1.0), total
+
+
+def renormalised_alpha(colours, weights, heights, floor):
+    """the blend as the material renormalises it: the engine's blend divided by clamp(sum, floor, 1), so the
+    shares always add to 1 and no pixel goes dark because every share is low at once."""
+    out, total = blended(colours, weights, heights)
+    return out / min(max(total, floor), 1.0)
+
+
 def contrast(h, c):
     """CheapContrast on a height: lerp(-c, 1 + c, h), saturated, so it stays a height in 0..1."""
     return saturate(lerp(-c, 1.0 + c, h))
+
+
+def biased(h, bias):
+    """a layer's height lifted by its bias and kept a height: saturate(h + bias)."""
+    return saturate(h + bias)
 
 
 def band_height_offset(w, n, k):
@@ -123,12 +144,18 @@ def vertex_uv(location_cm, scale_cm, size_px):
     return tuple(out)
 
 
-def wet_factors(wet, porosity, darkest, wet_level_max):
+def wet_level(wet, dry_below, wet_level_max):
+    """the wet level a score gives: 0 up to dry_below, then a straight ramp to wet_level_max at a score of 1.
+    the score says how wet ground tends to be, so most ground stays dry and the wettest gets the most."""
+    return saturate((wet - dry_below) / (1.0 - dry_below)) * wet_level_max
+
+
+def wet_factors(wet, porosity, darkest, wet_level_max, dry_below=0.0):
     """(albedo, roughness) multipliers at a wet score, from Lagarde's porous wet surface (2013): factor =
     lerp(1, darkest, porosity), albedo times lerp(1, factor, wet level), and gloss toward 1 by
     lerp(1, factor, 0.5 * wet level), which on roughness is a multiply by the same. the score only says how
     wet the ground tends to be, so the wet level is the score times wet_level_max."""
-    level = saturate(wet) * wet_level_max
+    level = wet_level(wet, dry_below, wet_level_max)
     factor = lerp(1.0, darkest, porosity)
     return lerp(1.0, factor, level), lerp(1.0, factor, 0.5 * level)
 
@@ -179,6 +206,54 @@ def parallax_ratio(relief_cm, scan_size_m):
     """BumpOffset's height ratio, the perceived height as a share of one tile: the scan's relief over its
     real size, so the depth it shows is the scan's own."""
     return relief_cm / (scan_size_m * CM_PER_M)
+
+
+def albedo_gain(layer, scan_id, measured, targets):
+    """target / measured for a layer's scan, or None when either is missing (the scan is then left as it
+    is and the build records it)."""
+    m, t = measured.get(scan_id), targets.get(layer)
+    if m is None or t is None:
+        return None
+    if m <= 0 or not 0 < t < 1:
+        raise ValueError(f"{layer}: albedo measured {m} and target {t} must be over 0, the target under 1")
+    return t / m
+
+
+def layer_calibration(layer, scan_id, table, measured, mean_rgb, albedo_calibrated):
+    """the steps that bring one layer's colour to its measured reference, or None when it has no row.
+    returns brightness (a gain, target / measured, None when the albedo switch already scales the layer
+    to a published value or the row has no target), saturation (a scale, None at 1) and contrast
+    ((mean rgb, scale), None at 1). a scale of 1 is no node in the material."""
+    row = table.get(layer)
+    if row is None:
+        return None
+    target = row.get("brightness_target")
+    sat, con = row.get("saturation_scale", 1.0), row.get("contrast_scale", 1.0)
+    if target is not None and not 0 < target < 1:
+        raise ValueError(f"{layer}: a brightness target is a linear albedo over 0 and under 1, got {target}")
+    if sat < 0 or con < 0:
+        raise ValueError(f"{layer}: a saturation or contrast scale is 0 or more, got {sat} and {con}")
+    gain = None
+    if target is not None and not albedo_calibrated:
+        gain = albedo_gain(layer, scan_id, measured, {layer: target})
+    mean = mean_rgb.get(scan_id)
+    return {"brightness": gain, "saturation": None if sat == 1.0 else sat,
+            "contrast": None if con == 1.0 or mean is None else (tuple(mean), con)}
+
+
+def calibrate_colour(rgb, steps):
+    """what the material does to one linear colour under layer_calibration's steps, in the same order:
+    saturation toward the Rec 709 luminance, contrast about the scan's mean, then the brightness gain."""
+    r = tuple(rgb)
+    if steps["saturation"] is not None:
+        y = 0.2126729 * r[0] + 0.7151522 * r[1] + 0.0721750 * r[2]
+        r = tuple(y + steps["saturation"] * (c - y) for c in r)
+    if steps["contrast"] is not None:
+        mean, k = steps["contrast"]
+        r = tuple(m + k * (c - m) for c, m in zip(r, mean, strict=True))
+    if steps["brightness"] is not None:
+        r = tuple(c * steps["brightness"] for c in r)
+    return tuple(max(c, 0.0) for c in r)
 
 
 def porosity(layer, table, default):

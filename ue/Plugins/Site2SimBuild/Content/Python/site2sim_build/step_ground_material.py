@@ -28,7 +28,8 @@ SAMPLER = {"base_colour": "SAMPLERTYPE_COLOR", "normal": "SAMPLERTYPE_NORMAL", "
            "height": "SAMPLERTYPE_ALPHA"}
 # lane gp step 2's parts, recorded per build so a frame set says which were on
 SWITCHES = ("GROUND_MACRO", "GROUND_DISTANCE_BLEND", "GROUND_HEIGHT_CONTRAST", "GROUND_NOISY_BAND",
-            "GROUND_ANTI_TILE", "GROUND_PARALLAX", "GROUND_WET", "GROUND_MOSS")
+            "GROUND_ANTI_TILE", "GROUND_PARALLAX", "GROUND_RENORMALISE", "GROUND_WET", "GROUND_MOSS",
+            "GROUND_ALBEDO_CALIBRATE", "GROUND_LAYER_CALIBRATE")
 
 
 def load(path):
@@ -232,7 +233,36 @@ def camera_fade(g, wp):
     return g.one(unreal.MaterialExpressionSaturate, ramp)
 
 
-def shaped_height(g, name, height, noise):
+def layer_weight(g, name, cache):
+    if name not in cache:
+        cache[name] = g.node(unreal.MaterialExpressionLandscapeLayerSample, parameter_name=name, preview_weight=0.0)
+    return cache[name]
+
+
+def blend_alpha(g, w, h):
+    """a layer's share as the layer blend works it out: saturate(2 w - 1 + h) for a height blended layer,
+    w for a weight blended one (ground_rules.height_blend_alpha, without the 0.0001 floor)."""
+    if h is None:
+        return w
+    a = g.op(unreal.MaterialExpressionAdd, g.op(unreal.MaterialExpressionSubtract, g.mul(w, "", const_b=2.0),
+                                                 const_b=1.0), "", h[0], h[1])
+    return g.one(unreal.MaterialExpressionSaturate, a)
+
+
+def renormalised(g, out, alphas):
+    """the blend divided by the shares' sum where that sum is under 1. the engine divides by max(sum, 1)
+    only, so where every layer's adjusted share is low at once (both heights low in a contrasty band) the
+    ground went black (Epic's black spots). dividing again by clamp(sum, floor, 1) makes it blend / sum
+    everywhere (ground_rules.renormalised_alpha). it rescales the mix, never a weight's place."""
+    total = alphas[0]
+    for a in alphas[1:]:
+        total = g.op(unreal.MaterialExpressionAdd, total, "", a, "")
+    clamp = g.node(unreal.MaterialExpressionClamp, min_default=T.RENORMALISE_FLOOR, max_default=1.0)
+    g.wire(total, "", clamp, "")
+    return g.op(unreal.MaterialExpressionDivide, out[0], out[1], clamp, "")
+
+
+def shaped_height(g, name, height, noise, weights):
     """the height a layer blends by: CheapContrast, then the noisy band shaped by w (1 - w), which adds
     nothing where the layer's weight is 0 or 1 (ground_rules.contrast and band_height_offset)."""
     h = height
@@ -241,8 +271,14 @@ def shaped_height(g, name, height, noise):
                    const_b=1.0 + T.HEIGHT_CONTRAST)
         g.wire(h[0], h[1], c, "Alpha")
         h = (g.one(unreal.MaterialExpressionSaturate, c), "")
+    bias = T.HEIGHT_BIAS.get(name, 0.0)
+    if bias:
+        # a hard surface sits over the litter round it: saturate(h + bias) is still a height in 0..1, so a
+        # layer at weight 0 still gets no ground (ground_rules.biased)
+        h = (g.one(unreal.MaterialExpressionSaturate, g.op(unreal.MaterialExpressionAdd, h[0], h[1],
+                                                             const_b=bias)), "")
     if T.GROUND_NOISY_BAND:
-        w = g.node(unreal.MaterialExpressionLandscapeLayerSample, parameter_name=name, preview_weight=0.0)
+        w = layer_weight(g, name, weights)
         ww = g.op(unreal.MaterialExpressionMultiply, w, "", g.one(unreal.MaterialExpressionOneMinus, w), "")
         n, ch = noise.at(T.BAND_TILE_M, T.BAND_CHANNEL, T.BAND_MIP)
         centred = g.op(unreal.MaterialExpressionSubtract, n, ch, const_b=0.5)
@@ -315,6 +351,23 @@ def tinted(g, colour, rgb):
     return (g.op(unreal.MaterialExpressionMultiply, colour[0], colour[1], c, ""), "")
 
 
+def calibrated(g, colour, steps):
+    """the layer's colour through layer_calibration's steps, the same order as ground_rules.calibrate_colour."""
+    if steps["saturation"] is not None:
+        d = g.node(unreal.MaterialExpressionDesaturation,
+                   luminance_factors=unreal.LinearColor(0.2126729, 0.7151522, 0.0721750, 0.0))
+        g.wire(colour[0], colour[1], d, "")
+        g.wire(g.node(unreal.MaterialExpressionConstant, r=1.0 - steps["saturation"]), "", d, "Fraction")
+        colour = (d, "")
+    if steps["contrast"] is not None:
+        mean, k = steps["contrast"]
+        pivot = g.node(unreal.MaterialExpressionConstant3Vector, constant=unreal.LinearColor(*mean, 1.0))
+        colour = (g.lerp(pivot, "", colour[0], colour[1], g.node(unreal.MaterialExpressionConstant, r=k)), "")
+    if steps["brightness"] is not None:
+        colour = tinted(g, colour, (steps["brightness"],) * 3)
+    return colour
+
+
 def mossy(g, colour, noise):
     """the moss tint on one layer, where the ground is steeper than MOSS_SLOPE_DEG's start, in noise
     patches: lerp(colour, colour * tint, slope mask * patch * cover). the slope from the vertex normal's
@@ -369,7 +422,10 @@ def wet_values(g, ctx, wp, tex, porosity, colour, rough):
     uv = g.op(unreal.MaterialExpressionAdd,
               g.op(unreal.MaterialExpressionMultiply, g.mask(wp, "", (True, True, False)), "", mul, ""), "", add, "")
     s = g.sample(tex.get_path_name(), None, uv, sampler=sampler_for(tex))
-    level = g.mul(g.one(unreal.MaterialExpressionSaturate, s, "R"), "", const_b=T.WET_LEVEL_MAX)
+    # ground_rules.wet_level: saturate((wet - dry) / (1 - dry)) * max
+    ramp = g.op(unreal.MaterialExpressionSubtract, s, "R", const_b=T.WET_DRY_BELOW)
+    ramp = g.one(unreal.MaterialExpressionSaturate, g.mul(ramp, "", const_b=1.0 / (1.0 - T.WET_DRY_BELOW)))
+    level = g.mul(ramp, "", const_b=T.WET_LEVEL_MAX)
     factor = g.node(unreal.MaterialExpressionLinearInterpolate, const_a=1.0, const_b=T.WET_DARKEST)
     g.wire(porosity, "", factor, "Alpha")
     albedo = g.node(unreal.MaterialExpressionLinearInterpolate, const_a=1.0)
@@ -457,6 +513,7 @@ def run(ctx):
     ctx.out["debug_weights"] = debug
     fade = camera_fade(g, wp) if T.GROUND_DISTANCE_BLEND and not debug else None
     made, inputs = [], {c: [] for c in channels}
+    weights, alphas, gains, calib = {}, [], {}, {}
     for step in plan:
         kind, name = step[0], step[1]
         if kind == "surface":
@@ -477,13 +534,27 @@ def run(ctx):
             outs["base_colour"] = (g.node(unreal.MaterialExpressionConstant3Vector,
                                           constant=unreal.LinearColor(*rgb, 1.0)), "")
             outs["roughness"] = (g.node(unreal.MaterialExpressionConstant, r=1.0), "")
-        elif name in T.SURFACE_TINT:
-            outs["base_colour"] = tinted(g, outs["base_colour"], T.SURFACE_TINT[name])
+        else:
+            gain = (R.albedo_gain(name, step[2]["scan_id"], T.SCAN_ALBEDO_MEASURED, T.LAYER_ALBEDO_TARGET)
+                    if T.GROUND_ALBEDO_CALIBRATE and kind == "surface" else None)
+            if gain is not None:
+                outs["base_colour"] = tinted(g, outs["base_colour"], (gain, gain, gain))
+            gains[name] = None if gain is None else round(gain, 3)
+            steps = (R.layer_calibration(name, step[2]["scan_id"], T.LAYER_CALIBRATION, T.SCAN_ALBEDO_MEASURED,
+                                         T.SCAN_MEAN_RGB, T.GROUND_ALBEDO_CALIBRATE)
+                     if T.GROUND_LAYER_CALIBRATE and kind == "surface" else None)
+            if steps is not None:
+                outs["base_colour"] = calibrated(g, outs["base_colour"], steps)
+                calib[name] = {k: v for k, v in steps.items() if v is not None}
+            if name in T.SURFACE_TINT:
+                outs["base_colour"] = tinted(g, outs["base_colour"], T.SURFACE_TINT[name])
         if T.GROUND_MOSS and name == T.MOSS_LAYER and not debug:
             outs["base_colour"] = mossy(g, outs["base_colour"], noise)
         ht = height_blend and "height" in outs
         if ht:
-            outs["height"] = shaped_height(g, name, outs["height"], noise)
+            outs["height"] = shaped_height(g, name, outs["height"], noise, weights)
+        if T.GROUND_RENORMALISE:
+            alphas.append(blend_alpha(g, layer_weight(g, name, weights), outs["height"] if ht else None))
         for c in channels:
             li = unreal.LayerBlendInput()
             li.set_editor_property("layer_name", name)
@@ -501,11 +572,15 @@ def run(ctx):
                 g.wire(h[0], h[1], blends[c], f"Height {name}")
     # values after the blend: they change what a pixel looks like, never which layer it is
     final = {c: (blends[c], "") for c in channels}
+    if T.GROUND_RENORMALISE:
+        final = {c: (renormalised(g, final[c], alphas), "") for c in channels}
     if debug:
-        # flat colours only: no specular, so a black layer stays black under the sky's reflection
-        spec = g.node(unreal.MaterialExpressionConstant, r=0.0)
-        if not mel.connect_material_property(spec, "", unreal.MaterialProperty.MP_SPECULAR):
-            raise RuntimeError("could not connect the debug specular")
+        # flat colours, unlit, as emissive scaled past the exposure: no sun, sky, bounce or tone curve
+        # bleeding one colour channel into another (a lit try showed pure green as 169, 255, 108)
+        mat.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_UNLIT)
+        glow = g.mul(final["base_colour"][0], final["base_colour"][1], const_b=T.DEBUG_EMISSIVE)
+        if not mel.connect_material_property(glow, "", unreal.MaterialProperty.MP_EMISSIVE_COLOR):
+            raise RuntimeError("could not connect the debug emissive")
     elif T.GROUND_MACRO:
         final["base_colour"], final["roughness"] = macro_variation(g, noise, final["base_colour"],
                                                                    final["roughness"])
@@ -526,6 +601,8 @@ def run(ctx):
             raise RuntimeError(f"could not connect the {c} output to {PROPERTY[c]}")
     ctx.out["ground_nodes"] = g.made
     ctx.out["noise_samples"] = noise.samples
+    ctx.out["albedo_gains"] = gains
+    ctx.out["layer_calibration"] = calib
     ctx.out["switches"] = {s: getattr(T, s) for s in SWITCHES}
     if T.GROUND_DISPLACEMENT:
         mat.set_editor_property("enable_tessellation", True)

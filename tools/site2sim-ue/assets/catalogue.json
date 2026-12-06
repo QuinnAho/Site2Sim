@@ -135,7 +135,7 @@
    "ai_generated": false,
    "published": "2026-11-06",
    "pulled": "2026-11-27",
-   "used_by": "ground_material.gravel",
+   "used_by": null,
    "measures": {
     "mean_albedo": 0.1868,
     "tiling": 0.0154,
@@ -847,7 +847,7 @@
     ],
     "de_to_forest_floor": 9.0
    },
-   "used_by": null
+   "used_by": "ground_material.gravel"
   },
   {
    "listing_id": "4057385a-c595-46ca-9c0a-e4ef383b9c44",

@@ -35,7 +35,6 @@ SKY_LIGHT_LOWER_HEMISPHERE = (0.25, 0.25, 0.25)
 # the light step: one named look, a preset of plain numbers. step_light applies the preset LIGHT_PRESET
 # names and works nothing out. a second look (overcast, a real date's sun) is a new preset, not a new step.
 # every part has its own switch, so one can be turned off or swapped alone.
-LIGHT_PRESET = "clear_day"
 LIGHT_PRESETS = {
     "clear_day": {
         # a clear midday sun is 100 000 to 120 000 lux on the ground. the disc is the sun's real 0.53 degrees.
@@ -61,6 +60,16 @@ LIGHT_PRESETS = {
                      "lumen_gi": True, "lumen_reflections": True},
     },
 }
+# lane gp step 2: with the ground's scans brought to published albedos (GROUND_ALBEDO_CALIBRATE), the leaf
+# litter is no longer near black, so the exposure goes back to the sunny-16 rule, ev100 15 for a clear sun.
+# 12.5 was 2.5 stops over it and washed a 0.18 albedo trail and a 0.06 soil scan to white (frames s2b). the
+# same clear day otherwise. switch the calibration off and the old preset and look come back together.
+# off for now: with the trees in, sunny 16 left the shade under the canopy pure black (frames
+# after_calib_sunny16, 8 of 25 poses over the 20% black limit), so it waits for the owner's pick
+LIGHT_PRESETS["clear_day_sunny16"] = {**LIGHT_PRESETS["clear_day"],
+                                      "exposure": {**LIGHT_PRESETS["clear_day"]["exposure"], "ev100": 15.0}}
+GROUND_ALBEDO_CALIBRATE = False
+LIGHT_PRESET = "clear_day_sunny16" if GROUND_ALBEDO_CALIBRATE else "clear_day"
 # the console variables the light step reads back and records: which lumen tracing runs, the shadows, and
 # that megalights is off
 LIGHT_READBACK_CVARS = ("r.Lumen.HardwareRayTracing", "r.RayTracing", "r.Shadow.Virtual.Enable",
@@ -103,13 +112,14 @@ NOISE_SPREAD_SIGMA = 2.0
 # S1.1 macro variation: noise samples for the whole material, after the layer blend. base colour and
 # roughness are multiplied by lerp(lo, hi, n), n the mean of the reads at three scales. a fourth read moves
 # the hue between a warm, drier tint and a cool one (linear rgb multipliers). the research's 0.8 to 1.2
-# could not be seen in frames (lane gp step 2, round 1), so the range is wider. a mip 6 read has a texel of
+# could not be seen in frames (lane gp step 2, round 1), so the range is wider, and darker than lighter:
+# 1.5 washed sunlit bare soil to white (frames s2b). a mip 6 read has a texel of
 # a 32th of its tile, so the tiles are large enough that the patches are tens of metres and show from the air
 GROUND_MACRO = True
 MACRO_TILES_M = (600.0, 160.0, 35.0)
 MACRO_CHANNELS = ("R", "G", "B")
 MACRO_MIPS = (6, 6, 5)
-MACRO_COLOUR_RANGE = (0.5, 1.5)
+MACRO_COLOUR_RANGE = (0.55, 1.15)
 MACRO_ROUGHNESS_RANGE = (0.9, 1.1)
 MACRO_HUE_TILE_M = 300.0
 MACRO_HUE_CHANNEL = "R"
@@ -130,6 +140,9 @@ DISTANCE_ROUGHNESS_MIX = 0.7
 # w = 0 and w = 1 (ground_rules.band_height_offset)
 GROUND_HEIGHT_CONTRAST = True
 HEIGHT_CONTRAST = 2.0
+# added to a layer's contrasted height, saturated: a road or a path keeps its core against the litter beside
+# it (frames s2b: the leaves took a 3 m asphalt road). a layer not named has 0
+HEIGHT_BIAS = {"asphalt": 0.35, "gravel": 0.2, "rock": 0.1}
 GROUND_NOISY_BAND = True
 BAND_K = 0.5
 BAND_TILE_M = 3.0
@@ -138,7 +151,7 @@ BAND_MIP = 4
 # S1.4 anti-tiling on the worst repeaters: two samples of the layer at offsets that change by a noise
 # index, blended across the index's steps (Quilez, texture repetition, technique 3), with the derivatives
 # of the plain uv so the mips do not seam. offsets only, no rotation, so the normal maps stay right
-GROUND_ANTI_TILE = False
+GROUND_ANTI_TILE = True
 ANTI_TILE_LAYERS = ("grass", "forest_floor")
 ANTI_TILE_NOISE_TILES = 6.0
 ANTI_TILE_STEPS = 8.0
@@ -149,14 +162,68 @@ ANTI_TILE_MIP = 6
 # camera by its own height map, the engine's BumpOffset, one more height read per layer (two on an
 # anti-tiled one). the relief is the megascans master material's displacement (DISPLACEMENT_MAGNITUDE_CM),
 # so the depth shown is the scan's own. shading only: no vertex, height or collision moves (D-022)
-GROUND_PARALLAX = False
+GROUND_PARALLAX = True
 PARALLAX_LAYERS = ("forest_floor", "grass", "bare_soil", "gravel", "water_bed")
 PARALLAX_RELIEF_CM = 4.0
 PARALLAX_REFERENCE = 0.5
+# S1.6 the blend divided by the layers' shares where their sum is under 1. the engine normalises only a sum
+# over 1, so with contrast on, where every layer's adjusted share is low at once the ground went black (the
+# black specks in frames s2_wet, Epic's black spots). the floor keeps a divide from blowing up
+GROUND_RENORMALISE = True
+RENORMALISE_FLOOR = 0.01
 # the weight check (tools/site2sim-ue/weights_frame.py): name up to three layers and the material draws
 # them flat red, green and blue, every other layer black, no specular, the height blend and band as they
 # are and no value changes. a check build only, empty for every real one
 GROUND_DEBUG_WEIGHTS = ()
+# the debug colours glow at this many times their colour, unlit: an exposure of ev100 e scales light by
+# about 1 / (1.2 * 2 ^ e), so this shows a full channel at about 0.14 (1000 at 12.5)
+DEBUG_EMISSIVE = 0.14 * 1.2 * 2.0 ** LIGHT_PRESETS[LIGHT_PRESET]["exposure"]["ev100"]
+# physically based: each layer's scan brought to a real albedo. the scans' base colours are de-lit and
+# darker than measured ground (the leaf scan 0.019 is under charcoal's 0.04), so each layer's colour is
+# times target / measured, hue kept. measured: the scan's linear mean luminance, the base colour texture
+# exported and read (lane gp step 2) or the asset catalogue's mean_albedo. targets, linear:
+# bare soil 0.17 (Lagarde, "feeding a physically based shading model", 2011, from wikipedia's albedo table),
+# worn asphalt 0.12 (same table, fresh 0.04), grass 0.12 (physicallybased.info grass, spectraldb 01110 and
+# 00633, luminance of 0.105, 0.133, 0.041). leaf litter and the sandstone have no published value found:
+# starting values, marked so
+SCAN_ALBEDO_MEASURED = {"ulzoadon": 0.019, "oilpq0": 0.102, "sgekddoa": 0.058, "wgoradh": 0.081,
+                        "tkbhfjyaw": 0.183, "tkjlddjcw": 0.025, "peDhI20": 0.030, "xlpnffacc": 0.0443}
+LAYER_ALBEDO_TARGET = {
+    "forest_floor": 0.09,   # starting value, no published leaf litter albedo found
+    "grass": 0.12,          # physicallybased.info grass
+    "bare_soil": 0.17,      # bare soil, Lagarde 2011
+    "rock": 0.15,           # starting value, a tan sandstone, no published value found
+    "gravel": 0.17,         # the dirt trail scan, bare soil, Lagarde 2011
+    "asphalt": 0.12,        # worn asphalt, Lagarde 2011
+    "water_bed": 0.17,      # bare soil, Lagarde 2011, darkened by the wet score where it is wet
+}
+# grass calibration (lane gp, "Grass contrast", 2026-12-05): the owner saw the lawn brighter and more
+# saturated than what sits around it. measured first, see the lane note's table. the scan itself is near
+# the published grass (mean luminance 0.104 against 0.12, physicallybased.info), its speckle at the viewing
+# distances is under the aerial lawn's, so the lawn sat out of place by its brightness and saturation
+# against dark neighbours at an exposure 2.5 stops over sunny 16. each value is per layer and a scale of 1
+# is no node in the material. switch off and the layer is the scan as it was.
+# off until its frames exist and the owner has seen them: its material nodes have never run in Unreal.
+GROUND_LAYER_CALIBRATE = False
+LAYER_CALIBRATION = {
+    "grass": {
+        # linear albedo shown at the exposure in LIGHT_PRESET. 0.102 scan to 0.05: the aerial image's lawn is
+        # 0.54 of its asphalt in luminance (paint layer over 0.9, canopy under 2 m, shadow out), the frame
+        # read 1.10 from the air, so 0.102 * 0.54 / 1.10 = 0.050. with GROUND_ALBEDO_CALIBRATE on the
+        # published 0.12 (LAYER_ALBEDO_TARGET) is used instead and this is skipped
+        "brightness_target": 0.05,
+        # linear chroma kept: the scan's colour sits 0.76 to 0.86 of the way from grey that the published
+        # grass colour (0.105, 0.133, 0.041 linear, physicallybased.info) does, mean 0.84 over the blue,
+        # green and red offsets
+        "saturation_scale": 0.84,
+        # speckle: scan 0.25 at 2 m and 0.15 at 10 m (rms of luminance over mean, box blur of a pixel's
+        # footprint), the aerial lawn 0.19 at 1 m, so no cut is measured: 1 (starting value)
+        "contrast_scale": 1.0,
+    },
+}
+# each scan's mean linear base colour (r, g, b), the base colour texture exported and read (lane gp), the
+# point the contrast scale pivots on
+SCAN_MEAN_RGB = {"oilpq0": (0.0860, 0.1172, 0.0247)}
 # a layer's base colour times a linear colour, for a scan whose albedo is off its real ground's (step 3,
 # the trail). empty is the scans as they are
 SURFACE_TINT = {}
@@ -165,10 +232,13 @@ SURFACE_TINT = {}
 # lerp(1, 0.2, porosity), albedo times lerp(1, factor, wet level), roughness times lerp(1, factor,
 # 0.5 * wet level) (ground_rules.wet_factors). 0.2 is his. the score is how wet ground tends to be, not
 # standing water, so the wet level is the score times WET_LEVEL_MAX, tuned from frames
-GROUND_WET = False
+GROUND_WET = True
 WET_TEXTURE_NAME = "T_s2s_wet"
 WET_DARKEST = 0.2
-WET_LEVEL_MAX = 0.6
+WET_LEVEL_MAX = 1.0
+# the score's median on the real site is 0.34, so ground under this score stays dry and the wet level ramps
+# from here to WET_LEVEL_MAX at 1 (ground_rules.wet_level). tuned from frames, no source
+WET_DRY_BELOW = 0.4
 # porosity per paint layer, 0 to 1. Lagarde says 0.5 may be the more physical top of the scale, so soils sit
 # there. grass blades shed water, so less. a layer not named takes WET_POROSITY_DEFAULT
 WET_POROSITY = {"forest_floor": 0.5, "grass": 0.25, "bare_soil": 0.5, "rock": 0.4, "gravel": 0.5,
@@ -176,11 +246,11 @@ WET_POROSITY = {"forest_floor": 0.5, "grass": 0.25, "bare_soil": 0.5, "rock": 0.
 WET_POROSITY_DEFAULT = 0.5
 # S2 moss on rock: a green tint on the rock layer only, where the ground is steeper than the start, in
 # patches from the noise. a value change inside the rock layer, no new layer
-GROUND_MOSS = False
+GROUND_MOSS = True
 MOSS_LAYER = "rock"
 MOSS_SLOPE_DEG = (40.0, 15.0)
-MOSS_TINT = (0.55, 0.75, 0.35)
-MOSS_COVER = 0.6
+MOSS_TINT = (0.45, 0.7, 0.3)
+MOSS_COVER = 0.8
 MOSS_TILE_M = 5.0
 MOSS_CHANNEL = "G"
 MOSS_MIP = 5
