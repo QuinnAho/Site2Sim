@@ -131,7 +131,23 @@ Logs: `.runs/gg/logs/run1.txt`, `run2_variants.txt`, `mesh_facts.json`, `patch_m
 
 ### Block 2: experimental routes on the same fixture
 
-After the research is in ([[Engine Features for the Ground, 5.8 and 5.9]]). Each route is one probe file behind its own switch, judged by block 1's checks and cost table. Candidates so far: a Nanite assembly litter tile, the PCG GPU spawner on the same map, a displaced tile. The list is set by the research, not by this note.
+Set on 2026-12-05 from block 1 and the research ([[Engine Features for the Ground, 5.8 and 5.9]], on main). Block 1 left two faults: the leaf patch covers 8 percent at 2 per m2 and 60 percent at the cap, and its leaves lie flat (0.3 to 0.5 cm against a real floor's 2 cm). The orchestrator's own second reading of block 1's depth and mask frames gave the same verdicts.
+
+The target, from [[What Makes Ground Look Real]]: a closed floor, so check A at 0.9 or more, and check B with half the tiles over 1 cm.
+
+Each route is one probe file behind its own switch, judged by block 1's checks and cost table. A plugin or setting a route needs goes on the editor's command line, never in the project's files.
+
+Part A, one builder:
+
+1. **The plain route at full density.** The nine leaf meshes as nine varieties, 10 per m2 each. It is the baseline for cover and cost.
+2. **A Nanite assembly litter tile**, placed by the grass system. A 2 m tile built by the engine's assembly builder from the leaf scans, the leaf pile and the oak branch, with enough parts for full cover and small tilts and lifts for relief. Three tiles from three seeds. Cover needs about 33 patch parts per m2 by block 1's numbers (60 percent at 10). The view cap on assembly parts is 262,144 by default and can be raised.
+3. **The voxel setting** for the far look: none, preserve area and voxelize on the same mesh, from 60 m up with the cull past the camera.
+4. **Per-instance occlusion queries**, on and off, by GPU time.
+5. **Visible Nanite clusters**, which block 1 could not read.
+
+Part B, a second builder after part A: **Epic's PCG grass recipe on the GPU**, reading the same grass map, with no cap of 10 per m2.
+
+Later, with block 4: a displaced tile on an even-scale patch.
 
 ### Block 3: the site
 
