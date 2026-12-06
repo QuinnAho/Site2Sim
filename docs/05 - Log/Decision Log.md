@@ -687,3 +687,14 @@ Newest last. A changed decision gets a new entry, and the old one is marked supe
 - **Challenged:** nothing. The earlier research listed what the engine can do and what tricks exist. It did not start from what the real thing is, and that was the gap.
 - **Fallback:** none needed.
 
+## D-064 The grass has too much contrast, and the aerial image may be the reference
+
+- **Status:** said by the owner, 2026-12-05, after looking at the site level.
+- **What was said:** the green grass has a higher contrast than is realistic. Asked which contrast and whether the aerial image may set the target: yes, use the aerial image as the reference, and both contrasts are meant.
+- **The reading:**
+  1. Both are fixed: the speckle inside the grass, and the grass against what is around it. Each gets its own value in tuning, behind a switch, on `ground-surface`.
+  2. The site's aerial image may set colour and contrast targets for a surface. It stays a reference: it is measured, never put on the ground, so D-022 holds. This also answers the open call from the asset pull research ([[Fab Asset Pull]], section 6): the image may score a pick.
+  3. Used honestly: the absolute level comes from published reflectance, and the image gives what survives its sun angle, season and camera: the ratios between surfaces in the same image, and the lawn's own contrast at the image's resolution. Shadowed pixels are masked out.
+- **Challenged:** nothing.
+- **Fallback:** the switch off gives today's grass.
+

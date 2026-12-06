@@ -43,7 +43,6 @@ The Unreal slot is shared by polling ([[Known]]).
 0. **How the ground gets covered: five picks** in [[Ground Cover Technique - Approaches]] (D-062). The forest floor (a parallax leaf layer first, then a dense leaf layer from the grass system if needed), the lawn's colour through a runtime virtual texture, Substrate for moss and wet later, displacement last, and whether ferns, branches and rocks come back as accents. Nothing of it is built until the pick.
 0. **From the day run of 2026-12-05 (D-060):**
    - The readings to confirm or drop: step 4 of the ground lane (talus, stream stones, litter) was taken as inside the ask, and the free Quixel installs for the ground were taken as covered by D-040.
-   - The aerial image's colour as a score when picking a surface: the research says it keeps D-022 as a tie-break only ([[Fab Asset Pull]], section 6). Yes or no.
    - Three branches wait for a look before they merge: `ground-surface`, `ground-cover`, and what ap part 2 installs and picks.
    - This session ran the whole afternoon in one orchestrator session, on the ask to run through the day. A fresh session is cheaper from here.
 0. **Later: some trees still look unnatural** (the owner, 2026-11-30, after flying the trees level: it looks good, revisit later). Which trees is not said yet. Ask when it comes back.
