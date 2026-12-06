@@ -440,6 +440,54 @@ Set on 2026-12-06. Both tiles fit the budget and both stop in a hard line, mostl
 
 The target: no line seen from 10 m back, a colour distance of 5 or less, and 3 ms or less.
 
+### Block 2 part F, run (2026-12-06)
+
+Same fixture and poses, forest floor surface (`ulzoadon`). Two editor sessions, both leaf: `l1` (stopped by this builder after the tint loop showed no change, its frames over exposed) and `l2`. Outputs in `.wt/gg/.runs/gg/block2f/` (not in git): `l1/`, `l2/` (`frames/base/` the base colour captures as raw floats and pngs, `frames/exposure/`, `sheets/`, `results_l2.json`, `logs/profile_<tag>.json`), `logs/` (the session logs, `mat_params.json` the scans' parameters), the makers' sentinels and the routes files. **The lawn was not run:** the time box went to the leaf tiles.
+
+**Run, not read:** the base colour capture and its maths, the parameter list, the tint set live (`l1`) and baked (`l2`), the spread end culls, the held exposure, the costs, the frames. **Read, not run:** the grass grid's placement (`LandscapeGrass.cpp`, below), what the foliage parent does with its tint (its graph hides behind named reroutes the Python API cannot read).
+
+**Code.** `gg_colour.py` (new, pure, 20 tests, run five times): each pixel's distance to flat ground from the pose, a band of it, the band's mean colour as Lab (mean taken in linear light, the asset kit's conversion), its spread (root mean square Lab distance of the pixels from their mean), CIEDE2000 between two bands, the tint rule (neutral times the surface's mean over the tile's), a secant tint step, and the exposure step. `gg_probe.base_colour` captures the g-buffer's base colour (`SCS_BASE_COLOR`) the way `depth` does, `set_vector` sets a tint live, `varieties` takes a row `[mesh, density, end_m, jitter]`. `gg_patch_make.py` jobs take `"params"` (switches, vectors, scalars) beside `"opaque"`, read back after setting. `gg_tile_make.py` picks a recipe variant (`default_variant`, env `GG_VARIANT`). `gg_mat_params.py` (new) lists a mesh's materials, parent chain and parameters. The fixture's routes file takes `exposure_from_ev100`: a manual exposure stepped until the bare surface matches the level's own (`l2`: ev100 -1.6, 0.181 against 0.183 mean luminance), then held over every lit frame, before and after.
+
+**The gap, measured** (base colour, ground 4 to 10 m from the check pose, 424,356 pixels):
+
+| Tile | Mean linear rgb | Lab | Spread | CIEDE2000 to the surface |
+|---|---|---|---|---|
+| bare forest floor surface | 0.026, 0.019, 0.011 | 15.4, 1.2, 7.7 | 6.7 | - |
+| masked 65 parts (`l1`) | 0.170, 0.139, 0.050 | 44.2, -2.4, 24.7 | 16.8 | **24.6** |
+| opaque 130 parts (`l2`) | 0.171, 0.131, 0.063 | 43.4, 0.6, 19.2 | 14.6 | **22.7** |
+| masked 65, tinted (`l2`) | 0.161, 0.126, 0.048 | 42.4, -0.9, 23.1 | 18.1 | **22.7** |
+| opaque 130, tinted (`l2`) | 0.175, 0.143, 0.056 | 44.7, -1.9, 23.1 | 16.1 | **24.7** |
+
+The leaf scans' base colour is six to seven times the forest floor scan's. The gap is lightness first (L 44 against 15), then yellow.
+
+**The colour control: none found.** The part materials are instances of `M_MS_Foliage` (Fab's foliage parent). Their colour controls: `Base Color Tint` (0.5) behind the static switch `Tint Base Color` (off in every scan), `Base Color Tint Leaves` and `Branches` behind `Split Base Color Controls` (off), `Base Color Controls` (1, 1, 1), and colour variations behind `use Color Variations` (off). Tries: (1) the switch on and the tint set live in the editor, six steps (`l1`): six captures identical to the last digit, no change. (2) The switch on and the tint baked into the copies by the maker, at the rule's value for this surface (0.075, 0.068, 0.115, with the leaves and branches tints the same), tiles rebuilt (`l2`): the masked tile moved 5 percent (inside the gap between sessions), the opaque one not at all. So the tint does not reach the base colour here, and the loop was not worth its other four tries. Not tried: `Base Color Controls` (its channels' meaning is not readable from Python), and the fallback, a copy of the parent with a multiply tint (no time left in the box). The rule and its source are written in `gg_tile.json` (`tint`, `applied: false`), so a working control picks them up.
+
+**The end of the tiles.** The engine's own way, run: the same three tiles as six varieties ending at 12, 14, 16, 18 and 20 m (seed 2 10 at 12, seed 3 10 at 14, seed 2 10 at 16, seed 3 10 at 18, seed 1 5 and seed 3 5 at 20; total 50 per 100 m2 as before), shadow on. From 10 m back the hard circle is gone: the cover breaks into patches and islands over the last metres. The line is still there, because of the colour: bright yellow green patches on a dark brown surface. The fade in a material copy was not tried. The lawn's one tile on a regular grid cannot be split by density: with jitter 0 every variety of the same density lands on the same points (the grid's cells come from the variety's density, `LandscapeGrass.cpp`), so `gg_turf.json` now holds a split that keeps the grid to 12 m and carries three sparse jittered rows to 16.5 m. Built, not measured.
+
+**Cost** (GPU ms over a floor, CSV GPU time, three reads, `ab_repeats` 3; floors 4.13 to 4.16 ms):
+
+| Setup | End cull | Shadow | GPU over floor, ms |
+|---|---|---|---|
+| masked 65, spread | 12 to 20 m | on | 2.18, 2.31, 2.15 |
+| opaque 130, spread | 12 to 20 m | on | 2.00, 1.95, 1.94 |
+
+Both inside 3 ms, and the measure's proof passes for both (`results_l2.json`, the repeats agree within 0.02 ms). All nine floor rows read 4.13 to 4.18 ms, so the session stayed in one post processing state. The spread end costs less than one 20 m end (2.6 ms in part E for the masked tile) because the outer rings carry fewer tiles.
+
+**Frames, looked at** (`l2/sheets/<route>/`, before left is the bare surface, the exposure held the same, ev100 -1.6):
+
+| Sheet | Verdict | Why |
+|---|---|---|
+| masked 65 spread, eye height | Not yet | Closed and layered near the camera, but the leaves are fresh yellow green on a brown floor, and the far edge shows as a band of patches |
+| masked 65 spread, 10 m back | Not yet | No hard circle any more, the end breaks into islands, but the colour still draws the line |
+| opaque 130 spread, eye height | Not yet | Closer and with fewer dark gaps than the masked tile, the same yellow green against the brown surface |
+| opaque 130 spread, 10 m back | Not yet | The same patchy end as the masked tile, and the colour line |
+
+**The picks**, in the recipes: `gg_tile.json` holds both leaf tiles as variants (`masked_p65`, `opaque_130`), `default_variant` opaque 130 (as close to the masked look at eye height in part E, and here 2.0 ms against 2.2 for the masked tile with a closer floor in the frames), and `placement.varieties` the spread rows. `gg_turf.json` holds the lawn's two states (`turf_to_15m`, `surface_alone`), default unchanged, and the tail rows.
+
+**Answer:** not yet. The tiles fit 3 ms and no longer stop in a circle, but their colour is still the scans' own: a CIEDE2000 of 23 to 25 against the forest floor, target 5. The scans' own tint switch does not move the base colour. The next step is the fallback the brief names, a copy of the parent with a multiply tint, then the same rule.
+
+**Not verified (block 2 F):** any colour control that works; the material copy fallback; the fade; the lawn (gap, pale tops, tint, tail, cost, frames, and which of turf or surface alone is better); the spread's cost against a single 20 m end in the same session; Check A with the spread; the masked tile's cost in the 1.6 ms post state.
+
 ### Block 3: the site
 
 The forest floor and the lawn on the site level through the winning route, then colour from a runtime virtual texture tuned to the aerial ratios, then the far field in parallax ([[Parallax for the Far Field]]).

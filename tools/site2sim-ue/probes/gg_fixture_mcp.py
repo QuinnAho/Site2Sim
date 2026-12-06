@@ -19,6 +19,10 @@ route takes "shadow" (false: no dynamic shadow from the grass), "jitter" (the gr
 "checks" (false: cost only) and
 "ab_repeats" (n: grass off and on in turn n times each, the measure's proof, judged by gg_cost.proof).
 part e: a route may take "start_cull_m", and --surface <scan id> draws that build surface as the ground.
+part f: a variety row may be [mesh, density, end_m, jitter]. the routes file may take "exposure_from_ev100"
+(a manual exposure matched to the level's own on the bare surface, held over every lit frame), and a route
+"colour": {"band_m", "mis", "param", "start", "tries", "target"}, the tile's base colour against the bare
+surface's over the ground band_m metres away, and with mis the tint loop (gg_colour).
 each cost row keeps its raw GPU profiler captures in logs/profile_<tag>.json and the scene render's passes.
 the cost row is the CSV profiler's GPUTime and FrameTime means over 6 s at the check pose with the level
 viewport invalidated every tick, and the median of 5 GPU profiler captures (gg_probe.measure).
@@ -46,6 +50,7 @@ sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(X4))
 sys.path.insert(0, str(HERE))
 import geometry_judge  # noqa: E402
+import gg_colour  # noqa: E402
 import gg_cost  # noqa: E402
 import gg_ground  # noqa: E402
 import kitmcp  # noqa: E402
@@ -154,6 +159,7 @@ json.dumps(_r, default=str)
 class Engine:
     def __init__(self, s, cfg, card):
         self.s, self.cfg, self.card, self.rec = s, cfg, card, {"steps": []}
+        self.ev = 0.0  # part f: a manual exposure held over every lit frame, 0 keeps the level's own
 
     def call(self, folder, mod, fn, *args, keep=True):
         if self.card.over:
@@ -193,6 +199,8 @@ class Engine:
         args = {"location": p["location"], "rotation": p["rotation"], "fov": p["fov"], "width": p["width"],
                 "height": p["height"], "name": name, "out_dir": str(folder), "route": "view_state",
                 "settle_frames": LIT_SETTLE, "ray_tracing": False, "mode": "Lit"}
+        if self.ev:
+            args["ev100"] = self.ev
         return kitmcp.tool(self.s, self.cfg["verify_kit"]["toolset"], "capture_frame", args, self.rec,
                            time.monotonic)[1]
 
@@ -306,14 +314,96 @@ def ab(e, out, log, label, n, first):
     return off, on
 
 
+COLOUR_SETTLE = 16
+TINT_WAIT_SEC = 2.0
+
+
+def colour_read(e, out, tag, band_m, p=CHECK):
+    """part f: the base colour at a pose, kept as raw floats and a png to look at, and its stats over the
+    ground between band_m metres from the camera."""
+    raw = out / "frames" / "base" / f"base_{tag}.f32"
+    raw.parent.mkdir(parents=True, exist_ok=True)
+    e.gg("base_colour", p, str(raw), COLOUR_SETTLE)
+    rgb = gg_colour.read_capture(raw, p["width"], p["height"])
+    Image.fromarray(gg_colour.to_srgb8(rgb), "RGB").save(raw.with_suffix(".png"))
+    dist = gg_colour.ground_distance(p["location"]["z"], p["rotation"]["pitch"], p["fov"], p["width"],
+                                     p["height"])
+    return gg_colour.stats(rgb, gg_colour.band(dist, band_m[0] * 100, band_m[1] * 100))
+
+
+EV_TRIES, EV_MAX_STOPS, EV_CLOSE_STOPS = 6, 1.5, 0.1
+
+
+def exposure(e, out, ev0):
+    """part f: the manual exposure that matches the level's own on the bare surface at the check pose, in
+    held steps from ev0. held for every lit frame after, so before and after share it."""
+    d = out / "frames" / "exposure"
+
+    def y(name):
+        e.lit(CHECK, d, name)
+        return gg_colour.luminance(np.asarray(Image.open(d / f"{name}.png").convert("RGB")))
+
+    e.ev = 0.0
+    want = y("auto")
+    steps, e.ev = [], ev0
+    for i in range(EV_TRIES):
+        got = y(f"ev_{i}")
+        steps.append([e.ev, round(got, 5)])
+        if abs(math.log2(max(got, 1e-9) / want)) < EV_CLOSE_STOPS:
+            break
+        e.ev = gg_colour.ev_step(e.ev, got, want, EV_MAX_STOPS)
+    e.ev = min(steps, key=lambda s: abs(math.log2(max(s[1], 1e-9) / want)))[0]
+    row = {"auto_y": round(want, 5), "steps": steps, "ev100": e.ev}
+    print("exposure:", row, flush=True)
+    return row
+
+
+def colour(e, out, label, c, surface):
+    """part f: the tile's base colour against the surface's. with mis, the tint loop: the first step is the
+    rule (the neutral tint times the surface's mean over the tile's), then secant steps, until the gap is at
+    or under the target or the tries run out. the best tint is set and saved on the instances."""
+    band_m = c.get("band_m", [4.0, 10.0])
+    first = colour_read(e, out, f"{label}_t0", band_m)
+    tries = [{"tint": c.get("start"), **first, "gap": gg_colour.gap(first, surface)}]
+    print(f"{label} colour t0:", tries[-1], flush=True)
+    if c.get("mis"):
+        hist = [(c["start"], first["rgb"])]
+        for i in range(1, c.get("tries", 6) + 1):
+            if tries[-1]["gap"] <= c.get("target", 5.0):
+                break
+            t = gg_colour.next_tint(hist, surface["rgb"])
+            e.gg("set_vector", c["mis"], c["param"], t + [0.0])
+            time.sleep(TINT_WAIT_SEC)
+            got = colour_read(e, out, f"{label}_t{i}", band_m)
+            hist.append((t, got["rgb"]))
+            tries.append({"tint": t, **got, "gap": gg_colour.gap(got, surface)})
+            print(f"{label} colour t{i}:", tries[-1])
+        best = min(tries[1:] or tries, key=lambda x: x["gap"])
+        if best["tint"] != tries[-1]["tint"]:
+            e.gg("set_vector", c["mis"], c["param"], best["tint"] + [0.0])
+        saved = e.gg("save_assets", c["mis"])
+        return {"tries": tries, "best": best, "saved": saved, "band_m": band_m}
+    return {"tries": tries, "best": tries[0], "band_m": band_m}
+
+
 def routes(e, out, log, rs, res):
     """block 2: the before frames with the grass off, then each route. rs is a list of routes, or
     {"floor_repeats": n, "routes": [...]} for n floor rows at the start."""
     floor_n = rs.get("floor_repeats", 1) if isinstance(rs, dict) else 1
+    ev0 = rs.get("exposure_from_ev100") if isinstance(rs, dict) else None
     rs = rs["routes"] if isinstance(rs, dict) else rs
     e.gg("console", "log LogGrass Verbose")
     e.gg("console", "grass.Enable 0")
     time.sleep(OFF_WAIT_SEC)
+    if ev0:
+        e.gg("hold", CHECK)
+        res["exposure"] = exposure(e, out, ev0)
+    band = next((r["colour"].get("band_m", [4.0, 10.0]) for r in rs if r.get("colour")), None)
+    if band:
+        e.gg("hold", CHECK)
+        res["surface_colour"] = colour_read(e, out, "surface", band)
+        res["surface_colour_eye"] = colour_read(e, out, "surface_eye", band, EYE)
+        print("surface colour:", res["surface_colour"])
     names = sorted({n for r in rs for n in r["poses"]})
     for n in names:
         e.gg("hold", POSES[n])
@@ -338,6 +428,10 @@ def routes(e, out, log, rs, res):
                "start_cull_m": r.get("start_cull_m", 0.0),
                "shadow": r.get("shadow", True), "built": built, "grow": g,
                "grow_sec": round(time.monotonic() - t0, 1)}
+        if r.get("colour"):
+            row["colour"] = colour(e, out, label, r["colour"], res["surface_colour"])
+            row["colour_eye"] = colour_read(e, out, f"{label}_eye", row["colour"]["band_m"], EYE)
+            (out / "routes_partial.json").write_text(json.dumps(res, indent=2, default=str), encoding="utf-8")
         if r.get("checks", True):
             row.update(e.checks(out, label))
             row["peaks"] = peaks(e, log, CHECK)

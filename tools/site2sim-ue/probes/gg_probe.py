@@ -9,7 +9,8 @@ hold      the level viewport realtime on a pose (grass grows only near a view th
 depth     a scene capture of the pose's scene depth into a float target, written as raw float32 cm
 mask      the engine's capture tool in the nanite mask view (green nanite, red not), as a png
 cull, swap_map, console, nanite_stats_shot   the knobs the driver turns between frames
-varieties the grass type's varieties (block 2), with an end cull and a shadow switch
+varieties the grass type's varieties (block 2), with an end cull and a shadow switch, per row in part f
+base_colour, set_vector, save_assets   part f: the g-buffer's base colour, a tint set live, kept
 measure   the cost window (block 2 part c): CSV profiler and GPU profiler captures at a pose
 nothing here judges: geometry_judge.py does, outside the engine.
 """
@@ -218,8 +219,8 @@ def hold(pose):
     return n
 
 
-async def depth(pose, out_path, settle):
-    """scene depth (cm along the view axis) into a float target, raw float32 rows top down."""
+async def _capture(pose, settle, source):
+    """a scene capture of the pose into a float target, settle renders, the pixels as linear colours."""
     loc, rot = _loc_rot(pose)
     eas = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
     cap = eas.spawn_actor_from_class(unreal.SceneCapture2D, loc, rot, transient=True)
@@ -228,8 +229,7 @@ async def depth(pose, out_path, settle):
         w, h = pose["width"], pose["height"]
         rt = unreal.RenderingLibrary.create_render_target2d(_world(), w, h,
                                                             unreal.TextureRenderTargetFormat.RTF_RGBA32F)
-        comp.set_editor_properties({"texture_target": rt,
-                                    "capture_source": unreal.SceneCaptureSource.SCS_SCENE_DEPTH,
+        comp.set_editor_properties({"texture_target": rt, "capture_source": source,
                                     "capture_every_frame": False, "capture_on_movement": False,
                                     "always_persist_rendering_state": True, "fov_angle": pose["fov"]})
         for i in range(settle):
@@ -240,14 +240,49 @@ async def depth(pose, out_path, settle):
         if isinstance(px, tuple):
             # a bool return and the out array: keep the array
             px = next(x for x in px if hasattr(x, "__len__"))
-        vals = array.array("f", (c.r for c in px))
-        if len(vals) != w * h:
-            raise RuntimeError(f"read {len(vals)} depth values, want {w * h}")
-        with open(out_path, "wb") as f:
-            vals.tofile(f)
-        return {"path": out_path, "n": len(vals), "min": min(vals), "max": max(vals)}
+        if len(px) != w * h:
+            raise RuntimeError(f"read {len(px)} pixels, want {w * h}")
+        return px
     finally:
         cap.destroy_actor()
+
+
+async def depth(pose, out_path, settle):
+    """scene depth (cm along the view axis) into a float target, raw float32 rows top down."""
+    px = await _capture(pose, settle, unreal.SceneCaptureSource.SCS_SCENE_DEPTH)
+    vals = array.array("f", (c.r for c in px))
+    with open(out_path, "wb") as f:
+        vals.tofile(f)
+    return {"path": out_path, "n": len(vals), "min": min(vals), "max": max(vals)}
+
+
+async def base_colour(pose, out_path, settle):
+    """part f: the g-buffer's base colour (linear, before light) into a float target, raw float32 rgb rows
+    top down, read by gg_colour.read_capture."""
+    px = await _capture(pose, settle, unreal.SceneCaptureSource.SCS_BASE_COLOR)
+    vals = array.array("f")
+    for c in px:
+        vals.extend((c.r, c.g, c.b))
+    with open(out_path, "wb") as f:
+        vals.tofile(f)
+    return {"path": out_path, "n": len(px)}
+
+
+def set_vector(paths, name, rgba):
+    """part f: one vector parameter on each material instance, live (no shader compile for a value)."""
+    mel = unreal.MaterialEditingLibrary
+    got = {}
+    for p in paths:
+        mi = EAL.load_asset(p)
+        mel.set_material_instance_vector_parameter_value(mi, name, unreal.LinearColor(*rgba))
+        mel.update_material_instance(mi)
+        c = mel.get_material_instance_vector_parameter_value(mi, name)
+        got[p] = [round(c.r, 4), round(c.g, 4), round(c.b, 4), round(c.a, 4)]
+    return got
+
+
+def save_assets(paths):
+    return {p: bool(EAL.save_asset(p, False)) for p in paths}
 
 
 async def mask(pose, out_path):
@@ -303,15 +338,20 @@ def varieties(rows, end_m, shadow=True, jitter=None, start_m=0.0):
     (the engine's default is a jittered grid at 1.0). start_m is the start cull (part e, the tiles' end)."""
     gt = EAL.load_asset(st["gt"])
     vs = []
-    for mesh, density in rows:
+    for row in rows:
+        # part f: a row [mesh, density, end_m, jitter] carries its own end cull and jitter, so the tiles end
+        # over a spread of distances
+        mesh, density = row[0], row[1]
+        row_end = row[2] if len(row) > 2 and row[2] is not None else end_m
+        row_jitter = row[3] if len(row) > 3 else jitter
         v = unreal.GrassVariety()
         v.set_editor_property("grass_mesh", EAL.load_asset(mesh))
         v.set_editor_property("grass_density", unreal.PerPlatformFloat(density))
         v.set_editor_property("start_cull_distance", unreal.PerPlatformInt(int(start_m * 100)))
-        v.set_editor_property("end_cull_distance", unreal.PerPlatformInt(int(end_m * 100)))
+        v.set_editor_property("end_cull_distance", unreal.PerPlatformInt(int(row_end * 100)))
         v.set_editor_property("cast_dynamic_shadow", bool(shadow))
-        if jitter is not None:
-            v.set_editor_property("placement_jitter", float(jitter))
+        if row_jitter is not None:
+            v.set_editor_property("placement_jitter", float(row_jitter))
         vs.append(v)
     gt.set_editor_property("grass_varieties", vs)
     EAL.save_loaded_asset(gt, False)

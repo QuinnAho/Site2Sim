@@ -1,7 +1,8 @@
 """lane gg block 2: ground tiles built by the engine's nanite assembly builder. runs as
 `uekit.py run --ue-arg -EnablePlugins=NaniteAssemblyEditorUtils` (commandlet), the plugin on for this run
 only. the recipe is a json file beside this one, gg_tile.json (leaf litter) unless env GG_RECIPE names
-another (gg_lawn.json), and env GG_TILE (JSON) overrides any of its keys for a tuning round. one tile per
+another (gg_lawn.json), env GG_VARIANT picks one of its variants (part f, else its default_variant), and env
+GG_TILE (JSON) overrides any of its keys for a tuning round. one tile per
 seed, saved as <folder>/<name>_s<seed>. the parts are only read, only the new tiles are saved. layout() is
 pure and tested, the rest is glue. the sentinel holds each tile's parts and what the engine said.
 """
@@ -16,8 +17,23 @@ HERE = Path(__file__).resolve().parent
 FOLDERS = ("/Game/Sites/_probe/gg_tile/", "/Game/Sites/_probe/gg_lawn/")
 
 
-def recipe(override=None, name="gg_tile.json"):
-    r = json.loads((HERE / name).read_text(encoding="utf-8"))
+def pick_variant(r, variant=None):
+    """part f: a recipe may hold "variants" (named sets of keys over the base) and "default_variant". the
+    named one, or the default, is laid over the base. a recipe without variants is returned as is."""
+    vs = r.get("variants")
+    if not vs:
+        return dict(r)
+    name = variant or r.get("default_variant")
+    if name not in vs:
+        raise ValueError(f"no variant {name!r}, have {sorted(vs)}")
+    out = {k: v for k, v in r.items() if k not in ("variants", "default_variant")}
+    out.update(vs[name])
+    out["variant"] = name
+    return out
+
+
+def recipe(override=None, name="gg_tile.json", variant=None):
+    r = pick_variant(json.loads((HERE / name).read_text(encoding="utf-8")), variant)
     r.update(override or {})
     return r
 
@@ -129,7 +145,7 @@ def build(seed, r):
 
 def main():
     r = recipe(json.loads(os.environ["GG_TILE"]) if os.environ.get("GG_TILE") else None,
-               os.environ.get("GG_RECIPE", "gg_tile.json"))
+               os.environ.get("GG_RECIPE", "gg_tile.json"), os.environ.get("GG_VARIANT"))
     outs = [build(s, r) for s in r["seeds"]]
     ok = all(o["ok"] for o in outs)
     with open(os.environ["UEKIT_SENTINEL"], "w", encoding="utf-8") as f:

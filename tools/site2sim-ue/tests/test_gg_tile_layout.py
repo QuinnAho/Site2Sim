@@ -4,6 +4,8 @@ import math
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "probes"))
 import gg_tile_make as T  # noqa: E402
 
@@ -94,3 +96,18 @@ def test_turf_recipe_loads_and_keeps_a_mown_height():
     tops = [30.0] * len(turf["part_meshes"])
     for q in T.layout(1, turf, tops):
         assert lo - 1e-9 <= q["sz"] * 30.0 <= hi + 1e-9, q
+
+
+def test_a_variant_lays_over_the_base_and_the_default_is_picked():
+    r = {"parts": 65, "name": "a", "default_variant": "big",
+         "variants": {"small": {}, "big": {"parts": 130, "name": "b"}}}
+    got, small = T.pick_variant(r), T.pick_variant(r, "small")
+    print(got, small)
+    assert got == {"parts": 130, "name": "b", "variant": "big"}
+    assert small == {"parts": 65, "name": "a", "variant": "small"}
+
+
+def test_an_unknown_variant_is_refused_and_no_variants_is_as_is():
+    with pytest.raises(ValueError):
+        T.pick_variant({"variants": {"a": {}}, "default_variant": "a"}, "b")
+    assert T.pick_variant({"parts": 3}) == {"parts": 3}

@@ -1,24 +1,93 @@
 {
-  "_about": "lane gg block 2 part d, the turf tile's recipe, read by gg_tile_make.py with env GG_RECIPE=gg_turf.json. gg_lawn.json stays the baseline. the parts are the turf pull's scans: kikuyu grass (wiljearqx Var A to H, a warm-season lawn grass, a stand-in by form for an Ohio cool-season lawn) at weight 2 each, and two lawn grass clump scans (rbojr Var A to C, rbptq Var A and B) at 1 each. every scan stands 20 to 52 cm, over the 10 cm line, so each part is scaled in height only to stand inside height_cm, a mown height, and keeps its real spread. the part meshes are nanite copies with preserve area, the tile is voxelize (preserve area thinned the blades and cost more, round 1). 96 parts on a jittered 10 x 10 grid, one seed placed alone on a regular grid (jitter 0, 26 per 100 m2, a 1.96 m spacing), which closed more ground than three seeds placed at random at the same count (round 2). placement is not read by the maker: it is how the grass system places the tiles. not yet: the best of three rounds of block 2 part d, kept so the next try starts from it. part e placed it over the build's grass surface at an end cull of 15 m with no grass shadow: 1.9 ms of GPU time over the floor, no soil seen, still pale tops and a hard line where the tiles end.",
+  "_about": "lane gg block 2 part d, the turf tile's recipe, read by gg_tile_make.py with env GG_RECIPE=gg_turf.json. gg_lawn.json stays the baseline. the parts are the turf pull's scans: kikuyu grass (wiljearqx Var A to H, a warm-season lawn grass, a stand-in by form for an Ohio cool-season lawn) at weight 2 each, and two lawn grass clump scans (rbojr Var A to C, rbptq Var A and B) at 1 each. every scan stands 20 to 52 cm, over the 10 cm line, so each part is scaled in height only to stand inside height_cm, a mown height, and keeps its real spread. the part meshes are nanite copies with preserve area, the tile is voxelize (preserve area thinned the blades and cost more, round 1). 96 parts on a jittered 10 x 10 grid, one seed placed alone on a regular grid (jitter 0, 26 per 100 m2, a 1.96 m spacing), which closed more ground than three seeds placed at random at the same count (round 2). placement is not read by the maker: it is how the grass system places the tiles. not yet: the best of three rounds of block 2 part d, kept so the next try starts from it. part e placed it over the build's grass surface at an end cull of 15 m with no grass shadow: 1.9 ms of GPU time over the floor, no soil seen, still pale tops and a hard line where the tiles end. part f: placement.states holds both lawn states, the turf tile to 15 m and the build's grass surface alone (no tiles), with default_state picking one. not measured in part f (the time box went to the leaf tiles), so the default stays the turf. placement.varieties_tail is the end the brief found for a tile on a regular grid: equal densities on a jitter 0 grid land on the same points (LandscapeGrass.cpp, grid cells from the variety's density), so the grid cannot be split by density. instead the grid ends at 12 m and three sparse jittered rows [density, end cull m, jitter] carry it out to 16.5 m. built, not yet measured.",
   "tile_cm": 200.0,
   "parts": 96,
   "tilt_max_deg": 4.0,
-  "lift_cm": [0.0, 0.0],
-  "height_cm": [6.0, 9.0],
+  "lift_cm": [
+    0.0,
+    0.0
+  ],
+  "height_cm": [
+    6.0,
+    9.0
+  ],
   "twig_seeds": [],
-  "seeds": [1],
+  "seeds": [
+    1
+  ],
   "shape": "VOXELIZE",
   "folder": "/Game/Sites/_probe/gg_lawn",
   "name": "SM_gg_turf_r3vox",
   "part_meshes": [
-    "/Game/Sites/_probe/gg_lawn/SM_gg_wiljearqx_VarA_nanite_pa", "/Game/Sites/_probe/gg_lawn/SM_gg_wiljearqx_VarB_nanite_pa",
-    "/Game/Sites/_probe/gg_lawn/SM_gg_wiljearqx_VarC_nanite_pa", "/Game/Sites/_probe/gg_lawn/SM_gg_wiljearqx_VarD_nanite_pa",
-    "/Game/Sites/_probe/gg_lawn/SM_gg_wiljearqx_VarE_nanite_pa", "/Game/Sites/_probe/gg_lawn/SM_gg_wiljearqx_VarF_nanite_pa",
-    "/Game/Sites/_probe/gg_lawn/SM_gg_wiljearqx_VarG_nanite_pa", "/Game/Sites/_probe/gg_lawn/SM_gg_wiljearqx_VarH_nanite_pa",
-    "/Game/Sites/_probe/gg_lawn/SM_gg_rbojr_VarA_nanite_pa", "/Game/Sites/_probe/gg_lawn/SM_gg_rbojr_VarB_nanite_pa",
-    "/Game/Sites/_probe/gg_lawn/SM_gg_rbojr_VarC_nanite_pa", "/Game/Sites/_probe/gg_lawn/SM_gg_rbptq_VarA_nanite_pa",
+    "/Game/Sites/_probe/gg_lawn/SM_gg_wiljearqx_VarA_nanite_pa",
+    "/Game/Sites/_probe/gg_lawn/SM_gg_wiljearqx_VarB_nanite_pa",
+    "/Game/Sites/_probe/gg_lawn/SM_gg_wiljearqx_VarC_nanite_pa",
+    "/Game/Sites/_probe/gg_lawn/SM_gg_wiljearqx_VarD_nanite_pa",
+    "/Game/Sites/_probe/gg_lawn/SM_gg_wiljearqx_VarE_nanite_pa",
+    "/Game/Sites/_probe/gg_lawn/SM_gg_wiljearqx_VarF_nanite_pa",
+    "/Game/Sites/_probe/gg_lawn/SM_gg_wiljearqx_VarG_nanite_pa",
+    "/Game/Sites/_probe/gg_lawn/SM_gg_wiljearqx_VarH_nanite_pa",
+    "/Game/Sites/_probe/gg_lawn/SM_gg_rbojr_VarA_nanite_pa",
+    "/Game/Sites/_probe/gg_lawn/SM_gg_rbojr_VarB_nanite_pa",
+    "/Game/Sites/_probe/gg_lawn/SM_gg_rbojr_VarC_nanite_pa",
+    "/Game/Sites/_probe/gg_lawn/SM_gg_rbptq_VarA_nanite_pa",
     "/Game/Sites/_probe/gg_lawn/SM_gg_rbptq_VarB_nanite_pa"
   ],
-  "part_weights": [2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1],
-  "placement": {"density_per_100m2": {"1": 26.0}, "placement_jitter": 0.0, "end_cull_m": 15.0, "dynamic_shadow": false}
+  "part_weights": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "placement": {
+    "density_per_100m2": {
+      "1": 26.0
+    },
+    "placement_jitter": 0.0,
+    "end_cull_m": 15.0,
+    "dynamic_shadow": false,
+    "default_state": "turf_to_15m",
+    "states": {
+      "turf_to_15m": {
+        "density_per_100m2": {
+          "1": 26.0
+        },
+        "end_cull_m": 15.0
+      },
+      "surface_alone": {
+        "density_per_100m2": {}
+      }
+    },
+    "varieties_tail": [
+      [
+        26.0,
+        12.0,
+        0.0
+      ],
+      [
+        4.0,
+        13.5,
+        1.0
+      ],
+      [
+        4.0,
+        15.0,
+        1.0
+      ],
+      [
+        4.0,
+        16.5,
+        1.0
+      ]
+    ]
+  }
 }

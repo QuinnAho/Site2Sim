@@ -1,0 +1,118 @@
+"""lane gg part f: the tile's colour against the surface under it, outside the engine. pure and tested.
+
+a base colour capture (linear rgb floats, rows top down) at a pose over flat ground at z 0. ground_distance
+gives each pixel's distance to where its ray meets the ground, band keeps the pixels inside a distance range,
+stats gives the region's mean colour as CIELAB (the mean taken in linear light, as the asset kit does) and its
+spread (how far the pixels' own Lab colours sit from their mean, the leaf to leaf variation). next_tint is one
+step of the loop that brings a tint toward a target colour.
+"""
+import math
+import sys
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "fab-kit"))
+import fkmeasure  # noqa: E402
+
+
+def ground_distance(z_cm, pitch_deg, hfov_deg, w, h):
+    """per pixel, the distance in cm from a camera z_cm over flat ground to where the pixel's ray meets it.
+    pitch is negative looking down, the horizontal field of view spans w. rays at or over the horizon get
+    inf. yaw does not change a distance over flat ground."""
+    t = math.tan(math.radians(hfov_deg) / 2)
+    u = (2 * (np.arange(w) + 0.5) / w - 1) * t
+    v = (1 - 2 * (np.arange(h) + 0.5) / h) * t * h / w
+    p = math.radians(pitch_deg)
+    # the ray in (forward along the ground, right, up), the view's forward and up turned by the pitch
+    fz, uz = math.sin(p), math.cos(p)
+    fh, uh = math.cos(p), -math.sin(p)
+    dz = fz + v[:, None] * uz + 0 * u[None, :]
+    dh = fh + v[:, None] * uh + 0 * u[None, :]
+    length = np.sqrt(dz ** 2 + dh ** 2 + u[None, :] ** 2)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        s = np.where(dz < 0, -z_cm / dz, np.inf)
+    return s * length
+
+
+def band(dist, lo_cm, hi_cm):
+    return (dist >= lo_cm) & (dist <= hi_cm)
+
+
+def lab_pixels(rgb):
+    """linear rgb pixels (..., 3) to CIELAB, the asset kit's conversion done per pixel."""
+    a = np.clip(np.asarray(rgb, dtype=np.float64), 0.0, None)
+    xyz = np.einsum("ij,...j->...i", fkmeasure.RGB2XYZ, a) / fkmeasure.D65
+    f = np.where(xyz > (6 / 29) ** 3, np.cbrt(xyz), xyz / (3 * (6 / 29) ** 2) + 4 / 29)
+    return np.stack([116 * f[..., 1] - 16, 500 * (f[..., 0] - f[..., 1]), 200 * (f[..., 1] - f[..., 2])], -1)
+
+
+def stats(rgb, mask):
+    """the region's mean linear rgb, its mean as Lab, the spread (root mean square Lab distance of its pixels
+    from their mean Lab) and the pixel count."""
+    px = np.asarray(rgb, dtype=np.float64)[..., :3][mask]
+    if not len(px):
+        raise ValueError("the region holds no pixels")
+    mean = px.mean(axis=0)
+    labs = lab_pixels(px)
+    spread = float(np.sqrt(((labs - labs.mean(axis=0)) ** 2).sum(axis=1).mean()))
+    lab = fkmeasure.linear_rgb_to_lab(mean)
+    return {"rgb": [round(float(x), 5) for x in mean], "lab": [round(float(x), 2) for x in lab],
+            "spread": round(spread, 2), "n": int(mask.sum())}
+
+
+def gap(a, b):
+    """CIEDE2000 between two regions' mean colours (stats rows)."""
+    return round(fkmeasure.delta_e(a["lab"], b["lab"]), 2)
+
+
+def next_tint(history, target, lo=0.01, hi=2.0):
+    """the next tint, per channel, from history [(tint rgb, measured mean rgb), ...] toward target rgb. one
+    point: the tint scaled by target over measured (the measure taken as the tint times a colour). two or
+    more: the secant through the last two, which also covers the part of the region the tint does not reach
+    (the surface between the leaves). a flat or backward secant falls back to the scaling. clamped to lo..hi.
+    """
+    out = []
+    for c in range(3):
+        t2, m2 = history[-1][0][c], history[-1][1][c]
+        nxt = t2 * target[c] / m2 if m2 > 0 else t2
+        if len(history) > 1:
+            t1, m1 = history[-2][0][c], history[-2][1][c]
+            if t2 != t1 and (m2 - m1) / (t2 - t1) > 1e-6:
+                nxt = t2 + (target[c] - m2) / ((m2 - m1) / (t2 - t1))
+        out.append(round(min(hi, max(lo, nxt)), 4))
+    return out
+
+
+def read_capture(path, w, h):
+    """a capture written by gg_probe.base_colour: raw float32 rgb rows top down."""
+    return np.fromfile(path, dtype=np.float32).reshape(h, w, 3)
+
+
+def tint_rule(neutral, surface_rgb, tile_rgb):
+    """with a multiply tint, the tint that brings the tile's mean onto the surface's in one step: the neutral
+    value times the surface's mean linear colour over the tile's, per channel."""
+    return [round(neutral * s / t, 4) for s, t in zip(surface_rgb, tile_rgb, strict=True)]
+
+
+def to_srgb8(rgb):
+    """linear rgb floats to 8 bit sRGB, to look at a capture."""
+    a = np.clip(np.asarray(rgb, dtype=np.float64), 0.0, 1.0)
+    s = np.where(a <= 0.0031308, a * 12.92, 1.055 * a ** (1 / 2.4) - 0.055)
+    return np.round(s * 255).astype(np.uint8)
+
+
+def luminance(image):
+    """an 8 bit sRGB frame's mean linear luminance (Rec. 709 weights)."""
+    r, g, b = fkmeasure.mean_linear_rgb(image)
+    return float(0.2126 * r + 0.7152 * g + 0.0722 * b)
+
+
+def ev_step(ev100, y_at_ev, y_want, max_stops=None):
+    """the ev100 that brings a frame of mean luminance y_at_ev (taken at ev100) to y_want: one stop per
+    doubling, a higher ev100 is a darker frame. the tone curve is not linear at its ends, so a step can be
+    held to max_stops and repeated."""
+    step = math.log2(max(y_at_ev, 1e-9) / y_want)
+    if max_stops is not None:
+        step = max(-max_stops, min(max_stops, step))
+    return round(ev100 + step, 3)
