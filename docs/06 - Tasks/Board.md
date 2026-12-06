@@ -40,7 +40,7 @@ The Unreal slot is shared by polling ([[Known]]).
 
 ## Waiting on the owner
 
-0. **How the ground gets covered: five picks** in [[Ground Cover Technique - Approaches]], rewritten geometry first at 8:00 PM (D-062, D-063). The route (the landscape's grass system with Nanite patch meshes for forest floor and lawn, recommended, or the PCG GPU spawner first), the landscape's scale for displacement (test on a fixture first), parallax as the far field only, colour through a runtime virtual texture tuned to the aerial image, and whether ferns, branches and rocks come back as accents. Nothing of it is built until the pick.
+0. **How the ground gets covered: five picks** in [[Ground Cover Technique - Approaches]], rewritten geometry first at 7:20 PM (D-062, D-063). The route (the landscape's grass system with Nanite patch meshes for forest floor and lawn, recommended, or the PCG GPU spawner first), the landscape's scale for displacement (test on a fixture first), parallax as the far field only, colour through a runtime virtual texture tuned to the aerial image, and whether ferns, branches and rocks come back as accents. Nothing of it is built until the pick.
 0. **From the day run of 2026-12-05 (D-060):**
    - The readings to confirm or drop: step 4 of the ground lane (talus, stream stones, litter) was taken as inside the ask, and the free Quixel installs for the ground were taken as covered by D-040.
    - Three branches wait for a look before they merge: `ground-surface`, `ground-cover`, and what ap part 2 installs and picks.
