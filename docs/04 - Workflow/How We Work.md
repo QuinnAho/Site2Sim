@@ -1,5 +1,5 @@
 ---
-updated: 2026-11-29
+updated: 2026-12-06
 ---
 # How We Work
 
@@ -44,6 +44,8 @@ An idea is tried as one new module in one slot, on its own branch. The gate runs
 `python tools/gate.py`, built first and proven with deliberate failures. Its layers are in [[Architecture - Approaches]].
 
 A research note is evidence of what was read, not of what works. Its claims are traced in the source before anything is built on them.
+
+**A mistake becomes a check (D-068).** When a mistake is found, the fix comes with a lint or a test that would have caught it, where one makes sense. It is trusted after one true PASS and one true FAIL. A mistake with no sensible check is named as one in the [[Devlog]].
 
 ## The run record
 

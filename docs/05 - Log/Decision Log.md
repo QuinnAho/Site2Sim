@@ -723,3 +723,26 @@ Newest last. A changed decision gets a new entry, and the old one is marked supe
   3. The turf pull: a free Quixel turf or short lawn scan through the asset tools, then the lawn tile again. It also confirms the reading of D-040 for the ground's free Quixel installs.
 - **Challenged:** one flag. The surface lane's frames were handed over and never answered one by one, so its merge is read from "all this". One conflict came up, in the golden fixture's build file. It was rebuilt from the merged code and checked field by field: every value equals one side or the other.
 - **Fallback:** each merge is one commit on main. Reverting `0a56099` takes the surface back out, and `9b2c223` the rest.
+
+## D-067 The orchestrator takes the most effective option, and every pick stays open as data
+
+- **Status:** said by the owner, 2026-12-06, while part F of lane gg ran.
+- **What was said:** make the call on what is most effective. Leave these things open, so they are easy to tweak later, to build on, and to drive from physical or measured data.
+- **The reading:**
+  1. The two picks on the ground tiles are taken, not parked. The leaf floor is 130 opaque parts unless part F's frames or costs say otherwise. The lawn is decided on part F's frames, between tinted turf tiles to 15 m and the grass surface alone.
+  2. Neither alternative is deleted. A pick is a value in a recipe file, and the other choice is one edit away.
+  3. A tuned number records where it came from. The tint is the surface's measured colour over the tile's, not a hand value, so a change of surface moves the tint.
+  4. It joins the later note on layers that read the site ([[gg geometry ground]]): the same recipe fields are what a site's data will fill.
+- **Challenged:** one flag. It is read as covering tuning picks inside a lane that has its go. A new lane, an install, a change of direction and anything visual going into the default build still go to the owner first.
+- **Fallback:** a pick is a data change. Taking it back is one value.
+
+## D-068 A mistake becomes a check
+
+- **Status:** said by the owner, 2026-12-06, while part F of lane gg ran.
+- **What was said:** when a mistake is made, lint for it so it does not happen again, where that makes sense.
+- **The reading:** the rule is in [[How We Work]], under the gate. Its first use is queued behind part F: three guards on the ground's cost measure, each for a mistake of this lane.
+  1. Two cost rows with one tag. The proof read the wrong floor and the saved captures overwrote each other.
+  2. A row read against a floor in another post processing state. Such rows were void and were found by hand.
+  3. A malformed routes file. It stopped an editor session at its start.
+- **Challenged:** nothing. One limit is said: not every mistake has a check. The lawn's first bar was judged over a soil colour no site has. That was a wrong target, and its cure was the real surface under the tile, not a lint.
+- **Fallback:** a check is one test or one function. Dropping it is deleting it.
