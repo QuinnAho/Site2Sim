@@ -266,6 +266,63 @@ The target: check A at 0.9 or more, half of check B's tiles over 1 cm, 3 ms or l
 
 Past the tile's end cull the lawn is the ground material's job, the grass surface already on main.
 
+### Block 2 part D, run (2026-12-06)
+
+Same fixture, poses and measure as part C. Three editor sessions, outputs in `.wt/gg/.runs/gg/block2d/` (not in git): `r1/`, `r2/`, `r3/` (frames, sheets, results), `raw*/` (the scout's saved replies), `thumbs/` (listing thumbnails), `logs/`, `routes_r*.json`.
+
+**Run, not read:** the scout (three passes, the last one installing), the installs, mesh facts, Nanite copies with Preserve Area, the tiles, three fixture rounds with checks A and B, built counts, every cost row, the lit frames. **Read, not run:** the species of the two Grass Clumps listings (not stated), why the cost at 15 m sometimes reads over the cost at 30 m.
+
+**The scout.** Need `lawn_turf` in `needs_hocking_hills_ground.json`. Pass 1 (wanted lawn, turf, short, grass) ranked Kikuyu Grass, Tall Grass and one Grass Clumps: 209 found, 40 read, 0 rejected, but Tall Grass is not turf. The thumbnails showed four short dense patches. Pass 2 tuned the words (wanted lawn, turf, grass, green, healthy, patch, park, ground, cover; unwanted adds dead, dry, sedge, tall, tufted) and pass 3 installed its top 3. 55 MB in all, nothing untracked under `ue/Content`. The nine Megaplants listings in the search were never read (no grass word in the title).
+
+| # | Listing | Title | Scan | Species | Tags (short) | Score |
+|---|---|---|---|---|---|---|
+| 1 | 3818b256 | Grass Clumps | rbptq | not stated | Lawn, Garden, Green, Ground, Healthy, Patch | 15.5 |
+| 2 | 70b6ac17 | Grass Clumps | rbojr | not stated | same | 15.5 |
+| 3 | 4a7f5036 | Kikuyu Grass | wiljearqx | kikuyu, a warm-season lawn grass: a stand-in by form for an Ohio cool-season lawn | Lawn, Ground, Cover, Park, Perennial | 14.5 |
+| - | e6d0a66a | Grass Clumps | - | not stated | Lawn, Garden, Healthy, Park, Lush | 13.5, not installed |
+
+**Mesh facts** (`logs/mesh_facts.json`). All masked, none Nanite as installed. Top is the height above the pivot.
+
+| Scan | Vars | LOD 0 triangles | Footprint cm | Top cm | LODs |
+|---|---|---|---|---|---|
+| rbojr | A to C | 188 to 864 | 85 x 79 to 86 x 85 | 20 to 23 | 3, cards |
+| rbptq | A, B (C left out, 31 x 18 cm) | 324, 1,135 | 97 x 95, 113 x 105 | 31, 32 | 3, cards |
+| wiljearqx | A to H | 4,253 to 15,877 | 34 x 36 to 115 x 118 | 23 to 52 | 4, blade geometry |
+
+Every scan stands over 10 cm, so every part is scaled in height only to 6 to 9 cm: z scale 0.12 to 0.45 (kikuyu 0.12 to 0.39, clumps 0.19 to 0.45), read from the maker's output.
+
+**The recipe** (`gg_turf.json`): parts on a jittered grid in a 2 m tile, kikuyu Var A to H at weight 2 each, the five clump meshes at 1 each, tilt up to 4 degrees, no lift, Nanite copies with Preserve Area under `/Game/Sites/_probe/gg_lawn/`.
+
+| Round | A | B median | B > 1 cm | Tiles | Parts | GPU over floor, 15 / 30 / 60 m | Card peak MiB | Verdict |
+|---|---|---|---|---|---|---|---|---|
+| r1: 24 parts, tile Preserve Area, 3 seeds at 12.5 per 100 m2 | 0.031 | 1.81 cm | 0.88 | 6,075 | 0.15 M | 4.30 / 5.48 / 5.70 | 6,526 | Not yet: half soil, 5 ms |
+| r1 vox: the same, tile Voxelize | 0.136 | 1.56 cm | 0.86 | 6,075 | 0.15 M | 3.43 / 2.78 / 3.21 | same session | Not yet: half soil |
+| r2 grid: 48 parts, Voxelize, seed 1 alone at 26 per 100 m2, jitter 0 | 0.244 | 1.72 cm | 0.97 | 4,225 | 0.20 M | 5.10 / 3.89 / 5.48 | 6,793 | Not yet: even, soil between plants |
+| r2 random: the same tiles, 3 seeds at 8.67, jittered | 0.223 | 1.40 cm | 0.84 | 4,332 | 0.21 M | - / 4.21 / 4.90 | same session | Not yet: holes where tiles miss |
+| **r3 grid**: 96 parts, otherwise r2 grid | **0.459** | 1.94 cm | **0.99** | 4,225 | 0.41 M | 3.98 / 5.70 / 6.54 | 6,606 | **Not yet**: the best look, still soil, 4 to 6.5 ms |
+
+- Floors: r1 4.43 ms (5.22, 4.04, 4.04: the first row was a warm up, read against the two steady rows r1's costs are 0.39 ms higher), r2 5.48 ms (5.51, 5.50, 5.44), r3 4.13 ms (4.13, 4.13, 4.13). Every floor sits inside 3 to 7 ms and every built count over 4,000.
+- **Shadows** at 30 m on r3: 5.70 ms with the grass casting dynamic shadows, 3.71 ms without. A third of the cost.
+- The 15 m row read over the 30 m row twice (r1 vox, r2 grid), so a row carries about 0.7 ms of noise at this size.
+- **Why A stays low:** the check counts pixels that are wholly Nanite green. Blades this thin are under a pixel at 10 m, so a blade over soil reads as a pale mixed pixel and counts as neither. Doubling parts from 48 to 96 nearly doubled A (0.24 to 0.46) and added 1 to 2 ms. A straight line puts 0.9 near 4 times r2's parts, over 10 ms.
+- **The grid placement** (one seed, jitter 0, a 1.96 m spacing) closed more ground than three seeds at random for the same count (A 0.244 against 0.223, B over 1 cm 0.97 against 0.84) and costs the same. It shows the one tile's bare spots as a faint repeat from 10 m.
+- Preserve Area on the tile cost 0.9 to 2.7 ms more than Voxelize and closed less (r1).
+
+**Frames, looked at** (`r3/sheets/turf_r3grid/`, `r3/sheets/turf_r3grid_far/`, before left), against a mown park lawn:
+
+| Sheet | Verdict | Why |
+|---|---|---|
+| r3 grid, eye height | Not yet | Green, even and short near the camera, but soil shows between plants, and the blades lie flat. It reads as a thin young sward, not a dense mown lawn |
+| r3 grid, 10 m back | Not yet | Soil patches in a faint repeat of the one tile, pale yellow tops past 20 m |
+| r3 grid, 60 m up | Not yet | Close to closed and even, soil specks, a pale dry yellow green, a faint grid |
+| r1 and r2, all three | Not yet | Patches of grass on soil (r1), or an even but thin cover (r2) |
+
+**Best recipe:** r3 grid, kept in `gg_turf.json` so the next try starts from it: 96 parts, tile Voxelize, seed 1 placed alone at 26 per 100 m2 with jitter 0, end cull 30 m. It is not a lawn and not inside 3 ms: 5.70 ms at 30 m, 3.71 without the grass shadow, 3.98 at 15 m.
+
+**Answer:** no. The turf scans do not make a mown lawn inside 3 ms on this card. They are better than part C's clumps (even, short, no clover, no seam band seen), but the blades are thin and the ground needs four times the parts to close. Ways on, for the owner: a lawn-coloured ground under the tile (the grass surface on main) so the gaps read green, with the tile at 15 m and no shadow (about 2 to 3 ms, A low by design); or a source with wider, denser blades; or check A read with the mixed pixels counted for fine grass.
+
+**Not verified (block 2 D):** the species of the two Grass Clumps scans. The tile over the lawn-coloured ground. Shadows off at 15 and 60 m. A at the picked end cull (A was read at 60 m only). Kikuyu alone against the mix. The pass breakdown inside the scene render. Lumen.
+
 ### Block 3: the site
 
 The forest floor and the lawn on the site level through the winning route, then colour from a runtime virtual texture tuned to the aerial ratios, then the far field in parallax ([[Parallax for the Far Field]]).

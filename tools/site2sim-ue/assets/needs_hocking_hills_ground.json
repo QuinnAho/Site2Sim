@@ -176,6 +176,51 @@
    }
   },
   {
+   "id": "lawn_turf",
+   "serves": "cover: mown lawn, the lawn tile's parts",
+   "kind": "plant",
+   "listing_type": "3d-model",
+   "query": [
+    "lawn",
+    "turf",
+    "mown grass",
+    "short grass",
+    "lawn grass"
+   ],
+   "categories": [
+    "Plants"
+   ],
+   "wanted": [
+    "lawn",
+    "turf",
+    "grass",
+    "green",
+    "healthy",
+    "patch",
+    "park",
+    "ground",
+    "cover"
+   ],
+   "unwanted": [
+    "arctic",
+    "dead",
+    "desert",
+    "dry",
+    "sedge",
+    "snow",
+    "tall",
+    "tropical",
+    "tufted",
+    "tundra"
+   ],
+   "region_family": "eastern_forest",
+   "min_scan_m": 0,
+   "albedo_band": null,
+   "tier": "mid",
+   "install_count": 3,
+   "known_listings": {}
+  },
+  {
    "id": "leaf_twig_litter",
    "serves": "scatter: leaf and twig litter",
    "kind": "3d",

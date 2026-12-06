@@ -81,3 +81,16 @@ def test_both_recipe_files_load():
     assert leaf["parts"] == 5 and len(leaf["part_meshes"]) == 9 and leaf["tile_cm"] == 200.0
     assert len(lawn["part_meshes"]) == len(lawn["part_weights"]) == 6
     assert lawn["folder"].startswith(T.FOLDERS[1].rstrip("/"))
+
+
+def test_turf_recipe_loads_and_keeps_a_mown_height():
+    turf = T.recipe(name="gg_turf.json")
+    print(turf["parts"], len(turf["part_meshes"]), turf["height_cm"], turf["shape"])
+    assert len(turf["part_meshes"]) == len(turf["part_weights"])
+    assert turf["folder"].startswith(T.FOLDERS[1].rstrip("/"))
+    # the scans all stand over 10 cm, so every part is scaled to a mown height
+    lo, hi = turf["height_cm"]
+    assert 5.0 <= lo <= hi <= 10.0
+    tops = [30.0] * len(turf["part_meshes"])
+    for q in T.layout(1, turf, tops):
+        assert lo - 1e-9 <= q["sz"] * 30.0 <= hi + 1e-9, q

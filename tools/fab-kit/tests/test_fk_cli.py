@@ -89,7 +89,7 @@ def test_a_session_error_ends_on_a_fail_line(tmp_path, install_first):
 def test_scout_dry_lists_the_needs_and_calls_nothing(tmp_path):
     code, lines = run(["scout", "--dry", "--runs", str(tmp_path)], lambda rec: pytest.fail("a session was opened"))
     assert code == 0 and LINE.match(lines[-1])
-    assert "13 needs" in lines[-1] and "no editor call made" in lines[-1]
+    assert "14 needs" in lines[-1] and "no editor call made" in lines[-1]
     assert any("need ferns:" in x for x in lines)
 
 

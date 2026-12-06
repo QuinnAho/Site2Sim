@@ -1236,6 +1236,81 @@
     "de_to_forest_floor": 27.6
    },
    "used_by": null
+  },
+  {
+   "listing_id": "3818b256-85ec-4c6c-9dcd-596f9ae56bbd",
+   "title": "Grass Clumps",
+   "seller": "Quixel Megascans",
+   "scan_id": "rbptq",
+   "folder": "grass_clumps_rbptq",
+   "kind": "plant",
+   "tier": "mid",
+   "source": "Fab, Quixel Megascans",
+   "license": "Fab Professional license, free listing",
+   "free": true,
+   "ai_generated": false,
+   "published": "2026-11-06",
+   "pulled": "2026-12-06",
+   "measures": {
+    "mean_albedo": 0.2312,
+    "tiling": 0.5388,
+    "mean_lab": [
+     58.66,
+     -5.68,
+     22.16
+    ]
+   },
+   "used_by": null
+  },
+  {
+   "listing_id": "70b6ac17-a842-48d9-81e4-41f80fe160d9",
+   "title": "Grass Clumps",
+   "seller": "Quixel Megascans",
+   "scan_id": "rbojr",
+   "folder": "grass_clumps_rbojr",
+   "kind": "plant",
+   "tier": "mid",
+   "source": "Fab, Quixel Megascans",
+   "license": "Fab Professional license, free listing",
+   "free": true,
+   "ai_generated": false,
+   "published": "2026-11-06",
+   "pulled": "2026-12-06",
+   "measures": {
+    "mean_albedo": 0.2172,
+    "tiling": 0.6018,
+    "mean_lab": [
+     57.9,
+     -7.04,
+     27.27
+    ]
+   },
+   "used_by": null
+  },
+  {
+   "listing_id": "4a7f5036-b879-4910-a5f2-271ccff93b32",
+   "title": "Kikuyu Grass",
+   "seller": "Quixel Megascans",
+   "scan_id": "wiljearqx",
+   "folder": "kikuyu_grass_wiljearqx",
+   "kind": "plant",
+   "tier": "mid",
+   "source": "Fab, Quixel Megascans",
+   "license": "Fab Professional license, free listing",
+   "free": true,
+   "ai_generated": false,
+   "published": "2026-11-06",
+   "pulled": "2026-12-06",
+   "measures": {
+    "mean_albedo": 0.2524,
+    "tiling": 0.5356,
+    "mean_lab": [
+     61.94,
+     -9.18,
+     27.76
+    ]
+   },
+   "used_by": null
   }
  ]
 }
