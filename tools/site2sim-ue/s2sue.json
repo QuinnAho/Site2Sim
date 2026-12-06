@@ -19,6 +19,9 @@
     "grass.MaxCreatePerFrame 64"
   ],
   "frame_settle_sec": 20,
+  "grass_poll_sec": 5,
+  "grass_still_polls": 3,
+  "grass_stream_sec": 45,
   "min_pixel_spread": 2.0,
   "start_drop_cm": [
     100.0,

@@ -109,6 +109,13 @@ def frame_fails(poses, frames, min_spread, white_limit, black_limit):
     return fails
 
 
+def grass_settled(counts, still_polls):
+    """True once the last still_polls grass component counts are equal and over 0: the engine makes one
+    grass component a frame near the view, so a count that holds means the view's grass is all made."""
+    tail = counts[-still_polls:]
+    return len(tail) == still_polls and tail[0] > 0 and len(set(tail)) == 1
+
+
 def light_fails(read, want, tol=1e-3):
     """the light line: what the read-back found tagged by step_light against the preset. read holds
     suns, sky_lights, fogs, volumes as lists of dicts, want is the preset. (fails, fact)."""

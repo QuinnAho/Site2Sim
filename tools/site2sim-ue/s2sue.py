@@ -11,9 +11,9 @@ check <package> --level <path> [--scatter-repeat dump] [--trees-repeat dump]: re
     second process and judge it against the package's unreal/checkpoints.json, the scatter's instances against
     its masks and the trees against the tree table.
 frames <package> --level <path> --poses <poses.json> --out <folder> [--route r] [--suffix s]
-    [--ray-tracing on|off] [--cvar 'name value']...: open an editor, load the level, let its textures stream
-    in, take each pose once to warm it and once for real through a named capture route, and stop the editor.
-    a frame fails when it is blank or clips past s2sue.json's white and black limits.
+    [--ray-tracing on|off] [--wait-sec n] [--cvar 'name value']...: open an editor, load the level, let its
+    textures stream in, take each pose once to warm it and once for real through a named capture route, and
+    stop the editor. a frame fails when it is blank or clips past s2sue.json's white and black limits.
 view <pose> --poses <poses.json>: move the perspective view of an editor already running with its MCP
     server to a named pose. unreal 5.9 keeps a level's saved view where python cannot set it, so this is
     how a person gets put above the site.
@@ -54,6 +54,23 @@ def _load(path, cvars):
         unreal.SystemLibrary.execute_console_command(world, c)
     return f"loaded {{len(guids)}} actor descs"
 _load({level!r}, {cvars!r})
+"""
+
+
+# grass grows only near a view that draws, and the kit's editor draws its viewport only when asked. so for
+# grass frames the viewport is made realtime, set to the pose, and the grass components on the landscape are
+# counted until they hold
+GRASS_VIEW = """import unreal
+def _view(loc, rot):
+    unreal.get_editor_subsystem(unreal.LevelEditorSubsystem).editor_set_viewport_realtime(True)
+    unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).set_level_viewport_camera_info(
+        unreal.Vector(*loc), unreal.Rotator(roll=rot[2], pitch=rot[0], yaw=rot[1]))
+    n = 0
+    for a in unreal.get_editor_subsystem(unreal.EditorActorSubsystem).get_all_level_actors():
+        if isinstance(a, unreal.LandscapeProxy):
+            n += len(a.get_components_by_class(unreal.HierarchicalInstancedStaticMeshComponent))
+    return n
+_view({loc!r}, {rot!r})
 """
 
 
@@ -279,7 +296,8 @@ def do_frames(args, cfg, run_dir, rec):
         # an editor this verb did not open may be the owner's, so never use it
         raise Fail("an editor already answers on the MCP port, not using it")
     uekit_line = uekit_call(cfg, ["editor"], rec)
-    out = Path(args.out)
+    # the editor resolves a relative folder from its own, the engine binaries
+    out = Path(args.out).resolve()
     frames = []
     try:
         with kitmcp.Session(mod, url, kcfg["mcp"]["timeout_sec"]) as s:
@@ -303,12 +321,36 @@ def do_frames(args, cfg, run_dir, rec):
             # the first capture from a pose asks for its textures, the second sees them streamed in
             for p in poses:
                 shot(p, run_dir / "warmup")
-            time.sleep(cfg["frame_settle_sec"])
+            # the warm-up pass also makes the engine set a material's usage flag (grass on a fab material it
+            # was never instanced with) and compile it, minutes on a cold start: --wait-sec waits that out
+            time.sleep(args.wait_sec or cfg["frame_settle_sec"])
+            grass = rec.setdefault("grass_counts", {})
+
+            def grow(p):
+                """the view held on the pose until its grass components hold, or --grass-wait-sec passes."""
+                loc = [p["location"][k] for k in "xyz"]
+                rot = [p["rotation"][k] for k in ("pitch", "yaw", "roll")]
+                t0, counts = time.monotonic(), []
+                while time.monotonic() - t0 < args.grass_wait_sec:
+                    _, n = kitmcp.tool(s, py, "execute_python",
+                                       {"script": {"content": GRASS_VIEW.format(loc=loc, rot=rot),
+                                                   "language": "Python"}}, rec, time.monotonic)
+                    counts.append(int(n))
+                    if J.grass_settled(counts, cfg["grass_still_polls"]):
+                        break
+                    time.sleep(cfg["grass_poll_sec"])
+                # the grass meshes' textures are asked for only once the grass is there. shot sooner, a near
+                # blade draws its lowest mips: a flat grey card with no cut-out
+                time.sleep(cfg["grass_stream_sec"])
+                grass[p["name"]] = {"counts": counts, "sec": round(time.monotonic() - t0, 1)}
+
             for p in poses:
+                if args.grass_wait_sec:
+                    grow(p)
                 frames.append(shot(p, out, args.suffix))
     finally:
         uekit_call(cfg, ["editor", "--stop"], rec)
-    rec["metrics"] = {"frames": frames, "editor": uekit_line}
+    rec["metrics"] = {"frames": frames, "editor": uekit_line, "grass": rec.get("grass_counts")}
     # the clipping rule is for lit frames, a collision view is flat colour by design
     fails = []
     for p, f in zip(poses, frames, strict=True):
@@ -355,6 +397,12 @@ def main(argv=None):
             p.add_argument("--settle-frames", type=int,
                            help="run-up frames before each shot, default s2sue.json's frame_settle_frames. "
                                 "grass grows near the view over these frames")
+            p.add_argument("--wait-sec", type=float,
+                           help="seconds between the warm-up pass and the frames, default s2sue.json's "
+                                "frame_settle_sec")
+            p.add_argument("--grass-wait-sec", type=float, default=0.0,
+                           help="before each frame, hold a realtime view on the pose until the landscape's "
+                                "grass components hold, at most this long. 0 skips it")
             p.add_argument("--cvar", action="append", default=[],
                            help="a console variable set after s2sue.json's frame_cvars, e.g. "
                                 "'grass.Enable 0' for the frames before the grass. repeat for more")

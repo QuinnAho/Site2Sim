@@ -168,3 +168,11 @@ def test_the_material_line_fails_without_the_noise_or_the_wet_score_or_at_the_wr
         fails, _, _ = J.judge(cps(), with_mat(m), 5, 2, 2, None, (PAINT, WANT2))
         print(fails)
         assert fails == want
+
+
+def test_grass_settles_on_a_count_that_holds():
+    # 0, 0 is no grass yet, 3, 7 is still growing, 7, 7, 7 holds for 3 polls
+    assert not J.grass_settled([0, 0, 0], 3)
+    assert not J.grass_settled([3, 7, 7], 3)
+    assert J.grass_settled([0, 3, 7, 7, 7], 3)
+    assert not J.grass_settled([7, 7], 3)
