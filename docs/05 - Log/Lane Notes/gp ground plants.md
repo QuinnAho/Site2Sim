@@ -224,6 +224,59 @@ Seams: the placement rule is the pure `cover_rules.py`, the map read is `cover_m
 
 **Not verified:** that the cover map drives a grass pin, its place, its count, and `grass.FlushCache`. Every PCG count. Any site frame, colour agreement between grass meshes and the ground under them, video memory, wind on screen. The densities against measured footprints. Megaplants were not started.
 
+**Run 2, the fixture and the lawn (2026-12-05, run):** branch `ground-plants`, worktree `.wt/gp3`, the main checkout's project. The owner's steer of the day: no random spread, each region covered by a landscape-level technique, so the lawn and rough grass go through the landscape grass system and everything else waits.
+
+*The fixture, proven by frames.* `probes/cover_fixture_mcp.py` in the kit's windowed editor: the 64 x 64 landscape (first vertex now on the origin), unlit grey ground and unlit white 15 cm cubes as the grass, so a lit frame reads the same with no light. Map a has the block at rows 10 to 13, columns 40 to 43 (x 40 to 43 m, y 10 to 13 m). Map b moves it to rows 40 to 43, columns 12 to 15. `cover_judge.py frames` finds the grass pixels against the grey (brighter than halfway from the median to the brightest), takes their box in world metres and each cube's place.
+
+| Proof (first try, run 2 of the driver, run 1 died on a shader compile blocking the tools) | Result |
+|---|---|
+| map a: 57 cubes, want 64 (4 per m2 x 16 vertices), 0 on cover 0, the grass box within 1.2 m of the block's | PASS |
+| the same frame read against map a flipped (true FAIL) | fails: 57 of 57 on cover 0, box off by 40.6 m |
+| the same frame read against map a moved 3 quads east (true FAIL) | fails: 35 of 57 on cover 0, box off by 3.8 m |
+| map b imported, no flush, 30 s later | the 57 cubes still on the old block (the grass maps keep the old texture) |
+| map b after `grass.FlushCache`: 53 cubes, want 64, 0 on cover 0, box ok | PASS |
+| no cube left on the old block after the flush | PASS |
+
+The box tolerance is one quad plus 20 cm of cube, not the half quad the brief named: the engine lerps the weight between the four vertices (`LandscapeGrass.cpp`, the bilinear sample), so cover reaches a full quad past the last vertex. `grass.DumpGrassData -full` printed 1 landscape actor, 1 proxy (`LandscapeStreamingProxy_0_0_0`), 1 component, 1 grass name (`probe`), 1 grass type (`LGT_probe`), height data 8 KB, weight data 4 KB. Grass after the flush: none at 6 s, all of it at 12 s, the same count at 19 s (60 run-up frames a shot). Frames: `.runs/gp3/frames/fixture_grass_map_a.png`, `fixture_grass_map_b_before_flush.png`, `fixture_grass_map_b_after_flush.png`, sheet `.runs/gp3/sheets/fixture_map_a_vs_map_b.png`.
+
+*The working recipe for grass in the editor:*
+1. The kit's windowed editor (`uekit.py editor`), never `run --form editor` (agent mode renders off screen). Its viewport draws only when asked, so `s2sue frames --grass-wait-sec` makes it realtime, sets it on the pose, and counts the landscape proxies' grass components every 5 s until three counts agree, then waits 45 s for the grass textures (`grass_stream_sec`). On the site the count held (112 to 195 components) within 11 to 73 s a pose.
+2. A changed cover map needs `grass.FlushCache`: re-import alone leaves the old grass. After the flush the grass was back in 12 s on the fixture. No recompile or reload was needed (the driver's fallbacks never ran).
+3. Take grass frames through the `view_state` route (a scene capture with Lumen and a set exposure). The `main_view` route drew the near grass as flat grey or black cards with no cut-out at the lawn pose in five runs, after waits of 20 s to 10 minutes and with a 2500 MB texture pool, while an unlit scene capture of the same pose drew it right. The cause was not found. The scans are not Nanite, masked two-sided foliage on LOD 0 and 1 and a billboard on LOD 2 (`probes/grass_mesh_facts.py`), and each session the engine sets their instanced mesh usage flag again, since the Fab content is not saved.
+
+`s2sue build --tuning '{"SCATTER_GRASS": true}'` builds with a switch on while `tuning.py` keeps it off (`tuning_override.py`, a name tuning does not have or a value of another type fails the build). `s2sue frames --cvar 'grass.Enable 0'` takes the before frames on the same level. `--out` is now made absolute: the editor took a relative folder from the engine binaries (the first before frames landed there and were moved back).
+
+*The lawn.* `/Game/Sites/hocking_hills_plants/hocking_hills_plants`, steps terrain, light, start, ground material and grass, no trees and no lane 2d scatter (the owner's steer is no random spread), the grass switch on for `lawn` and `rough_grass`. Build: `PASS s2sue build (82.0s)`, the grass step 4.5 s. Measured mesh sizes (`size_m_xyz`): the three grass clump scans 0.60 to 0.68 by 0.58 to 0.75 m, 0.21 to 0.26 m tall. Tall grass 0.6 to 1.7 m wide, 0.9 to 1.1 m tall. Meadow grass 0.5 to 1.1 m wide, 0.5 to 1.7 m tall. Wild tall grass 0.5 to 1.0 m wide, 0.6 m tall. On the grass paint (over 0.5), lawn cover reads 0.19, 0.53, 0.77, 0.93, 1.0 at the 5, 25, 50, 75 and 95th percentiles, rough grass 0.04 to 0.21.
+
+| Round | Change | Eye height, the lawn | 60 m up | The lawn edge at 1.7 m |
+|---|---|---|---|---|
+| 1 | as the rule file had it: clumps 6 per m2 (2 a mesh, 3 meshes), rough grass 6 per m2 over three classes, all culled 50 to 100 m | not yet: the clumps stand apart and the paint shows between them within 20 m (grass pixels 51% of the lower half) | not yet: dark specks, and the grass stops at the 100 m cull in a visible line | not yet: same gaps, the grass stops cleanly at the paint edge |
+| 2 | clumps 15 per m2, a starting value set by looking (the rule file's `_about` says why) | works for cover: no bare paint within 20 m that I can see, grass pixels 74% of the lower half. Not yet for colour (below) | not yet: unchanged, dark specks inside 100 m and nothing past it | works for cover, the grass stops at the forest floor's paint edge. Not yet for colour |
+
+The golden gorge fixture's `expected/unreal/build.json` was remade for round 2: only the clumps' density and their expected count on the site (5 to 12) moved. Round 3 was not run, for time. Sizes stay the scans' own (0.8 to 1.2 of real size, the clumps 21 to 31 cm tall, the tall grasses up to 1.3 m). The cull stays 50 to 100 m (the scatter section's values, starting values): at eye height the end of the grass is past the field, from 60 m up it is a visible line, and the far grass reads as dark specks, which looks like the scans' billboard LOD, not checked. Frames: `.runs/gp3/frames/<pose>__before.png`, `__after_r1.png`, `__after_r2.png` for `plants_eye_lawn`, `plants_above_lawn_60m`, `plants_eye_lawn_edge`. Sheets, before left and after right: `.runs/gp3/sheets/r1/` and `.runs/gp3/sheets/r2/`.
+
+*Colour, measured only* (`probes/grass_colour.py`, the grass pixels are the ones the grass changed in the lower half of a before and after pair, brightness the rec. 709 luma of the 8 bit values, saturation hsv). The meshes are not tinted: the ground layer is being calibrated on its own lane.
+
+| Pose, round 2 | Grass meshes, brightness and saturation | Ground under them | Grass over ground | Forest floor beside |
+|---|---|---|---|---|
+| lawn at eye height | 139.6, 0.574 (rgb 150, 144, 67) | 98.9, 0.771 (rgb 90, 109, 26) | brightness 1.41, saturation 0.74 | (no forest floor in the box) |
+| lawn edge | 137.2, 0.574 (rgb 149, 141, 66) | 89.9, 0.784 (rgb 84, 99, 22) | brightness 1.53, saturation 0.73 | 23.7, 0.737: the grass is 5.8 times as bright, saturation 0.78 |
+
+Round 1 read the same (brightness 1.36 and 1.48, saturation 0.77 and 0.74). So the meshes are brighter, yellower and less saturated than today's green ground: they do not add saturation, but they add brightness, and the step from the lawn to the dark forest floor grows from about 3.8 to 5.8 times. The scans are dry grass. Nothing was tinted.
+
+*Video memory* (nvidia-smi every 2 s over each frames run, the whole card, the editor included): peak 6,080 MiB with the grass on (round 1, view_state, three lawn poses), 5,947 MiB in round 2, 5,998 MiB with `grass.Enable 0` on the same level and poses. About 1,300 MiB with no editor. So the lawn grass costs under 100 MiB on the card at these poses, and the whole run stays under the 7,800 MiB stop. The poll covers the whole run, the lawn pose is inside it, not measured alone.
+
+*The leaf litter, one pair, not tuned.* Built with `{"SCATTER_GRASS": true, "GRASS_LEAF_LITTER": true}` (`PASS s2sue build (77.6s)`), frames through `view_state` at the two forest floor poses of `poses/hocking_hills_litter.json` against the grass-off frames of the same level. The grass components held at 195 within 73 s. Not yet: the leaves cover the floor near the camera and give it relief, but they stop in a visible line at the 30 to 40 m cull, some lie on the gravel path (the forest floor paint reaches under its edge), and they read far brighter than the ground under them.
+
+| Pose | Leaves, brightness and saturation | Ground under them | Leaves over ground |
+|---|---|---|---|
+| forest floor | 116.7, 0.655 | 20.2, 0.722 | brightness 5.78, saturation 0.91 |
+| mesic cove | 115.1, 0.579 | 41.6, 0.517 | brightness 2.77, saturation 1.12 |
+
+Video memory over the litter run: peak 6,105 MiB. Frames `.runs/gp3/frames/scatter_eye_forest_floor__after_litter.png`, `plants_eye_mesic_cove__after_litter.png`, sheets `.runs/gp3/sheets/litter/`. The level was then built again with the lawn and rough grass only, so it is left with the litter off.
+
+**Not verified (run 2):** the main view route's black and grey cards (cause not found). The grass in a packaged game (the grass maps would need baking). The far grass as billboards (the dark specks are a guess). Density 15 at other lawns than the two poses, and any count of grass instances (python cannot read them). Video memory at the lawn pose alone. Round 3 and the cull distance tuning. Wind on screen. The `s2sue check` read-back of this level (not run, the grass is not stored).
+
 ## Step 4, part 1: the things lying on the ground (read as inside D-060, written 2026-12-05)
 
 Pipeline only, on `ground-cover` after the cover maps. Talus under cliffs, stones in stream beds and leaf and twig litter become more cover groups, placed by two new fields. The recipe for talus is [[Gorge Walls and Recess Caves]].

@@ -1,0 +1,53 @@
+{
+  "site_id": "hocking_hills",
+  "units": "engine cm and degrees, X east, Y south, Z up",
+  "how": "lane 2d poses in the 256 m scatter patch, read off the package's height image and paint images. lane gp step 3 part 2 adds six, made by probes/make_plant_poses.py from the cover maps. the lawn set: the steer of 2026-12-05 asks for the lawn, its edge and the forest floor first. the litter set: the forest floor poses for the leaf litter experiment",
+  "poses": [
+    {
+      "name": "scatter_eye_forest_floor",
+      "why": "1.7 m above the most even forest floor in the patch, looking 8 m ahead along the flattest way",
+      "target_cm": {
+        "x": 4500.0,
+        "y": -58000.0,
+        "z": 26874.5
+      },
+      "location": {
+        "x": 3700.0,
+        "y": -58000.0,
+        "z": 27023.6
+      },
+      "rotation": {
+        "pitch": -10.56,
+        "yaw": 0.0,
+        "roll": 0.0
+      },
+      "fov": 60,
+      "mode": "Lit",
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "name": "plants_eye_mesic_cove",
+      "why": "1.7 m up, 8 m back from the most fern and moss in the patch (9 x 9 m mean)",
+      "target_cm": {
+        "x": 5700.0,
+        "y": -60800.0,
+        "z": 26684.8
+      },
+      "location": {
+        "x": 6500.0,
+        "y": -60800.0,
+        "z": 26849.6
+      },
+      "rotation": {
+        "pitch": -11.64,
+        "yaw": 180.0,
+        "roll": 0.0
+      },
+      "fov": 60,
+      "mode": "Lit",
+      "width": 1280,
+      "height": 720
+    }
+  ]
+}
