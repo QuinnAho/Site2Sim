@@ -257,3 +257,43 @@ def variety(mesh, density_per_100m2):
     EAL.save_loaded_asset(gt, False)
     console("grass.FlushCache")
     return f"{mesh} at {density_per_100m2} per 100 m2"
+
+
+def varieties(rows, end_m):
+    """block 2: the grass type's varieties, one per [mesh, density per 100 m2] row, all at one end cull,
+    then a flush so the grass is built again."""
+    gt = EAL.load_asset(st["gt"])
+    vs = []
+    for mesh, density in rows:
+        v = unreal.GrassVariety()
+        v.set_editor_property("grass_mesh", EAL.load_asset(mesh))
+        v.set_editor_property("grass_density", unreal.PerPlatformFloat(density))
+        v.set_editor_property("start_cull_distance", unreal.PerPlatformInt(0))
+        v.set_editor_property("end_cull_distance", unreal.PerPlatformInt(int(end_m * 100)))
+        vs.append(v)
+    gt.set_editor_property("grass_varieties", vs)
+    EAL.save_loaded_asset(gt, False)
+    console("grass.FlushCache")
+    return f"{len(vs)} varieties, end cull {end_m} m"
+
+
+def cvar_int(name):
+    return unreal.SystemLibrary.get_console_variable_int_value(name)
+
+
+def place(mesh, x, y):
+    """a plain static mesh actor on the ground, to tell a fault of the mesh from one of the grass system."""
+    eas = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
+    a = eas.spawn_actor_from_class(unreal.StaticMeshActor, unreal.Vector(x, y, 0.0), unreal.Rotator(0, 0, 0))
+    a.static_mesh_component.set_static_mesh(EAL.load_asset(mesh))
+    st.setdefault("placed", []).append(a.get_path_name())
+    return {"actor": a.get_path_name(), "mesh": str(a.static_mesh_component.static_mesh.get_path_name())}
+
+
+def unplace():
+    eas = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
+    for a in eas.get_all_level_actors():
+        if a.get_path_name() in st.get("placed", []):
+            a.destroy_actor()
+    st["placed"] = []
+    return "placed actors gone"

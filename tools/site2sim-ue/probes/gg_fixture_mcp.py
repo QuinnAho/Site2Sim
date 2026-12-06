@@ -9,6 +9,11 @@ order: the full map with grass on (proof frames, lit frames), grass.Enable 0 (th
 end cull 30, 60 and 100 m and with the grass off, then the half map (west 0, east 1).
 --variants '[["label", "/Game/mesh", density per 100 m2], ...]' runs only the full map's checks for each mesh
 and density instead, and counts the grass instances the engine built from its LogGrass verbose line.
+--routes <routes.json> runs block 2's routes instead: a JSON list of {"label", "varieties": [[mesh,
+density per 100 m2], ...], "end_cull_m", "poses": [pose names], "occlusion": bool, "place": mesh or null,
+"cost": bool, "check_poses": [pose names judged besides the check pose]}.
+the before frames (grass off) come first, then for each route its varieties, the checks, the built
+count, the cost row, the visible nanite peaks, the lit frames and a before and after sheet per route.
 """
 
 import argparse
@@ -72,6 +77,15 @@ BACK = 1000.0
 CHECK = pose("back10_pitch20", TARGET_Y + BACK, BACK * math.tan(math.radians(20.0)), -20.0)
 EYE = pose("eye_1p7m", TARGET_Y + BACK, 170.0, -10.0)
 UP60 = pose("up_60m", TARGET_Y + 6000.0 / math.tan(math.radians(60.0)), 6000.0, -60.0)
+UP120 = pose("up_120m", TARGET_Y + 12000.0 / math.tan(math.radians(60.0)), 12000.0, -60.0)
+POSES = {p["name"]: p for p in (CHECK, EYE, UP60, UP120)}
+# the nanite feedback logs a new high-water mark only past the buffer's cap, so a low cap for a few frames
+# reads the peak visible clusters and assembly parts at a pose (NaniteFeedback.cpp, NaniteClusterCulling.usf)
+PEAK_CAP, PEAK_SEC = 64, 3.0
+PEAK_CVARS = {"clusters": "r.Nanite.MaxVisibleClusters", "parts": "r.Nanite.MaxVisibleAssemblyParts"}
+PEAK = re.compile(r"Nanite visible (cluster|assembly part) buffer overflow detected\. "
+                  r"New high-water mark is (\d+)")
+ROUTE_GROW_SEC = 600.0
 
 
 def maps(out):
@@ -181,8 +195,11 @@ class Engine:
         self.call(X4, "x4_8_memory", "engine_command", cmd, 3.0)
         return MEM.read_log_from(log, off, 3, 0.5)
 
-    def cost(self, out, log, tag):
-        self.grow(CHECK)
+    def cost(self, out, log, tag, grow=True):
+        if grow:
+            self.grow(CHECK)
+        else:
+            self.gg("hold", CHECK)
         r = self.call(X4, "x4_5_measure", "engine_measure", LEVEL, CHECK, PERF_CVARS, WARMUP_SEC, MEASURE_SEC,
                       [])
         means = M.csv_means(r.pop("csv_lines")) if r.get("csv") else {}
@@ -215,6 +232,84 @@ def variants(e, out, log, vs, res):
         res["cases"].append({"name": label, "want": "cover", "mesh": mesh, "density_per_100m2": density,
                              "built": built, "grow": g, **e.checks(out, label)})
         e.lit(EYE, out / "frames" / "variants", f"{label}__{EYE['name']}")
+
+
+def peaks(e, log, p):
+    """the peak visible nanite clusters and assembly parts at a pose, read from the overflow feedback with the
+    caps set low for PEAK_SEC, then the caps put back. a peak under the cap logs nothing, so None."""
+    e.gg("hold", p)
+    was = {k: e.gg("cvar_int", c) for k, c in PEAK_CVARS.items()}
+    off = log.stat().st_size
+    for c in PEAK_CVARS.values():
+        e.gg("console", f"{c} {PEAK_CAP}")
+    time.sleep(PEAK_SEC)
+    for k, c in PEAK_CVARS.items():
+        e.gg("console", f"{c} {was[k]}")
+    text = MEM.read_log_from(log, off, 3, 0.5)
+    got = {"clusters": None, "parts": None, "caps_restored": was}
+    for m in PEAK.finditer(text):
+        k = "clusters" if m.group(1) == "cluster" else "parts"
+        got[k] = max(got[k] or 0, int(m.group(2)))
+    return got
+
+
+def routes(e, out, log, rs, res):
+    """block 2: the before frames with the grass off, then each route."""
+    e.gg("console", "log LogGrass Verbose")
+    e.gg("console", "grass.Enable 0")
+    time.sleep(OFF_WAIT_SEC)
+    names = sorted({n for r in rs for n in r["poses"]})
+    for n in names:
+        e.gg("hold", POSES[n])
+        e.lit(POSES[n], out / "frames" / "before", n)
+    # the same session's floor with no grass, the row each route's cost is read against
+    res["cost"].append(e.cost(out, log, "grass_off", grow=False))
+    e.gg("console", "grass.Enable 1")
+    for r in rs:
+        label = r["label"]
+        t0 = time.monotonic()
+        off = log.stat().st_size
+        print(e.gg("varieties", r["varieties"], r["end_cull_m"]))
+        g = e.grow(CHECK, ROUTE_GROW_SEC)
+        built = built_instances(MEM.read_log_from(log, off, 3, 0.5))
+        print(f"{label}: {built}, grow {g}")
+        row = {"name": label, "want": "cover", "varieties": r["varieties"], "end_cull_m": r["end_cull_m"],
+               "built": built, "grow": g, "grow_sec": round(time.monotonic() - t0, 1), **e.checks(out, label)}
+        row["peaks"] = peaks(e, log, CHECK)
+        print(f"{label}: peaks {row['peaks']}")
+        if r.get("cost", True):
+            row["cost"] = e.cost(out, log, label)
+        if r.get("occlusion"):
+            e.gg("console", "r.InstanceCulling.OcclusionQueries 1")
+            row["cost_occlusion_1"] = e.cost(out, log, f"{label}_occ1")
+            e.gg("console", "r.InstanceCulling.OcclusionQueries 0")
+        for n in r["poses"]:
+            e.grow(POSES[n])
+            e.lit(POSES[n], out / "frames" / label, n)
+        if r.get("place"):
+            row["placed"] = e.gg("place", r["place"], MID_X, TARGET_Y)
+            e.gg("console", "grass.Enable 0")
+            time.sleep(OFF_WAIT_SEC)
+            row["placed_checks"] = e.checks(out, f"{label}_placed")
+            e.lit(EYE, out / "frames", f"{label}_placed_eye")
+            e.gg("unplace")
+            e.gg("console", "grass.Enable 1")
+        res["cases"].append(row)
+        for n in r.get("check_poses", []):
+            e.grow(POSES[n])
+            m = e.gg("mask", POSES[n], str(out / "frames" / f"mask_{label}@{n}.png"))
+            d = e.gg("depth", POSES[n], str(out / "frames" / f"depth_{label}@{n}.f32"), DEPTH_SETTLE)
+            res["cases"].append({"name": f"{label}@{n}", "want": "cover", "mask": m["path"],
+                                 "depth": d["path"], "meta": {"width": W, "height": H, "fov": FOV}})
+        (out / "routes_partial.json").write_text(json.dumps(res, indent=2, default=str), encoding="utf-8")
+        route_sheet(out, label)
+
+
+def route_sheet(out, label):
+    r = subprocess.run([sys.executable, str(HERE / "pair_sheet.py"), str(out / "frames" / "before"),
+                        str(out / "frames" / label), str(out / "sheets" / label)],
+                       capture_output=True, text=True)
+    print(r.stdout.strip()[-300:], r.stderr.strip()[-300:])
 
 
 def full(e, out, log, res):
@@ -262,7 +357,9 @@ def main():
     ap.add_argument("out")
     ap.add_argument("mesh")
     ap.add_argument("--variants", help="a JSON list of [label, mesh, density per 100 m2], see the top")
+    ap.add_argument("--routes", help="a JSON file of block 2 routes, see the top")
     ap.add_argument("--results", default="results.json")
+    ap.add_argument("--ue-arg", action="append", default=[], help="an editor switch, repeatable")
     a = ap.parse_args()
     out = Path(a.out).resolve()
     for d in ("frames/before", "frames/after", "frames/variants", "sheets", "logs"):
@@ -280,7 +377,7 @@ def main():
     res = {"fixture": {k: v for k, v in fx.items() if k != "dir"}, "card_before_mib": card.peak,
            "poses": [CHECK, EYE, UP60], "cases": [], "cost": [], "grow": {}}
     card.t.start()
-    if kit("editor") != 0:
+    if kit("editor", *[f"--ue-arg={u}" for u in a.ue_arg]) != 0:
         print("FAIL gg fixture - the editor did not start")
         return 1
     err = None
@@ -289,7 +386,9 @@ def main():
             e = Engine(s, cfg, card)
             res["build"] = e.call(HERE, "gg_probe", "build", fx, keep=False)
             print("build:", res["build"])
-            if a.variants:
+            if a.routes:
+                routes(e, out, log, json.loads(Path(a.routes).read_text(encoding="utf-8")), res)
+            elif a.variants:
                 variants(e, out, log, json.loads(a.variants), res)
             else:
                 full(e, out, log, res)
@@ -306,7 +405,7 @@ def main():
                 c["grass_instances"] = c["GPUSceneInstanceCount"] - base["GPUSceneInstanceCount"]
                 c["grass_mib_at_48b"] = round(c["grass_instances"] * BYTES_PER_INSTANCE / 2**20, 3)
         (out / a.results).write_text(json.dumps(res, indent=2, default=str), encoding="utf-8")
-    if not a.variants:
+    if not (a.variants or a.routes):
         sheets(out)
     code = geometry_judge.judge(out / a.results) if res["cases"] else 1
     if err:
