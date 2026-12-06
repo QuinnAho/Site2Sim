@@ -46,6 +46,89 @@ Proves the recommended route and the check that tells geometry from a flat mater
 6. **The frame cost** at end cull 30, 60 and 100 m: GPU Scene MiB, visible Nanite clusters, frame and GPU time, the card's peak. Against 48 bytes per instance.
 7. **Frames:** eye height (1.7 m), 10 m back at 20 degrees, 60 m up. Before and after, as sheets.
 
+### Block 1, run (2026-12-05)
+
+Branch `geometry-ground`, worktree `.wt/gg`, the main checkout's project through `UEKIT_UPROJECT`, the kit's windowed editor. Outputs in `.wt/gg/.runs/gg/` (not in git).
+
+**Run, not read:** the mesh facts, the nanite copy, the fixture, checks A and B with a true pass and a true fail each, the half map, frame and GPU time at three culls, GPU Scene MiB, the built instance counts, the card's peak, the lit frames.
+**Read, not run:** the 48 B per instance (from [[Geometry Ground in UE 5.9]]), the 16 MiB GPU Scene step, the radius rule. Visible Nanite clusters were not read (below).
+
+*Step 1, mesh facts* (`probes/gg_mesh_facts.py`, commandlet). Medium tier, the rule file's leaf, litter, twig, stone and grass scans. Height of relief is the bounds' z extent, which includes what sits below the pivot. Full table per mesh: `.runs/gg/logs/mesh_facts.json`.
+
+| Scan | Kind | Meshes | Triangles, LOD 0 | Widest, cm | Z extent, cm | Blend | Nanite |
+|---|---|---|---|---|---|---|---|
+| rbtpO | leaves, leaf pile | 3 | 648 to 1835 | 99 to 169 | 6.7 to 8.6 | masked | off |
+| rbrkA | leaves, dead leaves | 3 | 910 to 2702 | 66 to 118 | 7.8 to 8.4 | masked | off |
+| rbtnZ | leaves, dead leaves | 3 | 358 to 1643 | 79 to 173 | 6.0 to 8.8 | masked | off |
+| wd0pcgibw | twig, oak branch | 1 | 1442 | 259 | 33.9 | opaque | on |
+| tliiadmva | stone, mossy | 4 | 958 to 1870 | 13 to 34 | 7.7 to 18.4 | opaque | on |
+| vd3ffgp | stone, boulder | 1 | 2816 | 284 | 149.0 | opaque | on |
+| vmiibgl | stone, sandstone | 1 | 1054 | 48 | 30.4 | opaque | on |
+| vdkjab2iw | stone, pebbles | 6 | 902 to 1268 | 6 to 20 | 4.5 to 12.0 | opaque | on |
+| rhlxZ | stone, concrete chips | 10 | 608 to 1216 | 6 to 14 | 2.4 to 6.2 | opaque | on |
+| tlemci1hw | stone, asphalt chunk | 1 | 1854 | 12 | 2.5 | opaque | on |
+| vmkicft | stone, sandstone slab | 1 | 1876 | 358 | 317.7 | opaque | on |
+| vmkicct | stone, sandstone slab | 1 | 2450 | 258 | 202.0 | opaque | on |
+| wfstcdnaw | stone, mossy boulder | 1 | 2118 | 198 | 129.6 | opaque | on |
+| ujjkdhwiw | stone, cobble | 1 | 798 | 6 | 3.5 | opaque | on |
+| ulfubbliw | stone, rounded cobble | 1 | 510 | 8 | 2.1 | opaque | on |
+| rbdoo | grass clumps | 3 | 476 to 3660 | 61 to 75 | 21.3 to 26.3 | masked | off |
+| rbEkI | tall grass | 3 | 838 to 3050 | 68 to 166 | 90.3 to 106.1 | masked | off |
+| rbDjZ | clover | 3 | 288 to 472 | 75 to 79 | 13.8 to 15.8 | masked | off |
+| skFjJ | meadow grass | 5 | 1240 to 3296 | 55 to 112 | 48.9 to 169.4 | masked | off |
+| rbEla | wild tall grass | 3 | 208 to 1488 | 55 to 101 | 57.0 to 64.2 | masked | off |
+| tefocd1r | swamp grass | 8 | 396 to 8030 | 19 to 59 | 34.2 to 101.0 | masked | off |
+| slBjG | reed | 6 | 564 to 7102 | 28 to 86 | 37.5 to 87.5 | masked | off |
+
+Every 3D scan is already Nanite, every plant scan is not. The pick: `SM_rbtnZ_VarA` (dead leaves), the flat patch with the most z extent (8.8 cm) and the widest footprint (165 x 172 cm). Its z min is -5.6 cm, so about 3 cm stands above the pivot.
+
+*Step 2, the nanite copy* (`probes/gg_patch_make.py`, commandlet): `/Game/Sites/_probe/gg_patch/SM_gg_rbtnZ_VarA_nanite`, Nanite on, valid Nanite data, 1,643 Nanite triangles and 2,243 vertices (the same as LOD 0, so no reduction). Python gives no cluster count (1,643 / 128 is at least 13, reasoned). The Fab mesh was only read.
+
+*Step 3, the fixture* (`probes/gg_probe.py`, driven by `probes/gg_fixture_mcp.py`): `/Game/Sites/_probe/gg_fixture/gg_fixture`, one component of 2 x 2 sections of 63 quads (127 x 127 vertices, 1 m quads), landscape Nanite off, a sun, a sky light and an atmosphere, a lit soil colour, the map's red into one grass type with one variety. The engine's own count (`log LogGrass Verbose`, the line `ASYNC GRASS INSTANCES COMPLETE`): **32,041 instances** in 1 cell at 200 per 100 m2 (31,750 wanted, inside 15,000 to 50,000), 158,404 in 4 cells at 1000 per 100 m2. Grass components held within 41 to 44 s each time.
+
+*Step 4, the judge* (`geometry_judge.py`, numbers in `geometry_judge.json`, 7 tests). The check pose is 10 m back at 20 degrees down (3.64 m up), looking north along x = 63.5 m, 1280 x 768, fov 90. Check A uses the capture tool's `VisualizeNanite` with sub-mode `Mask` (the research's names were right). Check B uses a `SceneCapture2D` with `SCS_SCENE_DEPTH` into an `RTF_RGBA32F` target, read with `read_render_target_raw`. 180 tiles of 64 x 64 are ground, the top 3 rows are sky and left out.
+
+| Case | Check A green share | Check B tiles over 1 cm | B median RMS | A | B |
+|---|---|---|---|---|---|
+| leaves 200, grass on (run 1) | 0.088 | 0.00 | 0.29 cm | fail | fail |
+| leaves 200, grass on (run 2) | 0.077 | 0.00 | 0.29 cm | fail | fail |
+| `grass.Enable 0`, flat ground | 0.000 | 0.00 | 0.0002 cm (max 0.005) | true fail | true fail |
+| leaves 1000 (the cap, 10 per m2) | **0.598** | 0.00 | 0.48 cm | **pass** | fail |
+| mossy stone `tliiadmva` 001 at 200, the stand-in | 0.187 | **0.967** | 4.72 cm | fail | **pass** |
+
+So each check has one true pass and one true fail, but not on the same patch. The judge is right on the flat ground (0.005 cm at worst, far under 1 cm). The leaf patch is geometry, its median tile about 60 times the flat ground's worst tile, but its leaves lie flat: no leaf density passes the brief's 1 cm bar. That is the brief's "no scan has 1 cm of real relief" case for leaves, so B's true pass is the stone stand-in. A's 0.5 bar and B's 1 cm bar are kept as set before the run.
+
+*Step 5, the half map* (west 0, east 1, leaves 200): west A 0.000, B median 0.0002 cm (true flat, both pass as flat). East A 0.089, B median 0.28 cm, the same as the full map. Both checks follow the map half by half. The cover edge leans past the middle line near the camera because a 1.7 m patch reaches over its vertex. Frame `frames/mask_half_on.png`, `frames/half_map_back10.png`.
+
+*Step 6, the cost* (leaves 200, the check pose, CSV profiler over 6 s, `rhi.DumpResourceMemory summary Name=GPUScene`, nvidia-smi):
+
+| | Grass off | Cull 30 m | Cull 60 m | Cull 100 m |
+|---|---|---|---|---|
+| GPU ms | 5.35 | 6.23 | 6.44 | 6.58 |
+| Frame ms (editor, game thread bound) | 12.26 | 12.80 | 13.33 | 12.91 |
+| GPU Scene MiB | 16.81 | 16.81 | 16.81 | 16.81 |
+| Card at the pose, MiB | 5,325 | 5,297 | 5,482 | 5,259 |
+
+- 32,041 x 48 B = 1.47 MiB, 158,404 x 48 B = 7.25 MiB. Both fit the first 16 MiB GPU Scene chunk, so the buffer reads the same in every column. The 48 B is not proven by this, only not contradicted.
+- The instance count is the same at every cull: the camera sits inside the one cell, and whole cells are built.
+- The CSV's `GPUSceneInstanceCount` read 8 in every window, grass on or off. It is a global stat that more than one scene writes, so it is no count of this scene. Not used.
+- Visible Nanite clusters: not read. `NaniteStats` draws with shader print on screen only, and `CaptureEditorViewport` returned a different viewport without it (`frames/nanitestats_*.png`).
+- Card peak: 6,430 MiB (run 1), 6,145 MiB (run 2), with 1,921 to 1,971 MiB before the editor. Under the 7,800 MiB stop.
+
+*Step 7, frames.* Sheets, before (grass off) left: `.runs/gg/sheets/eye_1p7m.png`, `back10_pitch20.png`, `up_60m.png` (leaves 200), and `.runs/gg/sheets/leaves_200/`, `leaves_1000/`, `stone_200/` at eye height.
+
+| Sheet | Verdict | Why |
+|---|---|---|
+| eye height, leaves 200 | Not yet | Real leaves with their own shadows and parallax, but the soil shows between them everywhere |
+| 10 m back, leaves 200 | Not yet | The same, 8 percent green share |
+| 60 m up, leaves 200 | Not yet | No leaves at all: from 60 m up every patch is past the 60 m end cull, so after equals before |
+| eye height, leaves 1000 | Works for cover near the camera | The floor reads as leaf litter to about 40 m. Still flat in depth (0.48 cm) |
+| eye height, stone 200 | Works as geometry | Stones with shadows and parallax. A stand-in, not a forest floor |
+
+Logs: `.runs/gg/logs/run1.txt`, `run2_variants.txt`, `mesh_facts.json`, `patch_make.json`. Numbers: `.runs/gg/results_run1.json`, `results_variants.json`.
+
+**Not verified (block 1):** visible Nanite clusters. The 48 B per instance (under the 16 MiB step). Frame cost of leaves 1000 and of the stone. The 60 m up frame with a longer cull. Shadow cost alone. The leaf patch's relief above ground (only the bounds were read). Lumen on the grass.
+
 ### Block 2: experimental routes on the same fixture
 
 After the research is in ([[Engine Features for the Ground, 5.8 and 5.9]]). Each route is one probe file behind its own switch, judged by block 1's checks and cost table. Candidates so far: a Nanite assembly litter tile, the PCG GPU spawner on the same map, a displaced tile. The list is set by the research, not by this note.
