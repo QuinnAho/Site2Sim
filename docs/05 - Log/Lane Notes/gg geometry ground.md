@@ -853,6 +853,21 @@ What was run: the unit tests, and the table above on the captures. What was only
 
 Not verified: the fixture's glue has not run in a session, so the kit taking `ev100_sent` and the far keys in a live results file are unproven.
 
+**The orchestrator's check of the prep (2026-12-06).** Gate on the committed head `7887cc5`, bare in `.wt/gg`: `PASS gate all (149.4s) - 1112 tests, 15 skipped, lint clean`, exit 0. Merged to main. A check the builder did not see, on part G's captures (sessions d and e), both bands at both poses:
+- The same surface in two sessions reads gap 0.00, hue 1.0 and light 1.0 at the far band too.
+- The near rows equal the numbers on record (the tinted tile at the check pose: gap 0.55, hue 0.28, light 0.7361).
+- The far band holds 120,130 pixels at the check pose and 53,896 at eye height.
+- At the far band the light target is nearly met already (0.84 to 0.90 against 0.869) and the cover is lower (0.84 to 0.95), since the parts end there. What is left at the far end is hue: the multiply tile reads 0.26 to 0.34 there, the untinted tiles 0.57 to 0.70.
+- The offset: 0.0, -0.0, 0.0005 and -0.0005 go as 0.001. -0.001 and larger values go as they are.
+
+One reading from the builder's table: at eye height the far hue overlap rises with k (0.59, 0.70, 0.71, 0.73), and at the check pose it does not (0.65, 0.67, 0.65, 0.60). So the pull by distance has a measured case at eye height only.
+
+**Facts for the run, read by a scout, not run.**
+- The project holds one stick scan (`wd0pcgibw`, one mesh, no variants). So this run's variety is size, tilt, turn and count from the one scan. More scans are the owner's call, and it is asked.
+- `gg_tile_make.py:41-48` counts the twigs (`twig_seeds` [1]: one twig on seed 1, none on seeds 2 and 3). `:78-81` places them: position and yaw are random, pitch and roll are 0 and the size is 1.0. `twig_mesh` is a single path (`:103`, checked at `:107`).
+- `gg_patch_make.py:88-105` (`retarget`) puts the pulled parent only on slots whose parent is `M_MS_Foliage`. Any other slot is left as it is. Which slot is the far one is not named anywhere.
+- The fixture runs against the main checkout's project (`tools/ue-kit.json:2`, or `UEKIT_UPROJECT`), so an open editor there blocks the run.
+
 ### Block 3: the site
 
 The forest floor and the lawn on the site level through the winning route, then colour from a runtime virtual texture tuned to the aerial ratios, then the far field in parallax ([[Parallax for the Far Field]]).
