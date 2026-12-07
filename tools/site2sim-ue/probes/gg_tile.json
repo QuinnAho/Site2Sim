@@ -107,6 +107,23 @@
         "/Game/Sites/_probe/gg_patch/SM_gg_rbtnZ_VarC_nanite_pa_opq"
       ],
       "twig_mesh": "/Game/Sites/_probe/gg_patch/SM_gg_wd0pcgibw_nanite_pa_opq"
+    },
+    "opaque_130_tint": {
+      "_why": "part g: opaque_130 with its leaves on a copy of the foliage parent that multiplies the base colour by tint.part_g_values (the twig keeps its own colour). made by gg_patch_make.py with the job option tint_parent",
+      "name": "SM_gg_tile_c12opqg",
+      "part_meshes": [
+        "/Game/Sites/_probe/gg_patch/SM_gg_rbtpO_VarA_nanite_pa_opqg",
+        "/Game/Sites/_probe/gg_patch/SM_gg_rbtpO_VarB_nanite_pa_opqg",
+        "/Game/Sites/_probe/gg_patch/SM_gg_rbtpO_VarC_nanite_pa_opqg",
+        "/Game/Sites/_probe/gg_patch/SM_gg_rbrkA_VarA_nanite_pa_opqg",
+        "/Game/Sites/_probe/gg_patch/SM_gg_rbrkA_VarB_nanite_pa_opqg",
+        "/Game/Sites/_probe/gg_patch/SM_gg_rbrkA_VarC_nanite_pa_opqg",
+        "/Game/Sites/_probe/gg_patch/SM_gg_rbtnZ_VarA_nanite_pa_opqg",
+        "/Game/Sites/_probe/gg_patch/SM_gg_rbtnZ_VarB_nanite_pa_opqg",
+        "/Game/Sites/_probe/gg_patch/SM_gg_rbtnZ_VarC_nanite_pa_opqg"
+      ],
+      "twig_mesh": "/Game/Sites/_probe/gg_patch/SM_gg_wd0pcgibw_nanite_pa_opq",
+      "parts": 130
     }
   },
   "tint": {
@@ -133,6 +150,13 @@
       0.0682,
       0.1149
     ],
-    "measured": "tile mean 0.170, 0.139, 0.050 untinted, 0.161, 0.126, 0.048 tinted, CIEDE2000 24.6 to 22.7"
+    "measured": "tile mean 0.170, 0.139, 0.050 untinted, 0.161, 0.126, 0.048 tinted, CIEDE2000 24.6 to 22.7",
+    "part_g_applied": false,
+    "part_g_how": "a copy of the foliage parent (M_MS_Foliage) with one multiply on its base colour, variant opaque_130_tint",
+    "part_g_rule": "gg_colour.tint_rule with neutral 1.0: the lifted surface's mean linear rgb over the settled untinted tile's",
+    "part_g_surface": {"scan_id": "ulzoadon", "lift": "gg_lift.json oak_litter_measured, gain 8.105", "mean_linear_rgb": [0.20641, 0.15391, 0.09256]},
+    "part_g_tile_mean_linear_rgb": [0.17495, 0.14248, 0.05762],
+    "part_g_values": [1.1798, 1.0802, 1.6064],
+    "part_g_measured": "untinted opaque_130 over the lifted surface, settled capture: CIEDE2000 6.56 (session d), 6.62 at eye height. part g run, 2026-12-06"
   }
 }

@@ -317,19 +317,32 @@ def ab(e, out, log, label, n, first):
 
 COLOUR_SETTLE = 16
 TINT_WAIT_SEC = 2.0
+# part g: a capture right after the grass grows can catch nanite's coarse clusters before their pages stream
+# in, and read 2 CIEDE2000 off the settled tile. so a read is taken again until two in a row agree
+STEADY_DE, STEADY_READS, STEADY_WAIT_SEC = 1.0, 4, 5.0
 
 
 def colour_read(e, out, tag, band_m, p=CHECK):
     """part f: the base colour at a pose, kept as raw floats and a png to look at, and its stats over the
-    ground between band_m metres from the camera."""
+    ground between band_m metres from the camera. part g: read until two reads in a row sit within
+    STEADY_DE, the last one kept, with the earlier reads' gaps to it in "unsteady"."""
     raw = out / "frames" / "base" / f"base_{tag}.f32"
     raw.parent.mkdir(parents=True, exist_ok=True)
-    e.gg("base_colour", p, str(raw), COLOUR_SETTLE)
-    rgb = gg_colour.read_capture(raw, p["width"], p["height"])
-    Image.fromarray(gg_colour.to_srgb8(rgb), "RGB").save(raw.with_suffix(".png"))
     dist = gg_colour.ground_distance(p["location"]["z"], p["rotation"]["pitch"], p["fov"], p["width"],
                                      p["height"])
-    return gg_colour.stats(rgb, gg_colour.band(dist, band_m[0] * 100, band_m[1] * 100))
+    reads = []
+    for i in range(STEADY_READS):
+        if i:
+            time.sleep(STEADY_WAIT_SEC)
+        e.gg("base_colour", p, str(raw), COLOUR_SETTLE)
+        rgb = gg_colour.read_capture(raw, p["width"], p["height"])
+        reads.append(gg_colour.stats(rgb, gg_colour.band(dist, band_m[0] * 100, band_m[1] * 100)))
+        if i and gg_colour.gap(reads[-2], reads[-1]) <= STEADY_DE:
+            break
+    Image.fromarray(gg_colour.to_srgb8(rgb), "RGB").save(raw.with_suffix(".png"))
+    last = reads[-1]
+    steady = len(reads) > 1 and gg_colour.gap(reads[-2], last) <= STEADY_DE
+    return {**last, "steady": steady, "unsteady": [gg_colour.gap(r, last) for r in reads[:-1]]}
 
 
 EV_TRIES, EV_MAX_STOPS, EV_CLOSE_STOPS = 6, 1.5, 0.1
