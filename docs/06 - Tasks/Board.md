@@ -9,7 +9,7 @@ Phase: stage 2, the level, on the first site: Hocking Hills, Ohio (D-016). Stage
 
 ## In progress
 
-**State on 2026-12-06, late evening: part G of [[gg geometry ground]] is running in `.wt/gg` and holds the Unreal slot.** Parts D, E and F and the three cost guards are on main, the code gated at `b8da1fd` (`PASS gate all (338.4s) - 1068 tests, 15 skipped, lint clean`).
+**State on 2026-12-06, late evening: part G of [[gg geometry ground]] has its go and its scope. Its code that needs no Unreal is being built in `.wt/gg`. Its sessions wait for the Unreal slot: the project is open in the owner's editor.** Parts D, E and F and the three cost guards are on main, the code gated at `b8da1fd` (`PASS gate all (338.4s) - 1068 tests, 15 skipped, lint clean`).
 
 On main now:
 - The surface, on by default: blending, anti-tiling, wet and moss, the one-tap parallax ([[gp ground plants]], step 2). Not yet: the grass from the air, the car park edges, lit bare soil, moss.
@@ -20,7 +20,7 @@ On main now:
 - The cost measure's three guards (D-068): one tag per cost row, a row void when its post processing state differs from its floor's, and the routes file checked before the editor starts. Not yet run in a live editor.
 
 Next two steps:
-1. **Running:** lift the surface, then tint what is left, on the fixture (part G, scope in the lane note). Measured since part F ([[Leaf Litter Albedo]]): dried oak litter reads 0.154, the forest floor scan 0.019 and the leaf tiles 0.135, so the surface is the side to move. The lift is tried at the table's 0.09 and at the measured 0.154. Then the lawn, where the pick between turf tiles and the grass surface alone is the orchestrator's (D-067).
+1. **Has its go, waits for the Unreal slot:** lift the surface, then tint what is left, on the fixture (part G, scope in the lane note). Measured since part F ([[Leaf Litter Albedo]]): dried oak litter reads 0.154, the forest floor scan 0.019 and the leaf tiles 0.135, so the surface is the side to move. The lift is tried at the table's 0.09 and at the measured 0.154. Then the lawn, where the pick between turf tiles and the grass surface alone is the orchestrator's (D-067).
 2. The site step: the forest floor as leaf tiles behind a switch, on a level of its own, measured with trees on. Then colour against the aerial ratios, and parallax on bare ground inside 50 m ([[Parallax for the Far Field]]). The owner's later steer, layers that read the site, is near the end of [[gg geometry ground]].
 
 **Frames for the owner (tc, merged on D-057):** fly `/Game/Sites/hocking_hills_crowns/hocking_hills_crowns` beside lane tl's `/Game/Sites/hocking_hills_trees/hocking_hills_trees`. Or open `.runs/tc-level/cmp_forest_above_300m.png` (tl left, tc right), then `.runs/tc-level/frames/`. The crown outlines on the aerial image: `.wt/tc/.runs/tc/crowns_dense_canopy_x1.png`.
@@ -54,7 +54,7 @@ Standing unless the owner objects: "the owner" as the public wording, and the ki
 
 ## Next, not started
 
-The Unreal queue, in order: the surface lift and the tint (part G, running), the site step.
+The Unreal queue, in order: the surface lift and the tint (part G, waiting for the slot), the site step.
 
 | Lane | What | Unreal | Blocked by |
 |---|---|---|---|
