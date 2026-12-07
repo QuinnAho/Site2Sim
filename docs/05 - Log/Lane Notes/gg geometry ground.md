@@ -504,16 +504,29 @@ Run, not read: the new tests five times each (26 pass every time), the void rule
 
 Not verified: the `Engine.cost()` repeat-tag refusal and the rewired `ab()` have not run in a live editor session. No Unreal was started.
 
+**Checked by the orchestrator (2026-12-06):** the gate on `b8da1fd`, `PASS gate all (338.4s) - 1068 tests, 15 skipped, lint clean`. Two checks the builder did not see. The routes check on a real file passes, and on a file with four planted faults (a label used twice, a label starting with `grass_off`, an unknown pose, an end cull under 0) it names all four and exits 1. The void rule over four real results files: part E's `g1` 3 of 6, its `g2` 0 of 12, its `l1` 0 of 16, part F's `l2` 0 of 15. Merged to main.
+
 ### Block 2 part G: lift the surface, then tint what is left
 
-Set on 2026-12-06, not started. One builder, the Unreal slot.
+Set on 2026-12-06. One builder, the Unreal slot. The owner's go came the same evening.
 
-1. The fixture's surface with the build's albedo calibration on, and the gap measured again. The leaf scans and the surface each against a measured leaf litter albedo, from the albedo table.
-2. The gap that is left: a copy of the foliage parent with a multiply tint, by part F's rule.
-3. The lawn, which part F did not reach: its gap, the pale tops, the tail, its cost, and turf against the surface alone.
-4. Frames with the exposure held.
+**What the lift aims at, measured since part F** ([[Leaf Litter Albedo]], run on open data, 2026-12-06). Dried oak litter on a contact probe reads a luminous reflectance of 0.154, from 0.078 to 0.321 over 137 samples, with red 0.240, green 0.143 and blue 0.091. The set is the darker of two that the export does not label, and probably the intact leaf. It is an upper bound for a floor, since a porous layer reads under a single leaf by an amount nobody measured.
 
-The target stays: a colour distance of 5 or less, no line from 10 m back, 3 ms or less. Whether the calibration goes on in the default build is the owner's call, on the [[Board]].
+| | Linear rgb | Luminance | Against the measured 0.154 |
+|---|---|---|---|
+| forest floor surface scan (`ulzoadon`) | 0.026, 0.019, 0.011 | 0.019 | 8 times darker, and 4 times darker than the darkest oak sample |
+| the build's table, a starting value | | 0.09 | inside the oak range, under its mean |
+| leaf tile, 130 opaque parts | 0.171, 0.131, 0.063 | 0.135 | near it |
+
+So part F's reading holds: the leaf scans are the side that is nearer right, and the surface is the side to move. The surface's own channel ratios (red over green 1.37, green over blue 1.73) sit near the leaves' (1.31 and 2.08), so a plain gain may close most of the gap with no tint. That is a guess until it is measured.
+
+1. **The lift, as the build does it.** The fixture's surface times one gain on its base colour, by the build's own rule (`ground_rules.albedo_gain`, target over measured), at two targets: the table's 0.09 (a gain of 4.7) and the measured 0.154 (8.1). The gap to both leaf tiles measured again at each, with part F's measure and band.
+2. **The gap that is left, only if it is over 5 at the better lift.** A copy of the foliage parent with a multiply on its base colour, the value from part F's rule. Two tries at most. A gap of 5 or less with no tint is an answer, and the copy is then not built.
+3. **The lawn**, which part F did not reach: its gap over the grass surface, whether the pale tops are base colour or shine, the split tail, its cost three times, and turf against the surface alone.
+4. **Frames** with the exposure matched on each bare surface and held: eye height and 10 m back, before and after.
+5. **The guards, live.** The sessions run through the new routes check and the tag refusal, and the summary's void count is reported.
+
+The target stays: a colour distance of 5 or less, no line from 10 m back, 3 ms or less. Each lift is a value in a data file with its source beside it (D-067). The build's own table and its switch are not changed here. Which target the table takes, and whether the calibration goes on in the default build, are picked after the frames, the second by the owner ([[Board]]).
 
 ### Block 3: the site
 

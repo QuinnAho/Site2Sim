@@ -621,3 +621,13 @@ Append-only. Read the tail, never the whole note.
 - **Seen by the orchestrator:** `.wt/gg/.runs/gg/block2f/l2/sheets/leaf_opqt_spread/`, exposure held. A ragged end that works as a shape, and a pale bright carpet on a dark brown surface. Not yet.
 - **Not verified:** any colour control that works, the material copy, the whole lawn, check A with the spread ends.
 - **Next:** the guards, then part G: the surface with the albedo calibration on the fixture, a tint for the gap that is left, and the lawn.
+
+### Dec 6, late evening  Three guards on the cost measure, and a measured leaf litter value
+
+- **What happened:** the first use of D-068 on lane [[gg geometry ground]], with no Unreal, and a look-up for part G.
+- **The guards:** one place derives every cost tag, so two rows cannot share one and a route cannot pose as a floor. A row is read against the floor rows in its own post processing state, and is void when there is none. The routes file is checked before the editor starts. The post pass reads 1.6 or 0.5 ms, and the tolerance is 0.3 ms.
+- **On real data:** the three lawn rows of part E that were found void by hand come out void, and no row of three other sessions does. All 16 saved routes files pass.
+- **The leaf litter value:** no published number was found by reading, so one was worked out from open spectra ([[Leaf Litter Albedo]]). Dried oak litter reads 0.154, from 0.078 to 0.321 over 137 samples. The forest floor scan reads 0.019 and the leaf tiles 0.135. The surface is the side that is off, by about 8 times. The value is an upper bound for a floor, and which of the export's two sets is the intact leaf is not labelled.
+- **Evidence:** main at `b8da1fd`, gated by the orchestrator: `PASS gate all (338.4s) - 1068 tests, 15 skipped, lint clean`. Two checks the builder did not see: a routes file with four planted faults fails on all four, and the void rule over four real results files gives 3, 0, 0 and 0. Builder: sonnet, medium, 7 minutes. Two look-up agents: sonnet, medium.
+- **Not verified:** the tag refusal and the rewired off and on rows in a live editor. The intact and ground label, and a litter layer's own value.
+- **Next:** part G, on the owner's go: the fixture's surface lifted to 0.09 and to 0.154, the gap measured at each, a tint only if a gap is left, then the lawn.
