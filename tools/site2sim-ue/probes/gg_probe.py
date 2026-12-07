@@ -134,7 +134,17 @@ def _surface(mat, surface, said):
         mel.connect_material_expressions(uv, "", t, "UVs")
         reads[key] = t
     P = unreal.MaterialProperty
-    said["surface base colour"] = mel.connect_material_property(reads["base_colour"], "RGB", P.MP_BASE_COLOR)
+    colour, pin = reads["base_colour"], "RGB"
+    if surface.get("albedo_gain"):  # part g: the build's lift, a plain multiply of the base colour
+        g = surface["albedo_gain"]
+        lift = mel.create_material_expression(mat, unreal.MaterialExpressionMultiply, -350, 400)
+        k = mel.create_material_expression(mat, unreal.MaterialExpressionConstant3Vector, -500, 600)
+        k.set_editor_property("constant", unreal.LinearColor(g, g, g, 1.0))
+        mel.connect_material_expressions(colour, "RGB", lift, "A")
+        mel.connect_material_expressions(k, "", lift, "B")
+        colour, pin = lift, ""
+        said["surface albedo gain"] = g
+    said["surface base colour"] = mel.connect_material_property(colour, pin, P.MP_BASE_COLOR)
     if "normal" in reads:
         said["surface normal"] = mel.connect_material_property(reads["normal"], "RGB", P.MP_NORMAL)
     if "orm" in reads:

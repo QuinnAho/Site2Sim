@@ -56,3 +56,30 @@ def test_asset_paths_reads_the_folder(tmp_path):
     got = G.asset_paths(tmp_path)
     print(got)
     assert got == [f"{ROOT}/grass_b_oilpq0/High/oilpq0_tier_1/Textures/T_oilpq0_4K_B"]
+
+
+def test_the_lift_gain_is_the_builds_rule_target_over_measured():
+    # hand worked: 0.09 / 0.019 = 4.737, 0.154 / 0.019 = 8.105, grass 0.12 / 0.102 = 1.176
+    paths = installed("forest_floor_a_ulzoadon", "ulzoadon") + installed("grass_b_oilpq0", "oilpq0")
+    table = G.surface("ulzoadon", paths, RULES, albedo_target="table")
+    assert table["albedo_gain"] == pytest.approx(4.737, abs=1e-3) and table["albedo_target"] == 0.09
+    assert table["albedo_measured"] == 0.019
+    oak = G.surface("ulzoadon", paths, RULES, albedo_target="oak_litter_measured")
+    assert oak["albedo_gain"] == pytest.approx(8.105, abs=1e-3) and "Kothari" in oak["albedo_source"]
+    grass = G.surface("oilpq0", paths, RULES, albedo_target="table")
+    assert grass["albedo_gain"] == pytest.approx(1.176, abs=1e-3)
+    by_number = G.surface("ulzoadon", paths, RULES, albedo_target=0.1)
+    assert by_number["albedo_gain"] == pytest.approx(5.263, abs=1e-3)
+
+
+def test_no_target_leaves_the_surface_as_it_was():
+    got = G.surface("ulzoadon", installed("forest_floor_a_ulzoadon", "ulzoadon"), RULES)
+    assert set(got) == {"scan_id", "layer", "scan_size_m", "uv_per_cm", "textures"}
+
+
+def test_a_lift_with_nothing_to_lift_from_says_so():
+    with pytest.raises(LookupError, match="no lift target named"):
+        G.lift_gain("oilpq0", "oak_litter_measured", RULES)
+    rules = {"ground_material": {"layers": {"x": {"scan_id": "nomeasure", "scan_size_m": 1.0}}}}
+    with pytest.raises(LookupError, match="no measured albedo"):
+        G.lift_gain("nomeasure", "table", rules)

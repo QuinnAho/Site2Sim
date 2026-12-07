@@ -10,6 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 PLUGIN = ROOT / "ue" / "Plugins" / "Site2SimBuild" / "Content" / "Python"
+LIFT = Path(__file__).with_name("gg_lift.json")
 LAND_USE = ROOT / "pipeline" / "src" / "site2sim" / "rules" / "land_use.json"
 sys.path.insert(0, str(PLUGIN))
 from site2sim_build import ground_rules as R  # noqa: E402
@@ -27,9 +28,41 @@ def layer_for(scan_id, rules):
     return None
 
 
-def surface(scan_id, asset_paths, rules=None):
+def lift_target(layer, target):
+    """(value, source) of a lift target for a layer: a number, or a name in gg_lift.json ('table' is the
+    build's own value). a LookupError that says what is missing."""
+    if isinstance(target, (int, float)) and not isinstance(target, bool):
+        return float(target), "given on the command line"
+    row = json.loads(LIFT.read_text(encoding="utf-8")).get(layer, {}).get(target)
+    if row is None:
+        raise LookupError(f"{layer}: no lift target named {target!r} in gg_lift.json")
+    if target == "table":
+        if layer not in T.LAYER_ALBEDO_TARGET:
+            raise LookupError(f"{layer}: the build's table has no albedo target")
+        return T.LAYER_ALBEDO_TARGET[layer], row["source"]
+    return row["value"], row["source"]
+
+
+def lift_gain(scan_id, target, rules=None):
+    """{albedo_target, albedo_measured, albedo_gain, albedo_source} for a scan, by the build's own rule
+    (ground_rules.albedo_gain, target over measured). a LookupError that says what is missing."""
+    rules = rules or json.loads(LAND_USE.read_text(encoding="utf-8"))
+    hit = layer_for(scan_id, rules)
+    if hit is None:
+        raise LookupError(f"no ground layer uses scan {scan_id}")
+    if scan_id not in T.SCAN_ALBEDO_MEASURED:
+        raise LookupError(f"{scan_id}: no measured albedo in the build's table, nothing to lift from")
+    value, source = lift_target(hit[0], target)
+    return {"albedo_target": value, "albedo_measured": T.SCAN_ALBEDO_MEASURED[scan_id],
+            "albedo_gain": R.albedo_gain(hit[0], scan_id, T.SCAN_ALBEDO_MEASURED, {hit[0]: value}),
+            "albedo_source": source}
+
+
+def surface(scan_id, asset_paths, rules=None, albedo_target=None):
     """{scan_id, layer, scan_size_m, uv_per_cm, textures} for the fixture, or a LookupError that says what
-    is missing. asset_paths are the project's package paths under the surfaces root."""
+    is missing. asset_paths are the project's package paths under the surfaces root. with albedo_target
+    (a number or a gg_lift.json name) it also holds albedo_target, albedo_measured, albedo_gain (the
+    build's rule, target over measured) and albedo_source."""
     rules = rules or json.loads(LAND_USE.read_text(encoding="utf-8"))
     hit = layer_for(scan_id, rules)
     if hit is None:
@@ -40,8 +73,11 @@ def surface(scan_id, asset_paths, rules=None):
                           T.SURFACE_TEXTURE_SIZE, suffixes)
     if tex is None:
         raise LookupError(f"{layer}: {scan_id} is not installed at {T.SURFACE_TIER} {T.SURFACE_TEXTURE_SIZE}")
-    return {"scan_id": scan_id, "layer": layer, "scan_size_m": s["scan_size_m"],
-            "uv_per_cm": R.uv_per_cm(s["scan_size_m"]), "textures": tex}
+    out = {"scan_id": scan_id, "layer": layer, "scan_size_m": s["scan_size_m"],
+           "uv_per_cm": R.uv_per_cm(s["scan_size_m"]), "textures": tex}
+    if albedo_target is not None:
+        out.update(lift_gain(scan_id, albedo_target, rules))
+    return out
 
 
 def asset_paths(content_dir):

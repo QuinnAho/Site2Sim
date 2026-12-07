@@ -1,0 +1,17 @@
+{
+  "_about": "lane gg part g, the albedo a fixture surface is lifted to, per ground layer. a target is a luminous reflectance over 0 and under 1. the value 'table' is not stored: gg_ground reads it from the build's LAYER_ALBEDO_TARGET so the two cannot drift. a stored target has its source beside it.",
+  "forest_floor": {
+    "table": {
+      "source": "the build's own table value for the layer, a starting value (tuning.LAYER_ALBEDO_TARGET)"
+    },
+    "oak_litter_measured": {
+      "value": 0.154,
+      "source": "Kothari, Hobbie, Cavender-Bares 2024 litter spectra, EcoSIS copy, Creative Commons Attribution. oak pooled, 137 samples, luminous reflectance 0.154 (0.078 to 0.321), the darker of two unlabelled sets, an upper bound for a floor. docs/03 - Research/Leaf Litter Albedo.md"
+    }
+  },
+  "grass": {
+    "table": {
+      "source": "the build's own table value for the layer, physicallybased.info grass (tuning.LAYER_ALBEDO_TARGET)"
+    }
+  }
+}

@@ -549,12 +549,27 @@ def main():
     ap.add_argument("--results", default="results.json")
     ap.add_argument("--ue-arg", action="append", default=[], help="an editor switch, repeatable")
     ap.add_argument("--surface", help="part e: a ground scan id drawn in place of the soil colour")
+    ap.add_argument("--surface-albedo", help="part g: lift --surface to a number or a gg_lift.json name")
     ap.add_argument("--check-only", action="store_true", help="only check the --routes file, start nothing")
     a = ap.parse_args()
     if a.check_only and not a.routes:
         ap.error("--check-only needs --routes")
     if not a.check_only and not (a.out and a.mesh):
         ap.error("out and mesh are needed")
+    if a.surface_albedo and not a.surface:
+        ap.error("--surface-albedo needs --surface")
+    lift = a.surface_albedo
+    if lift is not None:
+        try:
+            lift = float(lift)
+        except ValueError:
+            pass
+    if lift is not None:
+        try:  # a bad name stops here, before anything starts
+            print("surface albedo:", gg_ground.lift_gain(a.surface, lift))
+        except LookupError as ex:
+            print(f"FAIL gg fixture - {ex}")
+            return 1
     # the routes file is judged before anything starts, a bad one once stopped a session at its start
     bad = []
     if a.routes:
@@ -576,7 +591,11 @@ def main():
     cfg = uekit.load_config()
     if a.surface:
         have = gg_ground.asset_paths(cfg["uproject_path"].parent / "Content")
-        fx["surface"] = gg_ground.surface(a.surface, have)
+        try:
+            fx["surface"] = gg_ground.surface(a.surface, have, albedo_target=lift)
+        except LookupError as ex:
+            print(f"FAIL gg fixture - {ex}")
+            return 1
         print("surface:", fx["surface"])
     log = cfg["uproject_path"].parent / "Saved" / "Logs" / f"{cfg['uproject_path'].stem}.log"
     mod = kitmcp.load_client_module(uekit.find_engine(cfg["uproject_path"]))

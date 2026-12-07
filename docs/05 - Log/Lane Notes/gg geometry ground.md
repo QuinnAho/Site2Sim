@@ -528,6 +528,21 @@ So part F's reading holds: the leaf scans are the side that is nearer right, and
 
 The target stays: a colour distance of 5 or less, no line from 10 m back, 3 ms or less. Each lift is a value in a data file with its source beside it (D-067). The build's own table and its switch are not changed here. Which target the table takes, and whether the calibration goes on in the default build, are picked after the frames, the second by the owner ([[Board]]).
 
+### Block 2 part G, prep (2026-12-06)
+
+The part of G that needs no Unreal. The lift is easy to delete: one data file, one optional argument, one optional node.
+
+- `probes/gg_lift.json`: per ground layer, named lift targets with a source each. `forest_floor` has `table` (read from the build's `LAYER_ALBEDO_TARGET` at run time, not copied) and `oak_litter_measured` 0.154. `grass` has `table`.
+- `gg_ground.surface(..., albedo_target=None)` and `lift_gain()`: with a target (a number or a name) the surface also holds `albedo_target`, `albedo_measured`, `albedo_gain` and `albedo_source`, the gain from the build's `albedo_gain`. With none, the same keys as before.
+- `gg_fixture_mcp.py --surface-albedo <name or number>`: needs `--surface`. A bad name or a scan with no measured albedo stops before the editor with one `FAIL gg fixture` line. It prints the gain it would use, also with `--check-only`.
+- `gg_probe._surface`: with a gain, one multiply between the base colour texture and the material's base colour, as the build does, and `surface albedo gain` in the engine's answers. No gain, no node.
+
+The three gains: forest floor at the table 0.09 over 0.019 is 4.737, at the oak litter 0.154 over 0.019 is 8.105, grass at its table 0.12 over 0.102 is 1.176.
+
+Session files in `.runs/gg/block2g/` (not in git), both pass `--check-only`, 19 tags each. `routes_leaf_lift.json`: 3 floor rows, exposure from the bare surface (start -1.5), the untinted masked 65-part tile (`leaf_p65_spread`) and the untinted opaque 130-part tile (`leaf_opq_spread`), the spread end rows of `gg_tile.json`, shadow on, colour band 4 to 10 m, 3 ab repeats, poses `eye_1p7m` and `back10_pitch20`. `routes_lawn.json` is part F's lawn file unchanged (`turf_t_cull15`, `turf_t_tail`, `turf_orig` is colour only). All the tile and turf meshes exist on disk.
+
+Run, not read: the tests (8 in `test_gg_ground.py`, five times) and the routes check on both files and on `--surface-albedo` (good name, bad name). Not verified: `gg_probe._surface` with the gain has not run, the node and its pin names are read from the build's material code, not seen in an editor. No Unreal was started, and the fixture has not drawn a lifted surface.
+
 ### Block 3: the site
 
 The forest floor and the lawn on the site level through the winning route, then colour from a runtime virtual texture tuned to the aerial ratios, then the far field in parallax ([[Parallax for the Far Field]]).
