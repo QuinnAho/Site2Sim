@@ -151,12 +151,12 @@
       0.1149
     ],
     "measured": "tile mean 0.170, 0.139, 0.050 untinted, 0.161, 0.126, 0.048 tinted, CIEDE2000 24.6 to 22.7",
-    "part_g_applied": false,
+    "part_g_applied": true,
     "part_g_how": "a copy of the foliage parent (M_MS_Foliage) with one multiply on its base colour, variant opaque_130_tint",
     "part_g_rule": "gg_colour.tint_rule with neutral 1.0: the lifted surface's mean linear rgb over the settled untinted tile's",
     "part_g_surface": {"scan_id": "ulzoadon", "lift": "gg_lift.json oak_litter_measured, gain 8.105", "mean_linear_rgb": [0.20641, 0.15391, 0.09256]},
     "part_g_tile_mean_linear_rgb": [0.17495, 0.14248, 0.05762],
     "part_g_values": [1.1798, 1.0802, 1.6064],
-    "part_g_measured": "untinted opaque_130 over the lifted surface, settled capture: CIEDE2000 6.56 (session d), 6.62 at eye height. part g run, 2026-12-06"
+    "part_g_measured": "untinted opaque_130 over the lifted surface, settled capture: CIEDE2000 6.56 (session d), 6.79 (session e), 6.62 at eye height. tinted (opaque_130_tint, session e): 0.206, 0.155, 0.091, CIEDE2000 0.55, 0.17 at eye height, GPU 1.98 ms over the floor. part g run, 2026-12-06"
   }
 }
