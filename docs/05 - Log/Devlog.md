@@ -669,3 +669,10 @@ Append-only. Read the tail, never the whole note.
 - **Evidence:** `.wt/gg/.runs/gg/block2h/a_pull/`. Builders: sonnet, medium, 6 minutes, 103k tokens (prep). Opus, high, 28 minutes, 209k tokens (run).
 - **Not verified:** a held exposure in a live session, the thickness sheet, the lawn on a parent copy, the far slot under the pull.
 - **Next:** part H's second run: the exposure offset, a far band read, two open tiles, the pull rising with distance. Scope in the lane note.
+
+### Dec 6, late night  The owner's look: the leaf frames are good, and the sticks repeat
+
+- **What happened (D-071):** the owner looked at the tinted and the pulled leaf frames and finds them good. The orchestrator had both at "Not yet". Colour stops being the gate for the leaf layer.
+- **Both mixes:** fresh leaves and old litter are both wanted, by situation. The hue pull's share k is that dial today. Dead leaf scans wait.
+- **A note to act on:** one stick scan repeats across the field and it shows. The next run varies the sticks.
+- **Next:** part H's second run, in a fresh session: the held exposure, the thickness sheet, the sticks. The far band and the pull by distance are dropped first.

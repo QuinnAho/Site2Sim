@@ -768,3 +768,15 @@ Newest last. A changed decision gets a new entry, and the old one is marked supe
 - **Challenged:** nothing. The remote branches and the four worktrees left (`ap`, `tmem`, `v1`, `x4`) are not touched.
 - **Fallback:** a worktree comes back with `git worktree add`. Its run records do not: they are rebuilt by running the lane's steps again.
 - **Rule from it:** the volume's free figure on this drive overstates by about 93 GB. Read the storage pool's free space before a long run.
+
+## D-071 The leaf frames look good to the owner, both leaf mixes stay possible, and the sticks repeat
+
+- **Status:** said by the owner, 2026-12-06, after the sheets of part G's tint and part H's hue pull.
+- **What was said:** the frames look good. Dead brown leaves in place of the green and yellow ones is agreed as an idea and waits. Both mixes should stay possible, depending on the situation. Merging is fine. One note: the same stick repeating takes a little from the realism. Carry on.
+- **What it changes:**
+  - The colour line no longer holds the leaf layer back. The orchestrator's verdicts on those frames were "Not yet", by the measure and by its own look. The owner's look is the one that counts. Colour tuning carries on as a part of the next run that is dropped first, not as its gate.
+  - The leaf mix becomes a choice by situation, kept as data. Two are in hand today from the same scans: fresh leaves (the scans as they are) and old litter (the hue pull toward the surface's colour, its share k in `gg_tile.json`). Real dead leaf scans would make the better old litter and wait for the owner's word on new assets.
+  - The sticks get variety in the next run: more than one stick where the project already holds one, varied size and turn, and fewer of them on an open tile.
+- **The orchestrator's reading, not confirmed:** "merging is fine" is taken to mean that what is built may sit on main, which it does, and that the leaf layer may go to the site step behind its switch. It is not taken as a yes to switching anything on in the default build.
+- **Challenged:** nothing.
+- **Fallback:** each of these is a row of data or a variant, so a word changes it.

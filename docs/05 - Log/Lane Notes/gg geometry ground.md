@@ -800,20 +800,22 @@ Gate on the committed head `c449575`, bare in `.wt/gg`: `PASS gate all (174.7s) 
 
 Nothing here is built. Same fixture, same lift (0.154), same poses.
 
+**After the owner's look (D-071):** the owner finds the tinted and the pulled frames good, so colour is no longer the gate. First in this run: the held exposure, the thickness sheet and the sticks' variety. The far band and the pull by distance are dropped first.
+
 **Prep, no Unreal.**
 1. A held 0.0 goes to the kit as a tiny offset. A test on the pure part.
 2. A far band: every colour read also over the ground where the field ends (12 to 20 m), with its mean gap and mix beside the near band's. The band as data.
 
 **Run, with Unreal.**
 3. The first session must print `exposure not held 0`. If not, stop.
-4. **Open tiles:** two variants, about 11 and about 7 parts (cover near 70 and near 55 percent by the cover measure), lift 0 to 4 cm, two tries each at the part count. The sticks scale down with the leaves, their count as data.
+4. **Open tiles:** two variants, about 11 and about 7 parts (cover near 70 and near 55 percent by the cover measure), lift 0 to 4 cm, two tries each at the part count. The sticks scale down with the leaves, their count as data. **The sticks' variety (D-071):** one stick scan repeats across the field and the owner sees it. Use more than one stick where the project already holds one, vary size and turn per stick, and say how many different sticks a 10 m view now shows. New stick scans are the owner's call.
 5. **The pull by distance:** k 0 near the camera, rising to 1 at the field's end, the two distances as data (first try 8 and 16 m). The far slot goes on the pulled parent too. Near leaves keep their variety, far leaves take the surface's colour. A game does the same with a blend to the terrain's colour.
 6. One session: default, low, open 70, open 55, untinted, and the default and one open tile with the pull by distance. For each: cover, mean gap and mix at both bands, dark share, lit frames at both poses. Cost only for the open tiles and the pull by distance.
 7. One sheet of the thicknesses per pose for the owner (D-069), at one held exposure.
 
 **Not in this run:** the lawn (the pick is made, the surface alone), the default build, the default variant, new scans.
 
-**Open for the owner:** dead brown leaf scans in place of the green and yellow ones would move the mix itself. That needs new assets, so it is the owner's call.
+**Answered (D-071):** dead brown leaf scans are agreed as an idea and wait. Both mixes stay possible by situation: fresh leaves are the scans as they are, old litter is the hue pull (k in `gg_tile.json`), and real dead leaf scans replace the pull when the owner says so.
 
 ### Block 3: the site
 
@@ -864,6 +866,8 @@ The orchestrator's reading, not confirmed: the cover maps already say where a la
 The seam is there: a tile's recipe is a data file, so a site's data can pick one or fill one. Weigh it with block 3.
 
 Added on 2026-12-06 (D-069): the owner finds the leaf layer good and too thick, and wants its thickness to vary with conditions. So the first thing a site's data fills is how much leaf lies on the ground: the tile's part count, its pile height and its density, by canopy, slope, hollows and season. Part G frames one thinner tile beside the default as a first pair to point at.
+
+Added on 2026-12-06 (D-071): the leaf mix follows the situation too. Fresh leaves and old litter are both wanted, picked by the site's season or condition. Today the hue pull's share k is that dial, from the scans' own green and yellow at 0 to the surface's brown at 1. Dead leaf scans are the better far end of it, later.
 
 ## Stop
 
