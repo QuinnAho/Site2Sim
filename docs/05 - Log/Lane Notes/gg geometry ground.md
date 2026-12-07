@@ -1041,6 +1041,10 @@ No Unreal in this part. Python, data and tests only.
 
 **Not verified:** anything in Unreal. The leaf tile source's glue, the override materials on a nanite assembly tile's slots, the makers with a root other than the probe folder, the copy job for the `_opq` stick (read from the recipe's words and the copies' names, its run record does not hold the job), and whether the plugin's own Python folder is on the path in a maker's commandlet (the makers add it by path to be safe). The fresh package: its imagery, `process`, `validate`, the tree count and the `leaf_litter` row, all blocked by the image server. The build commands above need that package first.
 
+**The orchestrator's check of the prep (2026-12-07).** Gate on the committed head `f6ccb90`, bare in `.wt/gg`: `PASS gate all (156.9s) - 1128 tests, 15 skipped, lint clean`, exit 0. Merged to main: every new path sits behind a switch that is off.
+
+**The package is made.** A fifth try at the imagery fetch failed the same way (504). The imagery slot fetched on 2026-11-27 for the same site was copied in from the main checkout's older package: its `site_sha256` equals the fresh slots', and it carries its own record of source and license, with its true fetch date. Then, run by the orchestrator in `.wt/gg`: `process` in 130 s (92,020 trees, forest floor 87.8 percent) and `PASS validate hocking_hills - 56 checks, 51 passed` (the five others are not gating or have no result, as before). The package is 224 MB. `build.json` holds `ground_cover` with the `leaf_litter` group on the `grass_type` route: `unreal/cover_2.png`, channel a, mean cover 0.58, over half on 75 percent of the site.
+
 ### Block 4: displacement
 
 On a fixture with an even scale. The real landscape's scale is not touched.
