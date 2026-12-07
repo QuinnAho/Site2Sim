@@ -132,6 +132,14 @@ def pull(base, k, unit, gain, w):
     return (b + (y[..., None] * np.asarray(unit, dtype=np.float64) - b) * k) * gain
 
 
+def distance_k(depth_cm, near_cm, far_cm, k):
+    """part h2: the pull by distance, k * saturate((depth - near) / (far - near)) as the shader does it. 0 up
+    to near, k from far on, a straight ramp between. depth is the pixel's depth along the view axis."""
+    if far_cm <= near_cm:
+        raise ValueError(f"far ({far_cm}) must be past near ({near_cm})")
+    return k * np.clip((np.asarray(depth_cm, dtype=np.float64) - near_cm) / (far_cm - near_cm), 0.0, 1.0)
+
+
 def pick_k(rows, targets, gap_max):
     """part h: the lowest k whose reads at every pose meet the mix targets with a mean gap at or under
     gap_max, else None. rows are [{"k", "reads": {pose: {"gap", "mix"}}}]. the lowest keeps the most of the

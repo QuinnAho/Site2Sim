@@ -180,6 +180,41 @@
         "/Game/Sites/_probe/gg_patch/SM_gg_rbtnZ_VarC_nanite_pa_opq"
       ]
     },
+    "opaque_130_pulld": {
+      "_why": "part h second run: opaque_130 with the pull by distance (pull.by_distance), leaves and far billboards on pulled copies of their parents. made by gg_patch_make.py with tint_parent.pull and tint_parent.also",
+      "name": "SM_gg_tile_c12opqd",
+      "parts": 130,
+      "part_meshes": [
+        "/Game/Sites/_probe/gg_patch/SM_gg_rbtpO_VarA_nanite_pa_opqd",
+        "/Game/Sites/_probe/gg_patch/SM_gg_rbtpO_VarB_nanite_pa_opqd",
+        "/Game/Sites/_probe/gg_patch/SM_gg_rbtpO_VarC_nanite_pa_opqd",
+        "/Game/Sites/_probe/gg_patch/SM_gg_rbrkA_VarA_nanite_pa_opqd",
+        "/Game/Sites/_probe/gg_patch/SM_gg_rbrkA_VarB_nanite_pa_opqd",
+        "/Game/Sites/_probe/gg_patch/SM_gg_rbrkA_VarC_nanite_pa_opqd",
+        "/Game/Sites/_probe/gg_patch/SM_gg_rbtnZ_VarA_nanite_pa_opqd",
+        "/Game/Sites/_probe/gg_patch/SM_gg_rbtnZ_VarB_nanite_pa_opqd",
+        "/Game/Sites/_probe/gg_patch/SM_gg_rbtnZ_VarC_nanite_pa_opqd"
+      ],
+      "twig_mesh": "/Game/Sites/_probe/gg_patch/SM_gg_wd0pcgibw_nanite_pa_opq"
+    },
+    "opaque_open70_pulld": {
+      "_why": "part h second run: opaque_open70 with the pull by distance, as opaque_130_pulld",
+      "name": "SM_gg_tile_c12opq11l4d",
+      "parts": 11,
+      "lift_cm": [0.0, 4.0],
+      "twig_seeds": [],
+      "part_meshes": [
+        "/Game/Sites/_probe/gg_patch/SM_gg_rbtpO_VarA_nanite_pa_opqd",
+        "/Game/Sites/_probe/gg_patch/SM_gg_rbtpO_VarB_nanite_pa_opqd",
+        "/Game/Sites/_probe/gg_patch/SM_gg_rbtpO_VarC_nanite_pa_opqd",
+        "/Game/Sites/_probe/gg_patch/SM_gg_rbrkA_VarA_nanite_pa_opqd",
+        "/Game/Sites/_probe/gg_patch/SM_gg_rbrkA_VarB_nanite_pa_opqd",
+        "/Game/Sites/_probe/gg_patch/SM_gg_rbrkA_VarC_nanite_pa_opqd",
+        "/Game/Sites/_probe/gg_patch/SM_gg_rbtnZ_VarA_nanite_pa_opqd",
+        "/Game/Sites/_probe/gg_patch/SM_gg_rbtnZ_VarB_nanite_pa_opqd",
+        "/Game/Sites/_probe/gg_patch/SM_gg_rbtnZ_VarC_nanite_pa_opqd"
+      ]
+    },
     "opaque_open55": {
       "_why": "part h second run, D-071: an open cover near 55 percent at eye height (aim 50 to 60), as opaque_open70. the first part count 7 is from the same curve, the second 6 from the curve through try 1 (a = 0.137 a part at eye height)",
       "name": "SM_gg_tile_c12opq6l4",
@@ -220,7 +255,8 @@
     "luma_w": [0.2126, 0.7152, 0.0722],
     "unit": [1.2849, 0.9581, 0.5762],
     "gain": 1.1214,
-    "params": {"k": "gg_pull_k", "unit": "gg_pull_unit", "gain": "gg_pull_gain"},
+    "params": {"k": "gg_pull_k", "unit": "gg_pull_unit", "gain": "gg_pull_gain", "near": "gg_pull_near_cm", "far": "gg_pull_far_cm"},
+    "by_distance": {"near_m": 8.0, "far_m": 16.0, "k": 1.0, "source": "part h second run, a pick: the brief's first try. k 0 up to 8 m (the near band 4 to 10 m keeps most of the leaves' own colour), k rising to 1 at 16 m, inside the far band 12 to 20 m where the field ends. the depth is the pixel's depth along the view axis (PixelDepth), gg_colour.distance_k", "billboard_parent": "/Game/Fab/Materials/Standard/M_MS_Billboard", "billboard_why": "slot 1 of every leaf copy is the scan's far billboard (MI_<scan>_Billboard), its parent M_MS_Billboard, read from the instance asset. it takes the same pull through tint_parent.also"},
     "k_tries": [0.5, 0.75, 1.0],
     "k": 1.0,
     "k_measured": "part h session a_pull (block2h), base colour, band 4 to 10 m, check pose (eye height): k 0.5 gap 3.61 (3.51), hue 0.557 (0.580), light 0.734 (0.754). k 0.75 gap 1.87 (1.84), hue 0.455 (0.490), light 0.735 (0.755). k 1.0 gap 0.08 (0.07), hue 0.388 (0.423), light 0.737 (0.758). untinted 6.79 (6.62), hue 0.595 (0.599), light 0.769 (0.791). no k meets the mix targets, so no pick: the pull lands the mean and narrows the leaves' hue spread below the surface's. GPU 1.90, 1.92, 2.17 ms over the median floor at k 1.0"

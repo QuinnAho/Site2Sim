@@ -50,9 +50,27 @@ def hue_pull(mel, m, node, pin, p):
     grey = node_at(E.MaterialExpressionMultiply, -550, -300)
     mix = node_at(E.MaterialExpressionLinearInterpolate, -400, -250)
     out = node_at(E.MaterialExpressionMultiply, -150, -200)
-    return out, [(node, pin, base, ""), (base, "", y, "A"), (w, "", y, "B"), (y, "", grey, "A"),
-                 (unit, "RGB", grey, "B"), (base, "", mix, "A"), (grey, "", mix, "B"), (k, "", mix, "Alpha"),
-                 (mix, "", out, "A"), (gain, "", out, "B")]
+    wires = [(node, pin, base, ""), (base, "", y, "A"), (w, "", y, "B"), (y, "", grey, "A"),
+             (unit, "RGB", grey, "B"), (base, "", mix, "A"), (grey, "", mix, "B"), (mix, "", out, "A"),
+             (gain, "", out, "B")]
+    d = p.get("by_distance")
+    if not d:
+        return out, wires + [(k, "", mix, "Alpha")]
+    # part h2: k * saturate((depth - near) / (far - near)), gg_colour.distance_k in the shader. near and far
+    # are parameters in cm, so the leaf instances can move them live
+    depth = node_at(E.MaterialExpressionPixelDepth, -1100, 50)
+    near = node_at(E.MaterialExpressionScalarParameter, -1100, 150, parameter_name=names["near"],
+                   default_value=float(d["near_m"]) * 100.0)
+    far = node_at(E.MaterialExpressionScalarParameter, -1100, 250, parameter_name=names["far"],
+                  default_value=float(d["far_m"]) * 100.0)
+    over = node_at(E.MaterialExpressionSubtract, -950, 100)
+    span = node_at(E.MaterialExpressionSubtract, -950, 200)
+    share = node_at(E.MaterialExpressionDivide, -800, 150)
+    sat = node_at(E.MaterialExpressionSaturate, -700, 150)
+    kd = node_at(E.MaterialExpressionMultiply, -550, 50)
+    return out, wires + [(depth, "", over, "A"), (near, "", over, "B"), (far, "", span, "A"),
+                         (near, "", span, "B"), (over, "", share, "A"), (span, "", share, "B"),
+                         (share, "", sat, ""), (sat, "", kd, "A"), (k, "", kd, "B"), (kd, "", mix, "Alpha")]
 
 
 def tinted_parent(t, folder):
@@ -122,8 +140,12 @@ def instance(m, dest, make_opaque=False, params=None):
         parent = sm.get_editor_property("material_interface")
         name = f"MI_{parent.get_name()}_{suffix}"
         tint = None
-        if params.get("tint_parent"):
-            parent, tint = retarget(parent, params["tint_parent"], folder)
+        tp = params.get("tint_parent")
+        # part h2: "also" lists more parents ({"from", "copy"}) that take the same tint, the far billboard's
+        for t in [tp] + [{**tp, **a} for a in tp.get("also", [])] if tp else []:
+            parent, tint = retarget(parent, t, folder)
+            if tint:
+                break
         mi_path = f"{folder}/{name}"
         if mi_path not in MADE:
             if EAL.does_asset_exist(mi_path):

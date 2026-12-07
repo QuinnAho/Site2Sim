@@ -108,3 +108,18 @@ def test_no_extra_try_when_the_lowest_k_already_passes():
     rows = [row(0.5, (1.0, 0.9, 0.9)), row(1.0, (1.0, 0.9, 0.9))]
     print(C.between_k(rows, C.pick_k(rows, TARGETS, 5.0)))
     assert C.between_k(rows, C.pick_k(rows, TARGETS, 5.0)) is None
+
+
+def test_distance_k_ramps_from_near_to_far():
+    # near 800 cm, far 1600 cm, k 1: worked by hand, 400 -> 0, 800 -> 0, 1200 -> 0.5, 1400 -> 0.75, 2000 -> 1
+    got = C.distance_k([400.0, 800.0, 1200.0, 1400.0, 2000.0], 800.0, 1600.0, 1.0)
+    print(got)
+    assert np.allclose(got, [0.0, 0.0, 0.5, 0.75, 1.0])
+    # k 0.6 scales the whole ramp: 1200 -> 0.3
+    assert C.distance_k(1200.0, 800.0, 1600.0, 0.6) == pytest.approx(0.3)
+
+
+def test_distance_k_refuses_far_before_near():
+    with pytest.raises(ValueError) as e:
+        C.distance_k(1000.0, 1600.0, 800.0, 1.0)
+    print("refused:", e.value)
