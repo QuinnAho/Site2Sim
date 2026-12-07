@@ -868,6 +868,63 @@ One reading from the builder's table: at eye height the far hue overlap rises wi
 - `gg_patch_make.py:88-105` (`retarget`) puts the pulled parent only on slots whose parent is `M_MS_Foliage`. Any other slot is left as it is. Which slot is the far one is not named anywhere.
 - The fixture runs against the main checkout's project (`tools/ue-kit.json:2`, or `UEKIT_UPROJECT`), so an open editor there blocks the run.
 
+### Block 2 part H, second run, run (2026-12-06)
+
+Three editor sessions and six commandlet runs. Session `thick` (default, low, open 70, open 55 try 1, the sticks as their own variety on all four), session `open55b` (open 55 try 2 alone), session `pulld` (the pull by distance on the default and open 70). Commandlet runs: the open tiles (11, 7 and 6 parts), the leaf copies pulled by distance, and their two tiles. Outputs in `.wt/gg/.runs/gg/block2h2/` (not in git): `thick/`, `open55b/`, `pulld/` (each with its `results_*.json`), `sheets/`, the makers' sentinels, `routes_*.json` with `make_routes.py`, `make_jobs.py` and `make_sheets.py` beside them, and logs in `logs/`.
+
+**Run, not read:** the held exposure in a live session, the sticks as a grass variety with a size range and a turn, both open tiles with their second try, the far band in a live results file, the pull by distance with the billboard slot on a pulled parent, the cost rows of the open and pulled tiles. **Read, not run:** the grass system's per instance options (`LandscapeGrassType.h` and `LandscapeGrass.cpp` in 5.9: Uniform scaling reads ScaleX, RandomRotation turns about the up axis only, it is on by default), and the far slot's parent (from the instance asset's own text).
+
+**Code.**
+- `gg_tile_make.stick_row`: the sticks' grass variety row from data, its density by variant. `gg_tile.json` `sticks`: mesh, scale 0.6 to 1.3, tilt 0, random turn, density by variant, each number with its source.
+- `gg_probe.varieties`: a fifth item in a variety row sets the grass system's own size range (Uniform, `scale_x`) and turn (`random_rotation`), and the step reads them back from the saved grass type. `gg_routes` checks that item.
+- `gg_tile.json` variants `opaque_open70` (11 parts) and `opaque_open55` (6 parts), lift 0 to 4 cm, no baked twig. `opaque_130_pulld` and `opaque_open70_pulld` for the pull by distance. `default_variant` unchanged.
+- `gg_patch_make.hue_pull`: with `by_distance`, k is `k * saturate((depth - near) / (far - near))`, near and far as material parameters (`gg_pull_near_cm`, `gg_pull_far_cm`). `tint_parent.also` puts more parents on their own pulled copy, here `M_MS_Billboard`. `gg_colour.distance_k` is the same ramp in numpy.
+- Tests: one new test and six new bad row cases in `test_gg_routes.py`, three new tests in `test_gg_tile_layout.py`, two in `test_gg_pull.py`, each file five runs green.
+
+**The exposure is held.** The matcher sent 0.001 for 0.0, the kit took it, and the level then read brighter than its own (0.173 against 0.140). It stepped to 0.306, then 0.141, and held 0.141 (0.150, inside the 0.1 stop close test). Session `thick`: `lit pairs: 8, exposure not held 0`, every sky ratio 1.0. Sessions `open55b` and `pulld` started the matcher on 0.141 and kept it in one step: 2 and 4 lit pairs, none unheld. Across the three sessions the bare surface's read is equal to five places at both poses and the before frames' sky ratio against session `thick` is 1.0 at both poses, so the four panels of the sheets share one exposure.
+
+**The table.** Base colour, untinted, eye height first and the check pose in brackets. Near band 4 to 10 m, far band 12 to 20 m. Dark share of the lit frame's near band (bare ground: 0.042, 0.064). Cost over the session's median floor of three, CSV GPU time and the GPU profiler, one read each.
+
+| Tile | Parts | Cover near | Near gap | Near hue, light | Far gap | Far hue, light | Dark | Cost ms |
+|---|---|---|---|---|---|---|---|---|
+| default `opaque_130` | 130 | 99.3 (99.2) | 6.60 (6.77) | 0.60, 0.79 (0.60, 0.77) | 6.13 (5.91) | 0.58, 0.90 (0.64, 0.86) | 0.135 (0.121) | not taken |
+| low `opaque_thin` | 65 | 98.6 (97.9) | 7.00 (6.95) | 0.55, 0.80 (0.56, 0.78) | 6.15 (5.92) | 0.55, 0.90 (0.63, 0.88) | 0.147 (0.127) | not taken |
+| open 70 | 11 | 73.5 (65.1) | 5.36 (5.03) | 0.64, 0.89 (0.66, 0.88) | 4.56 (3.54) | 0.63, 0.89 (0.76, 0.93) | 0.205 (0.172) | 0.99, 0.82 |
+| open 55, try 1 | 7 | 61.7 (53.9) | 4.97 (4.23) | 0.72, 0.90 (0.77, 0.90) | 4.37 (3.16) | 0.70, 0.88 (0.81, 0.95) | 0.168 (0.149) | 0.90, 0.85 |
+| open 55, try 2 | 6 | 51.3 (42.0) | 4.19 (3.49) | 0.77, 0.91 (0.81, 0.92) | 3.53 (2.49) | 0.75, 0.91 (0.85, 0.95) | 0.154 (0.135) | 0.85, 0.82 |
+| default, pull by distance | 130 | 99.3 (99.2) | 6.48 (6.65) | 0.57, 0.76 (0.57, 0.74) | 3.20 (2.77) | 0.72, 0.89 (0.70, 0.85) | 0.140 (0.122) | 1.92, 2.18 |
+| open 70, pull by distance | 11 | 73.5 (65.1) | 5.51 (5.35) | 0.62, 0.87 (0.65, 0.86) | 2.12 (1.71) | 0.74, 0.87 (0.80, 0.91) | 0.210 (0.177) | 0.97, 0.96 |
+
+Mix targets: hue 0.767, light 0.869. Open 55 try 2 meets both at both poses in the near band, the first tile to do so, with no tint. That fits the reading from part H's check that bare ground closes the mix. Open 70 sits at 73.5 % on its first try, so it kept its count. Open 55 landed at 61.7 % on 7 parts, just over its 50 to 60 range, and at 51.3 % on 6 parts, picked from the curve through try 1 (1 - exp(-a n), a = 0.137 a part at eye height).
+
+The low tile reads as the default does: half the parts and half the pile still cover 98.6 %. Its leaves are big enough that 65 of them close a 2 m tile.
+
+**The sticks.** The engine took the row: the read back gives scale 0.6 to 1.3 and random turn on the stick variety, 1.0 to 1.0 on the leaf tiles. Counted on the frames, not asserted: the default's eye frame shows about 11 sticks and its 10 m back frame about 12. Open 70 shows about 9 at eye height. Every one lies at its own turn. At about the same distance, lengths differ by up to about two times (in the default's eye frame, the stick in the middle left is near twice the one to its right). No two look like copies at a glance. They are still one scan, so the same fork shows on the big ones. The default and the low tile show the same sticks in the same places: same density, and the grass system places by position.
+
+**Frames, looked at** (`sheets/thickness_eye_1p7m.png` and `thickness_back10_pitch20.png`, default, low, open 70 and open 55 try 2, ev100 0.141 held. The try 1 sheets are kept beside them).
+
+| Panel | Verdict | Why |
+|---|---|---|
+| default, eye height | Not yet | A closed carpet, no ground shows. This is the thickness the owner called too much. The sticks now differ in size and turn |
+| default, 10 m back | Not yet | The same. The green band of the field ends in a clear line at about 20 m |
+| low, eye height | Not yet | Looks the same as the default. The lower pile does not show at this range and the cover is still 99 % |
+| low, 10 m back | Not yet | The same as the default |
+| open 70, eye height | Works | The old litter shows between the leaves in patches, so it reads as fresh leaves on a floor. The sticks no longer stand out against the leaf count |
+| open 70, 10 m back | Works, close | The same, but near the camera the bare patches read paler and grainier than the leaves, so they show as blotches |
+| open 55, eye height | Not yet | Bare ground is about half of the near view. The pale grainy patches and the leaf patches read as two floors side by side, though the numbers meet the mix |
+| open 55, 10 m back | Not yet | The same. The patchwork is plainer from above |
+
+**The pull by distance.** k 0 up to 8 m, rising to 1 at 16 m, on the leaves and on the far billboard. The maker shows both slots on a pulled parent on every copy (slot 0 on `M_gg_Foliage_gpulld`, slot 1 on `M_gg_Billboard_gpulld`), compiled with no errors. The far band's mean gap falls by about half (default 5.91 to 2.77 at the check pose, 6.13 to 3.20 at eye height, open 70 3.54 to 1.71) and its hue overlap rises (default 0.58 to 0.72 at eye height, open 70 0.63 to 0.74). Open 70 pulled meets the mix in the far band at the check pose (0.80, 0.91). The near band barely moves (gap 6.77 to 6.65), since only its last 2 m are past 8 m. Its hue overlap drops a little (0.60 to 0.57). Frames (`sheets/pulld_eye_1p7m.png`, `pulld_back10_pitch20.png`, no pull beside pull): **Works.** The green band at the field's end is gone and the field fades into the bare surface. The near leaves keep their green and yellow. Cost: the default pulled is 1.92 ms over the floor (2.18 by the profiler), the open 70 pulled 0.97 (0.96), about the same as open 70 unpulled.
+
+**Picks, with their numbers.**
+- Sticks: scale 0.6 to 1.3, a pick (no measured spread of fallen stick sizes was read). Tilt 0: the grass system has no per instance tilt and the fixture is flat. Density 5.0 per 100 m2 on the default and the low tile (the baked tile's rate), 3.5 on open 70 and 2.8 on open 55, a pick: 5.0 times the cover aim over the default's measured 99.3 %.
+- Open 70: 11 parts, 73.5 % at eye height, inside 65 to 75. Open 55: 6 parts, 51.3 %, inside 50 to 60.
+- Pull by distance: near 8 m, far 16 m, k 1.0, the brief's first try, not tuned.
+
+**Answer:** the exposure is held now (ev100 0.141 over 14 lit pairs in three sessions). The thickness the owner asked for is reached by the part count, not the pile: open 70 (11 parts) looks right at eye height, the low tile does not differ from the default, and open 55 meets the colour mix but shows as patches. The sticks vary in size and turn through the grass system's own settings, and thin out with the leaves. The pull by distance halves the far band's gap and is the first fix that softens the field's end without flattening the near leaves.
+
+**Not verified (part H second run):** any cost by the ab proof (each cost is one read over the floor); the default's and the low tile's cost with the sticks as their own variety; a stick count on any frame by a tool (they were counted by eye, about); whether the pale bare patches near the camera are the surface's lift or its scale (not measured); the pull by distance at any near and far other than 8 and 16 m, and on open 55; the far billboard's colour on a frame at its own distance (it only draws far out, the frames do not isolate it); a sheet from one session (open 55's panel is from session `open55b`, at the same held exposure).
+
 ### Block 3: the site
 
 The forest floor and the lawn on the site level through the winning route, then colour from a runtime virtual texture tuned to the aerial ratios, then the far field in parallax ([[Parallax for the Far Field]]).
