@@ -1096,6 +1096,21 @@ Looked at by the orchestrator: the eye height pair. **Works:** with the leaf flo
 
 The stop was the right call. The step's own clear leaves the grass types on disk while the level's material still points at them, so the fault is in the grass step and older than this lane: no level with grass could ever rerun that step alone. The fix is small and is the Board's first step.
 
+### Block 3, the grass step reruns alone: run (2026-12-07)
+
+The fix: `site2sim_build/asset_reuse.py` has one helper, `load_or_create`. It loads an asset when `does_asset_exist` says it is there, else creates it, and raises with the path when the create gives None. `step_grass.grass_type` and the pull's `_pulled` both use it, so the folder clear no longer breaks a rerun on a level whose ground material still points at the old grass types. `make_commands`' patch maker command now passes `--ue-arg -AllowCommandletRendering`. Tests: `tools/site2sim-ue/tests/test_asset_reuse.py`, five tests, run five times, all green, plus `test_leaf_tile.py` (15 passed in all). The patch maker test failed once under the old command. The helper tests failed by import before the module existed.
+
+Run against the leaf level (all logs under `.wt/gg/.runs/gg/block3b/`):
+
+- Proof A, the rerun at the defaults: `s2sue.py build <package> --level /Game/Sites/hocking_hills_leaf/hocking_hills_leaf --steps step_grass --tuning '{"SCATTER_GRASS": true, "GRASS_LEAF_LITTER": true, "GROUND_ALBEDO_CALIBRATE": true}'`. PASS in 157 s (the whole build was 407 s). Read back with `gg_grass_readback.py`: seven varieties, tile rows 10, 10, 10, 10, 5, 5 per 100 m2 ending at 12, 14, 16, 18, 20, 20 m, one stick row 3.5 with size 0.6 to 1.3 ending at 20 m, total 53.5, no override materials. This restored the level to the default density.
+- Proof B, the per level pulled copies: the same command with `"LEAF_PULL_FAR_M": 20`. First run PASS in 203 s, second run (the load path) PASS in 206 s. Both read backs were identical: total 53.5, and the six tile rows carry six override materials each, `MI_<mesh>_<i>_pull` under the level's `step_grass` folder, the stick row carries none. The path that had never run now works, rerun included.
+- Restore: step A's command again, PASS in 121 s, read back equal to proof A (compared as data, same).
+- Frame: `s2sue.py frames ... --suffix __rerun --grass-wait-sec 120`. First try failed on the slow task message, the retry made the frames but the checker failed: `leaf_eye` is 63.3% pure black, the limit is 20%. Looking at `leaf_eye__rerun.png` beside `leaf_eye__leaf_on.png`: the rerun frame has dark spiky shapes standing over the floor and the leaf litter does not read. The earlier frame shows leaves on the ground. Verdict: Not yet. The rerun's grass data matches the full build's read back, so the cause is not found. Not measured: whether the black shapes are the tile or the stick meshes, or a material the rerun leaves unset.
+- Cost read with trees on, `leaf_eye`: grass on 20.393 ms GPU, `grass.Enable 0` 15.408 ms, so the leaf floor costs 4.985 ms against the 3 ms budget: not met. Profile graphics 20.18 vs 14.85 ms. The off row also turns off the lawn and rough grass groups. Card peak 6,972 MiB (the limit was 7,800). This read was taken on the frame that failed, so its black shapes may be in the number. Treat it as a number only.
+- Storage pool 6.39 GB free before and after. No Unreal process left running.
+
+Not verified: why the rerun frame is dark, whether a full build frame today still looks like the earlier one, the cost on a good frame, and the gate.
+
 ### Block 4: displacement
 
 On a fixture with an even scale. The real landscape's scale is not touched.
