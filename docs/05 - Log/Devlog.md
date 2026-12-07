@@ -676,3 +676,14 @@ Append-only. Read the tail, never the whole note.
 - **Both mixes:** fresh leaves and old litter are both wanted, by situation. The hue pull's share k is that dial today. Dead leaf scans wait.
 - **A note to act on:** one stick scan repeats across the field and it shows. The next run varies the sticks.
 - **Next:** part H's second run, in a fresh session: the held exposure, the thickness sheet, the sticks. The far band and the pull by distance are dropped first.
+
+### Dec 6, late night  Part H's second run: the exposure holds, thickness is the part count, and the far line is gone
+
+- **What happened:** a prep builder with no Unreal (a held exposure of 0 goes as 0.001 stops, and every colour read has a far band, 12 to 20 m), then one Unreal builder: three editor sessions and six commandlet runs in 51 minutes. Two read-only scouts ran beside them, one for the sticks and one for the site step's facts.
+- **The exposure is held:** 14 lit pairs over three sessions, every sky ratio 1.0. The four panels of each sheet share one exposure, the first sheets that do.
+- **Thickness:** 130, 11 and 6 parts cover 99, 73 and 51 percent at eye height. The low tile (half the pile and half the parts) looks the same as the default. Open 70 reads as fresh leaves on an old floor and costs about 0.9 ms against the default's 2.0. Open 55 meets the colour mix with no tint, the first tile to do so, and reads as a patchwork.
+- **The sticks:** out of the baked tile and into the grass system as their own variety, size 0.6 to 1.3 with a random turn. No two look like copies, and the same fork still shows, since the project holds one stick scan.
+- **The pull by distance:** no pull to 8 m, a full pull at 16 m. The far band's colour gap halves (5.91 to 2.77) and the green band at the field's end is gone, with the near leaves untouched.
+- **Evidence:** gates on the committed heads, `7887cc5` (`PASS gate all (149.4s) - 1112 tests, 15 skipped, lint clean`) and `d3b68fb` (`PASS gate all (135.7s) - 1118 tests, 15 skipped, lint clean`). The orchestrator read the numbers from the results files and looked at all four sheets. Frames: `.wt/gg/.runs/gg/block2h2/sheets/`.
+- **Not verified:** any cost by the ab proof, the stick count by a tool, the cause of the pale patches under the open tiles (a guess: the lift's gain clips the surface's light pixels), and anything on the site.
+- **Next:** the owner's look at the thickness sheets and the default pick, then the site step's scope from the facts under "Block 3: the site" in [[gg geometry ground]].

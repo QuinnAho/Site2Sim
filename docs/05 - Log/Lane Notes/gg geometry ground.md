@@ -925,9 +925,43 @@ The low tile reads as the default does: half the parts and half the pile still c
 
 **Not verified (part H second run):** any cost by the ab proof (each cost is one read over the floor); the default's and the low tile's cost with the sticks as their own variety; a stick count on any frame by a tool (they were counted by eye, about); whether the pale bare patches near the camera are the surface's lift or its scale (not measured); the pull by distance at any near and far other than 8 and 16 m, and on open 55; the far billboard's colour on a frame at its own distance (it only draws far out, the frames do not isolate it); a sheet from one session (open 55's panel is from session `open55b`, at the same held exposure).
 
+### Block 2 part H, second run, the orchestrator's check (2026-12-06)
+
+Gate on the committed head `d3b68fb`, bare in `.wt/gg`: `PASS gate all (135.7s) - 1118 tests, 15 skipped, lint clean`, exit 0. Merged to main. No Unreal process was left, and the pool's free space read 5.89 GB before and after.
+
+Read by the orchestrator from the three results files, not from the builder's report: 14 lit pairs, every sky ratio 1.0, none unheld, and the cover, gap and mix of every row of the table. They match.
+
+Looked at by the orchestrator: both thickness sheets and both pull sheets.
+
+| Sheet | Verdict | Why |
+|---|---|---|
+| thickness, eye height | default: Works, as the thick end. low: Not yet. open 70: Works. open 55: Not yet | The low tile is the default again, so it is not a second thickness. Open 70 reads as fresh leaves on an old floor. Open 55 is a patchwork of two floors |
+| thickness, 10 m back | open 70: Works. open 55: Not yet | The field's end softens as the cover drops, with no tint. The default's field still ends in a line |
+| pull by distance, 10 m back | Works | The green band at the far end is gone on both tiles |
+| pull by distance, eye height | Works, and hard to see | The far third turns a little browner. The near leaves do not change |
+
+**Three readings.**
+1. **Thickness is the part count.** Halving the pile and the parts (the low tile) changes nothing the eye sees. The dial that works is the count: 130, 11 and 6 parts give 99, 73 and 51 percent. So the thickness a site's data fills is the part count. A step between 11 and 130 is missing: about 20 to 30 parts for near 90 percent, not built.
+2. **The sticks: better, not solved.** No two share a size and a turn, and the same fork still shows on each one, since it is one scan. About ten branch sized sticks in one view also reads as many. The density (5 per 100 m2) is the baked tile's rate carried over, a pick, not a measured value.
+3. **The pale patches under the open tiles** are the lifted surface seen close. Near the camera its light pixels read near white, while the same surface far away reads tan. A guess, not measured: the lift is one gain of 8.1 on a dark scan, and a gain that large clips the scan's lightest pixels. If so, the cure is on the surface (a lift that keeps the top end), not on the leaves. To measure before the site step takes 0.154.
+
+**Picks (D-067).** Open 70 (11 parts) with the pull by distance is the orchestrator's lead for the forest floor's default. The pick is the owner's (D-069), so `default_variant` stays `opaque_130` until the owner's look. The low tile (`opaque_thin`) adds nothing and can go once the pick is made.
+
 ### Block 3: the site
 
 The forest floor and the lawn on the site level through the winning route, then colour from a runtime virtual texture tuned to the aerial ratios, then the far field in parallax ([[Parallax for the Far Field]]).
+
+**Facts for the site step, read by a scout on 2026-12-06, nothing run.**
+- The fixture and the site build place by the same engine system, the landscape grass system. The fixture: `probes/gg_probe.py:89-95`, where a map channel's value drives the density. The site: `step_grass.py:86-141`, one grass type per group, with cover textures wired to the grass output's pins.
+- The build's steps: `site2sim_build/__init__.py:17-18` (terrain, light, start, ground material, trees, scatter, grass, wind). The switches are in `ue/Plugins/Site2SimBuild/Content/Python/site2sim_build/tuning.py`: `SCATTER_GRASS` off (`:310`), `GRASS_LEAF_LITTER` off (`:319`), `GROUND_PARALLAX` on (`:165`).
+- **A gap:** the first site's `unreal/build.json` has no `ground_cover` block, and `step_grass` skips without one (`step_grass.py:87-90`). So the leaf tile needs its input named: the forest floor paint layer (`unreal/layer_forest_floor.png`, 2017 by 2017) or a new block in the package.
+- The forest floor is 0.878 of the site (`validation/report.json`). Its area is not written down, about 3.6 km2 by the grid's size (inferred).
+- A level of its own: `s2sue.py build <package> --level /Game/Sites/<id>/<id>` (`s2sue.py:376`), in a folder of its own, or its build clears another level's step assets ([[Known]]).
+- Cost: `gg_probe.measure` (`gg_probe.py:395`) and `gg_cost.over` (`gg_cost.py:127`) against the same session's floor, budget 3 ms. No note records a frame cost on a site level with trees on. That is the step's first measure.
+- The surface table: `tuning.py:191-199` (`LAYER_ALBEDO_TARGET`), forest floor 0.09, applied at `step_ground_material.py:538`. The measured 0.154 lives in `probes/gg_lift.json` only.
+- Parallax: `tuning.py:165-168`, relief 4 cm, no distance limit found.
+
+**To settle in the scope, before a builder:** the tile's input (the paint layer or a new package block, since the package is the only thing the Unreal step reads), where the tile's mesh lives once it leaves the probe folder, how the 0.154 lift reaches the build's table given reading 3 above, and the cost with trees on against the 3 ms.
 
 ### Block 4: displacement
 
