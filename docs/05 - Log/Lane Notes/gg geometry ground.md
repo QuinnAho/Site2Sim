@@ -997,6 +997,50 @@ The owner's ask: open 70 with the pull is the default. Build the base on the sit
 
 **Stop:** the pool under 2 GB, the card over 7,800 MiB, the same proof failing three times, a fetch that would download over 1.5 GB.
 
+### Block 3, the site step: prep (2026-12-07)
+
+No Unreal in this part. Python, data and tests only.
+
+**Built.**
+- **The recipe has one home, in the build.** `gg_tile.json` moved from `tools/site2sim-ue/probes/` to `ue/Plugins/Site2SimBuild/Content/Python/site2sim_build/gg_tile.json`. The build runs in the editor and reads it beside its own code. The probes read it from there through `site2sim_build/leaf_tile.py` (pure). The other way, handing the build a path under `tools/`, was not taken: the build would then read a probe folder. `gg_lawn.json` and `gg_turf.json` stay beside the probes.
+- **The default.** `default_variant` is `opaque_open70_pulld` (D-072), with the others named in `default_variant_why`, one edit away. The sticks' `mesh` is now `meshes`, a list with one entry. A variant's stick density is split over the list. The pulled variants name `sticks_like` (the unpulled tile whose stick density they take), as the fixture's routes did.
+- **Where a group's varieties come from is one file each.** `grass_source_scans.py` is today's code moved, unchanged. `grass_source_leaf_tile.py` is new. `step_grass.grass_type` picks one by `cover_rules.grass_source` and imports it by name. Every group other than the leaf litter group stays on the scans.
+- **The leaf tile source.** Its pure `plan()` gives the variant's tile rows (`placement.varieties`: seed, density, end cull), the stick rows (the variant's density, the size range, the turn), the shadow (`placement.dynamic_shadow`), the pull overrides and the make commands. A seed with a baked twig is swapped for the first seed without one, so the only sticks are the stick varieties'. With the defaults it gives exactly the fixture's route `pulld_open70` (block 2 part H second run), moved under the shared root.
+- **The glue** (`grass_source_leaf_tile.varieties`) loads the tile and the sticks from the shared root and fails with the two make commands in its message when one is absent. A pull override is set on per level copies of the tile's slots (made in the level's own `step_grass` folder) as the variety's override materials, so the shared tile never changes. **Written, not run.**
+- **The tile's home.** Both makers take env `GG_ROOT`, one folder under `/Game/Sites/`, default the probe folder, so the fixture works as before. `gg_patch_make.py` with `GG_LEAF_COPIES=1` takes its jobs from the recipe (`leaf_tile.copy_jobs`): the variant's leaf parts and its sticks, read from the probe folder and written under the root. The pulled copies' job is the one block 2H2's `make_jobs.py` wrote, now in the recipe's `copies` block. **Written, not run.**
+- **The table.** `LAYER_ALBEDO_TARGET["forest_floor"]` is 0.154 (`gg_lift.json` `oak_litter_measured`), 0.09 in its comment. `test_gg_ground.py::test_the_lift_gain_is_the_builds_rule_target_over_measured` pinned 0.09 (gain 4.737). It now pins 0.154 (gain 8.105).
+- **A correction to the scope.** The table acts where `GROUND_ALBEDO_CALIBRATE` is on (`step_ground_material.py:538`), not `GROUND_LAYER_CALIBRATE`. Both stay off. `LIGHT_PRESET` is worked out from `GROUND_ALBEDO_CALIBRATE` when tuning loads, so setting the switch by `--tuning` leaves the light preset at `clear_day`. That is for the Unreal step to note, not changed here.
+- **Tests.** `test_leaf_tile.py` (new, 10 tests, five runs green). Each new check was also seen to fail: the default plan test on a closed carpet default, the scans test on a doubled density. Changed: `test_gg_tile_layout.py`, `test_gg_pull.py` (the recipe's new path), `test_gg_ground.py`.
+
+**Tuning names** (`tuning.py`, each settable for one build by `--tuning`, each checked through `tuning_override.apply` by a test). None holds a recipe number.
+
+| Name | Default | What it does | The alternative |
+|---|---|---|---|
+| `GRASS_LEAF_LITTER_SOURCE` | `"leaf_tile"` | where the leaf litter group's varieties come from, read only while `GRASS_LEAF_LITTER` is on | `"scans"`, the group's own scan rows |
+| `LEAF_TILE_VARIANT` | `""` | the tile variant. `""` is the recipe's `default_variant` | any recipe variant, e.g. `"opaque_open70"` |
+| `LEAF_TILE_ROOT` | `"/Game/Sites/_shared"` | where the makers write and the build loads | `"/Game/Sites/_probe"`, the fixture's |
+| `LEAF_TILE_DENSITY_SCALE` | `1.0` | times every tile variety's density. 1.0 is the recipe's own | under 1 thins, over 1 thickens |
+| `LEAF_TILE_END_CULL_SCALE` | `1.0` | times every tile variety's end cull. 1.0 is the recipe's spread | a longer field at more cost |
+| `LEAF_STICKS_SCALE` | `()` | the sticks' size range. `()` is the recipe's own | any `[lo, hi]`, 0 < lo <= hi |
+| `LEAF_STICKS_DENSITY_SCALE` | `1.0` | times the sticks' density. 1.0 is the recipe's own | 0 drops the sticks |
+| `LEAF_PULL_NEAR_M` | `-1.0` | where the pull starts, m. Under 0 is the recipe's own | any m under the far |
+| `LEAF_PULL_FAR_M` | `-1.0` | where the pull is full, m. Under 0 is the recipe's own | any m over the near |
+| `LEAF_PULL_SHARE` | `-1.0` | the pull's share k at the far. Under 0 is the recipe's own | 0 to 1 |
+
+`SCATTER_GRASS`, `GRASS_LEAF_LITTER`, `GROUND_LAYER_CALIBRATE` and `GROUND_ALBEDO_CALIBRATE` stay off. With the leaf litter switch on and the source set to the scans, the group's plan is the one from before (`test_leaf_tile.py::test_with_the_scans_picked_the_leaf_litter_plan_is_as_before`, on the fixture package's rows, worked by hand).
+
+**The package.** **Not made.** The fetch got seven of eight slots into `.wt/gg/sites/hocking_hills/raw/` (16 MB, the fetch writes there, no `cache/` was made): biome, canopy (1.5 MB), elevation (13.1 MB), forest type, hydrography (170 s on its own), the reference elevation and the vectors. The imagery slot failed four times on the national map's NAIP image server, 504 Gateway Time-out: the first fetch (300 s for all slots), two retries of the slot alone (54 s, 86 s) on its query, and a third (268 s) that got past the query and failed on the image's info. The server's root answered meanwhile, so the fault is on its side. So `process` and `validate` did not run, there is no `build.json` and no `trees.csv`, and the `leaf_litter` row is not read from a fresh package yet. The expected fixture holds it (`unreal/cover_2.png`, channel `a`, classes `litter_leaves`, `litter_leaves_b`, `litter_leaves_c`). The pool read 5.89 GB free before and after. Logs and times in `.wt/gg/.runs/gg/block3prep/` (not in git). To finish: from `pipeline/`, `uv run python -m site2sim fetch --slot imagery ../examples/hocking_hills.json`, then `process` and `validate` as above.
+
+**Next, for the Unreal builder, from the main checkout once this branch is merged into its local integration branch. Written, not run.**
+1. Make the default variant's leaf copies and sticks, then its tiles, into the shared folder, one at a time:
+   `python tools/ue-kit/uekit.py run tools/site2sim-ue/probes/gg_patch_make.py --env GG_LEAF_COPIES=1 --env GG_VARIANT=opaque_open70_pulld --env GG_ROOT=/Game/Sites/_shared`
+   `python tools/ue-kit/uekit.py run tools/site2sim-ue/probes/gg_tile_make.py --ue-arg -EnablePlugins=NaniteAssemblyEditorUtils --env GG_VARIANT=opaque_open70_pulld --env GG_ROOT=/Game/Sites/_shared`
+2. Build the level from this worktree's package with the switches on:
+   `python tools/site2sim-ue/s2sue.py build .wt/gg/sites/hocking_hills --level /Game/Sites/hocking_hills_leaf/hocking_hills_leaf --tuning '{"SCATTER_GRASS": true, "GRASS_LEAF_LITTER": true, "GROUND_ALBEDO_CALIBRATE": true}'`
+3. Check it: `python tools/site2sim-ue/s2sue.py check .wt/gg/sites/hocking_hills --level /Game/Sites/hocking_hills_leaf/hocking_hills_leaf`
+
+**Not verified:** anything in Unreal. The leaf tile source's glue, the override materials on a nanite assembly tile's slots, the makers with a root other than the probe folder, the copy job for the `_opq` stick (read from the recipe's words and the copies' names, its run record does not hold the job), and whether the plugin's own Python folder is on the path in a maker's commandlet (the makers add it by path to be safe). The fresh package: its imagery, `process`, `validate`, the tree count and the `leaf_litter` row, all blocked by the image server. The build commands above need that package first.
+
 ### Block 4: displacement
 
 On a fixture with an even scale. The real landscape's scale is not touched.
