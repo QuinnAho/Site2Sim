@@ -83,6 +83,9 @@ PROFILES = 5  # GPU profiler captures after each CSV window, the median is kept
 BYTES_PER_INSTANCE = 48
 # LandscapeGrass.cpp, the verbose line each built grass component writes: component, mesh, cell, instances
 BUILT = re.compile(r"ASYNC GRASS INSTANCES COMPLETE (\S+) (\S+) (-?\d+) (-?\d+) \((\d+)\)")
+# a thin pool once reported free room and refused a 12 MB capture mid session (D-068), so a write this big
+# must go through before the editor starts. a session writes about 2 to 12 MB per frame
+WRITE_PROBE_MIB = 64
 
 
 def pose(name, y, z, pitch):
@@ -469,6 +472,26 @@ def routes(e, out, log, rs, res):
         route_sheet(out, label)
 
 
+def write_probe(folder, mib=WRITE_PROBE_MIB):
+    """writes and flushes mib MiB in folder, then removes it. None if it went through, else the error."""
+    p = Path(folder) / "_write_probe.tmp"
+    try:
+        with open(p, "wb") as f:
+            chunk = b"\0" * 2**20
+            for _ in range(mib):
+                f.write(chunk)
+            f.flush()
+            os.fsync(f.fileno())
+        return None
+    except OSError as ex:
+        return str(ex)
+    finally:
+        try:
+            p.unlink(missing_ok=True)
+        except OSError:
+            pass
+
+
 def summarise(res):
     """each cost row over the session's floor, and the measure's proof for each route with ab rows, by the
     CSV GPU time and by the GPU profiler. the rows read without invalidation are left out of the proof."""
@@ -587,6 +610,10 @@ def main():
     out = Path(a.out).resolve()
     for d in ("frames/before", "frames/after", "frames/variants", "sheets", "logs"):
         (out / d).mkdir(parents=True, exist_ok=True)
+    why = write_probe(out)
+    if why:
+        print(f"FAIL gg fixture - cannot write {WRITE_PROBE_MIB} MB to {out}: {why}")
+        return 1
     fx = {**FIXTURE, "mesh": a.mesh, "dir": str(out), "maps": maps(out), "map": "full"}
     cfg = uekit.load_config()
     if a.surface:
