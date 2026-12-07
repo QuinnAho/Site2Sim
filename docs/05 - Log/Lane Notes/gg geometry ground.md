@@ -963,6 +963,40 @@ The forest floor and the lawn on the site level through the winning route, then 
 
 **To settle in the scope, before a builder:** the tile's input (the paint layer or a new package block, since the package is the only thing the Unreal step reads), where the tile's mesh lives once it leaves the probe folder, how the 0.154 lift reaches the build's table given reading 3 above, and the cost with trees on against the 3 ms.
 
+### Block 3, the site step: scope (2026-12-07, D-072)
+
+The owner's ask: open 70 with the pull is the default. Build the base on the site and expose its parameters, so it is easy to tweak later. Verifying can wait.
+
+**Corrections to the facts above.** The package on disk in the main checkout was processed on 2026-11-30, before the cover maps, which is why it has no `ground_cover` block. The pipeline writes one today, with a `leaf_litter` group on the `grass_type` route (`pipeline/src/site2sim/rules/land_use.json:810`, and `fixtures/sites/hocking_hills_gorge/expected/unreal/build.json:820`). So the gap closes by processing the package again, not by a new block. The fetch cache is gone from the main checkout, so the site is fetched again too.
+
+**The picks, each one edit away.**
+1. **Input: the package's own leaf litter cover map.** It is already bound by the paint layers (D-022) and already reads light, wet and slope, so the leaf layer reads the site from its first build. No new package block, no map logic in the engine.
+2. **A group of the grass step, not a step of its own.** A landscape material holds one grass output (`step_grass.py:101-103` deletes and remakes it), so a second step would fight the first. The leaf floor is the `leaf_litter` group behind its own switch, `GRASS_LEAF_LITTER` (off, `tuning.py:319`). Where its varieties come from is one swappable file: the scans (today's) or the leaf tile (new).
+3. **The tile's home:** a shared folder under `/Game/Sites/` that no level's build clears, not `_probe`. The makers write there, named by variant. The build loads the tile and fails with the make command in its message when it is absent.
+4. **The lift:** `LAYER_ALBEDO_TARGET["forest_floor"]` takes the measured 0.154, with 0.09 in its comment. It acts only where `GROUND_LAYER_CALIBRATE` is on, which the lane's level sets and the default build does not. If the calibration blackens canopy shade as it did before, the level is built with it off and the note says so.
+5. **Parameters are tuning names**, each one settable for a single build by `--tuning`: the switch, the variety source, the tile variant, the tile's density and end cull, the sticks (a list of meshes, the size range, the density) and the pull (near, far, share). The tile recipe file stays the one home of a tile's own numbers. A tuning name picks or overrides, it never copies.
+6. **The level:** `/Game/Sites/hocking_hills_leaf/hocking_hills_leaf`, in its own folder, with trees on. A lane that changes the plugin's Python builds from a local integration branch in the main checkout ([[Known]]).
+
+**Prep, no Unreal.**
+1. Fetch and process the first site into the lane worktree's own `sites/` and `cache/`, then validate it. `build.json` must hold `ground_cover` with a `leaf_litter` group.
+2. `default_variant` in `gg_tile.json` becomes `opaque_open70_pulld`. The stick meshes become a list.
+3. The grass step takes the leaf tile as the `leaf_litter` group's variety source, with the tuning names of pick 5. The pure parts (which source, the variety rows, the density from the recipe) have tests. The Unreal glue is written and marked as not run.
+4. The table takes 0.154.
+
+**Run, with Unreal, from the main checkout.**
+5. The makers write the default variant's tile and its sticks into the shared folder.
+6. Build the level with the switches on by `--tuning`. Run its `check`.
+7. Frames at eye height under the canopy and from 10 m up, with the leaf floor off and on at one held exposure.
+8. One cost read with trees on, the leaf floor off as the floor row. A number to report against the 3 ms, not a gate.
+
+**Not in this step:** anything on in the default build, colour from a runtime virtual texture, the far field in parallax, the lawn, new scans, and the measures that only verify (D-072).
+
+**Seams.** The variety source is one file. Every number is a tuning name or a recipe row. The switch off gives the build as it was.
+
+**What the owner flies:** `/Game/Sites/hocking_hills_leaf/hocking_hills_leaf`.
+
+**Stop:** the pool under 2 GB, the card over 7,800 MiB, the same proof failing three times, a fetch that would download over 1.5 GB.
+
 ### Block 4: displacement
 
 On a fixture with an even scale. The real landscape's scale is not touched.

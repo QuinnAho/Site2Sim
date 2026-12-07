@@ -780,3 +780,16 @@ Newest last. A changed decision gets a new entry, and the old one is marked supe
 - **The orchestrator's reading, not confirmed:** "merging is fine" is taken to mean that what is built may sit on main, which it does, and that the leaf layer may go to the site step behind its switch. It is not taken as a yes to switching anything on in the default build.
 - **Challenged:** nothing.
 - **Fallback:** each of these is a row of data or a variant, so a word changes it.
+
+## D-072 Open 70 with the pull by distance is the leaf floor's default, and the site step has its go
+
+- **Status:** said by the owner, 2026-12-07, after the thickness sheets of part H's second run.
+- **What was said:** yes to open 70 with the pull. Carry on to the site step, with the orchestrator setting its defaults. Keep it easy to tweak later. What needs verifying can be verified later. More stick variety may be worth it and is not important. The base built with its parameters exposed is what counts now.
+- **What it changes:**
+  - The leaf tile's default variant becomes the open tile of 11 parts with the pull by distance (`opaque_open70_pulld`), the others one edit away.
+  - The site step starts: the leaf floor on a level of its own, behind a switch. Its open calls (the tile's input, where the tile lives, the lift, the first values) are the orchestrator's, each kept as a named value with its alternative one edit away (D-067).
+  - Measures that only verify wait: the cause of the pale patches, a tile near 90 percent cover, costs by the ab proof. A number that is cheap to take on the way is still written down.
+  - The stick meshes become a list, so one more scan is one more line.
+- **The orchestrator's reading, not confirmed:** "you determine the default" is taken as the site step's own settings, not as the leaf floor going on in the default build. Its switch stays off there and on in the lane's level (D-065). The note on sticks is taken as a soft yes to pulling one or two free stick scans after the base is built, not before.
+- **Challenged:** nothing.
+- **Fallback:** every value is a tuning name a build can set from its command line.
