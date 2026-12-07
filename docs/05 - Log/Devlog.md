@@ -687,3 +687,14 @@ Append-only. Read the tail, never the whole note.
 - **Evidence:** gates on the committed heads, `7887cc5` (`PASS gate all (149.4s) - 1112 tests, 15 skipped, lint clean`) and `d3b68fb` (`PASS gate all (135.7s) - 1118 tests, 15 skipped, lint clean`). The orchestrator read the numbers from the results files and looked at all four sheets. Frames: `.wt/gg/.runs/gg/block2h2/sheets/`.
 - **Not verified:** any cost by the ab proof, the stick count by a tool, the cause of the pale patches under the open tiles (a guess: the lift's gain clips the surface's light pixels), and anything on the site.
 - **Next:** the owner's look at the thickness sheets and the default pick, then the site step's scope from the facts under "Block 3: the site" in [[gg geometry ground]].
+
+### Dec 7, early morning  The site step: the leaf floor is on a site level, and the grass step cannot rerun alone
+
+- **What happened (D-072):** the owner picked open 70 with the pull by distance and gave the go for the site step, with its settings left to the orchestrator and every value kept easy to change. A prep builder with no Unreal, then one Unreal builder from the main checkout.
+- **Built:** the leaf tile is the grass step's leaf litter source, one swappable file beside the scans. It is placed by the package's own leaf litter cover map, so the layer reads light, wet and slope from its first build. The tile recipe moved into the build plugin, its one home. Ten tuning names set the variant, densities, cull, sticks and pull for one build by `--tuning`. The table's forest floor takes the measured 0.154.
+- **The level:** `/Game/Sites/hocking_hills_leaf/hocking_hills_leaf`, 92,020 trees, built in 407.5 s. At eye height the near 15 m is real leaves and the shade is dark, not black. From 10 m up little shows, since the tiles end at 12 to 20 m.
+- **The fault:** a rerun of the grass step alone is refused, because its old grass types stay on disk while the level's material points at them. So the tweak proof failed three times and the builder stopped. The level is left at half the tile density by one of those tries.
+- **The package:** fetched and processed again in the lane worktree. The image server timed out five times, so the same site's image of 2026-11-27 was reused, its site hash equal to the fresh slots'.
+- **Evidence:** gates on the committed heads, `f6ccb90` (`PASS gate all (156.9s) - 1128 tests, 15 skipped, lint clean`) and `0ccef70` (`PASS gate all (177.0s) - 1140 tests, 4 skipped, lint clean`). `PASS validate hocking_hills - 56 checks, 51 passed`. Frames: `.wt/gg/.runs/gg/block3/frames/`. The card peaked at 7,265 MiB, 535 under the stop.
+- **Not verified:** the cost with trees on, any tweak read back from the engine, the pull overrides, the view from above.
+- **Next:** the grass step loads its old type before it makes one, then the tweak proof and the cost read.

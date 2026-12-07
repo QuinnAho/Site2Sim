@@ -1090,6 +1090,12 @@ Run with Unreal from the main checkout on the local branch `integrate-leaf-floor
 
 **Not verified:** the cost with trees on (not run). The tweak's read-back from the engine, and a grass-only rerun of any kind. The pull overrides on the tile's slots (`_pulled`, never reached with the defaults). The check's repeat rules. The 10 m pose's leaf floor at a longer end cull. Whether the lawn and rough grass groups draw anything on this site (not looked at). The calibrated surface on lit, open ground (the frames are forest floor only).
 
+**The orchestrator's check of the run (2026-12-07).** Gate on the committed head `0ccef70`, bare in the main checkout: `PASS gate all (177.0s) - 1140 tests, 4 skipped, lint clean`, exit 0. Merged to main, and the local branch is gone. No Unreal process was left. The pool reads 5.64 GB free, 0.25 GB less than before the run.
+
+Looked at by the orchestrator: the eye height pair. **Works:** with the leaf floor on, the near 15 m is single leaves with their own light, and off shows the flat surface. No line where they end. Two things to tune later, not faults: the floor under the canopy is very dark at this exposure, and the sunlit ground far out reads pale. The 10 m pair was not seen by the orchestrator.
+
+The stop was the right call. The step's own clear leaves the grass types on disk while the level's material still points at them, so the fault is in the grass step and older than this lane: no level with grass could ever rerun that step alone. The fix is small and is the Board's first step.
+
 ### Block 4: displacement
 
 On a fixture with an even scale. The real landscape's scale is not touched.
