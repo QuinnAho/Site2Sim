@@ -375,11 +375,26 @@ def varieties(rows, end_m, shadow=True, jitter=None, start_m=0.0):
         v.set_editor_property("cast_dynamic_shadow", bool(shadow))
         if row_jitter is not None:
             v.set_editor_property("placement_jitter", float(row_jitter))
+        # part h2: a fifth item gives the grass system's own size range (uniform, ScaleX) and turn
+        extras = row[4] if len(row) > 4 and row[4] else {}
+        if extras.get("scale"):
+            fi = unreal.FloatInterval()
+            fi.set_editor_property("min", float(extras["scale"][0]))
+            fi.set_editor_property("max", float(extras["scale"][1]))
+            v.set_editor_property("scaling", unreal.GrassScaling.UNIFORM)
+            v.set_editor_property("scale_x", fi)
+        if "random_turn" in extras:
+            v.set_editor_property("random_rotation", bool(extras["random_turn"]))
         vs.append(v)
     gt.set_editor_property("grass_varieties", vs)
     EAL.save_loaded_asset(gt, False)
     console("grass.FlushCache")
-    return f"{len(vs)} varieties, cull {start_m} to {end_m} m, shadow {bool(shadow)}, jitter {jitter}"
+    # read back from the saved type, so a size range the engine dropped shows in the log
+    back = [[round(x.get_editor_property("scale_x").get_editor_property(k), 3) for k in ("min", "max")]
+            + [bool(x.get_editor_property("random_rotation"))]
+            for x in EAL.load_asset(st["gt"]).get_editor_property("grass_varieties")]
+    return (f"{len(vs)} varieties, cull {start_m} to {end_m} m, shadow {bool(shadow)}, jitter {jitter}, "
+            f"scale and turn {back}")
 
 
 def viewport_size():

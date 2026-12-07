@@ -74,7 +74,13 @@ def test_each_kind_of_bad_route_is_named():
         "pose": (route(poses=["moon"]), "unknown pose 'moon'"),
         "check pose": (route(check_poses=["moon"]), "unknown pose 'moon' in check_poses"),
         "short row": (route(varieties=[["/Game/m"]]), "a variety row is"),
-        "long row": (route(varieties=[["/Game/m", 1, 2, 0, 9]]), "a variety row is"),
+        "long row": (route(varieties=[["/Game/m", 1, 2, 0, {}, 9]]), "a variety row is"),
+        "extras text": (route(varieties=[["/Game/m", 1, 2, 0, 9]]), "extras is an object"),
+        "extras key": (route(varieties=[["/Game/m", 1, 2, 0, {"tilt": 3}]]), "extras is an object"),
+        "scale order": (route(varieties=[["/Game/m", 1, 2, None, {"scale": [1.3, 0.6]}]]), "scale must be"),
+        "scale zero": (route(varieties=[["/Game/m", 1, 2, None, {"scale": [0, 1]}]]), "scale must be"),
+        "turn text": (route(varieties=[["/Game/m", 1, 2, None, {"random_turn": "yes"}]]), "random_turn must"),
+        "null jitter no extras": (route(varieties=[["/Game/m", 1, 2, None]]), "jitter must be"),
         "text density": (route(varieties=[["/Game/m", "5", 20]]), "density must be a number over 0"),
         "zero end": (route(varieties=[["/Game/m", 5, 0]]), "end_m must be a number over 0"),
         "neg jitter": (route(varieties=[["/Game/m", 5, 20, -1]]), "jitter must be"),
@@ -89,6 +95,15 @@ def test_each_kind_of_bad_route_is_named():
         got = R.check([r], POSES)
         print(name, got)
         assert any(want in p for p in got), name
+
+
+def test_a_stick_row_with_extras_is_fine():
+    # part h2: the sticks as their own variety, the engine's jitter, a size range and a random turn
+    r = route(varieties=[["/Game/m", 5, 20], ["/Game/stick", 3.5, 20.0, None, {"scale": [0.6, 1.3],
+                                                                              "random_turn": True}]])
+    got = R.check([r], POSES)
+    print(got)
+    assert got == []
 
 
 def test_a_cost_only_route_may_have_no_poses():

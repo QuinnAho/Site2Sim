@@ -74,17 +74,38 @@ def duplicates(doc):
     return dup
 
 
+EXTRAS = ("scale", "random_turn")
+
+
+def _extras(x, where):
+    """part h2: a row's fifth item, the grass system's own per instance size range and turn."""
+    if not isinstance(x, dict) or set(x) - set(EXTRAS):
+        return [f"{where}: a variety row's extras is an object with {list(EXTRAS)} only, got {x!r}"]
+    bad = []
+    s = x.get("scale")
+    if s is not None and not (isinstance(s, list) and len(s) == 2 and all(_num(v) for v in s)
+                              and 0 < s[0] <= s[1]):
+        bad.append(f"{where}: scale must be [lo, hi] with 0 < lo <= hi, got {s!r}")
+    if "random_turn" in x and not isinstance(x["random_turn"], bool):
+        bad.append(f"{where}: random_turn must be true or false, got {x['random_turn']!r}")
+    return bad
+
+
 def _variety(v, where):
-    if not isinstance(v, list) or not 2 <= len(v) <= 4:
-        return [f"{where}: a variety row is [mesh, density] up to [mesh, density, end_m, jitter], got {v!r}"]
+    if not isinstance(v, list) or not 2 <= len(v) <= 5:
+        return [f"{where}: a variety row is [mesh, density] up to [mesh, density, end_m, jitter, extras], "
+                f"got {v!r}"]
     bad = []
     if not isinstance(v[0], str) or not v[0]:
         bad.append(f"{where}: the mesh path must be text, got {v[0]!r}")
     for name, x in zip(("density", "end_m"), v[1:3], strict=False):
         if not _num(x) or x <= 0:
             bad.append(f"{where}: {name} must be a number over 0, got {x!r}")
-    if len(v) == 4 and (not _num(v[3]) or v[3] < 0):
+    # with extras the jitter may be null, the engine's own then
+    if len(v) >= 4 and not (len(v) == 5 and v[3] is None) and (not _num(v[3]) or v[3] < 0):
         bad.append(f"{where}: jitter must be a number of 0 or more, got {v[3]!r}")
+    if len(v) == 5:
+        bad += _extras(v[4], where)
     return bad
 
 

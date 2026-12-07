@@ -47,6 +47,20 @@ def twig_count(seed, r, rng):
     return rng.randint(lo, hi)
 
 
+def stick_row(sticks, variant):
+    """part h2: the sticks out of the baked tile, as their own grass variety row [mesh, density per 100 m2,
+    end_m, jitter, extras]: the grass system gives each stick its own size inside scale and its own turn.
+    the density is the variant's own, so the sticks thin out with the leaves. jitter None is the engine's."""
+    d = sticks["density_per_100m2"].get(variant)
+    if d is None:
+        raise ValueError(f"no stick density for {variant!r}, have {sorted(sticks['density_per_100m2'])}")
+    lo, hi = sticks["scale"]
+    if not 0 < lo <= hi:
+        raise ValueError(f"stick scale must be 0 < lo <= hi, got {sticks['scale']}")
+    return [sticks["mesh"], float(d), float(sticks["end_cull_m"]), None,
+            {"scale": [float(lo), float(hi)], "random_turn": bool(sticks["random_turn"])}]
+
+
 def layout(seed, r, tops=None):
     """the tile's parts for one seed: a list of {kind, mesh (index into part_meshes, or None for a twig),
     x, y, z, yaw, pitch, roll, sz} in cm and degrees, about the tile's centre. parts sit on a jittered grid

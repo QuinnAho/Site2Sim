@@ -1,5 +1,6 @@
 """the ground tile's layout, pure, no unreal. a 10-part tile on a 100 cm square: k = ceil(sqrt(10)) = 4, so
 16 cells of 25 cm, 10 of them used, one part each."""
+import json
 import math
 import sys
 from pathlib import Path
@@ -105,6 +106,42 @@ def test_a_variant_lays_over_the_base_and_the_default_is_picked():
     print(got, small)
     assert got == {"parts": 130, "name": "b", "variant": "big"}
     assert small == {"parts": 65, "name": "a", "variant": "small"}
+
+
+def test_stick_row_is_the_variants_density_with_the_size_range_and_turn():
+    # density 5.0 for the default, 3.5 for open70, worked by hand: 5.0 * 0.70 / 0.993 = 3.52, kept at 3.5
+    s = {"mesh": "/Game/stick", "scale": [0.6, 1.3], "random_turn": True, "end_cull_m": 20.0,
+         "density_per_100m2": {"opaque_130": 5.0, "opaque_open70": 3.5}}
+    got = T.stick_row(s, "opaque_open70")
+    print(got)
+    assert got == ["/Game/stick", 3.5, 20.0, None, {"scale": [0.6, 1.3], "random_turn": True}]
+    assert T.stick_row(s, "opaque_130")[1] == 5.0
+
+
+def test_stick_row_refuses_an_unknown_variant_and_a_bad_range():
+    s = {"mesh": "m", "scale": [1.3, 0.6], "random_turn": True, "end_cull_m": 20.0,
+         "density_per_100m2": {"a": 1.0}}
+    for variant in ("b", "a"):  # b has no density, a has the range upside down
+        with pytest.raises(ValueError) as e:
+            T.stick_row(s, variant)
+        print("refused:", e.value)
+
+
+def test_the_open_variants_have_no_baked_twig_and_the_sticks_thin_with_them():
+    raw = json.loads((Path(T.__file__).parent / "gg_tile.json").read_text(encoding="utf-8"))
+    sticks = raw["sticks"]
+    dens = {v: T.stick_row(sticks, v)[1] for v in ("opaque_130", "opaque_thin", "opaque_open70",
+                                                    "opaque_open55")}
+    print(dens)
+    assert dens["opaque_130"] > dens["opaque_open70"] > dens["opaque_open55"] > 0
+    assert raw["default_variant"] == "opaque_130"
+    # the open tiles stay under the 19 part tile (88 percent cover) and 55 under 70
+    r70, r55 = T.recipe(variant="opaque_open70"), T.recipe(variant="opaque_open55")
+    assert 19 > r70["parts"] > r55["parts"] > 0
+    for r in (r70, r55):
+        twigs = sum(q["kind"] == "twig" for s in r["seeds"] for q in T.layout(s, r))
+        print(r["variant"], r["parts"], twigs)
+        assert twigs == 0 and r["lift_cm"] == [0.0, 4.0]
 
 
 def test_an_unknown_variant_is_refused_and_no_variants_is_as_is():
