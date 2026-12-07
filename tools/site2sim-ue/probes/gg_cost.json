@@ -3,5 +3,8 @@
   "repeats": 3,
   "min_over_ms": 1.0,
   "repeat_tol": 0.10,
-  "budget_60m_ms": 3.0
+  "budget_60m_ms": 3.0,
+  "post_pass": "PostProcessing",
+  "post_tol_ms": 0.3,
+  "_post_tol_about": "two rows share a post state when their post pass differs by at most post_tol_ms. measured 2026-12-06 over the 43 invalidated rows (the _noinv rows left out) of the block 2 e g1 and l2 and block 2 f l2 results: the pass reads 1.586 to 1.660 ms in the high state (18 rows, spread 0.074) and 0.497 to 0.540 ms in the low state (25 rows, spread 0.043), and the gap between the states is 1.046 ms at the least. 0.3 is about four times the spread and under a third of the gap."
 }

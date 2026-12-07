@@ -4,7 +4,8 @@ profile()   one GPU profiler capture (the engine's PerfToolset TriggerGPUProfile
             {Name, InclusiveMs, Children}) to the graphics queue's total, its biggest nodes, and the passes
             one level under the scene render (part e).
 median_passes()  each pass's median over a row's captures.
-over()      each cost row's GPU ms over the same session's floor (the mean of the grass off rows).
+over()      each cost row's GPU ms over the same session's floor (the mean of the grass off rows in the same
+            post state, a row with none is void).
 proof()     the measure's proof: off and on in turn, n times each, on a load known to be heavy. it passes
             when every on row reads over the floor by at least min_over_ms and the repeats of each side agree
             within repeat_tol of their mean. the numbers are in gg_cost.json.
@@ -115,18 +116,40 @@ def median_of(profiles, key="graphics_ms"):
     return round(statistics.median(vals), 3) if vals else None
 
 
-def over(rows, key="GPUTime", floor_tag="grass_off"):
-    """each row with key_over_floor: its key minus the mean of the rows tagged floor_tag (or starting with
-    it), and the floor itself. rows without the key are left as they are."""
-    floor = [r[key] for r in rows if r.get("tag", "").startswith(floor_tag) and r.get(key) is not None]
-    base = statistics.mean(floor) if floor else None
-    out = []
+def post(row, name):
+    """the row's post processing ms from its pass list, None when the row has none."""
+    for p in row.get("profile_passes") or []:
+        if p[0] == name:
+            return p[1]
+    return None
+
+
+def over(rows, key="GPUTime", floor_tag="grass_off", t=None):
+    """each row with key_over_floor: its key minus the mean of the floor rows (tag starts with floor_tag) in
+    its own post state. the post pass flips between two states on its own and a row read against a floor in
+    the other state is void: it gets void and void_why and no number. a row with no post reading is read
+    against all the floors and marked post_unreadable so it can be counted. rows without the key are left."""
+    t = t or tuning()
+    floors = [r for r in rows if r.get("tag", "").startswith(floor_tag) and r.get(key) is not None]
+    base = statistics.mean(f[key] for f in floors) if floors else None
+    out, void, unread = [], 0, 0
     for r in rows:
         r = dict(r)
-        if base is not None and r.get(key) is not None:
-            r[f"{key}_over_floor"] = round(r[key] - base, 3)
+        if floors and r.get(key) is not None:
+            p = post(r, t["post_pass"])
+            mates = floors if p is None else [f for f in floors if post(f, t["post_pass"]) is not None
+                                              and abs(post(f, t["post_pass"]) - p) <= t["post_tol_ms"]]
+            if p is None:
+                r["post_unreadable"], unread = True, unread + 1
+            if mates:
+                r[f"{key}_over_floor"] = round(r[key] - statistics.mean(f[key] for f in mates), 3)
+            else:
+                r["void"], void = True, void + 1
+                r["void_why"] = (f"post {p} ms, no floor row within {t['post_tol_ms']} ms of it, "
+                                 f"floors read {sorted({post(f, t['post_pass']) for f in floors}, key=str)}")
         out.append(r)
-    return {"floor": round(base, 3) if base is not None else None, "rows": out}
+    return {"floor": round(base, 3) if base is not None else None, "rows": out, "void": void,
+            "unreadable": unread}
 
 
 def spread(vals):
@@ -135,9 +158,12 @@ def spread(vals):
     return max(abs(v - m) for v in vals) / m if m else float("inf")
 
 
-def proof(off, on, t=None):
-    """off and on: the same measure's readings, grass off and on in turn. returns the verdict and why."""
+def proof(off, on, t=None, void=()):
+    """off and on: the same measure's readings, grass off and on in turn. void lists the tags of readings
+    over() found void: any of them and the proof is not ok. returns the verdict and why."""
     t = t or tuning()
+    if void:
+        return {"ok": False, "why": f"void readings (post pass in the other state): {list(void)}"}
     if len(off) < t["repeats"] or len(on) < t["repeats"] or None in off or None in on:
         return {"ok": False, "why": f"want {t['repeats']} readings each side, got {off} and {on}"}
     floor, load = statistics.mean(off), statistics.mean(on)

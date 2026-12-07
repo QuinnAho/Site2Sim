@@ -1,0 +1,482 @@
+{
+"_about": "rows trimmed from real cost results (tag, GPUTime, the post pass), the _noinv rows left out. g1 is the lawn route read in the low post state against floors in the high state. f_l2 sat in one state all session. e_l2 is the first two routes of block 2 e l2, which flipped between them.",
+"g1": [
+{
+"tag": "grass_off",
+"GPUTime": 5.681,
+"profile_passes": [
+[
+"PostProcessing",
+1.594,
+5
+]
+]
+},
+{
+"tag": "grass_off_2",
+"GPUTime": 5.692,
+"profile_passes": [
+[
+"PostProcessing",
+1.595,
+5
+]
+]
+},
+{
+"tag": "grass_off_3",
+"GPUTime": 5.685,
+"profile_passes": [
+[
+"PostProcessing",
+1.599,
+5
+]
+]
+},
+{
+"tag": "turf_cull15_noshadow",
+"GPUTime": 5.922,
+"profile_passes": [
+[
+"PostProcessing",
+0.531,
+5
+]
+]
+},
+{
+"tag": "turf_cull30_noshadow",
+"GPUTime": 6.338,
+"profile_passes": [
+[
+"PostProcessing",
+0.54,
+5
+]
+]
+},
+{
+"tag": "turf_cull15",
+"GPUTime": 8.025,
+"profile_passes": [
+[
+"PostProcessing",
+0.525,
+5
+]
+]
+}
+],
+"f_l2": [
+{
+"tag": "grass_off",
+"GPUTime": 4.164,
+"profile_passes": [
+[
+"PostProcessing",
+0.501,
+5
+]
+]
+},
+{
+"tag": "grass_off_2",
+"GPUTime": 4.16,
+"profile_passes": [
+[
+"PostProcessing",
+0.512,
+5
+]
+]
+},
+{
+"tag": "grass_off_3",
+"GPUTime": 4.159,
+"profile_passes": [
+[
+"PostProcessing",
+0.497,
+5
+]
+]
+},
+{
+"tag": "leaf_p65t_spread",
+"GPUTime": 6.339,
+"profile_passes": [
+[
+"PostProcessing",
+0.531,
+5
+]
+]
+},
+{
+"tag": "grass_off_leaf_p65t_spread_ab1",
+"GPUTime": 4.15,
+"profile_passes": [
+[
+"PostProcessing",
+0.507,
+5
+]
+]
+},
+{
+"tag": "grass_off_leaf_p65t_spread_ab2",
+"GPUTime": 4.156,
+"profile_passes": [
+[
+"PostProcessing",
+0.512,
+5
+]
+]
+},
+{
+"tag": "grass_off_leaf_p65t_spread_ab3",
+"GPUTime": 4.134,
+"profile_passes": [
+[
+"PostProcessing",
+0.509,
+5
+]
+]
+},
+{
+"tag": "leaf_p65t_spread_ab2",
+"GPUTime": 6.461,
+"profile_passes": [
+[
+"PostProcessing",
+0.54,
+5
+]
+]
+},
+{
+"tag": "leaf_p65t_spread_ab3",
+"GPUTime": 6.306,
+"profile_passes": [
+[
+"PostProcessing",
+0.531,
+5
+]
+]
+},
+{
+"tag": "leaf_opqt_spread",
+"GPUTime": 6.162,
+"profile_passes": [
+[
+"PostProcessing",
+0.533,
+5
+]
+]
+},
+{
+"tag": "grass_off_leaf_opqt_spread_ab1",
+"GPUTime": 4.167,
+"profile_passes": [
+[
+"PostProcessing",
+0.497,
+5
+]
+]
+},
+{
+"tag": "grass_off_leaf_opqt_spread_ab2",
+"GPUTime": 4.173,
+"profile_passes": [
+[
+"PostProcessing",
+0.515,
+5
+]
+]
+},
+{
+"tag": "grass_off_leaf_opqt_spread_ab3",
+"GPUTime": 4.184,
+"profile_passes": [
+[
+"PostProcessing",
+0.508,
+5
+]
+]
+},
+{
+"tag": "leaf_opqt_spread_ab2",
+"GPUTime": 6.116,
+"profile_passes": [
+[
+"PostProcessing",
+0.536,
+5
+]
+]
+},
+{
+"tag": "leaf_opqt_spread_ab3",
+"GPUTime": 6.111,
+"profile_passes": [
+[
+"PostProcessing",
+0.536,
+5
+]
+]
+}
+],
+"e_l2": [
+{
+"tag": "grass_off",
+"GPUTime": 5.638,
+"profile_passes": [
+[
+"PostProcessing",
+1.604,
+5
+]
+]
+},
+{
+"tag": "grass_off_2",
+"GPUTime": 5.66,
+"profile_passes": [
+[
+"PostProcessing",
+1.606,
+5
+]
+]
+},
+{
+"tag": "grass_off_3",
+"GPUTime": 5.634,
+"profile_passes": [
+[
+"PostProcessing",
+1.608,
+5
+]
+]
+},
+{
+"tag": "leaf_p65_cull20",
+"GPUTime": 8.266,
+"profile_passes": [
+[
+"PostProcessing",
+1.66,
+5
+]
+]
+},
+{
+"tag": "grass_off_ab1",
+"GPUTime": 5.64,
+"profile_passes": [
+[
+"PostProcessing",
+1.613,
+5
+]
+]
+},
+{
+"tag": "grass_off_ab2",
+"GPUTime": 5.6,
+"profile_passes": [
+[
+"PostProcessing",
+1.593,
+5
+]
+]
+},
+{
+"tag": "grass_off_ab3",
+"GPUTime": 5.59,
+"profile_passes": [
+[
+"PostProcessing",
+1.59,
+5
+]
+]
+},
+{
+"tag": "leaf_p65_cull20_ab2",
+"GPUTime": 8.218,
+"profile_passes": [
+[
+"PostProcessing",
+1.659,
+5
+]
+]
+},
+{
+"tag": "leaf_p65_cull20_ab3",
+"GPUTime": 8.21,
+"profile_passes": [
+[
+"PostProcessing",
+1.656,
+5
+]
+]
+},
+{
+"tag": "leaf_c12_cull15",
+"GPUTime": 9.024,
+"profile_passes": [
+[
+"PostProcessing",
+1.641,
+5
+]
+]
+},
+{
+"tag": "grass_off_ab1",
+"GPUTime": 5.548,
+"profile_passes": [
+[
+"PostProcessing",
+1.592,
+5
+]
+]
+},
+{
+"tag": "grass_off_ab2",
+"GPUTime": 5.517,
+"profile_passes": [
+[
+"PostProcessing",
+1.586,
+5
+]
+]
+},
+{
+"tag": "grass_off_ab3",
+"GPUTime": 5.53,
+"profile_passes": [
+[
+"PostProcessing",
+1.589,
+5
+]
+]
+},
+{
+"tag": "leaf_c12_cull15_ab2",
+"GPUTime": 8.904,
+"profile_passes": [
+[
+"PostProcessing",
+1.647,
+5
+]
+]
+},
+{
+"tag": "leaf_c12_cull15_ab3",
+"GPUTime": 8.915,
+"profile_passes": [
+[
+"PostProcessing",
+1.646,
+5
+]
+]
+},
+{
+"tag": "leaf_c12_cull15_noshadow",
+"GPUTime": 7.271,
+"profile_passes": [
+[
+"PostProcessing",
+0.534,
+5
+]
+]
+},
+{
+"tag": "grass_off_ab1",
+"GPUTime": 4.179,
+"profile_passes": [
+[
+"PostProcessing",
+0.506,
+5
+]
+]
+},
+{
+"tag": "grass_off_ab2",
+"GPUTime": 4.182,
+"profile_passes": [
+[
+"PostProcessing",
+0.505,
+5
+]
+]
+},
+{
+"tag": "grass_off_ab3",
+"GPUTime": 4.191,
+"profile_passes": [
+[
+"PostProcessing",
+0.51,
+5
+]
+]
+},
+{
+"tag": "leaf_c12_cull15_noshadow_ab2",
+"GPUTime": 7.312,
+"profile_passes": [
+[
+"PostProcessing",
+0.53,
+5
+]
+]
+},
+{
+"tag": "leaf_c12_cull15_noshadow_ab3",
+"GPUTime": 7.293,
+"profile_passes": [
+[
+"PostProcessing",
+0.533,
+5
+]
+]
+},
+{
+"tag": "leaf_opq_cull20",
+"GPUTime": 6.521,
+"profile_passes": [
+[
+"PostProcessing",
+0.529,
+5
+]
+]
+}
+]
+}

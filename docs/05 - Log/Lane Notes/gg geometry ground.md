@@ -490,6 +490,20 @@ Both inside 3 ms, and the measure's proof passes for both (`results_l2.json`, th
 
 **Checked by the orchestrator (2026-12-06):** the gate on `72aca07`, `PASS gate all (163.1s) - 1051 tests, 15 skipped, lint clean`. Seen, the opaque tile's two sheets with the exposure held: the end breaks into ragged patches, which works as a shape, and the leaves are a pale bright carpet on a dark brown surface. Not yet. The numbers say which side may be off. The leaf scans' base colour is 0.13 to 0.17 and the forest floor scan's is 0.02. The ground contrast measure found that surface 4 to 5 times too dark, and its cure, the albedo calibration, is built and off ([[gp ground plants]]). The orchestrator's reading, not checked against the albedo table yet: tinting the leaves down to the surface would move the side that is nearer right. So the next try lifts the surface first, on the fixture, then tints only the gap that is left: part G.
 
+### Block 2 guards, run (2026-12-06)
+
+Three guards on the cost measure, one for each mistake made in parts e and f (D-068). Each is a pure function with one call site, so each is easy to delete.
+
+1. **One tag per cost row.** `probes/gg_routes.py` `tags()` and `ab_plan()` derive every tag a routes doc makes. `ab()` and `routes()` in `gg_fixture_mcp.py` take their tags from them, so the check and the run cannot drift. `duplicates()` returns repeated tags, and a label starting with `grass_off` is refused. At run time `Engine.cost()` refuses a tag already used in the session before it writes anything.
+2. **Void rows.** `gg_cost.over()` reads each row against the floor rows in its own post state, from the `PostProcessing` entry of `profile_passes`. A row with no floor in its state is `void` with a `void_why` and no `_over_floor`. A row with no post reading is `post_unreadable`, not void. `proof()` is not ok when it is given a void tag. `summarise()` prints one line with the void and unreadable counts. Tolerance `post_tol_ms` is 0.3 in `gg_cost.json`. Measured over the 43 invalidated rows of block 2 e g1, e l2 and f l2: the pass reads 1.586 to 1.660 ms in the high state (spread 0.074) and 0.497 to 0.540 ms in the low state (spread 0.043), and the states are at least 1.046 ms apart. The spread is under a third of the gap.
+3. **Routes file checked first.** `gg_routes.check()` returns the problems in plain words: shape, missing keys, unknown poses, variety rows, non-positive numbers, duplicate labels and duplicate tags. `main()` runs it before the editor starts and prints one `FAIL gg fixture - routes file: ...` line per problem. To run it alone: `python tools/site2sim-ue/probes/gg_fixture_mcp.py --check-only --routes <file>`.
+
+Real data. Void rows: e g1 3 of 6 (the three lawn rows, as expected), f l2 0 of 15, e l2 0 of 22. Routes files: 16 of 16 pass. The first draft refused an empty `poses` list and failed 9 files. A cost-only route has no frames, so an empty list is valid and the rule was wrong, not the files.
+
+Run, not read: the new tests five times each (26 pass every time), the void rule over the three real results files, the routes check over the 16 real routes files, and `--check-only` on a real file.
+
+Not verified: the `Engine.cost()` repeat-tag refusal and the rewired `ab()` have not run in a live editor session. No Unreal was started.
+
 ### Block 2 part G: lift the surface, then tint what is left
 
 Set on 2026-12-06, not started. One builder, the Unreal slot.

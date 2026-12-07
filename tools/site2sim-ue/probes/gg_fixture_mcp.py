@@ -53,6 +53,7 @@ import geometry_judge  # noqa: E402
 import gg_colour  # noqa: E402
 import gg_cost  # noqa: E402
 import gg_ground  # noqa: E402
+import gg_routes  # noqa: E402
 import kitmcp  # noqa: E402
 import uekit  # noqa: E402
 import x4_5_measure as M  # noqa: E402
@@ -159,6 +160,7 @@ json.dumps(_r, default=str)
 class Engine:
     def __init__(self, s, cfg, card):
         self.s, self.cfg, self.card, self.rec = s, cfg, card, {"steps": []}
+        self.used = set()  # cost tags this session, a tag twice would overwrite the captures
         self.ev = 0.0  # part f: a manual exposure held over every lit frame, 0 keeps the level's own
 
     def call(self, folder, mod, fn, *args, keep=True):
@@ -220,6 +222,9 @@ class Engine:
     def cost(self, out, log, tag, grow=True, invalidate=True):
         """one cost row at the check pose (block 2 part c): the CSV profiler's FrameTime and GPUTime means
         over MEASURE_SEC with the level viewport invalidated every tick, then GPU profiler captures."""
+        if tag in self.used:
+            raise RuntimeError(f"the cost tag {tag!r} was already used in this session")
+        self.used.add(tag)
         if grow:
             self.grow(CHECK)
         else:
@@ -299,18 +304,11 @@ def ab(e, out, log, label, n, first):
     first on row is the route's own cost row. the second off and on also read once without the viewport
     invalidated, the measure part a used."""
     on, off = [first], []
-    for i in range(1, n + 1):
-        # the route's label in the floor tags (part e): two routes with ab rows must not share a tag, or the
-        # proof reads the last route's floor and the saved captures overwrite each other
-        tags = [f"grass_off_{label}_ab{i}"] + ([f"grass_off_{label}_ab{i}_noinv"] if i == 2 else [])
-        rows = grass_off_rows(e, out, log, tags[:1])
-        if i == 2:
-            rows += grass_off_rows(e, out, log, tags[1:], invalidate=False)
-        off += rows
-        if i < n:
-            on.append(e.cost(out, log, f"{label}_ab{i + 1}"))
-            if i == 1:
-                on.append(e.cost(out, log, f"{label}_ab{i + 1}_noinv", grow=False, invalidate=False))
+    for kind, tag, inv in gg_routes.ab_plan(label, n):
+        if kind == "off":
+            off += grass_off_rows(e, out, log, [tag], invalidate=inv)
+        else:
+            on.append(e.cost(out, log, tag, grow=inv, invalidate=inv))
     return off, on
 
 
@@ -410,7 +408,7 @@ def routes(e, out, log, rs, res):
         e.lit(POSES[n], out / "frames" / "before", n)
     # the same session's floor with no grass, the row each route's cost is read against
     for i in range(floor_n):
-        res["cost"].append(e.cost(out, log, "grass_off" if i == 0 else f"grass_off_{i + 1}", grow=False))
+        res["cost"].append(e.cost(out, log, gg_routes.floor_tag(i), grow=False))
     e.gg("console", "grass.Enable 1")
     for r in rs:
         label = r["label"]
@@ -446,7 +444,7 @@ def routes(e, out, log, rs, res):
         row["card_route_peak_mib"] = e.card.win
         if r.get("occlusion"):
             e.gg("console", "r.InstanceCulling.OcclusionQueries 1")
-            row["cost_occlusion_1"] = e.cost(out, log, f"{label}_occ1")
+            row["cost_occlusion_1"] = e.cost(out, log, gg_routes.occ_tag(label))
             e.gg("console", "r.InstanceCulling.OcclusionQueries 0")
         for n in r["poses"]:
             e.grow(POSES[n])
@@ -477,6 +475,9 @@ def summarise(res):
     rows = res["cost"]
     res["over_floor"] = {k: gg_cost.over([r for r in rows if not r["tag"].endswith("_noinv")], k)
                          for k in ("GPUTime", "profile_graphics_ms", "FrameTime")}
+    void = sorted({r["tag"] for o in res["over_floor"].values() for r in o["rows"] if r.get("void")})
+    g = res["over_floor"]["GPUTime"]
+    print(f"cost rows: {len(g['rows'])}, void {g['void']}, post unreadable {g['unreadable']}")
     by = {r["tag"]: r for r in rows}
     floors = [r for r in rows if r["tag"].startswith("grass_off") and not r["tag"].endswith("_noinv")]
     for c in res["cases"] + res.get("cost_only", []):
@@ -486,7 +487,8 @@ def summarise(res):
         off = [by[t] for t in c["ab"]["off"] if not t.endswith("_noinv") and t in by]
         # the session's first floor rows and the ab floor rows together, the first three kept
         off = (off + [f for f in floors if f not in off])[:len(on)]
-        c["proof"] = {k: gg_cost.proof([x.get(k) for x in off], [x.get(k) for x in on])
+        gone = [x["tag"] for x in off + on if x["tag"] in void]
+        c["proof"] = {k: gg_cost.proof([x.get(k) for x in off], [x.get(k) for x in on], void=gone)
                       for k in ("GPUTime", "profile_graphics_ms")}
         print(f"{c['name']} proof:", c["proof"])
 
@@ -540,14 +542,33 @@ def sheets(out):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("out")
-    ap.add_argument("mesh")
+    ap.add_argument("out", nargs="?")
+    ap.add_argument("mesh", nargs="?")
     ap.add_argument("--variants", help="a JSON list of [label, mesh, density per 100 m2], see the top")
     ap.add_argument("--routes", help="a JSON file of block 2 routes, see the top")
     ap.add_argument("--results", default="results.json")
     ap.add_argument("--ue-arg", action="append", default=[], help="an editor switch, repeatable")
     ap.add_argument("--surface", help="part e: a ground scan id drawn in place of the soil colour")
+    ap.add_argument("--check-only", action="store_true", help="only check the --routes file, start nothing")
     a = ap.parse_args()
+    if a.check_only and not a.routes:
+        ap.error("--check-only needs --routes")
+    if not a.check_only and not (a.out and a.mesh):
+        ap.error("out and mesh are needed")
+    # the routes file is judged before anything starts, a bad one once stopped a session at its start
+    bad = []
+    if a.routes:
+        try:
+            bad = gg_routes.problems(Path(a.routes).read_text(encoding="utf-8"), set(POSES))
+        except OSError as ex:
+            bad = [f"cannot read it: {ex}"]
+    for b in bad:
+        print(f"FAIL gg fixture - routes file: {b}")
+    if bad:
+        return 1
+    if a.check_only:
+        print("PASS gg fixture - routes file fine")
+        return 0
     out = Path(a.out).resolve()
     for d in ("frames/before", "frames/after", "frames/variants", "sheets", "logs"):
         (out / d).mkdir(parents=True, exist_ok=True)

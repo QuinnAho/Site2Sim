@@ -1,4 +1,5 @@
 """the cost rows' pure helpers, no unreal. the numbers are worked by hand in each test."""
+import json
 import sys
 from pathlib import Path
 
@@ -6,6 +7,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "probes"))
 import gg_cost as C  # noqa: E402
 
 T = {"repeats": 3, "min_over_ms": 1.0, "repeat_tol": 0.10}
+ROWS = json.loads((Path(__file__).resolve().parent / "gg_cost_rows.json").read_text(encoding="utf-8"))
+POST = {"post_pass": "PostProcessing", "post_tol_ms": 0.3}
+
+
+def row(tag, gpu, post):
+    passes = [] if post is None else [["PostProcessing", post, 5]]
+    return {"tag": tag, "GPUTime": gpu, "profile_passes": passes}
 
 
 def test_a_heavy_load_with_steady_repeats_passes():
@@ -122,3 +130,67 @@ def test_the_tuning_file_loads():
     t = C.tuning()
     print(t)
     assert t["repeats"] == 3 and t["repeat_tol"] == 0.10 and t["budget_60m_ms"] == 3.0
+
+
+def test_a_row_in_the_other_post_state_is_void():
+    # floors 5.0 and 5.2 read post 1.6, the on row reads post 0.5: 1.1 apart, over the 0.3 band, so no floor
+    # in its state. the row in the floors' state (post 1.7, 0.1 off) reads 9.0 - 5.1 = 3.9
+    rows = [row("grass_off", 5.0, 1.6), row("grass_off_2", 5.2, 1.6), row("on_a", 7.0, 0.5),
+            row("on_b", 9.0, 1.7)]
+    got = C.over(rows, t=POST)
+    print(got)
+    assert got["void"] == 1 and got["unreadable"] == 0
+    assert got["rows"][2]["void"] and "GPUTime_over_floor" not in got["rows"][2]
+    assert "0.5" in got["rows"][2]["void_why"] and "1.6" in got["rows"][2]["void_why"]
+    assert not got["rows"][3].get("void") and got["rows"][3]["GPUTime_over_floor"] == 3.9
+
+
+def test_a_row_reads_against_the_floors_of_its_own_state():
+    # a high floor 5.6 at post 1.6 and a low floor 4.2 at 0.5. the low row 6.2 reads 2.0, not 6.2 - 4.9
+    rows = [row("grass_off", 5.6, 1.6), row("grass_off_2", 4.2, 0.5), row("on_low", 6.2, 0.52)]
+    got = C.over(rows, t=POST)
+    print(got["rows"][2])
+    assert got["rows"][2]["GPUTime_over_floor"] == 2.0 and got["void"] == 0
+
+
+def test_a_row_with_no_post_reading_is_counted_not_void():
+    # no pass list: read against both floors (mean 5.0), 8.0 - 5.0 = 3.0, marked, not void
+    rows = [row("grass_off", 4.8, 1.6), row("grass_off_2", 5.2, 1.6), row("on", 8.0, None)]
+    got = C.over(rows, t=POST)
+    print(got)
+    assert got["unreadable"] == 1 and got["void"] == 0
+    assert got["rows"][2]["post_unreadable"] and got["rows"][2]["GPUTime_over_floor"] == 3.0
+
+
+def test_the_real_lawn_rows_ran_in_the_other_state_and_are_void():
+    # block 2 e g1: floors post 1.594 to 1.599, its three lawn rows 0.525 to 0.540
+    got = C.over(ROWS["g1"])
+    print([(r["tag"], r.get("void")) for r in got["rows"]])
+    assert [r["tag"] for r in got["rows"] if r.get("void")] == [
+        "turf_cull15_noshadow", "turf_cull30_noshadow", "turf_cull15"]
+    assert got["void"] == 3
+
+
+def test_a_real_session_in_one_state_has_no_void_row():
+    # block 2 f l2: every row reads 0.497 to 0.540
+    got = C.over(ROWS["f_l2"])
+    print(got["void"], got["unreadable"], len(got["rows"]))
+    assert got["void"] == 0 and got["unreadable"] == 0
+    assert all("GPUTime_over_floor" in r for r in got["rows"])
+
+
+def test_the_real_session_that_flipped_reads_each_row_against_its_own_floors():
+    # block 2 e l2: the last route sat low (0.534) after floors read high and low. the low floors
+    # 4.179, 4.182, 4.191 average 4.184, so 7.271 - 4.184 = 3.087, not read against the high floors
+    got = C.over(ROWS["e_l2"])
+    r = next(r for r in got["rows"] if r["tag"] == "leaf_c12_cull15_noshadow")
+    print(r)
+    assert got["void"] == 0 and r["GPUTime_over_floor"] == 3.087
+
+
+def test_a_void_reading_stops_the_proof_and_a_clean_one_does_not():
+    off, on = [5.0, 5.1, 5.2], [9.0, 9.1, 9.2]
+    ok = C.proof(off, on, T)
+    bad = C.proof(off, on, T, void=["lawn_ab2"])
+    print(ok["ok"], bad)
+    assert ok["ok"] and not bad["ok"] and "lawn_ab2" in bad["why"]
