@@ -17,9 +17,48 @@ FOLDERS = ("/Game/Sites/_probe/gg_patch/", "/Game/Sites/_probe/gg_tile/", "/Game
 MADE = {}  # the opaque instances made this run, by path
 
 
+def multiply(mel, m, node, pin, rgb):
+    """part g: one multiply by rgb on the base colour."""
+    k = mel.create_material_expression(m, unreal.MaterialExpressionConstant3Vector, -300, -200)
+    k.set_editor_property("constant", unreal.LinearColor(*rgb, 1.0))
+    x = mel.create_material_expression(m, unreal.MaterialExpressionMultiply, -150, -200)
+    return x, [(node, pin, x, "A"), (k, "", x, "B")]
+
+
+def hue_pull(mel, m, node, pin, p):
+    """part h: lerp(base, Y * unit, k) * gain with Y = dot(base, luma_w), gg_colour.pull in the shader. k,
+    unit and gain are parameters (names in p["params"]) whose defaults are p's values, so the leaf instances
+    can step k live. the masks keep everything rgb whatever the reroute carries."""
+    E = unreal
+
+    def node_at(cls, x, y, **props):
+        n = mel.create_material_expression(m, cls, x, y)
+        for k, v in props.items():
+            n.set_editor_property(k, v)
+        return n
+
+    names = p["params"]
+    base = node_at(E.MaterialExpressionComponentMask, -900, -300, r=True, g=True, b=True, a=False)
+    w = node_at(E.MaterialExpressionConstant3Vector, -900, -450, constant=E.LinearColor(*p["luma_w"], 1.0))
+    unit = node_at(E.MaterialExpressionVectorParameter, -900, -150, parameter_name=names["unit"],
+                   default_value=E.LinearColor(*p["unit"], 1.0))
+    k = node_at(E.MaterialExpressionScalarParameter, -600, -100, parameter_name=names["k"],
+                default_value=float(p["k"]))
+    gain = node_at(E.MaterialExpressionScalarParameter, -300, -100, parameter_name=names["gain"],
+                   default_value=float(p["gain"]))
+    y = node_at(E.MaterialExpressionDotProduct, -700, -400)
+    grey = node_at(E.MaterialExpressionMultiply, -550, -300)
+    mix = node_at(E.MaterialExpressionLinearInterpolate, -400, -250)
+    out = node_at(E.MaterialExpressionMultiply, -150, -200)
+    return out, [(node, pin, base, ""), (base, "", y, "A"), (w, "", y, "B"), (y, "", grey, "A"),
+                 (unit, "RGB", grey, "B"), (base, "", mix, "A"), (grey, "", mix, "B"), (k, "", mix, "Alpha"),
+                 (mix, "", out, "A"), (gain, "", out, "B")]
+
+
 def tinted_parent(t, folder):
     """part g: a copy of the parent material t["from"] at t["copy"] with one multiply by t["rgb"] on its base
-    colour. the parent is only read, the copy is made once a run."""
+    colour. part h: with t["pull"] the hue pull instead (hue_pull). the parent is only read, the copy is made
+    once a run."""
     dest = t["copy"]
     if not dest.startswith(FOLDERS):
         raise RuntimeError(f"the parent copy must go under {FOLDERS}, not {dest}")
@@ -34,17 +73,16 @@ def tinted_parent(t, folder):
         if node is None:
             raise RuntimeError(f"{t['from']} has nothing on its base colour")
         pin = mel.get_material_property_input_node_output_name(m, P)
-        k = mel.create_material_expression(m, unreal.MaterialExpressionConstant3Vector, -300, -200)
-        k.set_editor_property("constant", unreal.LinearColor(*t["rgb"], 1.0))
-        x = mel.create_material_expression(m, unreal.MaterialExpressionMultiply, -150, -200)
-        wired = (mel.connect_material_expressions(node, pin, x, "A")
-                 and mel.connect_material_expressions(k, "", x, "B")
-                 and mel.connect_material_property(x, "", P))
+        kind = "pull" if t.get("pull") else "multiply"
+        last, wires = hue_pull(mel, m, node, pin, t["pull"]) if t.get("pull") else multiply(
+            mel, m, node, pin, t["rgb"])
+        wired = all(mel.connect_material_expressions(*w) for w in wires) and mel.connect_material_property(
+            last, "", P)
         mel.recompile_material(m)
-        MADE[dest] = (m, {"base_colour_from": f"{node.get_name()}.{pin}", "multiply": bool(wired),
+        MADE[dest] = (m, {"base_colour_from": f"{node.get_name()}.{pin}", "kind": kind, "wired": bool(wired),
                           "saved": EAL.save_asset(dest, False)})
     m, said = MADE[dest]
-    if not (said["multiply"] and said["saved"]):
+    if not (said["wired"] and said["saved"]):
         raise RuntimeError(f"the tinted parent failed: {said}")
     return m, said
 
@@ -56,7 +94,7 @@ def retarget(parent, t, folder):
     if up is None or up.get_path_name().split(".")[0] != t["from"]:
         return parent, None
     copy, said = tinted_parent(t, folder)
-    path = f"{folder}/{parent.get_name()}_gtint"
+    path = f"{folder}/{parent.get_name()}_{t.get('instance_suffix', 'gtint')}"
     if path not in MADE:
         if EAL.does_asset_exist(path):
             EAL.delete_asset(path)

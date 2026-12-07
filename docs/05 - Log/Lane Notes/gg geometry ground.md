@@ -735,6 +735,51 @@ Not verified: the fixture glue has not run in a session (the sky pair, the mix i
 - The mix measure on captures outside its calibration: the same surface in two sessions reads 1.0 and 1.0. The surface at the table lift against the measured lift passes hue (0.80) and fails light (0.65). The masked tile (0.55, 0.79), the thin tile (0.57, 0.80) and the lawn's turf (0.50, 0.37) all fail.
 - Read in the tinted tile's numbers: the multiply made the mix worse (hue 0.28 against 0.59 untinted) while it made the mean better. That is what the eye saw.
 
+### Block 2 part H, run (2026-12-06)
+
+One editor session (a_pull) and three commandlet runs (the pulled leaf copies, the pulled default tile, the open tile). The run stopped after a_pull on two of the brief's stop lines: the hue overlap at k 1.0 read 0.39 (under 0.6), and the exposure was not held on both lit pairs. Sessions b_thick (three thicknesses) and c_lawn did not run. Outputs in `.wt/gg/.runs/gg/block2h/` (not in git): `a_pull/` (`results_a_pull.json`, `frames/base/`, `sheets/leaf_pull/`), the makers' sentinels, `jobs_gpull.json`, `routes_a_pull.json` with `make_jobs.py` and `make_routes.py` beside them, and logs in `logs/`.
+
+**Run, not read:** the hue pull on a parent copy, k stepped live on the leaf instances, the mix, cover and dark share wired into the fixture, the exposure hold check live, the median cost floor, the open tile's first try. **Read, not run:** why ev100 0.0 is not held (from the kit's source, below), and the offline remaps at the end (on the captures on disk, no engine).
+
+**Code.**
+- `gg_colour.py`: `pull_rule` (the surface and tile means to unit and gain), `pull` (the shader's maths in numpy), `pick_k` and `between_k`. Tests in `test_gg_pull.py`, worked by hand, run five times. `gg_colour.json` takes `gap_max` 5.
+- `gg_patch_make.py`: `tint_parent.pull` puts `lerp(base, Y * unit, k) * gain` on the copy of `M_MS_Foliage` in place of the multiply, with k, unit and gain as parameters (`gg_pull_k`, `gg_pull_unit`, `gg_pull_gain`). The multiply route is kept. `instance_suffix` names the copy instances.
+- `gg_probe.py` (outside the brief's list): `set_scalar`, the scalar twin of `set_vector`, so k steps live.
+- `gg_fixture_mcp.py`: colour `steps` (k_steps), every colour read with its gap, mix and cover against the bare surface at the same pose, a dark share on every lit frame.
+- `gg_tile.json`: the `pull` block (inputs, unit 1.2849, 0.9581, 0.5762, gain 1.1214, the measured k rows), variants `opaque_130_pull` and `opaque_open` (19 parts, lift 0 to 4 cm). `default_variant` unchanged.
+
+**The pull reaches the base colour, and the mix gets worse as k rises.** Base colour, band 4 to 10 m, steady reads, eye height in brackets:
+
+| k | Mean gap | Hue | Light | Cover |
+|---|---|---|---|---|
+| untinted (`opaque_130`) | 6.79 (6.62) | 0.595 (0.599) | 0.769 (0.791) | 99.1 % (99.3 %) |
+| 0.5 | 3.61 (3.51) | 0.557 (0.580) | 0.734 (0.754) | 98.9 % |
+| 0.75 | 1.87 (1.84) | 0.455 (0.490) | 0.735 (0.755) | 98.7 % |
+| 1.0 | 0.08 (0.07) | 0.388 (0.423) | 0.737 (0.758) | 98.2 % |
+
+Targets: hue 0.767, light 0.869, gap 5. **No pick**: no k meets the mix, so k 1.0 was left set and framed. GPU at k 1.0 over the median floor (4.22 ms): 1.90, 1.92, 2.17 ms, proof ok at 1.99. Void rows 0 of 9, post unreadable 0.
+
+**What the captures show.** The pull does what it was built to do: the mean lands within 0.08 of the surface. It also squeezes every leaf onto one hue, so the leaves' colour spread drops from 12.2 to 2.1 (chroma, standard deviation) against the surface's 5.8. The untinted tile is too wide (green leaves at a -17, yellow ones at b 46), the pulled tile too narrow, and the surface sits between. The lightness never moves: the pull keeps each leaf's own light, and the tile's L spread is narrower than the surface's at both ends (5 to 95 percent: tile 31.6 to 60.0, surface 28.8 to 66.1). So the surface has more darks and more lights than the leaves, and no k reaches the light target.
+
+**The exposure was not held, again.** Sky ratios 1.075 at eye height and 1.034 from 10 m back. The matcher landed on ev100 0.0 in one step, the fixture now sends 0.0, and the kit drops it: `verify_kit/post.py` and `route_view_state.py` read ev100 0 as "keep the level's own" (`if ev100:`, `ev100 or None`). The hold check from the prep caught it live, its first true fail in a session. The fix is in data, not the kit: start the matcher off 0 (for example `exposure_from_ev100` 0.05, inside its 0.1 stop close test), so a number the kit honours is sent. Not tried, the hue stop came first.
+
+**The open tile, try 1** (`opaque_open`, 19 parts, lift 0 to 4 cm, untinted leaves): cover 88.4 % at eye height, 82.9 % at the check pose, over the 60 to 80 % asked. Gap 5.82, hue 0.633, light 0.848 at eye height. Its mix is the closest of any tile yet, because more bare surface shows. Try 2 (fewer parts) did not run.
+
+**Frames, looked at** (`a_pull/sheets/leaf_pull/`, k 1.0, exposure not held, so the brightness between before and after is not a fair pair):
+
+| Sheet | Verdict | Why |
+|---|---|---|
+| leaf_pull, eye height | Not yet | The leaves are one flat beige grey against a varied orange brown litter. The line is now a change of texture, not of colour |
+| leaf_pull, 10 m back | Not yet | The same. The far ring shows green specks: the far leaves' billboard slot is not on the foliage parent, so it keeps its scan colour. The twigs stand out red brown |
+| base capture k 1.0, eye height | Not yet | A monotone carpet, the mean right and the variety gone |
+| open tile, ref, k 0.5, k 0.75 | Not looked at | No lit frames taken for them, base colour captures only |
+
+**Offline, on the captures on disk (read, not run).** Remaps of the untinted tile's capture against the surface, band 4 to 10 m, check pose: a multiply then a pull peaks at hue 0.71 at k 0.7 (light 0.735). Shifting the leaves' a,b onto the surface's mean and scaling their spread to the surface's (0.32 on a, 0.49 on b) reaches hue 0.70, and a lightness stretch of 1.48 then takes light to 0.85. So no per-colour remap of these scans meets 0.767 on hue. The green and yellow leaves are a different mix from the dead oak litter, not a shifted copy of it. That points at picking or weighting the leaf scans by colour, or a surface-led per-pixel pull (block 3), over another tint.
+
+**Answer:** the hue pull lands the mean (0.08) inside 2 ms and fails the mix at every k, worse the harder it pulls, because it flattens the leaves' variety. The light gap is the tile's narrower lightness range, which no hue change touches. The exposure is still not held, because the kit reads 0 as "the level's own". The open tile at 19 parts covers 88 %, still too closed.
+
+**Not verified (block 2 H):** a held exposure in a live session; any k between the three tried (none could pass, so the extra try was not taken); the thickness sheet (default, low, open); the open tile's second try; the dark share of the open and thin tiles; the lawn on a parent copy; the billboard slot under the pull.
+
 ### Block 3: the site
 
 The forest floor and the lawn on the site level through the winning route, then colour from a runtime virtual texture tuned to the aerial ratios, then the far field in parallax ([[Parallax for the Far Field]]).

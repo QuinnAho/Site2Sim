@@ -9,5 +9,7 @@
     "ab_bin": 4, "ab_range": [-64, 64], "l_bin": 4, "l_range": [0, 100]
   },
   "mix_targets": {"hue": 0.7672, "light": 0.8688},
+  "gap_max": 5.0,
+  "_gap_max_about": "part h: the mean gap (CIEDE2000) a tile must meet beside the mix targets, the gap target of parts f and g kept.",
   "_mix_targets_about": "each halfway between the lower pass anchor and the best fail, a tile passes at or over both. measured 2026-12-06 on session e's base colour captures (block2g e_tint), band 4 to 10 m, bins of 4. pass anchors: the surface at the check pose against the eye pose, hue 0.9398 light 0.9687, and the surface's left half against its right at the check pose, hue 0.9823 light 0.9875. fail anchors against the surface at the check pose: the tinted tile (gap 0.55, fails by eye) hue 0.28 light 0.7361, the untinted tile (gap 6.8) hue 0.5945 light 0.7689. the gaps between pass and best fail are 0.345 on hue and 0.2 on light. bins of 8 read the same order (lower pass 0.9637, best fail 0.6154)."
 }

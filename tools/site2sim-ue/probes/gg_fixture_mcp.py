@@ -23,6 +23,9 @@ part f: a variety row may be [mesh, density, end_m, jitter]. the routes file may
 (a manual exposure matched to the level's own on the bare surface, held over every lit frame), and a route
 "colour": {"band_m", "mis", "param", "start", "tries", "target"}, the tile's base colour against the bare
 surface's over the ground band_m metres away, and with mis the tint loop (gg_colour).
+part h: "colour" may take "steps": {"mis", "param", "values"}, a scalar stepped live with reads at the check
+and eye poses and the pick of gg_colour.pick_k left set. every colour read gets its gap, mix and cover, and
+every lit frame its dark share.
 each cost row keeps its raw GPU profiler captures in logs/profile_<tag>.json and the scene render's passes.
 the cost row is the CSV profiler's GPUTime and FrameTime means over 6 s at the check pose with the level
 viewport invalidated every tick, and the median of 5 GPU profiler captures (gg_probe.measure).
@@ -359,19 +362,72 @@ def sky_pair(out, label, pose):
     return {"ratio": ratio, "exposure_held": gg_colour.exposure_held(ratio, t["exposure_tol"])}
 
 
-def mix_read(out, tag, band_m):
-    """part h: the tile's colour mix against the surface's at the check pose, both raw captures read again
-    over the band, and whether it meets the targets."""
-    dist = gg_colour.ground_distance(CHECK["location"]["z"], CHECK["rotation"]["pitch"], FOV, W, H)
-    mask = gg_colour.band(dist, band_m[0] * 100, band_m[1] * 100)
+def band_mask(p, band_m):
+    dist = gg_colour.ground_distance(p["location"]["z"], p["rotation"]["pitch"], p["fov"], p["width"],
+                                     p["height"])
+    return gg_colour.band(dist, band_m[0] * 100, band_m[1] * 100)
 
-    def lab(name):
-        raw = gg_colour.read_capture(out / "frames" / "base" / f"base_{name}.f32", W, H)
-        return gg_colour.region_lab(raw, mask)
 
+def base_raw(out, tag):
+    return gg_colour.read_capture(out / "frames" / "base" / f"base_{tag}.f32", W, H)
+
+
+def mix_read(out, tag, band_m, p=CHECK, surface="surface"):
+    """part h: the tile's colour mix against the surface's at a pose, both raw captures read again over the
+    band, and whether it meets the targets."""
+    mask = band_mask(p, band_m)
     t = gg_colour.tuning()
-    got = gg_colour.mix_overlap(lab(tag), lab("surface"), t)
+    got = gg_colour.mix_overlap(gg_colour.region_lab(base_raw(out, tag), mask),
+                                gg_colour.region_lab(base_raw(out, surface), mask), t)
     return {**got, "ok": gg_colour.mix_ok(got, t["mix_targets"])}
+
+
+def judged(out, tag, band_m, p, got, surface):
+    """part h: a colour read at a pose with its mean gap, colour mix and cover against the bare surface's
+    read at the same pose (surface is that read, its capture tag in "tag")."""
+    mask = band_mask(p, band_m)
+    return {**got, "gap": gg_colour.gap(got, surface),
+            "mix": mix_read(out, tag, band_m, p, surface["tag"]),
+            "cover": gg_colour.cover(base_raw(out, tag), base_raw(out, surface["tag"]), mask)}
+
+
+def dark_read(out, folder, pose, band_m):
+    """part h: the dark share of a lit frame's band, the holes under the pile."""
+    img = np.asarray(Image.open(out / "frames" / folder / f"{pose}.png").convert("RGB"))
+    return gg_colour.dark_share(img, band_mask(POSES[pose], band_m), gg_colour.tuning()["dark_frac"])
+
+
+def k_steps(e, out, label, c, surfaces):
+    """part h: steps a scalar (the hue pull's k) live on the leaf instances, a steady read at the check pose
+    and at eye height for each value, then the pick (gg_colour.pick_k) with one extra value between if it
+    could lower it. the pick is left set and saved, or the last value when nothing passes."""
+    s, t, band_m = c["steps"], gg_colour.tuning(), c.get("band_m", [4.0, 10.0])
+    rows = []
+
+    def step(k):
+        got = e.gg("set_scalar", s["mis"], s["param"], k)
+        if any(abs(v - k) > 1e-4 for v in got.values()):
+            raise RuntimeError(f"{s['param']} did not take {k}: {got}")
+        time.sleep(TINT_WAIT_SEC)
+        reads = {}
+        for p, surface in ((CHECK, surfaces[0]), (EYE, surfaces[1])):
+            tag = f"{label}_k{k:g}{'' if p is CHECK else '_eye'}"
+            reads[p["name"]] = judged(out, tag, band_m, p, colour_read(e, out, tag, band_m, p), surface)
+        rows.append({"k": k, "reads": reads})
+        print(f"{label} k {k}:", {n: {x: v[x] for x in ("rgb", "gap", "mix", "cover", "steady")}
+                                  for n, v in reads.items()}, flush=True)
+
+    for k in s["values"]:
+        step(k)
+    pick = gg_colour.pick_k(rows, t["mix_targets"], t["gap_max"])
+    extra = gg_colour.between_k(rows, pick)
+    if extra is not None:
+        step(extra)
+        pick = gg_colour.pick_k(rows, t["mix_targets"], t["gap_max"])
+    use = pick if pick is not None else s["values"][-1]
+    if use != rows[-1]["k"]:
+        e.gg("set_scalar", s["mis"], s["param"], use)
+    return {"steps": rows, "pick": pick, "set": use, "saved": e.gg("save_assets", s["mis"]), "band_m": band_m}
 
 
 def exposure(e, out, ev0):
@@ -398,14 +454,17 @@ def exposure(e, out, ev0):
     return row
 
 
-def colour(e, out, label, c, surface):
-    """part f: the tile's base colour against the surface's. with mis, the tint loop: the first step is the
+def colour(e, out, label, c, surfaces):
+    """part f: the tile's base colour against the surface's (surfaces: the check pose's read and the eye
+    pose's). with mis, the tint loop: the first step is the
     rule (the neutral tint times the surface's mean over the tile's), then secant steps, until the gap is at
-    or under the target or the tries run out. the best tint is set and saved on the instances."""
-    band_m = c.get("band_m", [4.0, 10.0])
+    or under the target or the tries run out. the best tint is set and saved on the instances. part h: with
+    steps, k_steps instead."""
+    if c.get("steps"):
+        return k_steps(e, out, label, c, surfaces)
+    band_m, surface = c.get("band_m", [4.0, 10.0]), surfaces[0]
     first = colour_read(e, out, f"{label}_t0", band_m)
-    tries = [{"tint": c.get("start"), **first, "gap": gg_colour.gap(first, surface),
-              "mix": mix_read(out, f"{label}_t0", band_m)}]
+    tries = [{"tint": c.get("start"), **judged(out, f"{label}_t0", band_m, CHECK, first, surface)}]
     print(f"{label} colour t0:", tries[-1], flush=True)
     if c.get("mis"):
         hist = [(c["start"], first["rgb"])]
@@ -443,13 +502,14 @@ def routes(e, out, log, rs, res):
     band = next((r["colour"].get("band_m", [4.0, 10.0]) for r in rs if r.get("colour")), None)
     if band:
         e.gg("hold", CHECK)
-        res["surface_colour"] = colour_read(e, out, "surface", band)
-        res["surface_colour_eye"] = colour_read(e, out, "surface_eye", band, EYE)
+        res["surface_colour"] = {**colour_read(e, out, "surface", band), "tag": "surface"}
+        res["surface_colour_eye"] = {**colour_read(e, out, "surface_eye", band, EYE), "tag": "surface_eye"}
         print("surface colour:", res["surface_colour"])
     names = sorted({n for r in rs for n in r["poses"]})
     for n in names:
         e.gg("hold", POSES[n])
         e.lit(POSES[n], out / "frames" / "before", n)
+    res["dark_share_before"] = {n: dark_read(out, "before", n, band or [4.0, 10.0]) for n in names}
     # the same session's floor with no grass, the row each route's cost is read against
     for i in range(floor_n):
         res["cost"].append(e.cost(out, log, gg_routes.floor_tag(i), grow=False))
@@ -471,8 +531,11 @@ def routes(e, out, log, rs, res):
                "shadow": r.get("shadow", True), "built": built, "grow": g,
                "grow_sec": round(time.monotonic() - t0, 1)}
         if r.get("colour"):
-            row["colour"] = colour(e, out, label, r["colour"], res["surface_colour"])
-            row["colour_eye"] = colour_read(e, out, f"{label}_eye", row["colour"]["band_m"], EYE)
+            surfaces = (res["surface_colour"], res["surface_colour_eye"])
+            row["colour"] = colour(e, out, label, r["colour"], surfaces)
+            if not r["colour"].get("steps"):  # the steps read eye height at every value already
+                row["colour_eye"] = judged(out, f"{label}_eye", row["colour"]["band_m"], EYE, colour_read(
+                    e, out, f"{label}_eye", row["colour"]["band_m"], EYE), surfaces[1])
             (out / "routes_partial.json").write_text(json.dumps(res, indent=2, default=str), encoding="utf-8")
         if r.get("checks", True):
             row.update(e.checks(out, label))
@@ -494,6 +557,9 @@ def routes(e, out, log, rs, res):
             e.grow(POSES[n])
             e.lit(POSES[n], out / "frames" / label, n)
         row["exposure_pairs"] = {n: sky_pair(out, label, n) for n in r["poses"]}
+        row["dark_share"] = {n: dark_read(out, label, n, band or [4.0, 10.0]) for n in r["poses"]}
+        if r["poses"]:
+            print(f"{label}: exposure {row['exposure_pairs']}, dark {row['dark_share']}", flush=True)
         if r.get("place"):
             row["placed"] = e.gg("place", r["place"], MID_X, TARGET_Y)
             e.gg("console", "grass.Enable 0")

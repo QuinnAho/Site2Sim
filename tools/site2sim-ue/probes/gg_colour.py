@@ -114,6 +114,40 @@ def tint_rule(neutral, surface_rgb, tile_rgb):
     return [round(neutral * s / t, 4) for s, t in zip(surface_rgb, tile_rgb, strict=True)]
 
 
+def pull_rule(surface_rgb, tile_rgb, w):
+    """part h: the hue pull's inputs from two measured mean linear colours. unit is the surface's colour
+    scaled to luminance 1 (w the luminance weights), so Y * unit is a grey of luminance Y in the surface's
+    hue. gain is the surface's luminance over the tile's, the one step that lands the lightness."""
+    ys = float(np.dot(surface_rgb, w))
+    yt = float(np.dot(tile_rgb, w))
+    return {"target": [round(float(x), 5) for x in surface_rgb],
+            "unit": [round(float(x) / ys, 4) for x in surface_rgb], "gain": round(ys / yt, 4)}
+
+
+def pull(base, k, unit, gain, w):
+    """part h: the shader's hue pull on linear colours (..., 3), lerp(base, Y * unit, k) * gain with Y the
+    pixel's own luminance. each pixel keeps its light and dark, and its colour moves toward unit by k."""
+    b = np.asarray(base, dtype=np.float64)
+    y = b @ np.asarray(w, dtype=np.float64)
+    return (b + (y[..., None] * np.asarray(unit, dtype=np.float64) - b) * k) * gain
+
+
+def pick_k(rows, targets, gap_max):
+    """part h: the lowest k whose reads at every pose meet the mix targets with a mean gap at or under
+    gap_max, else None. rows are [{"k", "reads": {pose: {"gap", "mix"}}}]. the lowest keeps the most of the
+    leaves' own variety."""
+    ok = [r["k"] for r in rows
+          if all(v["gap"] <= gap_max and mix_ok(v["mix"], targets) for v in r["reads"].values())]
+    return min(ok) if ok else None
+
+
+def between_k(rows, pick):
+    """part h: the one extra k worth a try, halfway between the pick and the highest tried k under it, so it
+    could only lower the pick. None without a pick or with nothing tried under it."""
+    under = [r["k"] for r in rows if pick is not None and r["k"] < pick]
+    return round((max(under) + pick) / 2, 4) if under else None
+
+
 def to_srgb8(rgb):
     """linear rgb floats to 8 bit sRGB, to look at a capture."""
     a = np.clip(np.asarray(rgb, dtype=np.float64), 0.0, 1.0)

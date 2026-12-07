@@ -291,6 +291,19 @@ def set_vector(paths, name, rgba):
     return got
 
 
+def set_scalar(paths, name, value):
+    """part h: one scalar parameter on each material instance, live, read back (a name the chain does not
+    have reads 0)."""
+    mel = unreal.MaterialEditingLibrary
+    got = {}
+    for p in paths:
+        mi = EAL.load_asset(p)
+        mel.set_material_instance_scalar_parameter_value(mi, name, float(value))
+        mel.update_material_instance(mi)
+        got[p] = round(mel.get_material_instance_scalar_parameter_value(mi, name), 4)
+    return got
+
+
 def save_assets(paths):
     return {p: bool(EAL.save_asset(p, False)) for p in paths}
 
