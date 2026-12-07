@@ -61,6 +61,18 @@ def stats(rgb, mask):
             "spread": round(spread, 2), "n": int(mask.sum())}
 
 
+def cover(rgb, bare, mask, tol=2.0):
+    """part g: the share of the region's ground the tiles hide. a pixel is covered when its Lab is more than
+    tol from the same pixel of the bare surface's capture at the same pose (base colour has no light, so a
+    bare pixel reads the same both times)."""
+    a = np.asarray(rgb, dtype=np.float64)[..., :3][mask]
+    b = np.asarray(bare, dtype=np.float64)[..., :3][mask]
+    if not len(a):
+        raise ValueError("the region holds no pixels")
+    d = np.sqrt(((lab_pixels(a) - lab_pixels(b)) ** 2).sum(axis=-1))
+    return round(float((d > tol).mean()), 4)
+
+
 def gap(a, b):
     """CIEDE2000 between two regions' mean colours (stats rows)."""
     return round(fkmeasure.delta_e(a["lab"], b["lab"]), 2)

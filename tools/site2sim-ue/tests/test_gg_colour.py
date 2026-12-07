@@ -82,6 +82,26 @@ def test_stats_refuse_an_empty_region():
         C.stats(np.zeros((2, 2, 3)), np.zeros((2, 2), bool))
 
 
+def test_cover_counts_the_pixels_that_moved_inside_the_region():
+    # 4 pixels in the region, 1 changed from dark brown to leaf yellow, 1 nudged by 1e-4 (under tol): 1 / 4
+    bare = np.full((2, 3, 3), [0.03, 0.02, 0.01])
+    rgb = bare.copy()
+    rgb[0, 0] = [0.17, 0.13, 0.06]
+    rgb[0, 1] += 1e-4
+    rgb[1, 2] = [0.9, 0.9, 0.9]  # outside the region, not counted
+    mask = np.array([[True, True, True], [True, False, False]])
+    got = C.cover(rgb, bare, mask)
+    print("cover", got)
+    assert got == 0.25
+
+
+def test_cover_of_the_bare_surface_is_zero_and_an_empty_region_is_refused():
+    bare = np.random.default_rng(1).random((4, 4, 3))
+    assert C.cover(bare, bare, np.ones((4, 4), bool)) == 0.0
+    with pytest.raises(ValueError):
+        C.cover(bare, bare, np.zeros((4, 4), bool))
+
+
 def test_gap_of_two_greys_is_their_lightness_step():
     # two greys: CIEDE2000 is dL over SL. L 50 and 60, Lbar 55: SL = 1 + 0.015 * 25 / sqrt(20 + 25) = 1.0559
     a, b = {"lab": [50.0, 0.0, 0.0]}, {"lab": [60.0, 0.0, 0.0]}
