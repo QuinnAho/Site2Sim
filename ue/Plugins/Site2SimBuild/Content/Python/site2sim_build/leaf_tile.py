@@ -154,6 +154,7 @@ def copy_jobs(recipe, variant, root):
 def make_commands(variant, root):
     """the two maker runs that put a variant's tile and sticks under root, from the repo root."""
     v = f" --env GG_VARIANT={variant}"
-    return [f"python tools/ue-kit/uekit.py run {PATCH_MAKER} --env GG_LEAF_COPIES=1{v} --env GG_ROOT={root}",
+    return [f"python tools/ue-kit/uekit.py run {PATCH_MAKER} --ue-arg -AllowCommandletRendering --env GG_LEAF_COPIES=1{v}"
+            f" --env GG_ROOT={root}",
             f"python tools/ue-kit/uekit.py run {TILE_MAKER} --ue-arg -EnablePlugins=NaniteAssemblyEditorUtils{v}"
             f" --env GG_ROOT={root}"]

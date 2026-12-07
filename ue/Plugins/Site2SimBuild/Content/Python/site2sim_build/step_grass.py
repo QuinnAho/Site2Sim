@@ -17,6 +17,7 @@ import unreal
 from site2sim_build import cover_maps
 from site2sim_build import cover_rules as C
 from site2sim_build import tuning as T
+from site2sim_build.asset_reuse import load_or_create
 
 NAME = "step_grass"
 # the grass types and the cover textures are made fresh each run, so their folder goes on a clear
@@ -39,10 +40,9 @@ def numbers():
 
 def grass_type(ctx, group, classes, assets):
     tools = unreal.AssetToolsHelpers.get_asset_tools()
-    gt = tools.create_asset(f"LGT_s2s_{group}", ctx.folder(NAME), unreal.LandscapeGrassType,
-                            unreal.LandscapeGrassTypeFactory())
-    if gt is None:
-        raise RuntimeError(f"could not create the grass type for {group}")
+    # the level's ground material still points at the old type, so the folder clear leaves it: load it
+    gt = load_or_create(unreal.EditorAssetLibrary, tools, f"LGT_s2s_{group}", ctx.folder(NAME),
+                        unreal.LandscapeGrassType, unreal.LandscapeGrassTypeFactory())
     # where the varieties come from is one file each (block 3, D-072): the scans, or the leaf tile
     name = C.grass_source(group, T.GRASS_LEAF_LITTER_GROUP, T.GRASS_LEAF_LITTER_SOURCE)
     source = importlib.import_module(f"site2sim_build.grass_source_{name}")

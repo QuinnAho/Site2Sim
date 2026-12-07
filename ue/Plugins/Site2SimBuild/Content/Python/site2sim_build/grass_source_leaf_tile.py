@@ -8,6 +8,7 @@ plan() is pure and tested. varieties() is the unreal glue, written and not run y
 """
 
 from site2sim_build import leaf_tile as L
+from site2sim_build.asset_reuse import load_or_create
 
 
 def knobs(T):
@@ -52,8 +53,8 @@ def _pulled(ctx, mesh, values, folder):
             out.append(None)
             continue
         name = f"MI_{mesh.get_name()}_{i}_pull"
-        mi = tools.create_asset(name, folder, unreal.MaterialInstanceConstant,
-                                unreal.MaterialInstanceConstantFactoryNew())
+        mi = load_or_create(eal, tools, name, folder, unreal.MaterialInstanceConstant,
+                            unreal.MaterialInstanceConstantFactoryNew())
         mel.set_material_instance_parent(mi, mat)
         for n, v in values.items():
             if not mel.set_material_instance_scalar_parameter_value(mi, n, float(v)):
