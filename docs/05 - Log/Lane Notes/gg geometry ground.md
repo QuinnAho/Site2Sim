@@ -544,6 +544,104 @@ Session files in `.runs/gg/block2g/` (not in git), both pass `--check-only`, 19 
 
 Run, not read: the tests (8 in `test_gg_ground.py`, five times) and the routes check on both files and on `--surface-albedo` (good name, bad name). Not verified: `gg_probe._surface` with the gain has not run, the node and its pin names are read from the build's material code, not seen in an editor. No Unreal was started, and the fixture has not drawn a lifted surface.
 
+### Block 2 part G, run (2026-12-06)
+
+Same fixture and poses. The first try stopped on a full drive: the data drive's storage pool ran out mid session and a base colour capture failed with "no space left on device". Its partial lift check, on 133,796 of 424,356 band pixels, read 0.1196, 0.0891, 0.0538, 99 percent of the expected value. After the owner freed the drive, five editor sessions ran in full, plus three commandlet runs (the thin tile, the tinted copies twice). Outputs in `.wt/gg/.runs/gg/block2g/` (not in git): `a_table/` (table lift), `b_oak/` (measured lift), `d_thin/` (default and thin tile at the measured lift), `e_tint/` (tinted and untinted tile at the measured lift), `c_lawn/` (the lawn), each with `results_<x>.json`, `frames/base/` (base colour captures), `sheets/<route>/`. Session logs and the makers' logs in `logs/`, the routes files and the makers' sentinels beside them. `cover.py` there reads the cover share from the captures.
+
+**Run, not read:** the write probe (true pass and true fail in tests), the lift in a live editor, the cost guards live (tag refusal never fired, void counts below), the base colour captures at both lifts, the steady read, the tinted parent copy and its tiles, the thin tile, the cover share, the costs, the frames. **Read, not run:** why the first capture after a grow sometimes shows Nanite's coarse clusters (read as streaming not yet done, from how the frames look, not from the engine's code).
+
+**Code.**
+- `gg_fixture_mcp.py`: `write_probe()` writes and flushes 64 MiB (`WRITE_PROBE_MIB`) in the out folder before the editor starts, and stops with `FAIL gg fixture - cannot write 64 MB to <out>: <error>` (D-068). Tests in `test_gg_write_probe.py`, run five times. `colour_read()` now reads again (5 s apart, up to 4 reads) until two reads in a row sit within 1.0 CIEDE2000, and keeps `steady` and the earlier reads' distances (`unsteady`).
+- `gg_colour.cover()`: the share of a band whose Lab moved more than 2 from the bare surface's capture at the same pose. Two tests, run five times.
+- `gg_patch_make.py`: job option `params.tint_parent` `{"from", "copy", "rgb"}`. It copies the parent material (`M_MS_Foliage`) into the probe folder, puts one multiply on whatever feeds its base colour (a named reroute), copies each fab instance of it beside the tile and sets it on the copy. The fab parent is only read. The copy compiles only with `-AllowCommandletRendering`, the plain commandlet refused (try 1).
+- `gg_tile.json`: variants `opaque_thin` and `opaque_130_tint`, and the tint's inputs and result under `tint.part_g_*`. `default_variant` is unchanged.
+
+**The lift check passed.** The bare surface's band mean, against the build's gain times part F's unlifted values:
+
+| Lift | Gain | Expected linear rgb | Measured linear rgb | Lab |
+|---|---|---|---|---|
+| table 0.09 | 4.737 | 0.121, 0.090, 0.054 | 0.1207, 0.0900, 0.0541 | 36.7, 2.1, 13.0 |
+| oak litter 0.154 | 8.105 | 0.207, 0.154, 0.093 | 0.2064, 0.1539, 0.0926 | 47.1, 2.5, 15.5 |
+
+**A trap in the measure.** The same untinted opaque tile at the same lift read a gap of 4.37 in session b and 6.56 in session d. The captures show why: in b, and in four of the six tile reads in sessions a, b and d, the leaves are drawn as large flat triangles, Nanite's coarse clusters before their pages arrive. The lit frames taken later, and every eye height capture, show the fine leaves. The coarse reads are left out below. The steady read (above) was in place for session e, where both tiles' reads settled on the second capture.
+
+**The gap** (base colour, ground 4 to 10 m, settled reads only; eye height in brackets, ground 4 to 10 m from the eye pose):
+
+| Lift | Tile | Tile linear rgb | Tile Lab | CIEDE2000 |
+|---|---|---|---|---|
+| table | masked 65 | 0.169, 0.139, 0.050 | 44.1, -2.4, 24.5 | **10.4** (10.5) |
+| table | opaque 130 | 0.176, 0.143, 0.057 (eye) | 44.8, -1.7, 22.8 | **10.1** at eye height, check pose coarse |
+| measured | masked 65 | 0.171, 0.141, 0.051 (eye) | 44.3, -2.3, 24.5 | **7.6** at eye height, check pose coarse |
+| measured | opaque 130 | 0.175, 0.142, 0.058 | 44.7, -1.7, 22.6 | **6.6** (6.6), and 6.8 in session e |
+| measured | thin | 0.177, 0.145, 0.056 (eye) | 45.0, -2.0, 23.4 | **6.9** at eye height, check pose coarse |
+| measured | opaque 130, tinted | 0.206, 0.155, 0.091 | 47.1, 2.2, 16.1 | **0.55** (0.17) |
+
+The measured lift is the better one. It leaves 6.6 for the default tile. The lift fixes the lightness (L 44.7 against 47.1, a step of 2.4). What is left is hue: the leaves are yellower (b 22.6 against 15.5) and a little greener (a -1.7 against 2.5).
+
+**The tint.** Built, because 6.6 is over 5. The rule (`gg_colour.tint_rule`, neutral 1.0): the lifted surface's mean over the settled tile's, 0.20641, 0.15391, 0.09256 over 0.17495, 0.14248, 0.05762, gives a multiply of 1.180, 1.080, 1.606 on the leaves' base colour (the twig keeps its own). Two tries: the first stopped at the material compile in the plain commandlet, the second made the copy and nine leaf copies. One session measured it: 0.55 at the check pose, 0.17 at eye height. The rule's inputs are in `gg_tile.json` (`tint.part_g_*`, `part_g_applied` true).
+
+**The thin tile** (`opaque_thin`, D-069). It changes both senses of thick: the cover, with half the parts (130 to 65 per tile), and the depth, with the pile halved (each part lifted 0 to 4 cm instead of 0 to 8 cm). Measured at the measured lift beside the default in session d:
+
+| | Default (opaque 130) | Thin |
+|---|---|---|
+| ground covered, 4 to 10 m, eye height | 99.2 % | 98.4 % |
+| ground covered, 4 to 10 m, check pose | 99.1 % | 96.9 % (coarse read) |
+| CIEDE2000 to the lifted surface | 6.6 | 6.9 (eye height) |
+| GPU over floor, ms | 1.73, 1.71, 1.67 | 1.21, 1.23, 1.25 |
+
+Half the parts barely opens the cover: each part is a clump of leaves, and at 50 tiles per 100 m2 they still overlap. So the thin tile reads mostly as a lower pile, not an open one. Its GPU time proof failed on one floor row that hitched (6.58 ms over 239 frames, frame time 26 ms). The profiler's proof passes at 1.47 ms.
+
+**The lawn** (session c, grass surface `oilpq0` unlifted, part F's lawn file, ev100 0.0). The bare surface reads 0.086, 0.117, 0.025 (Lab 38.5, -14.2, 28.0).
+
+| Route | Turf linear rgb | Lab | CIEDE2000 (eye) | Cover, check pose (eye) |
+|---|---|---|---|---|
+| `turf_orig` | 0.171, 0.193, 0.058 | 49.3, -11.4, 28.5 | **10.3** (12.1) | 50 % (64 %) |
+| `turf_t_cull15`, the tinted copies | 0.171, 0.193, 0.057 | 49.3, -11.4, 28.5 | 10.2 (12.2) | 50 % (65 %) |
+| `turf_t_tail`, the split end | 0.182, 0.203, 0.062 | 50.5, -11.2, 28.7 | 11.5 (13.0) | 58 % (71 %) |
+
+- The gap is lightness: L 49 against 38.5, the hue within 3. The turf's base colour is about twice the surface's.
+- The pale tops are base colour, not shine: the base colour capture shows them as pale as the lit frame.
+- The tinted copies did not move. Six tint steps from 0.5 down to 0.01 read 10.24 to 10.31. The scans' own tint does not reach the base colour on the grass either.
+- From 10 m back the split tail breaks the end into pale islands past the main field. The line is gone as a circle and stays as a colour step, pale on darker green.
+- Cost, three reads over the floor: `turf_t_cull15` 1.79, 1.80, 1.80 ms (proof ok, 1.78). `turf_t_tail` 1.94, 1.98, 1.97 ms (proof ok, 1.92).
+- On the frames, the surface alone reads as an even green lawn from 10 m. The turf to 15 m adds real blades at eye height, but as a pale, dry carpet over half the ground, brighter than the surface around it.
+- The first turf read caught coarse clusters (9.9 off) and the steady read took it again. That is the steady read's first true catch in a live session.
+
+**Cost** (GPU ms over the session's floor, CSV GPU time, three reads, `ab_repeats` 3; the proof by CSV GPU time):
+
+| Session | Tile | GPU over floor, ms | Proof |
+|---|---|---|---|
+| a, table | masked 65 | 2.25, 2.25, 2.36 | ok, 2.17 (the profiler's proof failed on a floor spread of 0.20) |
+| a, table | opaque 130 | 1.92, 1.97, 1.91 | ok, 1.92 |
+| b, measured | masked 65 | 2.15, 2.17, 2.18 | ok, 2.15 |
+| b, measured | opaque 130 | 1.96, 1.89, 1.91 | ok, 1.97 |
+| d, measured | opaque 130 | 1.73, 1.71, 1.67 | ok, 1.95 |
+| d, measured | thin | 1.21, 1.23, 1.25 | failed on one hitched floor row, the profiler's ok at 1.47 |
+| e, measured | opaque 130 tinted | 2.03, 1.96, 1.99 | ok, 1.98 |
+
+Every leaf tile fits 3 ms. The tint's copy of the parent costs nothing measurable (1.98 against 1.95 to 1.97). Void rows: 0 of 15 in a, b and d, 0 of 9 in e, 0 of 15 in c. Post unreadable: 0 in every session. The tag refusal did not fire.
+
+**Frames, looked at** (`<session>/sheets/<route>/`, before left is the bare lifted surface, exposure matched on it and held: ev100 -0.39 in a, 0.0 in b, d and e):
+
+| Sheet | Verdict | Why |
+|---|---|---|
+| a masked 65, eye and 10 m back | Not yet | The surface is no longer black, but yellow green leaves on a tan surface still draw the edge |
+| a opaque 130, eye and 10 m back | Not yet | The same, a little less yellow |
+| b masked 65, eye and 10 m back | Not yet | Lightness close, the green yellow hue still makes the line, and the end shows as patches |
+| b opaque 130, eye and 10 m back | Not yet | The same; the numbers said 4.4, but that was a coarse read |
+| d opaque 130, eye and 10 m back | Not yet | As b |
+| d thin, eye and 10 m back | Not yet | Lower and flatter than the default, the same green line at the end |
+| e opaque 130 tinted, eye height | Not yet | Mean colour on the surface, but the brown leaves turn mauve under the blue gain and the green ones stay green |
+| e opaque 130 tinted, 10 m back | Not yet, close | The edge is the softest yet, no bright band. The cover reads as a mauve brown carpet against a tan one |
+| c turf orig, eye height | Not yet | Real blades near the camera, but pale tops over a darker green surface |
+| c turf tinted cull 15, eye height | Not yet | The same as the original, the tint did nothing |
+| c turf split tail, 10 m back | Not yet | No circle, the end breaks into pale islands, the colour step stays |
+| c turf orig 10 m back, cull 15 10 m back, tail eye height | Not looked at | Out of time. The numbers match their neighbours |
+
+**Answer:** the measured lift (0.154, gain 8.1) closes the lightness, and leaves a hue gap of 6.6 for the default tile. A multiply on a copy of the foliage parent closes the mean to 0.55 inside 2 ms. The frames say a mean match is not enough: one gain per channel turns brown leaves mauve while the green ones stay green, so the line is softer and not gone. The thin tile is a lower pile at 1.2 ms. It is no more open. The lawn's turf is 10 too light, by its own base colour, and its scan tint does nothing, so it needs the same parent copy multiply to close the gap.
+
+**Not verified (block 2 G):** a tint that moves the leaves' hue spread as well as their mean; the masked tile and the thin tile at the check pose on a settled read; the fade; the thin tile's GPU proof by CSV time; Check A with the spread; which lift the build's table should take, and the default tile, both left to the owner; the lawn with a parent copy tint, and its pick between turf and the surface alone.
+
 ### Block 3: the site
 
 The forest floor and the lawn on the site level through the winning route, then colour from a runtime virtual texture tuned to the aerial ratios, then the far field in parallax ([[Parallax for the Far Field]]).
