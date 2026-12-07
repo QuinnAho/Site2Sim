@@ -642,6 +642,57 @@ Every leaf tile fits 3 ms. The tint's copy of the parent costs nothing measurabl
 
 **Not verified (block 2 G):** a tint that moves the leaves' hue spread as well as their mean; the masked tile and the thin tile at the check pose on a settled read; the fade; the thin tile's GPU proof by CSV time; Check A with the spread; which lift the build's table should take, and the default tile, both left to the owner; the lawn with a parent copy tint, and its pick between turf and the surface alone.
 
+### Block 2 part G, the orchestrator's check (2026-12-06)
+
+Gate on the committed head `ac3fa1b`, run bare in `.wt/gg`: `PASS gate all (146.4s) - 1076 tests, 15 skipped, lint clean`, exit 0. Merged to main. The five session logs were read: void 0 and post unreadable 0 in each, the proofs as tabled above. The sheets were looked at by the orchestrator: both of e, the default and thin tile of d at eye height, four of the lawn's six.
+
+**Three faults found in the check. Each becomes a check (D-068), in part H.**
+
+1. **The exposure was not held in sessions b, c, d and e.** The fixture keeps 0.0 to mean "the level's own exposure", and the matcher landed on exactly 0.0: its first step from -1.5 is capped at 1.5 stops. At 0.0 no manual value is sent, so the "matched" frame was the level's own frame and matched itself. Measured on the sky strip (the top 15 percent of each frame), after over before:
+
+   | Session | Eye height | 10 m back |
+   |---|---|---|
+   | a (ev100 -0.39, held) | 1.000 | 1.000 |
+   | b, d (leaf tiles) | 1.15 to 1.18 | 1.09 to 1.11 |
+   | e (tinted tile) | 1.07 | 1.04 |
+   | c (lawn) | 0.82 | 0.87 |
+
+   So the lit pairs of b to e are not a fair pair for lightness: the leaf frames are up to 18 percent brighter than their before frame, the lawn frames up to 18 percent darker. The base colour numbers have no light in them and stand. The verdicts stand too, since each is about hue or about pale on dark inside one frame.
+2. **Session d's per row costs read low.** `gg_cost.over()` takes the mean of the floor rows, and one floor row hitched (6.58 ms). The same opaque tile reads 1.67 to 1.73 ms by rows in d, 1.95 by d's own proof and 1.89 to 1.96 in b. The thin tile is about 1.5 ms (the profiler's proof, 1.47), not 1.2.
+3. **The colour measure passed a frame the eye fails.** The tinted tile reads 0.55 from the surface and still draws a line. The measure compares two means. The tile is a mix of green, yellow and mauve leaves, the surface a tan litter of dead leaves, and two mixes can share a mean.
+
+**Seen on the sheets.**
+- e, tinted, both poses: Not yet. The far edge shows as a change of mix, speckled green and mauve against tan, not as a step in brightness.
+- Every leaf frame: black holes between the leaves near the camera, deep shadow under the pile. The bare surface has none. Not measured yet.
+- d, thin beside default, eye height: hard to tell apart. Both close the ground. The thin one shows more of the sticks.
+- c, lawn: pale straw tops over a darker green. From 10 m the turf is a pale patch with a hard outline, and the split tail's islands read as separate pale patches. The surface alone is plain and even.
+
+**Picks (D-067), each kept as data.**
+- **The forest floor's lift target is the measured 0.154** (`gg_lift.json`, `oak_litter_measured`, gain 8.105). It leaves the lightness 2.4 apart (L 47.1 against 44.7), the table's 0.09 leaves 8. The leaf scans agree with it on their own: the tile's mean is about 0.143. The build's table takes it at the site step, with 0.09 one edit away. Still open: which of the dataset's two sets is the intact leaf ([[Leaf Litter Albedo]]).
+- **The lawn stays the grass surface alone.** The turf's base colour is 1.7 times the surface's (0.179 against 0.104), its scan tint does not reach it, and a pale carpet over half the ground reads worse than the plain surface. The turf routes stay in the session files. One more try in part H, on the parent copy, and it is the first thing dropped.
+- **The multiply tint is not taken.** `gg_tile.json` keeps it as the variant `opaque_130_tint`, and `tint.part_g_applied` describes that variant only. The default variant is unchanged.
+- The default leaf variant waits for the owner's look (D-069).
+
+### Block 2 part H: hue, a measure that sees it, and a held exposure
+
+Goal: the leaf tile stops drawing a line on the lifted surface, judged by a measure that sees the mix of colours and not only the mean, on frames that share one exposure. And three thicknesses side by side for the owner (D-069).
+
+**Prep, no Unreal.**
+1. **Exposure.** `None` means the level's own, and any number is sent, 0.0 included. A check on every lit pair: the sky strip of the after frame over the before frame's, held when within a tolerance kept as data. Recorded per route, counted in the session's summary line. True pass on session a's frames, true fail on b's and c's, both on disk.
+2. **The cost floor.** The floor a row is read against is the median of its floor rows, so one hitched row cannot lower every row. Proven on session d's rows: the opaque tile should read near its proof's 1.95.
+3. **A mix measure** in `gg_colour.py`, beside the mean gap: the overlap of the two regions' colour histograms, hue and chroma (a and b) as one, lightness as another, each 0 to 1. Its targets come from data on disk: the bare surface at one pose against itself at the other is the pass, the tinted tile of session e and the untinted tile of session b are the fails. If the pass and the fails do not separate, stop and say so.
+4. **The dark share**: the share of a lit frame's band darker than a floor, for the holes under the pile. A number to report, no target yet.
+
+**Run, with Unreal.**
+5. **A hue pull in place of the multiply.** On the copy of the foliage parent: each leaf keeps its own light and dark, and its colour is pulled toward the surface's colour by a share k. Tried at k 0.5, 0.75 and 1.0, with one gain to land the lightness. The lowest k that meets the mix target is the pick, since it keeps the most of the leaves' own variety. k and the target colour are data. Later they are where a season or a site condition plugs in.
+6. **An open tile** (`opaque_open`) for D-069: cover of 60 to 80 percent on the cover measure, two tries at the part count. Then one sheet of three at the same pose and exposure: default, low (`opaque_thin`), open. Cost and dark share for each.
+7. **The lawn's turf on the parent copy**, darkened by the surface over the turf mean. One session. Dropped first if time runs short.
+8. Every frame at a held exposure, every tile read steady, costs by the median floor.
+
+**Not in part H:** the default build, the default variant, the site level, a runtime virtual texture (block 3 does the same pull per pixel from the landscape's own colour, and part H's k is its stand-in on the fixture), new scans.
+
+**Seams:** k, the target colour, the tolerance and the mix targets are rows of data. The hue pull is one block on one copied parent. The open tile is one variant row. The mix measure is two pure functions.
+
 ### Block 3: the site
 
 The forest floor and the lawn on the site level through the winning route, then colour from a runtime virtual texture tuned to the aerial ratios, then the far field in parallax ([[Parallax for the Far Field]]).

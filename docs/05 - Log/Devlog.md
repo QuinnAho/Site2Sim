@@ -642,3 +642,18 @@ Append-only. Read the tail, never the whole note.
 - **A mistake that gets a check (D-068):** nobody read the pool's free space before the run, and the volume's figure would have misled anyway. Part G adds a write probe to the fixture: it writes and flushes a test file before the editor starts, and fails in one line if it cannot.
 - **Not verified:** any tile gap at either lift, the guards in a live session, the lawn, every frame.
 - **Next:** part G again from its first session.
+### Dec 6, late night  Part G is run: the lift works, a mean tint does not hide the line, and the check finds three faults
+
+- **What happened:** part G ran five editor sessions and three commandlet runs, and merged. Gated by the orchestrator at `ac3fa1b`: `PASS gate all (146.4s) - 1076 tests, 15 skipped, lint clean`.
+- **The lift:** read within 1 percent of the build's gain at both targets. At the measured 0.154 the surface's lightness sits beside the leaves' (L 47.1 against 44.7) and the gap is 6.6, all hue. At the table's 0.09 it is 10.1.
+- **The tint:** a multiply of 1.18, 1.08, 1.61 on a copy of the foliage parent takes the mean gap to 0.55 at 1.98 ms. On the frame the brown leaves turn mauve and the green ones stay green, so the tile still draws a line. Not taken.
+- **A trap in the measure, found by the builder:** a capture right after the grass grows can catch Nanite's coarse clusters and read 2 off. The colour read now repeats until two reads agree, and it caught a coarse read live on the lawn.
+- **The thin tile (D-069):** half the parts and half the pile. Cover 98.4 against 99.2 percent, so it is a lower pile and no more open. About 1.5 ms.
+- **The lawn:** the turf is 10 from the surface, by lightness. Its base colour is 1.7 times the surface's and its scan tint does not reach it. The lawn stays the grass surface alone (D-067).
+- **Three faults from the orchestrator's check, each to become a check (D-068):**
+  - The exposure was not held in four of five sessions. Zero meant "the level's own", and the matcher landed on exactly zero. Measured on the sky: after frames 4 to 18 percent brighter on the leaves, 13 to 18 percent darker on the lawn. Base colour numbers are untouched.
+  - One hitched floor row lowered every cost row of a session by about 0.25 ms, since the floor was a mean.
+  - The colour measure compares two means, and passed a frame the eye fails.
+- **Evidence:** frames in `.wt/gg/.runs/gg/block2g/` (`e_tint`, `d_thin`, `c_lawn`), logs beside them. Builder: opus, high, about 95 minutes across the drive stop, 275k tokens.
+- **Not verified:** every lit pair of sessions b to e at one exposure. The masked and thin tiles on a settled read at the check pose. The black holes under the pile, seen and not measured.
+- **Next:** part H. Prep with no Unreal (the three checks, and a measure of the colour mix), then a hue pull in place of the multiply, an open tile beside the default and the low one, and the lawn's turf once more.
