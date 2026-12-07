@@ -61,6 +61,14 @@ def twig_count(seed, r, rng):
     return rng.randint(lo, hi)
 
 
+def needs_twig(r):
+    """True when some seed of the recipe lays out a twig, so the twig mesh must exist. a variant with no twig
+    seeds has no twig copy under a root other than the probe folder (block 3 run)."""
+    if "twig_seeds" in r:
+        return any(s in r["twig_seeds"] for s in r["seeds"])
+    return r.get("twigs", [0, 0])[1] > 0
+
+
 def stick_rows(sticks, variant, root=L.PROBE_ROOT):
     """part h2: the sticks out of the baked tile, as their own grass variety rows [mesh, density per 100 m2,
     end_m, jitter, extras], one per stick mesh (leaf_tile.stick_rows): the grass system gives each stick its
@@ -125,10 +133,10 @@ def build(seed, r):
     if b is None:
         raise RuntimeError("begin_new_static_mesh_assembly_build gave no builder")
     meshes = [eal.load_asset(m) for m in r["part_meshes"]]
-    twig = eal.load_asset(r["twig_mesh"]) if r.get("twig_mesh") else None
     # a part's top above its pivot, for the height scale
     tops = [m.get_bounding_box().max.z for m in meshes]
     parts = layout(seed, r, tops)
+    twig = eal.load_asset(r["twig_mesh"]) if needs_twig(r) and r.get("twig_mesh") else None
     if twig is None and any(q["kind"] == "twig" for q in parts):
         raise RuntimeError("the layout has twigs and the recipe no twig_mesh")
     groups = {}

@@ -151,3 +151,17 @@ def test_an_unknown_variant_is_refused_and_no_variants_is_as_is():
     with pytest.raises(ValueError):
         T.pick_variant({"variants": {"a": {}}, "default_variant": "a"}, "b")
     assert T.pick_variant({"parts": 3}) == {"parts": 3}
+
+
+def test_the_tile_maker_loads_only_meshes_the_copy_jobs_make_under_the_shared_root():
+    # block 3 run: the tile maker loaded the base recipe's twig mesh for open 70 pulled, which has no twig
+    # seed, so under _shared it asked for a twig copy no job makes. worked by hand: open 70 pulled has
+    # twig_seeds [] over seeds 1 to 3, so no twig. the base has twig_seeds [1], so it needs one
+    root = "/Game/Sites/_shared"
+    r = T.recipe(variant="opaque_open70_pulld", root=root)
+    made = {j["dest"] for j in T.L.copy_jobs(T.L.raw(), "opaque_open70_pulld", root)}
+    loads = set(r["part_meshes"]) | ({r["twig_mesh"]} if T.needs_twig(r) else set())
+    print("twig seeds", r["twig_seeds"], "needs twig", T.needs_twig(r), "not made", sorted(loads - made))
+    assert not T.needs_twig(r) and loads <= made
+    assert T.needs_twig(T.recipe(variant="opaque_130"))
+    assert T.needs_twig({"seeds": [1], "twigs": [0, 2]}) and not T.needs_twig({"seeds": [1]})
