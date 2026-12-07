@@ -5,15 +5,26 @@ nanite shape preservation by its enum name: NONE, PRESERVE_AREA or VOXELIZE, "op
 gives each slot an instance of its material forced opaque, and "params" (optional, part f) sets the scan's own
 colour controls on that instance. the fab asset is only read: the
 copy is made, nanite is turned on for it, and only the copy is saved. the sentinel holds each copy's triangle
-counts before and after."""
+counts before and after.
+block 3 prep: env GG_ROOT names the folder under /Game/Sites/ the copies may go in (default the probe
+folder), and env GG_LEAF_COPIES=1 takes the jobs from the leaf tile recipe for env GG_VARIANT (else its
+default): the variant's leaf parts and its sticks, written under GG_ROOT, read from the probe folder
+(leaf_tile.copy_jobs)."""
 
 import json
 import os
+import sys
+from pathlib import Path
 
 import unreal
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "ue" / "Plugins" / "Site2SimBuild" / "Content"
+                       / "Python"))
+from site2sim_build import leaf_tile as L  # noqa: E402
+
 EAL = unreal.EditorAssetLibrary
-FOLDERS = ("/Game/Sites/_probe/gg_patch/", "/Game/Sites/_probe/gg_tile/", "/Game/Sites/_probe/gg_lawn/")
+ROOT = L.check_root(os.environ.get("GG_ROOT") or L.PROBE_ROOT)
+FOLDERS = tuple(f"{ROOT}/{s}/" for s in ("gg_patch", "gg_tile", "gg_lawn"))
 MADE = {}  # the opaque instances made this run, by path
 
 
@@ -216,8 +227,12 @@ def copy(src, dest, shape=None, make_opaque=False, params=None):
 
 
 def main():
-    jobs = json.loads(os.environ["GG_JOBS"]) if os.environ.get("GG_JOBS") else [
-        {"source": os.environ["GG_SOURCE"], "dest": os.environ["GG_DEST"]}]
+    if os.environ.get("GG_LEAF_COPIES"):
+        jobs = L.copy_jobs(L.raw(), os.environ.get("GG_VARIANT") or None, ROOT)
+    elif os.environ.get("GG_JOBS"):
+        jobs = json.loads(os.environ["GG_JOBS"])
+    else:
+        jobs = [{"source": os.environ["GG_SOURCE"], "dest": os.environ["GG_DEST"]}]
     outs = [copy(j["source"], j["dest"], j.get("shape"), j.get("opaque", False), j.get("params"))
             for j in jobs]
     ok = all(o["ok"] for o in outs)

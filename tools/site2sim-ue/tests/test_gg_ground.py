@@ -59,10 +59,11 @@ def test_asset_paths_reads_the_folder(tmp_path):
 
 
 def test_the_lift_gain_is_the_builds_rule_target_over_measured():
-    # hand worked: 0.09 / 0.019 = 4.737, 0.154 / 0.019 = 8.105, grass 0.12 / 0.102 = 1.176
+    # hand worked: the table's forest floor is the measured 0.154 since block 3 (was 0.09, 4.737),
+    # 0.154 / 0.019 = 8.105, grass 0.12 / 0.102 = 1.176
     paths = installed("forest_floor_a_ulzoadon", "ulzoadon") + installed("grass_b_oilpq0", "oilpq0")
     table = G.surface("ulzoadon", paths, RULES, albedo_target="table")
-    assert table["albedo_gain"] == pytest.approx(4.737, abs=1e-3) and table["albedo_target"] == 0.09
+    assert table["albedo_gain"] == pytest.approx(8.105, abs=1e-3) and table["albedo_target"] == 0.154
     assert table["albedo_measured"] == 0.019
     oak = G.surface("ulzoadon", paths, RULES, albedo_target="oak_litter_measured")
     assert oak["albedo_gain"] == pytest.approx(8.105, abs=1e-3) and "Kothari" in oak["albedo_source"]

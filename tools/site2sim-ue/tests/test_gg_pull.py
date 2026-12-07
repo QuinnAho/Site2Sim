@@ -11,7 +11,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "probes"))
 import gg_colour as C  # noqa: E402
 
 W = [0.2126, 0.7152, 0.0722]
-TILE = json.loads((Path(C.HERE) / "gg_tile.json").read_text(encoding="utf-8"))
+# the recipe lives with the build since block 3 prep
+PLUGIN = Path(__file__).resolve().parents[3] / "ue" / "Plugins" / "Site2SimBuild" / "Content" / "Python"
+TILE = json.loads((PLUGIN / "site2sim_build" / "gg_tile.json").read_text(encoding="utf-8"))
 TARGETS = {"hue": 0.7672, "light": 0.8688}
 
 

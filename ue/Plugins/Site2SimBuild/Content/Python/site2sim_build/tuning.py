@@ -189,7 +189,9 @@ DEBUG_EMISSIVE = 0.14 * 1.2 * 2.0 ** LIGHT_PRESETS[LIGHT_PRESET]["exposure"]["ev
 SCAN_ALBEDO_MEASURED = {"ulzoadon": 0.019, "oilpq0": 0.102, "sgekddoa": 0.058, "wgoradh": 0.081,
                         "tkbhfjyaw": 0.183, "tkjlddjcw": 0.025, "peDhI20": 0.030, "xlpnffacc": 0.0443}
 LAYER_ALBEDO_TARGET = {
-    "forest_floor": 0.09,   # starting value, no published leaf litter albedo found
+    # measured oak leaf litter (tools/site2sim-ue/probes/gg_lift.json oak_litter_measured, its source there),
+    # block 3 (D-072). it was 0.09, a starting value with no published leaf litter albedo found
+    "forest_floor": 0.154,
     "grass": 0.12,          # physicallybased.info grass
     "bare_soil": 0.17,      # bare soil, Lagarde 2011
     "rock": 0.15,           # starting value, a tan sandstone, no published value found
@@ -319,6 +321,36 @@ GRASS_GROUPS = ("lawn", "rough_grass")
 GRASS_LEAF_LITTER = False
 GRASS_LEAF_LITTER_GROUP = "leaf_litter"
 GRASS_DYNAMIC_SHADOW = False
+# lane gg block 3 (D-072): the leaf litter group's varieties. "leaf_tile" is the owner's pick of 2026-12-07,
+# the leaf tile and its sticks (grass_source_leaf_tile.py). the alternative is "scans", the group's own scan
+# rows as every other group (grass_source_scans.py). only read while GRASS_LEAF_LITTER is on
+GRASS_LEAF_LITTER_SOURCE = "leaf_tile"
+# the leaf tile's numbers live in its recipe, site2sim_build/gg_tile.json (leaf_tile.py reads it). the names
+# below pick or override for one build, none holds a recipe number.
+# the variant. "" is the recipe's own default_variant (open 70 pulled by distance, the owner's pick). the
+# alternatives are the recipe's other variants, e.g. "opaque_open70" (no pull) or "opaque_130_pulld" (closed)
+LEAF_TILE_VARIANT = ""
+# where the makers put the tile and its sticks and the build loads them: one folder under /Game/Sites/ that
+# no level's build clears (block 3 scope, pick 3). the alternative "/Game/Sites/_probe" is the fixture's
+LEAF_TILE_ROOT = "/Game/Sites/_shared"
+# times every tile variety's density. 1.0 is the recipe's own (placement.varieties, 50 per 100 m2 in all,
+# picked in part c). under 1 thins the leaves, over 1 thickens them, the cover map still bounds them
+LEAF_TILE_DENSITY_SCALE = 1.0
+# times every tile variety's end cull. 1.0 is the recipe's own spread (placement.varieties, part f, sized to
+# 3 ms in part e). the alternative is a longer field at more cost
+LEAF_TILE_END_CULL_SCALE = 1.0
+# the sticks' size range, two numbers. () is the recipe's own (sticks.scale, a pick in part h second run).
+# the alternative is any [lo, hi] with 0 < lo <= hi, the grass system's uniform scale
+LEAF_STICKS_SCALE = ()
+# times the sticks' density. 1.0 is the recipe's own for the variant (sticks.density_per_100m2, by
+# sticks_like). 0 drops the sticks
+LEAF_STICKS_DENSITY_SCALE = 1.0
+# the pull by distance (pull.by_distance, a first try in part h second run, not tuned). a value under 0 is
+# the recipe's own and leaves the tile's materials as they were made. a value of 0 or more is set on per
+# level copies of the tile's slots, so the shared tile never changes. near and far in m, share 0 to 1
+LEAF_PULL_NEAR_M = -1.0
+LEAF_PULL_FAR_M = -1.0
+LEAF_PULL_SHARE = -1.0
 
 # the plant branch (lane gp step 3 part 2): build.json's pcg cover groups as stored instances, a surface
 # sampler per class read through its group's cover map. off until the owner has seen it

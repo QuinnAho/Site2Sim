@@ -48,6 +48,17 @@ def grass_groups_wanted(groups, leaf_litter_on, leaf_litter_group):
     return tuple(groups) + ((leaf_litter_group,) if leaf_litter_on else ())
 
 
+GRASS_SOURCES = ("scans", "leaf_tile")
+
+
+def grass_source(group, leaf_litter_group, leaf_litter_source):
+    """where a grass group's varieties come from (grass_source_<name>.py): the leaf litter group's is a
+    tuning pick, every other group's is the scans. an unknown pick fails, so a typo never builds the scans."""
+    if leaf_litter_source not in GRASS_SOURCES:
+        raise ValueError(f"no grass source {leaf_litter_source!r}, have {GRASS_SOURCES}")
+    return leaf_litter_source if group == leaf_litter_group else "scans"
+
+
 def files_used(group_rows):
     """the cover images the groups read, each once, in order."""
     out = []

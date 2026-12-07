@@ -71,7 +71,8 @@
       ]
     ]
   },
-  "default_variant": "opaque_130",
+  "default_variant": "opaque_open70_pulld",
+  "default_variant_why": "block 3 scope, D-072: the owner picked open 70 (11 parts) with the pull by distance as the leaf floor's default. one edit away: opaque_open70 (no pull), opaque_130_pulld (the closed carpet, pulled), opaque_130 (the closed carpet), opaque_open55 (more bare ground). the build's LEAF_TILE_VARIANT picks another for one build",
   "variants": {
     "masked_p65": {},
     "opaque_130": {
@@ -195,10 +196,12 @@
         "/Game/Sites/_probe/gg_patch/SM_gg_rbtnZ_VarB_nanite_pa_opqd",
         "/Game/Sites/_probe/gg_patch/SM_gg_rbtnZ_VarC_nanite_pa_opqd"
       ],
-      "twig_mesh": "/Game/Sites/_probe/gg_patch/SM_gg_wd0pcgibw_nanite_pa_opq"
+      "twig_mesh": "/Game/Sites/_probe/gg_patch/SM_gg_wd0pcgibw_nanite_pa_opq",
+      "sticks_like": "opaque_130"
     },
     "opaque_open70_pulld": {
       "_why": "part h second run: opaque_open70 with the pull by distance, as opaque_130_pulld",
+      "sticks_like": "opaque_open70",
       "name": "SM_gg_tile_c12opq11l4d",
       "parts": 11,
       "lift_cm": [0.0, 4.0],
@@ -235,9 +238,21 @@
       ]
     }
   },
+  "copies": {
+    "_about": "block 3 prep: how the patch maker (gg_patch_make.py) makes a variant's part and stick copies, chosen by the copy's name ending. the source is the copy's path without the ending, read from the probe folder and only read. the copy goes under the maker's root (env GG_ROOT). _opqd is part h second run's job (block2h2 make_jobs.py): opaque, the slots on the foliage parent and the far billboard moved onto copies pulled by distance (pull.by_distance). _opq is part e's opaque copy, read from the recipe's own words and the copies' names, its run record does not hold the job",
+    "endings": {
+      "_opqd": {"opaque": true, "shape": "PRESERVE_AREA", "suffix": "gpulld", "pull": "by_distance"},
+      "_opq": {"opaque": true, "shape": "PRESERVE_AREA"}
+    },
+    "foliage_parent": "/Game/Fab/Materials/Standard/M_MS_Foliage",
+    "foliage_copy": "/Game/Sites/_probe/gg_patch/M_gg_Foliage_gpulld",
+    "billboard_copy": "/Game/Sites/_probe/gg_patch/M_gg_Billboard_gpulld"
+  },
   "sticks": {
     "_about": "part h second run, D-071: one stick scan repeated in the baked tile shows as the same stick across the field. so the sticks leave the tile and are their own grass variety (gg_tile_make.stick_row), and the grass system gives every stick its own size inside scale and its own turn. with them, a route's leaf tiles use seeds with no baked twig. the project holds one stick scan, more are the owner's call",
-    "mesh": "/Game/Sites/_probe/gg_patch/SM_gg_wd0pcgibw_nanite_pa_opq",
+    "meshes": ["/Game/Sites/_probe/gg_patch/SM_gg_wd0pcgibw_nanite_pa_opq"],
+    "meshes_why": "block 3 prep: a list, so a second stick scan is one more entry. a variant's stick density is split evenly over the meshes",
+    "sticks_like_why": "a variant with sticks_like takes that variant's stick density: the pulled tiles were framed with their unpulled tile's sticks (block2h2 make_routes.py)",
     "scale": [0.6, 1.3],
     "scale_source": "a pick: the scan's own size times 0.6 to 1.3, uniform on all three axes, so the longest stick is a bit over twice the shortest. no measured spread of fallen stick sizes was read",
     "tilt_deg": 0.0,

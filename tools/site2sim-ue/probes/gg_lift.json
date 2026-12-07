@@ -2,7 +2,7 @@
   "_about": "lane gg part g, the albedo a fixture surface is lifted to, per ground layer. a target is a luminous reflectance over 0 and under 1. the value 'table' is not stored: gg_ground reads it from the build's LAYER_ALBEDO_TARGET so the two cannot drift. a stored target has its source beside it.",
   "forest_floor": {
     "table": {
-      "source": "the build's own table value for the layer, a starting value (tuning.LAYER_ALBEDO_TARGET)"
+      "source": "the build's own table value for the layer (tuning.LAYER_ALBEDO_TARGET). it was a starting value of 0.09, it is oak_litter_measured since block 3 (D-072)"
     },
     "oak_litter_measured": {
       "value": 0.154,

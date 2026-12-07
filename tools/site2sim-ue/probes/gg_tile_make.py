@@ -1,41 +1,55 @@
 """lane gg block 2: ground tiles built by the engine's nanite assembly builder. runs as
 `uekit.py run --ue-arg -EnablePlugins=NaniteAssemblyEditorUtils` (commandlet), the plugin on for this run
-only. the recipe is a json file beside this one, gg_tile.json (leaf litter) unless env GG_RECIPE names
-another (gg_lawn.json), env GG_VARIANT picks one of its variants (part f, else its default_variant), and env
-GG_TILE (JSON) overrides any of its keys for a tuning round. one tile per
-seed, saved as <folder>/<name>_s<seed>. the parts are only read, only the new tiles are saved. layout() is
-pure and tested, the rest is glue. the sentinel holds each tile's parts and what the engine said.
+only. the leaf litter recipe gg_tile.json lives with the build (site2sim_build/gg_tile.json, block 3 prep,
+read through leaf_tile.py), another recipe is a json file beside this one named by env GG_RECIPE
+(gg_lawn.json). env GG_VARIANT picks one of its variants (part f, else its default_variant), and env
+GG_TILE (JSON) overrides any of its keys for a tuning round. env GG_ROOT (block 3) moves every probe path of
+the recipe under another folder of /Game/Sites/ (the shared one the site build loads), default the probe
+folder. one tile per seed, saved as <folder>/<name>_s<seed>. the parts are only read, only the new tiles are
+saved. layout() is pure and tested, the rest is glue. the sentinel holds each tile's parts and what the engine
+said.
 """
 
 import json
 import math
 import os
 import random
+import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-FOLDERS = ("/Game/Sites/_probe/gg_tile/", "/Game/Sites/_probe/gg_lawn/")
+sys.path.insert(0, str(HERE.parents[2] / "ue" / "Plugins" / "Site2SimBuild" / "Content" / "Python"))
+from site2sim_build import leaf_tile as L  # noqa: E402
+
+SUBFOLDERS = ("gg_tile", "gg_lawn")
+pick_variant = L.pick_variant
 
 
-def pick_variant(r, variant=None):
-    """part f: a recipe may hold "variants" (named sets of keys over the base) and "default_variant". the
-    named one, or the default, is laid over the base. a recipe without variants is returned as is."""
-    vs = r.get("variants")
-    if not vs:
-        return dict(r)
-    name = variant or r.get("default_variant")
-    if name not in vs:
-        raise ValueError(f"no variant {name!r}, have {sorted(vs)}")
-    out = {k: v for k, v in r.items() if k not in ("variants", "default_variant")}
-    out.update(vs[name])
-    out["variant"] = name
+def folders(root=L.PROBE_ROOT):
+    """the folders a tile may be saved in under a root."""
+    root = L.check_root(root)
+    return tuple(f"{root}/{s}/" for s in SUBFOLDERS)
+
+
+# the probe folders, the default
+FOLDERS = folders()
+
+
+def rebased(r, root):
+    """the recipe with its folder, part meshes and twig mesh moved from the probe root under root."""
+    out = dict(r)
+    out["folder"] = L.rebase(r["folder"], root)
+    out["part_meshes"] = [L.rebase(m, root) for m in r["part_meshes"]]
+    if r.get("twig_mesh"):
+        out["twig_mesh"] = L.rebase(r["twig_mesh"], root)
     return out
 
 
-def recipe(override=None, name="gg_tile.json", variant=None):
-    r = pick_variant(json.loads((HERE / name).read_text(encoding="utf-8")), variant)
+def recipe(override=None, name="gg_tile.json", variant=None, root=L.PROBE_ROOT):
+    raw = L.raw() if name == "gg_tile.json" else json.loads((HERE / name).read_text(encoding="utf-8"))
+    r = pick_variant(raw, variant)
     r.update(override or {})
-    return r
+    return rebased(r, root)
 
 
 def twig_count(seed, r, rng):
@@ -47,18 +61,14 @@ def twig_count(seed, r, rng):
     return rng.randint(lo, hi)
 
 
-def stick_row(sticks, variant):
-    """part h2: the sticks out of the baked tile, as their own grass variety row [mesh, density per 100 m2,
-    end_m, jitter, extras]: the grass system gives each stick its own size inside scale and its own turn.
-    the density is the variant's own, so the sticks thin out with the leaves. jitter None is the engine's."""
-    d = sticks["density_per_100m2"].get(variant)
-    if d is None:
-        raise ValueError(f"no stick density for {variant!r}, have {sorted(sticks['density_per_100m2'])}")
-    lo, hi = sticks["scale"]
-    if not 0 < lo <= hi:
-        raise ValueError(f"stick scale must be 0 < lo <= hi, got {sticks['scale']}")
-    return [sticks["mesh"], float(d), float(sticks["end_cull_m"]), None,
-            {"scale": [float(lo), float(hi)], "random_turn": bool(sticks["random_turn"])}]
+def stick_rows(sticks, variant, root=L.PROBE_ROOT):
+    """part h2: the sticks out of the baked tile, as their own grass variety rows [mesh, density per 100 m2,
+    end_m, jitter, extras], one per stick mesh (leaf_tile.stick_rows): the grass system gives each stick its
+    own size inside scale and its own turn. the density is the variant's own, so the sticks thin out with the
+    leaves. jitter None is the engine's."""
+    return [[s["mesh"], s["density_per_100m2"], s["end_cull_m"], None,
+             {"scale": list(s["scale"]), "random_turn": s["random_turn"]}]
+            for s in L.stick_rows(sticks, variant, root)]
 
 
 def layout(seed, r, tops=None):
@@ -102,8 +112,9 @@ def build(seed, r):
     eal = unreal.EditorAssetLibrary
     name = f"{r['name']}_s{seed}"
     path = f"{r['folder']}/{name}"
-    if not path.startswith(FOLDERS):
-        raise RuntimeError(f"a tile must go under {FOLDERS}, not {path}")
+    allowed = folders(r.get("root", L.PROBE_ROOT))
+    if not path.startswith(allowed):
+        raise RuntimeError(f"a tile must go under {allowed}, not {path}")
     if eal.does_asset_exist(path):
         eal.delete_asset(path)
     p = unreal.NaniteAssemblyCreateNewParameters()
@@ -158,8 +169,10 @@ def build(seed, r):
 
 
 def main():
+    root = L.check_root(os.environ.get("GG_ROOT") or L.PROBE_ROOT)
     r = recipe(json.loads(os.environ["GG_TILE"]) if os.environ.get("GG_TILE") else None,
-               os.environ.get("GG_RECIPE", "gg_tile.json"), os.environ.get("GG_VARIANT"))
+               os.environ.get("GG_RECIPE", "gg_tile.json"), os.environ.get("GG_VARIANT"), root)
+    r["root"] = root
     outs = [build(s, r) for s in r["seeds"]]
     ok = all(o["ok"] for o in outs)
     with open(os.environ["UEKIT_SENTINEL"], "w", encoding="utf-8") as f:

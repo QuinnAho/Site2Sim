@@ -6,13 +6,16 @@ cover map channel alone: the map already holds the paint bound (D-022), so no la
 the map is read through LandscapeCoords at the vertex count and a pan of half a texel, so texel i sits on
 vertex i (proven on the fixture, tools/site2sim-ue/probes/cover_fixture_probe.py). the engine draws the
 grass near a camera, so nothing is stored in the level.
+a group's varieties come from a source file, grass_source_<name>.py: the scans for every group, or the leaf
+tile for the leaf litter group when tuning.GRASS_LEAF_LITTER_SOURCE names it (block 3, D-072).
 """
+
+import importlib
 
 import unreal
 
 from site2sim_build import cover_maps
 from site2sim_build import cover_rules as C
-from site2sim_build import scatter_rules as R
 from site2sim_build import tuning as T
 
 NAME = "step_grass"
@@ -40,34 +43,10 @@ def grass_type(ctx, group, classes, assets):
                             unreal.LandscapeGrassTypeFactory())
     if gt is None:
         raise RuntimeError(f"could not create the grass type for {group}")
-    params = ctx.build["scatter"]["parameters"] if ctx.build.get("scatter") else {}
-    varieties, made, missing = [], [], []
-    for c in classes:
-        paths = R.find_meshes(c["scan_id"], assets, T.FAB_MESH_ROOTS)
-        if not paths:
-            missing.append(R.missing_message(c))
-            continue
-        plan = C.variety(c, len(paths), params, numbers())
-        sizes = []
-        for p in paths:
-            mesh = unreal.EditorAssetLibrary.load_asset(p)
-            # the scan's real size, so its density can be held to its footprint (the owner's steer)
-            b = mesh.get_bounding_box()
-            sizes.append([round((b.max.x - b.min.x) / 100, 2), round((b.max.y - b.min.y) / 100, 2),
-                          round((b.max.z - b.min.z) / 100, 2)])
-            v = unreal.GrassVariety()
-            v.set_editor_property("grass_mesh", mesh)
-            v.set_editor_property("grass_density", unreal.PerPlatformFloat(plan["density_per_100m2"]))
-            v.set_editor_property("start_cull_distance", unreal.PerPlatformInt(plan["cull_cm"][0]))
-            v.set_editor_property("end_cull_distance", unreal.PerPlatformInt(plan["cull_cm"][1]))
-            v.set_editor_property("scale_x", unreal.FloatInterval(*plan["scale"]))
-            v.set_editor_property("instance_world_position_offset_disable_distance", plan["wpo_disable_cm"])
-            v.set_editor_property("cast_dynamic_shadow", plan["dynamic_shadow"])
-            # the wind moves the leaves, not the shadow: a still shadow is cached once
-            v.set_editor_property("shadow_cache_invalidation_behavior",
-                                  unreal.ShadowCacheInvalidationBehavior.RIGID)
-            varieties.append(v)
-        made.append({**plan, "meshes": len(paths), "size_m_xyz": sizes})
+    # where the varieties come from is one file each (block 3, D-072): the scans, or the leaf tile
+    name = C.grass_source(group, T.GRASS_LEAF_LITTER_GROUP, T.GRASS_LEAF_LITTER_SOURCE)
+    source = importlib.import_module(f"site2sim_build.grass_source_{name}")
+    varieties, made, missing = source.varieties(ctx, group, classes, assets, numbers())
     if missing:
         raise RuntimeError("; ".join(missing))
     gt.set_editor_property("grass_varieties", varieties)
