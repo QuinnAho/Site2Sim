@@ -8,6 +8,7 @@ import gg_cost as C  # noqa: E402
 
 T = {"repeats": 3, "min_over_ms": 1.0, "repeat_tol": 0.10}
 ROWS = json.loads((Path(__file__).resolve().parent / "gg_cost_rows.json").read_text(encoding="utf-8"))
+ROWS_D = json.loads((Path(__file__).resolve().parent / "gg_cost_rows_d.json").read_text(encoding="utf-8"))
 POST = {"post_pass": "PostProcessing", "post_tol_ms": 0.3}
 
 
@@ -43,13 +44,34 @@ def test_too_few_readings_fail():
     assert not v["ok"]
 
 
-def test_over_subtracts_the_mean_floor():
+def test_over_subtracts_the_median_floor():
     rows = [{"tag": "grass_off_1", "GPUTime": 5.0}, {"tag": "grass_off_2", "GPUTime": 6.0},
             {"tag": "cull_60m", "GPUTime": 8.0}, {"tag": "no_reading"}]
     got = C.over(rows)
     print(got)
     assert got["floor"] == 5.5 and got["rows"][2]["GPUTime_over_floor"] == 2.5
     assert "GPUTime_over_floor" not in got["rows"][3]
+
+
+def test_one_hitched_floor_row_does_not_move_the_floor():
+    # floors 5.0, 5.1, 9.0: the median is 5.1 (the mean, 6.37, would hide 1.27 ms), so 8.0 reads 2.9
+    rows = [row("grass_off", 5.0, None), row("grass_off_2", 5.1, None), row("grass_off_3", 9.0, None),
+            row("on", 8.0, None)]
+    got = C.over(rows)
+    print(got["floor"], got["rows"][3])
+    assert got["floor"] == 5.1 and got["rows"][3]["GPUTime_over_floor"] == 2.9
+
+
+def test_the_real_opaque_tile_rows_of_session_d_read_near_their_proof():
+    # block 2 part g d: 9 floor rows, one hitched to 6.582. sorted 4.163, 4.163, 4.171, 4.205, 4.211, 4.216,
+    # 4.224, 4.231, 6.582, so the median floor is 4.211 (the mean, 4.4, gave 1.67 to 1.73). the opaque rows
+    # 6.196, 6.177 and 6.133 read 1.985, 1.966 and 1.922. d's own proof says 1.947
+    got = C.over(ROWS_D["d"])
+    opq = {r["tag"]: r["GPUTime_over_floor"] for r in got["rows"] if r["tag"].startswith("leaf_opq")}
+    print(got["floor"], opq)
+    assert got["floor"] == 4.211 and len(opq) == 3
+    assert opq == {"leaf_opq_spread": 1.985, "leaf_opq_spread_ab2": 1.966, "leaf_opq_spread_ab3": 1.922}
+    assert all(1.85 <= v <= 2.05 for v in opq.values())
 
 
 def test_profile_reads_the_graphics_queue_wherever_it_sits():
@@ -154,7 +176,7 @@ def test_a_row_reads_against_the_floors_of_its_own_state():
 
 
 def test_a_row_with_no_post_reading_is_counted_not_void():
-    # no pass list: read against both floors (mean 5.0), 8.0 - 5.0 = 3.0, marked, not void
+    # no pass list: read against both floors (median 5.0), 8.0 - 5.0 = 3.0, marked, not void
     rows = [row("grass_off", 4.8, 1.6), row("grass_off_2", 5.2, 1.6), row("on", 8.0, None)]
     got = C.over(rows, t=POST)
     print(got)
@@ -181,11 +203,11 @@ def test_a_real_session_in_one_state_has_no_void_row():
 
 def test_the_real_session_that_flipped_reads_each_row_against_its_own_floors():
     # block 2 e l2: the last route sat low (0.534) after floors read high and low. the low floors
-    # 4.179, 4.182, 4.191 average 4.184, so 7.271 - 4.184 = 3.087, not read against the high floors
+    # 4.179, 4.182, 4.191 have the median 4.182, so 7.271 - 4.182 = 3.089, not read against the high floors
     got = C.over(ROWS["e_l2"])
     r = next(r for r in got["rows"] if r["tag"] == "leaf_c12_cull15_noshadow")
     print(r)
-    assert got["void"] == 0 and r["GPUTime_over_floor"] == 3.087
+    assert got["void"] == 0 and r["GPUTime_over_floor"] == 3.089
 
 
 def test_a_void_reading_stops_the_proof_and_a_clean_one_does_not():

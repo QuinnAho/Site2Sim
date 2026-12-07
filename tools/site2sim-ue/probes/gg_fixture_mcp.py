@@ -164,7 +164,7 @@ class Engine:
     def __init__(self, s, cfg, card):
         self.s, self.cfg, self.card, self.rec = s, cfg, card, {"steps": []}
         self.used = set()  # cost tags this session, a tag twice would overwrite the captures
-        self.ev = 0.0  # part f: a manual exposure held over every lit frame, 0 keeps the level's own
+        self.ev = None  # part f: a manual exposure held over every lit frame, None keeps the level's own
 
     def call(self, folder, mod, fn, *args, keep=True):
         if self.card.over:
@@ -204,7 +204,7 @@ class Engine:
         args = {"location": p["location"], "rotation": p["rotation"], "fov": p["fov"], "width": p["width"],
                 "height": p["height"], "name": name, "out_dir": str(folder), "route": "view_state",
                 "settle_frames": LIT_SETTLE, "ray_tracing": False, "mode": "Lit"}
-        if self.ev:
+        if self.ev is not None:
             args["ev100"] = self.ev
         return kitmcp.tool(self.s, self.cfg["verify_kit"]["toolset"], "capture_frame", args, self.rec,
                            time.monotonic)[1]
@@ -348,6 +348,32 @@ def colour_read(e, out, tag, band_m, p=CHECK):
 EV_TRIES, EV_MAX_STOPS, EV_CLOSE_STOPS = 6, 1.5, 0.1
 
 
+def sky_pair(out, label, pose):
+    """part h: the lit frame of a route at a pose against the same pose's before frame, on the sky rows."""
+    t = gg_colour.tuning()
+
+    def img(folder):
+        return np.asarray(Image.open(out / "frames" / folder / f"{pose}.png").convert("RGB"))
+
+    ratio = gg_colour.sky_ratio(img("before"), img(label), t["sky_share"])
+    return {"ratio": ratio, "exposure_held": gg_colour.exposure_held(ratio, t["exposure_tol"])}
+
+
+def mix_read(out, tag, band_m):
+    """part h: the tile's colour mix against the surface's at the check pose, both raw captures read again
+    over the band, and whether it meets the targets."""
+    dist = gg_colour.ground_distance(CHECK["location"]["z"], CHECK["rotation"]["pitch"], FOV, W, H)
+    mask = gg_colour.band(dist, band_m[0] * 100, band_m[1] * 100)
+
+    def lab(name):
+        raw = gg_colour.read_capture(out / "frames" / "base" / f"base_{name}.f32", W, H)
+        return gg_colour.region_lab(raw, mask)
+
+    t = gg_colour.tuning()
+    got = gg_colour.mix_overlap(lab(tag), lab("surface"), t)
+    return {**got, "ok": gg_colour.mix_ok(got, t["mix_targets"])}
+
+
 def exposure(e, out, ev0):
     """part f: the manual exposure that matches the level's own on the bare surface at the check pose, in
     held steps from ev0. held for every lit frame after, so before and after share it."""
@@ -357,7 +383,7 @@ def exposure(e, out, ev0):
         e.lit(CHECK, d, name)
         return gg_colour.luminance(np.asarray(Image.open(d / f"{name}.png").convert("RGB")))
 
-    e.ev = 0.0
+    e.ev = None
     want = y("auto")
     steps, e.ev = [], ev0
     for i in range(EV_TRIES):
@@ -378,7 +404,8 @@ def colour(e, out, label, c, surface):
     or under the target or the tries run out. the best tint is set and saved on the instances."""
     band_m = c.get("band_m", [4.0, 10.0])
     first = colour_read(e, out, f"{label}_t0", band_m)
-    tries = [{"tint": c.get("start"), **first, "gap": gg_colour.gap(first, surface)}]
+    tries = [{"tint": c.get("start"), **first, "gap": gg_colour.gap(first, surface),
+              "mix": mix_read(out, f"{label}_t0", band_m)}]
     print(f"{label} colour t0:", tries[-1], flush=True)
     if c.get("mis"):
         hist = [(c["start"], first["rgb"])]
@@ -390,7 +417,8 @@ def colour(e, out, label, c, surface):
             time.sleep(TINT_WAIT_SEC)
             got = colour_read(e, out, f"{label}_t{i}", band_m)
             hist.append((t, got["rgb"]))
-            tries.append({"tint": t, **got, "gap": gg_colour.gap(got, surface)})
+            tries.append({"tint": t, **got, "gap": gg_colour.gap(got, surface),
+                          "mix": mix_read(out, f"{label}_t{i}", band_m)})
             print(f"{label} colour t{i}:", tries[-1])
         best = min(tries[1:] or tries, key=lambda x: x["gap"])
         if best["tint"] != tries[-1]["tint"]:
@@ -409,7 +437,7 @@ def routes(e, out, log, rs, res):
     e.gg("console", "log LogGrass Verbose")
     e.gg("console", "grass.Enable 0")
     time.sleep(OFF_WAIT_SEC)
-    if ev0:
+    if ev0 is not None:
         e.gg("hold", CHECK)
         res["exposure"] = exposure(e, out, ev0)
     band = next((r["colour"].get("band_m", [4.0, 10.0]) for r in rs if r.get("colour")), None)
@@ -465,6 +493,7 @@ def routes(e, out, log, rs, res):
         for n in r["poses"]:
             e.grow(POSES[n])
             e.lit(POSES[n], out / "frames" / label, n)
+        row["exposure_pairs"] = {n: sky_pair(out, label, n) for n in r["poses"]}
         if r.get("place"):
             row["placed"] = e.gg("place", r["place"], MID_X, TARGET_Y)
             e.gg("console", "grass.Enable 0")
@@ -514,6 +543,9 @@ def summarise(res):
     void = sorted({r["tag"] for o in res["over_floor"].values() for r in o["rows"] if r.get("void")})
     g = res["over_floor"]["GPUTime"]
     print(f"cost rows: {len(g['rows'])}, void {g['void']}, post unreadable {g['unreadable']}")
+    pairs, bad = gg_colour.unheld(res["cases"] + res.get("cost_only", []))
+    print(f"lit pairs: {pairs}, exposure not held {len(bad)}")
+    res["exposure_unheld"] = bad
     by = {r["tag"]: r for r in rows}
     floors = [r for r in rows if r["tag"].startswith("grass_off") and not r["tag"].endswith("_noinv")]
     for c in res["cases"] + res.get("cost_only", []):
@@ -679,11 +711,13 @@ def main():
         (out / a.results).write_text(json.dumps(res, indent=2, default=str), encoding="utf-8")
     if not (a.variants or a.routes):
         sheets(out)
+    for n, p, ratio in res["exposure_unheld"]:
+        print(f"FAIL gg fixture - exposure not held on {n} {p}: ratio {ratio}")
     code = geometry_judge.judge(out / a.results) if res["cases"] else 1
     if err:
         print(f"FAIL gg fixture - {err}")
         return 1
-    return code
+    return 1 if res["exposure_unheld"] else code
 
 
 if __name__ == "__main__":

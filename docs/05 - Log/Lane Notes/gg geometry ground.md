@@ -693,6 +693,42 @@ Goal: the leaf tile stops drawing a line on the lifted surface, judged by a meas
 
 **Seams:** k, the target colour, the tolerance and the mix targets are rows of data. The hue pull is one block on one copied parent. The open tile is one variant row. The mix measure is two pure functions.
 
+### Block 2 part H, prep (2026-12-06)
+
+No Unreal. Everything ran on the part G frames and captures on disk, and on session d's rows. Only read, not run: the fixture glue (it is written and wired but no session has run it). New numbers live in `tools/site2sim-ue/probes/gg_colour.json` (sky share, exposure tolerance 0.02, dark fraction 0.15, the mix bins and the two mix targets, each with its source).
+
+1. **Exposure.** `Engine.ev` is `None` for the level's own and any number is sent, 0.0 included. Each route's lit pair records `exposure_pairs` {ratio, exposure_held} in the results, the summary prints `lit pairs: N, exposure not held M`, and each unheld pair prints `FAIL gg fixture - exposure not held on <route> <pose>: ratio <r>` and the run exits 1. One-off run of the glue on the real frames (top 15 percent of rows, after over before, tolerance 0.02):
+
+   | Session | Eye height | 10 m back | Verdict |
+   |---|---|---|---|
+   | a_table | 1.0000 | 1.0000 | held |
+   | b_oak | 1.1492 | 1.0943 | not held |
+   | c_lawn | 0.8216 | 0.8686 | not held |
+
+2. **Cost floor.** `over()` reads against the median of the floor rows, its `floor` field too. Session d's floor rows (9, one hitched to 6.582 ms) give 4.211 by median. The opaque tile reads 1.985, 1.966 and 1.922 ms over the floor (the mean gave 1.67 to 1.73, d's proof says 1.947). Real rows in `tests/gg_cost_rows_d.json`. One old test number moved (block 2 e l2: 3.087 became 3.089, the median of its low floors is 4.182). `proof()` is as it was.
+3. **Mix measure.** `mix_overlap` gives hue (a,b histogram, bins of 4 from -64 to 64) and light (L histogram, bins of 4 from 0 to 100), each the sum of the per bin minimum. Read on session e's base colour captures, band 4 to 10 m:
+
+   | Pair | Hue | Light |
+   |---|---|---|
+   | pass: surface, check pose against eye pose | 0.9398 | 0.9687 |
+   | pass: surface left half against right, check pose | 0.9823 | 0.9875 |
+   | fail: tinted tile (gap 0.55) against surface | 0.2800 | 0.7361 |
+   | fail: untinted tile (gap 6.8) against surface | 0.5945 | 0.7689 |
+
+   They separate (hue 0.345, light 0.2 between the lower pass and the best fail). Targets halfway: hue 0.7672, light 0.8688. The tinted tile that passes by mean fails the mix on hue by a wide margin, which is fault 3. Bins of 8 read the same order (lower pass 0.9637, best fail 0.6154 on hue). The measure is wired into `colour()` beside each mean gap (`mix` with `ok`), by re-reading the raw captures.
+4. **Dark share** (band pixels under 0.15 of the frame's band median luminance, band 4 to 10 m, no target, not wired):
+
+   | Frame | Eye height | 10 m back |
+   |---|---|---|
+   | before (grass off) | 0.0486 | 0.0652 |
+   | e, tinted opaque (`leaf_opqg_spread`) | 0.1138 | 0.1008 |
+   | d, opaque (`leaf_opq_spread`) | 0.1088 | 0.0968 |
+   | d, thin (`leaf_thin_spread`) | 0.1166 | 0.1074 |
+
+   The bare surface already reads 5 to 6 percent, so the holes under the pile add about 5 points. The thin tile is not more open by this measure.
+
+Not verified: the fixture glue has not run in a session (the sky pair, the mix in `colour()` and the exit code were read and unit tested through their pure parts, and `sky_pair` ran on disk frames).
+
 ### Block 3: the site
 
 The forest floor and the lawn on the site level through the winning route, then colour from a runtime virtual texture tuned to the aerial ratios, then the far field in parallax ([[Parallax for the Far Field]]).

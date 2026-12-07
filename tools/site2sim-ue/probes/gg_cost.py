@@ -4,7 +4,7 @@ profile()   one GPU profiler capture (the engine's PerfToolset TriggerGPUProfile
             {Name, InclusiveMs, Children}) to the graphics queue's total, its biggest nodes, and the passes
             one level under the scene render (part e).
 median_passes()  each pass's median over a row's captures.
-over()      each cost row's GPU ms over the same session's floor (the mean of the grass off rows in the same
+over()      each cost row's GPU ms over the same session's floor (the median of the grass off rows in the same
             post state, a row with none is void).
 proof()     the measure's proof: off and on in turn, n times each, on a load known to be heavy. it passes
             when every on row reads over the floor by at least min_over_ms and the repeats of each side agree
@@ -125,13 +125,13 @@ def post(row, name):
 
 
 def over(rows, key="GPUTime", floor_tag="grass_off", t=None):
-    """each row with key_over_floor: its key minus the mean of the floor rows (tag starts with floor_tag) in
+    """each row with key_over_floor: its key minus the median of the floor rows (tag starts with floor_tag) in
     its own post state. the post pass flips between two states on its own and a row read against a floor in
     the other state is void: it gets void and void_why and no number. a row with no post reading is read
     against all the floors and marked post_unreadable so it can be counted. rows without the key are left."""
     t = t or tuning()
     floors = [r for r in rows if r.get("tag", "").startswith(floor_tag) and r.get(key) is not None]
-    base = statistics.mean(f[key] for f in floors) if floors else None
+    base = statistics.median(f[key] for f in floors) if floors else None
     out, void, unread = [], 0, 0
     for r in rows:
         r = dict(r)
@@ -142,7 +142,7 @@ def over(rows, key="GPUTime", floor_tag="grass_off", t=None):
             if p is None:
                 r["post_unreadable"], unread = True, unread + 1
             if mates:
-                r[f"{key}_over_floor"] = round(r[key] - statistics.mean(f[key] for f in mates), 3)
+                r[f"{key}_over_floor"] = round(r[key] - statistics.median(f[key] for f in mates), 3)
             else:
                 r["void"], void = True, void + 1
                 r["void_why"] = (f"post {p} ms, no floor row within {t['post_tol_ms']} ms of it, "

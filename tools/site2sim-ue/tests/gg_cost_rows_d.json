@@ -1,0 +1,170 @@
+{
+ "_about": "rows trimmed from a real cost result (tag, GPUTime, the post pass), the _noinv rows left out. block 2 part g session d: the opaque leaf tile read three times and the thin tile three times, floors of grass off rows. the last thin floor row (grass_off_leaf_thin_spread_ab3) hitched to 6.582 ms.",
+ "d": [
+  {
+   "tag": "grass_off",
+   "GPUTime": 4.171,
+   "profile_passes": [
+    [
+     "PostProcessing",
+     0.511,
+     5
+    ]
+   ]
+  },
+  {
+   "tag": "grass_off_2",
+   "GPUTime": 4.163,
+   "profile_passes": [
+    [
+     "PostProcessing",
+     0.503,
+     5
+    ]
+   ]
+  },
+  {
+   "tag": "grass_off_3",
+   "GPUTime": 4.163,
+   "profile_passes": [
+    [
+     "PostProcessing",
+     0.511,
+     5
+    ]
+   ]
+  },
+  {
+   "tag": "leaf_opq_spread",
+   "GPUTime": 6.196,
+   "profile_passes": [
+    [
+     "PostProcessing",
+     0.54,
+     5
+    ]
+   ]
+  },
+  {
+   "tag": "grass_off_leaf_opq_spread_ab1",
+   "GPUTime": 4.231,
+   "profile_passes": [
+    [
+     "PostProcessing",
+     0.513,
+     5
+    ]
+   ]
+  },
+  {
+   "tag": "grass_off_leaf_opq_spread_ab2",
+   "GPUTime": 4.224,
+   "profile_passes": [
+    [
+     "PostProcessing",
+     0.515,
+     5
+    ]
+   ]
+  },
+  {
+   "tag": "grass_off_leaf_opq_spread_ab3",
+   "GPUTime": 4.211,
+   "profile_passes": [
+    [
+     "PostProcessing",
+     0.509,
+     5
+    ]
+   ]
+  },
+  {
+   "tag": "leaf_opq_spread_ab2",
+   "GPUTime": 6.177,
+   "profile_passes": [
+    [
+     "PostProcessing",
+     0.531,
+     5
+    ]
+   ]
+  },
+  {
+   "tag": "leaf_opq_spread_ab3",
+   "GPUTime": 6.133,
+   "profile_passes": [
+    [
+     "PostProcessing",
+     0.542,
+     5
+    ]
+   ]
+  },
+  {
+   "tag": "leaf_thin_spread",
+   "GPUTime": 5.674,
+   "profile_passes": [
+    [
+     "PostProcessing",
+     0.53,
+     5
+    ]
+   ]
+  },
+  {
+   "tag": "grass_off_leaf_thin_spread_ab1",
+   "GPUTime": 4.216,
+   "profile_passes": [
+    [
+     "PostProcessing",
+     0.511,
+     5
+    ]
+   ]
+  },
+  {
+   "tag": "grass_off_leaf_thin_spread_ab2",
+   "GPUTime": 4.205,
+   "profile_passes": [
+    [
+     "PostProcessing",
+     0.507,
+     5
+    ]
+   ]
+  },
+  {
+   "tag": "grass_off_leaf_thin_spread_ab3",
+   "GPUTime": 6.582,
+   "profile_passes": [
+    [
+     "PostProcessing",
+     0.52,
+     5
+    ]
+   ]
+  },
+  {
+   "tag": "leaf_thin_spread_ab2",
+   "GPUTime": 5.695,
+   "profile_passes": [
+    [
+     "PostProcessing",
+     0.541,
+     5
+    ]
+   ]
+  },
+  {
+   "tag": "leaf_thin_spread_ab3",
+   "GPUTime": 5.708,
+   "profile_passes": [
+    [
+     "PostProcessing",
+     0.541,
+     5
+    ]
+   ]
+  }
+ ]
+}

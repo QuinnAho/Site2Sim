@@ -179,3 +179,81 @@ def test_ev_step_held_to_max_stops():
     print(C.ev_step(3.0, 0.00045, 0.18, 1.5))
     assert C.ev_step(3.0, 0.00045, 0.18, 1.5) == 1.5
     assert C.ev_step(3.0, 0.0, 0.18, 1.5) == 1.5
+
+
+def grey_row(*vals):
+    return np.array([[[v, v, v] for v in vals]], dtype=np.uint8)
+
+
+def test_sky_ratio_reads_only_the_top_rows():
+    # 10 rows, share 0.2 is the top 2. before reads 100 there, after 110, the rest differs and is ignored
+    before = np.zeros((10, 1, 3))
+    after = np.zeros((10, 1, 3))
+    before[:2], after[:2] = 100, 110
+    before[2:], after[2:] = 50, 5
+    print(C.sky_ratio(before, after, 0.2))
+    assert C.sky_ratio(before, after, 0.2) == 1.1
+
+
+def test_a_held_pair_passes_and_an_unheld_one_fails():
+    # tolerance 0.02: 1.0 and 1.015 are held, 1.035 (session e) and 0.82 (session c) are not
+    t = C.tuning()["exposure_tol"]
+    print(t, [C.exposure_held(r, t) for r in (1.0, 1.015, 1.035, 0.82)])
+    assert [C.exposure_held(r, t) for r in (1.0, 1.015, 1.035, 0.82)] == [True, True, False, False]
+
+
+def test_unheld_lists_the_pairs_that_failed():
+    rows = [{"name": "a", "exposure_pairs": {"p1": {"ratio": 1.0, "exposure_held": True},
+                                             "p2": {"ratio": 1.15, "exposure_held": False}}},
+            {"name": "b"}, {"name": "c", "exposure_pairs": {"p1": {"ratio": 0.82, "exposure_held": False}}}]
+    got = C.unheld(rows)
+    print(got)
+    assert got == (3, [("a", "p2", 1.15), ("c", "p1", 0.82)])
+
+
+def test_the_same_region_overlaps_fully():
+    lab = np.array([[50.0, 40.0, 40.0], [60.0, -20.0, 10.0]])
+    got = C.mix_overlap(lab, lab, C.tuning())
+    print(got)
+    assert got == {"hue": 1.0, "light": 1.0}
+
+
+def test_two_flat_colours_far_apart_share_no_hue():
+    # a,b (40, 40) and (-40, -40) sit in different bins, the lightness is the same 50
+    a, b = np.array([[50.0, 40.0, 40.0]] * 3), np.array([[50.0, -40.0, -40.0]] * 3)
+    got = C.mix_overlap(a, b, C.tuning())
+    print(got)
+    assert got == {"hue": 0.0, "light": 1.0}
+
+
+def test_half_and_half_against_a_flat_region_shares_half():
+    # the mix holds the flat colour in one of two pixels, so min(0.5, 1) = 0.5 on hue, and the same on L
+    # (50 and 30 against 50 and 50)
+    mix = np.array([[50.0, 40.0, 40.0], [30.0, -40.0, -40.0]])
+    flat = np.array([[50.0, 40.0, 40.0], [50.0, 40.0, 40.0]])
+    got = C.mix_overlap(mix, flat, C.tuning())
+    print(got)
+    assert got == {"hue": 0.5, "light": 0.5}
+
+
+def test_a_mix_that_meets_both_targets_is_ok():
+    t = {"hue": 0.77, "light": 0.87}
+    print(C.mix_ok({"hue": 0.9, "light": 0.95}, t), C.mix_ok({"hue": 0.9, "light": 0.8}, t))
+    assert C.mix_ok({"hue": 0.9, "light": 0.95}, t) and not C.mix_ok({"hue": 0.9, "light": 0.8}, t)
+
+
+def test_dark_share_counts_pixels_under_a_share_of_the_median():
+    # grey 255 is Y 1, 128 is 0.2159, 50 is 0.0319. median 1.0, floor 0.15: 50 is under, 128 is not. 1 of 5
+    img = grey_row(255, 255, 255, 128, 50)
+    got = C.dark_share(img, np.ones((1, 5), bool), 0.15)
+    print(got)
+    assert got == 0.2
+
+
+def test_dark_share_leaves_out_pixels_outside_the_mask():
+    # 128, 128, 128 and 10 (Y 0.003): median 0.2159, floor 0.0324, the 10 is under, so 0.25. masked out, 0
+    img = grey_row(128, 128, 128, 10)
+    m = np.array([[True, True, True, True]])
+    print(C.dark_share(img, m, 0.15), C.dark_share(img, m & np.array([[1, 1, 1, 0]], bool), 0.15))
+    assert C.dark_share(img, m, 0.15) == 0.25
+    assert C.dark_share(img, m & np.array([[1, 1, 1, 0]], bool), 0.15) == 0.0

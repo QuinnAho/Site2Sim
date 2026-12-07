@@ -6,6 +6,7 @@ stats gives the region's mean colour as CIELAB (the mean taken in linear light, 
 spread (how far the pixels' own Lab colours sit from their mean, the leaf to leaf variation). next_tint is one
 step of the loop that brings a tint toward a target colour.
 """
+import json
 import math
 import sys
 from pathlib import Path
@@ -14,6 +15,12 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "fab-kit"))
 import fkmeasure  # noqa: E402
+
+HERE = Path(__file__).resolve().parent
+
+
+def tuning():
+    return json.loads((HERE / "gg_colour.json").read_text(encoding="utf-8"))
 
 
 def ground_distance(z_cm, pitch_deg, hfov_deg, w, h):
@@ -128,3 +135,65 @@ def ev_step(ev100, y_at_ev, y_want, max_stops=None):
     if max_stops is not None:
         step = max(-max_stops, min(max_stops, step))
     return round(ev100 + step, 3)
+
+
+def sky_ratio(before, after, share):
+    """part h: the mean 8 bit value of the top share of rows of the after frame over the before frame's. the
+    sky is the part the grass cannot change, so a ratio off 1 is a different exposure."""
+    rows = max(1, int(before.shape[0] * share))
+    return round(float(np.asarray(after)[:rows].mean() / np.asarray(before)[:rows].mean()), 4)
+
+
+def exposure_held(ratio, tol):
+    return abs(ratio - 1.0) <= tol
+
+
+def unheld(rows):
+    """part h: over route rows that hold "exposure_pairs" {pose: {"ratio", "exposure_held"}}, the number of
+    pairs and the unheld ones as (route, pose, ratio)."""
+    pairs = [(r["name"], p, v) for r in rows for p, v in r.get("exposure_pairs", {}).items()]
+    return len(pairs), [(n, p, v["ratio"]) for n, p, v in pairs if not v["exposure_held"]]
+
+
+def _hist(vals, lo, hi, step):
+    """a normalised histogram of vals (n, d) with bins of step from lo to hi, values outside go in the end
+    bins."""
+    n = round((hi - lo) / step)
+    idx = np.clip(np.floor((np.asarray(vals, dtype=np.float64) - lo) / step).astype(int), 0, n - 1)
+    flat = np.ravel_multi_index(idx.T, (n,) * idx.shape[1])
+    return np.bincount(flat, minlength=n ** idx.shape[1]) / len(flat)
+
+
+def mix_overlap(lab_a, lab_b, t):
+    """part h: how much two regions' colour mixes share, from their pixels' Lab (n, 3). hue is the overlap
+    of the a,b histograms, light the overlap of the L histograms. an overlap is the sum of the per bin
+    minimum, 1 for the same mix and 0 for none shared. two means can match while the mixes do not."""
+    m = t["mix"]
+    out = {}
+    for key, cols, lo, hi, step in (("hue", [1, 2], *m["ab_range"], m["ab_bin"]),
+                                    ("light", [0], *m["l_range"], m["l_bin"])):
+        ha = _hist(np.asarray(lab_a)[:, cols], lo, hi, step)
+        hb = _hist(np.asarray(lab_b)[:, cols], lo, hi, step)
+        out[key] = round(float(np.minimum(ha, hb).sum()), 4)
+    return out
+
+
+def mix_ok(mix, targets):
+    """a mix reading meets the targets when hue and light are each at or over theirs."""
+    return all(mix[k] >= v for k, v in targets.items())
+
+
+def region_lab(rgb, mask):
+    """the Lab of a region's pixels, (n, 3), from a linear capture."""
+    return lab_pixels(np.asarray(rgb, dtype=np.float64)[..., :3][mask])
+
+
+def dark_share(image, mask, frac):
+    """part h: the share of the masked pixels of an 8 bit lit frame whose luminance is under frac of the
+    masked pixels' median luminance, the holes under the pile."""
+    s = np.asarray(image, dtype=np.float64)[..., :3] / 255.0
+    lin = np.where(s <= 0.04045, s / 12.92, ((s + 0.055) / 1.055) ** 2.4)
+    y = (lin @ np.array([0.2126, 0.7152, 0.0722]))[mask]
+    if not len(y):
+        raise ValueError("the region holds no pixels")
+    return round(float((y < frac * np.median(y)).mean()), 4)
