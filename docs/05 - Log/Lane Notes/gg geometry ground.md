@@ -1045,6 +1045,51 @@ No Unreal in this part. Python, data and tests only.
 
 **The package is made.** A fifth try at the imagery fetch failed the same way (504). The imagery slot fetched on 2026-11-27 for the same site was copied in from the main checkout's older package: its `site_sha256` equals the fresh slots', and it carries its own record of source and license, with its true fetch date. Then, run by the orchestrator in `.wt/gg`: `process` in 130 s (92,020 trees, forest floor 87.8 percent) and `PASS validate hocking_hills - 56 checks, 51 passed` (the five others are not gating or have no result, as before). The package is 224 MB. `build.json` holds `ground_cover` with the `leaf_litter` group on the `grass_type` route: `unreal/cover_2.png`, channel a, mean cover 0.58, over half on 75 percent of the site.
 
+### Block 3, the site step: run (2026-12-07)
+
+Run with Unreal from the main checkout on the local branch `integrate-leaf-floor`, the package in `.wt/gg/sites/hocking_hills` given by absolute path. Logs, frames and dumps in `.wt/gg/.runs/gg/block3/` (not in git). **Stopped early** on the brief's rule: the same proof (the tweak's grass-only rebuild) failed three times. The cost read was not run.
+
+**Commands that worked** (from the repo root, Git Bash with `MSYS_NO_PATHCONV=1`):
+1. `python tools/ue-kit/uekit.py run tools/site2sim-ue/probes/gg_patch_make.py --ue-arg -AllowCommandletRendering --env GG_LEAF_COPIES=1 --env GG_VARIANT=opaque_open70_pulld --env GG_ROOT=/Game/Sites/_shared`: 10 copies in 37.6 s. The prep's command lacked `-AllowCommandletRendering`: the plain commandlet cannot compile the pulled foliage copy (the same as part G's try 1).
+2. `python tools/ue-kit/uekit.py run tools/site2sim-ue/probes/gg_tile_make.py --ue-arg -EnablePlugins=NaniteAssemblyEditorUtils --env GG_VARIANT=opaque_open70_pulld --env GG_ROOT=/Game/Sites/_shared`: 3 tiles in 26.6 s, after one fix (below).
+3. `python tools/site2sim-ue/s2sue.py build <package> --level /Game/Sites/hocking_hills_leaf/hocking_hills_leaf --tuning '{"SCATTER_GRASS": true, "GRASS_LEAF_LITTER": true, "GROUND_ALBEDO_CALIBRATE": true}'`: **407.5 s** (the build 250.8 s, the scatter graph 156.2 s). 92,020 trees, 13,620 scatter instances, grass groups lawn, rough grass and leaf litter. The leaf litter group's record is the plan with the defaults: six tile rows (10, 10, 10, 10, 5, 5 per 100 m2, ending at 12 to 20 m) and one stick row (3.5 per 100 m2, 0.6 to 1.3, 20 m), all under `/Game/Sites/_shared`.
+4. `s2sue.py check` on it: FAIL only on the trees' and the scatter's repeat rules, "repeat not run", since no earlier build of this package exists to compare. Every other rule ok (trees: count, place, lean, crown, height, ground. scatter: weights, ground, counts. 100 heights, 20 weight points). Its dumps are kept in the run folder for a later `--trees-repeat` and `--scatter-repeat`.
+5. Frames: `s2sue.py frames <package> --level ... --poses .wt/gg/.runs/gg/block3/poses_leaf.json --out ... --suffix __leaf_on --grass-wait-sec 120`, and the same with `--suffix __leaf_off --cvar "grass.Enable 0"`. The first off run failed once on "the editor is running a slow task", the retry passed.
+
+**Fixes in the glue.**
+- `gg_tile_make.py` loaded the base recipe's twig mesh for every variant. Open 70 pulled has no twig seed, so the patch maker makes no twig copy, and under `_shared` the load failed. Now the twig loads only when a seed lays one out (`needs_twig`, pure). The test `test_gg_tile_layout.py::test_the_tile_maker_loads_only_meshes_the_copy_jobs_make_under_the_shared_root` checks that every mesh the tile maker loads is one a copy job makes. Worked by hand, run five times green, and seen to fail under the old rule (it names the base twig `.../_shared/gg_patch/SM_gg_wd0pcgibw_nanite_pa`).
+- The prep's first make command gains `-AllowCommandletRendering` (above). `leaf_tile.make_commands` still writes it without, so the build's "make it" message is one switch short. Not changed in this run.
+
+**Frames**, at one held exposure (manual, ev100 12.5: with `GROUND_ALBEDO_CALIBRATE` set by `--tuning` the light preset stays `clear_day`, as the prep said). Off is `grass.Enable 0` on the same build, the cheapest honest off. It also turns off the lawn and rough grass groups, which show nothing at these forest floor poses in either frame.
+- `frames/leaf_eye__leaf_on.png` against `__leaf_off.png`, 1.7 m up on the litter set's forest floor pose: **Works.** Near the camera the floor is single leaves with their own shading where off shows the flat surface's pebbly texture, and the leaves hand over to the surface by about 15 m with no visible line. The calibrated table (0.154) did not blacken the shade at this exposure: the shade is dark but reads, dark share (pixels under 10 of 255) 0.46 on, 0.53 off.
+- `frames/leaf_up10__leaf_on.png` against `__leaf_off.png`, about 10 m up, 20 degrees down, in the widest canopy gap within 30 m (picked from the package's tree list, 2.5 m past the nearest crown): **Not yet.** On and off look nearly the same. The ground in view is 13 m and more away, where the tiles end (12 to 20 m) and the pull hands them to the surface, so little leaf shows. That is the end cull, a tuning matter (`LEAF_TILE_END_CULL_SCALE`), not chased. A first try at the eye spot itself sat inside a crown (`leaf_up10_in_crown__leaf_on.png`, kept).
+- A pixel difference of on and off is not a clean read here: the wind step moves the crowns and their shadows between sessions, so even the top third, with no leaf floor, differs.
+
+**Card.** Peaks by a 2 s poll: the build 5,935 MiB, the leaf on frames 7,265 and 7,061, the off frames 6,820. Before the runs 1,755 to 2,127 MiB were held by other apps. Under the 7,800 stop, by 535 MiB at worst.
+
+**Cost.** Not read. `tools/site2sim-ue/probes/gg_site_cost.py` is written for it (the fixture driver's card watch and measure, the frames verb's level load, grass on against `grass.Enable 0` at one pose) and **not run**: `cd pipeline && uv run python ../tools/site2sim-ue/probes/gg_site_cost.py /Game/Sites/hocking_hills_leaf/hocking_hills_leaf <poses_leaf.json> leaf_eye <out>`.
+
+**The tweak proof: not proven.** `s2sue.py build ... --steps step_grass --tuning '{"SCATTER_GRASS": true, "GRASS_LEAF_LITTER": true, "GROUND_ALBEDO_CALIBRATE": true, "LEAF_TILE_DENSITY_SCALE": 0.5}'` failed three times.
+- Try 1 (91.8 s): "could not create the grass type for lawn". The folder clear force deletes the step's five assets, but the three grass types stay on disk, still referenced by the level's ground material, and `create_asset` refuses a name that exists.
+- Try 2 (116.5 s), with the grass step changed to reuse the old type when the create is refused: the build itself finished and saved (its record shows the tile rows at 5, 5, 5, 5, 2.5, 2.5, half the defaults, sticks unchanged at 3.5), but the refused create logs an error and the kit fails the run on it.
+- Try 3 (95.5 s), with the step asking `unreal.find_object` first: not found (the type is on disk, not loaded), the create refused again.
+- So the grass step cannot be rerun alone on a level that already has grass. The change was reverted, nothing of it is committed. The fix to try next: in `step_grass.grass_type`, load the type with `EditorAssetLibrary.load_asset` when `does_asset_exist` says it is there, and create it only when not. Its varieties are replaced anyway.
+- **The level is left at the tweak.** Try 2 saved the grass types with the tile density at 0.5, and try 3 failed before changing them. To set it back, rebuild the level whole with the three switches (step 3 above, 407.5 s), or the grass step alone once the fix is in.
+- `tools/site2sim-ue/probes/gg_grass_readback.py` reads a grass type back from the saved asset (env `GG_GRASS_TYPE`), for the read-back the proof needs. **Not run.**
+
+**How to tweak** (each one build, by `--tuning` alone, no file edit):
+
+| Name | What it changes | The command | Rebuild time |
+|---|---|---|---|
+| `LEAF_TILE_DENSITY_SCALE` | times every tile variety's density | the build of step 3 with `"LEAF_TILE_DENSITY_SCALE": 0.5` added | whole level 407.5 s (with the default 1.0). Grass step alone: fails today, see above |
+| `LEAF_TILE_END_CULL_SCALE` | times every tile variety's end cull | the same, with `"LEAF_TILE_END_CULL_SCALE": 1.5` | not timed |
+| `LEAF_TILE_VARIANT` | the tile variant (its tile must be made first, the two makers with its `GG_VARIANT`) | the same, with `"LEAF_TILE_VARIANT": "opaque_open70"` | not timed |
+| `LEAF_STICKS_DENSITY_SCALE`, `LEAF_STICKS_SCALE` | the sticks' density, their size range | the same, with e.g. `"LEAF_STICKS_DENSITY_SCALE": 0` | not timed |
+| `LEAF_PULL_NEAR_M`, `LEAF_PULL_FAR_M`, `LEAF_PULL_SHARE` | the pull's distances and share, set on per level copies of the tile's slots | the same, with e.g. `"LEAF_PULL_FAR_M": 20` | not timed, and the per level copies' create may hit the same rerun refusal |
+| `GRASS_LEAF_LITTER` | the leaf floor on or off at build time | step 3 without it | whole level 407.5 s |
+
+**Not verified:** the cost with trees on (not run). The tweak's read-back from the engine, and a grass-only rerun of any kind. The pull overrides on the tile's slots (`_pulled`, never reached with the defaults). The check's repeat rules. The 10 m pose's leaf floor at a longer end cull. Whether the lawn and rough grass groups draw anything on this site (not looked at). The calibrated surface on lit, open ground (the frames are forest floor only).
+
 ### Block 4: displacement
 
 On a fixture with an even scale. The real landscape's scale is not touched.
