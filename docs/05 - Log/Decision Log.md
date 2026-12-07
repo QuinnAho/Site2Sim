@@ -746,3 +746,25 @@ Newest last. A changed decision gets a new entry, and the old one is marked supe
   3. A malformed routes file. It stopped an editor session at its start.
 - **Challenged:** nothing. One limit is said: not every mistake has a check. The lawn's first bar was judged over a soil colour no site has. That was a wrong target, and its cure was the real surface under the tile, not a lint.
 - **Fallback:** a check is one test or one function. Dropping it is deleting it.
+
+## D-069 The leaf layer is good, too thick, and its thickness follows conditions
+
+- **Status:** said by the owner, 2026-12-06, while part G of lane gg was stopped on a full drive.
+- **What was said:** the leaf layer is good. It is too thick. Be aware of that, and make it variable with conditions. Carry on with the work in hand.
+- **The reading:**
+  1. The route is right: leaves as geometry tiles stay.
+  2. The default tile carries too much. How much leaf sits on the ground is a value, not a fixed look.
+  3. Thickness joins the later work on layers that read the site ([[gg geometry ground]]): the canopy above, the slope, where leaves collect and the season set it. No go for that work yet.
+  4. For now part G adds one thinner tile as a recipe variant and frames it beside the default, so the next look has both. The default does not change until the owner has seen them.
+- **Challenged:** one flag. "Thick" can mean the depth of the pile or how closed the cover is. It is read as both until the owner points at a frame. A lifted surface under the tiles makes a thinner layer cheaper to get right, since gaps then show a floor of the right colour.
+- **Fallback:** a variant is one block in the recipe file. Dropping it is deleting it.
+
+## D-070 The merged worktrees are removed to free the data drive
+
+- **Status:** picked by the owner, 2026-12-06, from three options.
+- **What happened:** part G's first session failed on a write. The data drive is a thin virtual disk of 1024 GB on a storage pool of 931 GB. The pool had 140 MB left while the volume still showed 94.5 GB free, so that free figure is not real space.
+- **The pick:** remove the worktrees of the 14 lanes already merged to main (`2c`, `2d`, `2e`, `tf`, `n2`, `tm`, `tl`, `gp`, `tc`, `n1u`, `gp2`, `gc`, `gp3`, `int`). Each was checked first: merged, no commit ahead of main, no changed file. Their branches stay. Their local run records and frames are gone, so paths under them in older lane notes no longer open. The tree crown overlays were kept and moved to `.runs/tc-level/crowns/`.
+- **The result:** the volume's free space went from 94.5 to 129.6 GB and the pool's from 0.14 to about 5 GB, and a flushed 512 MB test write passed. Handing the freed space back to the pool needs a re-trim run as administrator, which is the owner's to run.
+- **Challenged:** nothing. The remote branches and the four worktrees left (`ap`, `tmem`, `v1`, `x4`) are not touched.
+- **Fallback:** a worktree comes back with `git worktree add`. Its run records do not: they are rebuilt by running the lane's steps again.
+- **Rule from it:** the volume's free figure on this drive overstates by about 93 GB. Read the storage pool's free space before a long run.

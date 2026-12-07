@@ -631,3 +631,14 @@ Append-only. Read the tail, never the whole note.
 - **Evidence:** main at `b8da1fd`, gated by the orchestrator: `PASS gate all (338.4s) - 1068 tests, 15 skipped, lint clean`. Two checks the builder did not see: a routes file with four planted faults fails on all four, and the void rule over four real results files gives 3, 0, 0 and 0. Builder: sonnet, medium, 7 minutes. Two look-up agents: sonnet, medium.
 - **Not verified:** the tag refusal and the rewired off and on rows in a live editor. The intact and ground label, and a litter layer's own value.
 - **Next:** part G, on the owner's go: the fixture's surface lifted to 0.09 and to 0.154, the gap measured at each, a tint only if a gap is left, then the lawn.
+
+### Dec 6, night  Part G stops on a full drive, the lift is proven, and the leaf layer is too thick
+
+- **What happened:** part G's prep merged (the lift as a switch on the fixture, its targets in a data file with sources), gated by the orchestrator at `469605c`: `PASS gate all (142.2s) - 1071 tests, 15 skipped, lint clean`. The first Unreal session then failed while writing a capture.
+- **The cause:** the data drive is a thin virtual disk of 1024 GB on a pool of 931 GB. The pool had 140 MB left while the volume showed 94.5 GB free. Checked by the orchestrator, read only. The builder's guess that a re-trim would return 69 GB was a mix of units: the volume held 929 GB against a footprint of 930.
+- **The cure (D-070):** the owner picked removing the worktrees of 14 merged lanes. The volume's free space went from 94.5 to 129.6 GB, the pool's to about 5 GB, and a flushed 512 MB write passed. Paths under those worktrees in older lane notes no longer open. The crown overlays moved to `.runs/tc-level/crowns/`.
+- **What the session did prove:** the lift does what the build does. The bare surface read 0.1196, 0.0891, 0.0538 against an expected 0.121, 0.090, 0.054, on 133,796 of 424,356 pixels.
+- **The owner's look (D-069):** the leaf layer is good and too thick, and its thickness should follow conditions. Part G now frames one thinner tile beside the default.
+- **A mistake that gets a check (D-068):** nobody read the pool's free space before the run, and the volume's figure would have misled anyway. Part G adds a write probe to the fixture: it writes and flushes a test file before the editor starts, and fails in one line if it cannot.
+- **Not verified:** any tile gap at either lift, the guards in a live session, the lawn, every frame.
+- **Next:** part G again from its first session.

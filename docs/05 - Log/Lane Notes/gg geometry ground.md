@@ -525,6 +525,7 @@ So part F's reading holds: the leaf scans are the side that is nearer right, and
 3. **The lawn**, which part F did not reach: its gap over the grass surface, whether the pale tops are base colour or shine, the split tail, its cost three times, and turf against the surface alone.
 4. **Frames** with the exposure matched on each bare surface and held: eye height and 10 m back, before and after.
 5. **The guards, live.** The sessions run through the new routes check and the tag refusal, and the summary's void count is reported.
+6. **A thinner tile beside the default (D-069, added the same evening).** The owner finds the leaf layer good and too thick. One thinner tile as a recipe variant, framed and costed beside the default at the better lift, with how much of the ground each covers. The default stays until the owner has seen both.
 
 The target stays: a colour distance of 5 or less, no line from 10 m back, 3 ms or less. Each lift is a value in a data file with its source beside it (D-067). The build's own table and its switch are not changed here. Which target the table takes, and whether the calibration goes on in the default build, are picked after the frames, the second by the owner ([[Board]]).
 
@@ -590,6 +591,8 @@ The orchestrator's reading, not confirmed: the cover maps already say where a la
 - The season from the site's date.
 
 The seam is there: a tile's recipe is a data file, so a site's data can pick one or fill one. Weigh it with block 3.
+
+Added on 2026-12-06 (D-069): the owner finds the leaf layer good and too thick, and wants its thickness to vary with conditions. So the first thing a site's data fills is how much leaf lies on the ground: the tile's part count, its pile height and its density, by canopy, slope, hollows and season. Part G frames one thinner tile beside the default as a first pair to point at.
 
 ## Stop
 
