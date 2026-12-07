@@ -729,6 +729,12 @@ No Unreal. Everything ran on the part G frames and captures on disk, and on sess
 
 Not verified: the fixture glue has not run in a session (the sky pair, the mix in `colour()` and the exit code were read and unit tested through their pure parts, and `sky_pair` ran on disk frames).
 
+**The orchestrator's check of the prep.** Gate on the committed head `a02bf3e`, bare in `.wt/gg`: `PASS gate all (173.1s) - 1087 tests, 15 skipped, lint clean`, exit 0. Merged to main. Checks the builder did not see, on part G's files:
+- Sky pairs of sessions d and e: all six not held, the nearest at 1.035 (e, 10 m back). Session a's second route: held, 1.000.
+- The median floor on real rows: session b's opaque tile 1.92 to 2.00 ms (no hitch, as before), d's opaque tile 1.93 to 1.99, d's thin tile 1.47 to 1.50, e's tinted tile 1.95 to 2.02. So the thin tile is 1.5 ms.
+- The mix measure on captures outside its calibration: the same surface in two sessions reads 1.0 and 1.0. The surface at the table lift against the measured lift passes hue (0.80) and fails light (0.65). The masked tile (0.55, 0.79), the thin tile (0.57, 0.80) and the lawn's turf (0.50, 0.37) all fail.
+- Read in the tinted tile's numbers: the multiply made the mix worse (hue 0.28 against 0.59 untinted) while it made the mean better. That is what the eye saw.
+
 ### Block 3: the site
 
 The forest floor and the lawn on the site level through the winning route, then colour from a runtime virtual texture tuned to the aerial ratios, then the far field in parallax ([[Parallax for the Far Field]]).
