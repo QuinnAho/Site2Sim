@@ -780,6 +780,41 @@ Targets: hue 0.767, light 0.869, gap 5. **No pick**: no k meets the mix, so k 1.
 
 **Not verified (block 2 H):** a held exposure in a live session; any k between the three tried (none could pass, so the extra try was not taken); the thickness sheet (default, low, open); the open tile's second try; the dark share of the open and thin tiles; the lawn on a parent copy; the billboard slot under the pull.
 
+### Block 2 part H, the orchestrator's check of the run (2026-12-06)
+
+Gate on the committed head `c449575`, bare in `.wt/gg`: `PASS gate all (174.7s) - 1098 tests, 15 skipped, lint clean`, exit 0. Merged to main. The run stopped itself on two stop lines, which is what they were for. Looked at by the orchestrator: both lit sheets of `a_pull` and the open tile's base colour capture at eye height.
+
+- **k 1.0, eye height: Not yet.** A flat khaki carpet over a varied litter. The black holes under the pile stand out more against one colour.
+- **k 1.0, 10 m back: Not yet, and the far end is the softest yet.** Past a ring of green specks (the far slot keeps its scan colour) and the red brown sticks, the end of the field no longer shows as a step in hue. So the pull helps where the line is, at the far end, and hurts up close.
+- **The open tile, try 1, base colour only:** the surface shows through in patches and the green and yellow leaves read as fresh leaves on old litter. The sticks dominate, since their count stayed while the leaves went from 130 to 19.
+
+**Two readings.**
+1. **The measure reads the wrong place for the line.** Its band is the ground 4 to 10 m out, and the line the owner sees is where the field ends, 12 to 20 m out. The mix fell as k rose while the far edge got better. The next run reads a far band too.
+2. **Cover may close the mix with no tint.** Every bit of bare ground adds its own overlap: from 99 to 88 percent cover the hue overlap rose from 0.595 to 0.633 and the light from 0.769 to 0.848. On a straight line the hue target is met near 57 percent cover. That is a guess from two points, to be measured. It is also the owner's steer (D-069).
+
+**The exposure.** The kit takes 0 as "the level's own" by its written contract (`tools/ue-kit/VerifyKit/Content/Python/verify_kit/post.py:18`, `route_view_state.py:22`, `toolset.py:193`). The kit stays as it is. The fixture sends a held 0.0 as a tiny offset the kit takes as set, which covers every way the matcher can land on zero. Moving the matcher's start does not.
+
+**Picks (D-067).** The hue pull at one k for the whole field is not taken. It stays in `gg_tile.json` as the variant `opaque_130_pull`, and its maths is what the pull by distance and block 3's per pixel pull reuse. The multiply variant is dead weight once either lands, remove it then.
+
+### Block 2 part H, second run: scope
+
+Nothing here is built. Same fixture, same lift (0.154), same poses.
+
+**Prep, no Unreal.**
+1. A held 0.0 goes to the kit as a tiny offset. A test on the pure part.
+2. A far band: every colour read also over the ground where the field ends (12 to 20 m), with its mean gap and mix beside the near band's. The band as data.
+
+**Run, with Unreal.**
+3. The first session must print `exposure not held 0`. If not, stop.
+4. **Open tiles:** two variants, about 11 and about 7 parts (cover near 70 and near 55 percent by the cover measure), lift 0 to 4 cm, two tries each at the part count. The sticks scale down with the leaves, their count as data.
+5. **The pull by distance:** k 0 near the camera, rising to 1 at the field's end, the two distances as data (first try 8 and 16 m). The far slot goes on the pulled parent too. Near leaves keep their variety, far leaves take the surface's colour. A game does the same with a blend to the terrain's colour.
+6. One session: default, low, open 70, open 55, untinted, and the default and one open tile with the pull by distance. For each: cover, mean gap and mix at both bands, dark share, lit frames at both poses. Cost only for the open tiles and the pull by distance.
+7. One sheet of the thicknesses per pose for the owner (D-069), at one held exposure.
+
+**Not in this run:** the lawn (the pick is made, the surface alone), the default build, the default variant, new scans.
+
+**Open for the owner:** dead brown leaf scans in place of the green and yellow ones would move the mix itself. That needs new assets, so it is the owner's call.
+
 ### Block 3: the site
 
 The forest floor and the lawn on the site level through the winning route, then colour from a runtime virtual texture tuned to the aerial ratios, then the far field in parallax ([[Parallax for the Far Field]]).

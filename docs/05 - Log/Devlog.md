@@ -657,3 +657,15 @@ Append-only. Read the tail, never the whole note.
 - **Evidence:** frames in `.wt/gg/.runs/gg/block2g/` (`e_tint`, `d_thin`, `c_lawn`), logs beside them. Builder: opus, high, about 95 minutes across the drive stop, 275k tokens.
 - **Not verified:** every lit pair of sessions b to e at one exposure. The masked and thin tiles on a settled read at the check pose. The black holes under the pile, seen and not measured.
 - **Next:** part H. Prep with no Unreal (the three checks, and a measure of the colour mix), then a hue pull in place of the multiply, an open tile beside the default and the low one, and the lawn's turf once more.
+
+### Dec 6, late night  Part H: the checks hold, the hue pull lands the mean and flattens the leaves
+
+- **What happened:** part H's prep and its first Unreal run merged, both gated by the orchestrator: `a02bf3e` (`PASS gate all (173.1s) - 1087 tests`) and `c449575` (`PASS gate all (174.7s) - 1098 tests, 15 skipped, lint clean`). The run stopped itself after one session on two of its stop lines.
+- **The prep:** an exposure hold check on the sky rows, the cost floor as a median, a colour mix measure (the overlap of two regions' colour histograms, hue and lightness apart) and a dark share. On part G's files the mix measure fails the tinted tile the mean passed (hue 0.28 against a target of 0.77), and the hold check fails the four sessions that drifted and passes the one that held.
+- **The hue pull:** each leaf keeps its light and dark and its colour moves toward the surface's by a share k. At k 1.0 the mean gap is 0.08 at 1.99 ms. The mix gets worse as k rises (hue 0.56, 0.46, 0.39), since every leaf lands on one hue. No k is picked.
+- **The exposure, again:** the hold check caught it live. The capture kit takes 0 as "the level's own", so the fixture's fix was not enough. Next: a held 0.0 goes out as a tiny offset.
+- **The open tile, first try:** 19 parts cover 88 percent, more than the 60 to 80 asked. Its mix is the closest yet (0.63, 0.85), since bare surface shows.
+- **Read by the orchestrator on the frames:** from 10 m back the pulled tile's far end is the softest yet, so the pull helps where the line is and hurts up close. The measure's band is the near ground, and the line is at the field's end.
+- **Evidence:** `.wt/gg/.runs/gg/block2h/a_pull/`. Builders: sonnet, medium, 6 minutes, 103k tokens (prep). Opus, high, 28 minutes, 209k tokens (run).
+- **Not verified:** a held exposure in a live session, the thickness sheet, the lawn on a parent copy, the far slot under the pull.
+- **Next:** part H's second run: the exposure offset, a far band read, two open tiles, the pull rising with distance. Scope in the lane note.
