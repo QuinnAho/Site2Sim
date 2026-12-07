@@ -817,6 +817,42 @@ Nothing here is built. Same fixture, same lift (0.154), same poses.
 
 **Answered (D-071):** dead brown leaf scans are agreed as an idea and wait. Both mixes stay possible by situation: fresh leaves are the scans as they are, old litter is the hue pull (k in `gg_tile.json`), and real dead leaf scans replace the pull when the owner says so.
 
+### Block 2 part H, second run, prep (2026-12-06)
+
+Built, pure Python and tests only. The fixture's glue has not run in a session.
+
+- **Exposure sent.** `gg_colour.ev_to_send`: None stays None, a value under `ev_offset` (0.001 stops, a row in `gg_colour.json`) in size goes as the offset, any other value is unchanged. The kit reads 0 as "keep the level's own", so a held 0.0 was never held. 0.001 of a stop is about 0.07 percent of brightness, far under the 0.02 tolerance. `Engine.lit` sends it. The matcher's own pick stays in `ev100` and the value sent is recorded beside it as `ev100_sent`. The kit is untouched.
+- **Bands as data.** `bands_m` in `gg_colour.json`: near 4 to 10 m, far 12 to 20 m (where the tile's parts end). The five repeated defaults in the fixture now read that row, and a route's own `band_m` still wins for the near band.
+- **Far read.** Every colour read gives a `far` sub key beside the old keys, from the same final capture, no extra capture or engine call. `colour_read` has the far stats and pixel count. `judged` has the far stats, mean gap, mix and cover against the bare surface at the same pose. A far read under `far_thin_px` (500, a data row) is marked `thin` and still reported. Old keys and values are as they were.
+- **Tests.** 9 new in `test_gg_colour.py` (the exposure cases worked by hand, the bands, a far read equal to the same maths on the far mask, thin, old shape). Five runs green.
+
+Proof with no engine: the far band read beside the near band on the part a captures on disk (`.runs/gg/block2h/a_pull`, raw base colour at the check pose and the eye pose), each tile against the bare surface at the same pose. All eight near rows equal `results_a_pull.json` (gap, hue, light and cover).
+
+| pose | tile | band | pixels | mean gap | hue overlap | light overlap | cover |
+|---|---|---|---|---|---|---|---|
+| check | untinted | near | 424356 | 6.79 | 0.5945 | 0.7689 | 0.9912 |
+| check | untinted | far | 120130 | 5.79 | 0.6531 | 0.8676 | 0.8883 |
+| check | pulled k 0.5 | near | 424356 | 3.61 | 0.5567 | 0.7337 | 0.9888 |
+| check | pulled k 0.5 | far | 120130 | 3.09 | 0.6691 | 0.8521 | 0.883 |
+| check | pulled k 0.75 | near | 424356 | 1.87 | 0.4553 | 0.7346 | 0.9872 |
+| check | pulled k 0.75 | far | 120130 | 1.6 | 0.6486 | 0.8522 | 0.8785 |
+| check | pulled k 1.0 | near | 424356 | 0.08 | 0.3875 | 0.7372 | 0.982 |
+| check | pulled k 1.0 | far | 120130 | 0.19 | 0.6022 | 0.8467 | 0.8688 |
+| eye | untinted | near | 260910 | 6.62 | 0.5992 | 0.7905 | 0.9925 |
+| eye | untinted | far | 53896 | 6.0 | 0.5886 | 0.8978 | 0.9433 |
+| eye | pulled k 0.5 | near | 260910 | 3.51 | 0.5796 | 0.7539 | 0.9895 |
+| eye | pulled k 0.5 | far | 53896 | 3.12 | 0.6964 | 0.8949 | 0.9333 |
+| eye | pulled k 0.75 | near | 260910 | 1.84 | 0.4895 | 0.7548 | 0.9872 |
+| eye | pulled k 0.75 | far | 53896 | 1.6 | 0.7108 | 0.8935 | 0.9243 |
+| eye | pulled k 1.0 | near | 260910 | 0.07 | 0.4225 | 0.7576 | 0.9814 |
+| eye | pulled k 1.0 | far | 53896 | 0.08 | 0.7325 | 0.8929 | 0.9034 |
+
+Read: the far band's mean gap follows the near band's, and its hue overlap sits higher (0.60 to 0.73 at k 1.0 against 0.39 to 0.42 near), so the far mix is less wrong than the near one. Both bands are far from the 0.77 hue target at every k. Every far read has tens of thousands of pixels, none thin.
+
+What was run: the unit tests, and the table above on the captures. What was only read: the fixture's glue (`Engine.lit`, `colour_read`, `judged`, `exposure`, `routes`).
+
+Not verified: the fixture's glue has not run in a session, so the kit taking `ev100_sent` and the far keys in a live results file are unproven.
+
 ### Block 3: the site
 
 The forest floor and the lawn on the site level through the winning route, then colour from a runtime virtual texture tuned to the aerial ratios, then the far field in parallax ([[Parallax for the Far Field]]).

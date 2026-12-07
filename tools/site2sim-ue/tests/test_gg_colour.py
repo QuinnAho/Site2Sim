@@ -257,3 +257,73 @@ def test_dark_share_leaves_out_pixels_outside_the_mask():
     print(C.dark_share(img, m, 0.15), C.dark_share(img, m & np.array([[1, 1, 1, 0]], bool), 0.15))
     assert C.dark_share(img, m, 0.15) == 0.25
     assert C.dark_share(img, m & np.array([[1, 1, 1, 0]], bool), 0.15) == 0.0
+
+
+# part h second run: the exposure sent, and the near and far bands
+
+@pytest.mark.parametrize("ev,want", [(None, None), (0.0, 0.001), (-0.0, 0.001), (1e-9, 0.001), (-1e-9, 0.001),
+                                     (0.5, 0.5), (-0.3, -0.3), (0.001, 0.001), (-0.001, -0.001)])
+def test_ev_to_send(ev, want):
+    # under the offset in size becomes the offset (the offset itself is not under it), else unchanged
+    got = C.ev_to_send(ev)
+    print(ev, got)
+    assert got == want
+    if got is not None:
+        assert float(got or 0.0) != 0.0  # the kit's own read takes it as set
+
+
+def test_bands_are_data_and_a_route_band_wins_for_near():
+    t = C.tuning()
+    assert t["bands_m"] == {"near": [4.0, 10.0], "far": [12.0, 20.0]}
+    assert C.band_cm("near", t) == (400.0, 1000.0)
+    assert C.band_cm("far", t) == (1200.0, 2000.0)
+    assert C.band_cm("near", t, near=[5.0, 8.0]) == (500.0, 800.0)
+    assert C.band_cm("far", t, near=[5.0, 8.0]) == (1200.0, 2000.0)
+
+
+def _dist_strip():
+    # one row of 10 pixels at 2, 4, 6, 10, 11, 12, 15, 20, 21, 30 m, in cm
+    return np.array([[2, 4, 6, 10, 11, 12, 15, 20, 21, 30]], dtype=float) * 100
+
+
+def test_the_two_bands_pick_the_right_pixels():
+    d, t = _dist_strip(), C.tuning()
+    near = C.band(d, *C.band_cm("near", t))
+    far = C.band(d, *C.band_cm("far", t))
+    assert near.nonzero()[1].tolist() == [1, 2, 3]  # 4, 6, 10 m
+    assert far.nonzero()[1].tolist() == [5, 6, 7]  # 12, 15, 20 m
+
+
+def test_far_stats_equal_the_stats_on_the_far_mask_and_thin_is_marked():
+    d, t = _dist_strip(), C.tuning()
+    rgb = np.linspace(0.05, 0.6, 30).reshape(1, 10, 3)
+    got = C.far_stats(rgb, d, t)
+    want = C.stats(rgb, C.band(d, 1200, 2000))
+    assert {k: v for k, v in got.items() if k != "thin"} == want
+    assert got["n"] == 3 and got["thin"] is True  # 3 pixels is under 500
+    big = np.full((1, 600, 3), 0.3)
+    assert C.far_stats(big, np.full((1, 600), 1500.0), t)["thin"] is False
+    none = C.far_stats(rgb, d * 0 + 100.0, t)
+    assert none == {"n": 0, "thin": True}
+
+
+def test_judge_band_is_the_near_maths_on_the_far_mask():
+    d, t = _dist_strip(), C.tuning()
+    rng = np.random.default_rng(1)
+    bare = rng.uniform(0.05, 0.5, (1, 10, 3))
+    rgb = bare.copy()
+    rgb[0, 5:8] *= 0.5  # the far pixels differ, the others do not
+    far = C.judge_band(rgb, bare, C.band(d, 1200, 2000), t)
+    near = C.judge_band(rgb, bare, C.band(d, 400, 1000), t)
+    assert far["n"] == 3 and far["thin"] is True
+    assert far["gap"] > 0 and far["cover"] == 1.0
+    assert near["gap"] == 0 and near["cover"] == 0.0  # unchanged pixels
+    assert far["gap"] == C.gap(C.stats(rgb, C.band(d, 1200, 2000)), C.stats(bare, C.band(d, 1200, 2000)))
+    assert C.judge_band(rgb, bare, np.zeros((1, 10), bool), t) == {"n": 0, "thin": True}
+
+
+def test_an_old_shape_result_is_unchanged():
+    # the near read keeps its keys and values, the far numbers only add one sub key
+    rgb = np.full((1, 4, 3), 0.2)
+    near = C.stats(rgb, np.ones((1, 4), bool))
+    assert set(near) == {"rgb", "lab", "spread", "n"}

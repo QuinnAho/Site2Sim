@@ -3,6 +3,12 @@
   "sky_share": 0.15,
   "exposure_tol": 0.02,
   "_exposure_tol_about": "the top sky_share of rows of a lit frame over the same rows of its before frame must read within exposure_tol of 1. measured on the part g frames (block2g): session a held, 1.000 at both poses. sessions b to e unheld, 0.82 to 1.18. 0.02 is over the held pairs' 0 and under the nearest unheld pair's 0.035 (e, 10 m back).",
+  "ev_offset": 0.001,
+  "_ev_offset_about": "the kit reads an ev100 of 0 as keep the level's own, so a held exposure of exactly 0.0 would not be held. a held value under ev_offset in size is sent as ev_offset. 0.001 of a stop is about 0.07 percent of brightness, far under the exposure tolerance of 0.02, and the kit takes any non-zero number as set.",
+  "bands_m": {"near": [4.0, 10.0], "far": [12.0, 20.0]},
+  "_bands_m_about": "the ground bands every colour read covers, metres from the camera. near is the band of parts f to h. far is where the tile's parts end, 12 to 20 m out. a route's own band_m still wins for the near band.",
+  "far_thin_px": 500,
+  "_far_thin_px_about": "a band read under this many pixels is marked thin and still reported.",
   "dark_frac": 0.15,
   "_dark_frac_about": "a band pixel is dark when its luminance is under dark_frac of the same frame's band median. a number to report, no target yet.",
   "mix": {

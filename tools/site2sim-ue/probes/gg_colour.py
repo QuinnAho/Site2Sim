@@ -231,3 +231,41 @@ def dark_share(image, mask, frac):
     if not len(y):
         raise ValueError("the region holds no pixels")
     return round(float((y < frac * np.median(y)).mean()), 4)
+
+
+def ev_to_send(ev, t=None):
+    """the exposure to send the verify kit. the kit reads 0 as keep the level's own, so a held value whose
+    size is under the offset (0.0 included) goes as the offset. None stays None, others are unchanged."""
+    if ev is None:
+        return None
+    off = (t or tuning())["ev_offset"]
+    return off if abs(ev) < off else ev
+
+
+def band_cm(name, t=None, near=None):
+    """a band's (lo, hi) in cm from the tuning row. a route's own band_m (metres) wins for the near band."""
+    m = near if (name == "near" and near) else (t or tuning())["bands_m"][name]
+    return m[0] * 100, m[1] * 100
+
+
+def far_stats(rgb, dist, t=None):
+    """the far band's stats over a capture, with its pixel count marked thin under far_thin_px. a band with
+    no pixels reads n 0 and thin."""
+    t = t or tuning()
+    mask = band(dist, *band_cm("far", t))
+    n = int(mask.sum())
+    got = stats(rgb, mask) if n else {"n": 0}
+    return {**got, "thin": n < t["far_thin_px"]}
+
+
+def judge_band(rgb, bare, mask, t=None):
+    """one band's read against the bare surface's capture at the same pose: stats, mean gap, mix and cover,
+    from the same two captures."""
+    t = t or tuning()
+    n = int(mask.sum())
+    if not n:
+        return {"n": 0, "thin": True}
+    a, b = stats(rgb, mask), stats(bare, mask)
+    mix = mix_overlap(region_lab(rgb, mask), region_lab(bare, mask), t)
+    return {**a, "gap": gap(a, b), "mix": {**mix, "ok": mix_ok(mix, t["mix_targets"])},
+            "cover": cover(rgb, bare, mask), "thin": n < t["far_thin_px"]}

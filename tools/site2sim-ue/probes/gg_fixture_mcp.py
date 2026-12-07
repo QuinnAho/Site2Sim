@@ -208,7 +208,7 @@ class Engine:
                 "height": p["height"], "name": name, "out_dir": str(folder), "route": "view_state",
                 "settle_frames": LIT_SETTLE, "ray_tracing": False, "mode": "Lit"}
         if self.ev is not None:
-            args["ev100"] = self.ev
+            args["ev100"] = gg_colour.ev_to_send(self.ev)
         return kitmcp.tool(self.s, self.cfg["verify_kit"]["toolset"], "capture_frame", args, self.rec,
                            time.monotonic)[1]
 
@@ -339,7 +339,8 @@ def colour_read(e, out, tag, band_m, p=CHECK):
             time.sleep(STEADY_WAIT_SEC)
         e.gg("base_colour", p, str(raw), COLOUR_SETTLE)
         rgb = gg_colour.read_capture(raw, p["width"], p["height"])
-        reads.append(gg_colour.stats(rgb, gg_colour.band(dist, band_m[0] * 100, band_m[1] * 100)))
+        reads.append({**gg_colour.stats(rgb, gg_colour.band(dist, band_m[0] * 100, band_m[1] * 100)),
+                      "far": gg_colour.far_stats(rgb, dist)})
         if i and gg_colour.gap(reads[-2], reads[-1]) <= STEADY_DE:
             break
     Image.fromarray(gg_colour.to_srgb8(rgb), "RGB").save(raw.with_suffix(".png"))
@@ -362,10 +363,15 @@ def sky_pair(out, label, pose):
     return {"ratio": ratio, "exposure_held": gg_colour.exposure_held(ratio, t["exposure_tol"])}
 
 
-def band_mask(p, band_m):
+def near_band():
+    return gg_colour.tuning()["bands_m"]["near"]
+
+
+def band_mask(p, band_m, name="near"):
+    """the pixels of a named band (the tuning's rows), band_m being a route's own near band if it has one."""
     dist = gg_colour.ground_distance(p["location"]["z"], p["rotation"]["pitch"], p["fov"], p["width"],
                                      p["height"])
-    return gg_colour.band(dist, band_m[0] * 100, band_m[1] * 100)
+    return gg_colour.band(dist, *gg_colour.band_cm(name, near=band_m))
 
 
 def base_raw(out, tag):
@@ -386,9 +392,11 @@ def judged(out, tag, band_m, p, got, surface):
     """part h: a colour read at a pose with its mean gap, colour mix and cover against the bare surface's
     read at the same pose (surface is that read, its capture tag in "tag")."""
     mask = band_mask(p, band_m)
+    rgb, bare = base_raw(out, tag), base_raw(out, surface["tag"])
+    far = gg_colour.judge_band(rgb, bare, band_mask(p, None, "far"))
     return {**got, "gap": gg_colour.gap(got, surface),
             "mix": mix_read(out, tag, band_m, p, surface["tag"]),
-            "cover": gg_colour.cover(base_raw(out, tag), base_raw(out, surface["tag"]), mask)}
+            "cover": gg_colour.cover(rgb, bare, mask), "far": far}
 
 
 def dark_read(out, folder, pose, band_m):
@@ -401,7 +409,7 @@ def k_steps(e, out, label, c, surfaces):
     """part h: steps a scalar (the hue pull's k) live on the leaf instances, a steady read at the check pose
     and at eye height for each value, then the pick (gg_colour.pick_k) with one extra value between if it
     could lower it. the pick is left set and saved, or the last value when nothing passes."""
-    s, t, band_m = c["steps"], gg_colour.tuning(), c.get("band_m", [4.0, 10.0])
+    s, t, band_m = c["steps"], gg_colour.tuning(), c.get("band_m") or near_band()
     rows = []
 
     def step(k):
@@ -449,7 +457,7 @@ def exposure(e, out, ev0):
             break
         e.ev = gg_colour.ev_step(e.ev, got, want, EV_MAX_STOPS)
     e.ev = min(steps, key=lambda s: abs(math.log2(max(s[1], 1e-9) / want)))[0]
-    row = {"auto_y": round(want, 5), "steps": steps, "ev100": e.ev}
+    row = {"auto_y": round(want, 5), "steps": steps, "ev100": e.ev, "ev100_sent": gg_colour.ev_to_send(e.ev)}
     print("exposure:", row, flush=True)
     return row
 
@@ -462,7 +470,7 @@ def colour(e, out, label, c, surfaces):
     steps, k_steps instead."""
     if c.get("steps"):
         return k_steps(e, out, label, c, surfaces)
-    band_m, surface = c.get("band_m", [4.0, 10.0]), surfaces[0]
+    band_m, surface = c.get("band_m") or near_band(), surfaces[0]
     first = colour_read(e, out, f"{label}_t0", band_m)
     tries = [{"tint": c.get("start"), **judged(out, f"{label}_t0", band_m, CHECK, first, surface)}]
     print(f"{label} colour t0:", tries[-1], flush=True)
@@ -499,7 +507,7 @@ def routes(e, out, log, rs, res):
     if ev0 is not None:
         e.gg("hold", CHECK)
         res["exposure"] = exposure(e, out, ev0)
-    band = next((r["colour"].get("band_m", [4.0, 10.0]) for r in rs if r.get("colour")), None)
+    band = next((r["colour"].get("band_m") or near_band() for r in rs if r.get("colour")), None)
     if band:
         e.gg("hold", CHECK)
         res["surface_colour"] = {**colour_read(e, out, "surface", band), "tag": "surface"}
@@ -509,7 +517,7 @@ def routes(e, out, log, rs, res):
     for n in names:
         e.gg("hold", POSES[n])
         e.lit(POSES[n], out / "frames" / "before", n)
-    res["dark_share_before"] = {n: dark_read(out, "before", n, band or [4.0, 10.0]) for n in names}
+    res["dark_share_before"] = {n: dark_read(out, "before", n, band or near_band()) for n in names}
     # the same session's floor with no grass, the row each route's cost is read against
     for i in range(floor_n):
         res["cost"].append(e.cost(out, log, gg_routes.floor_tag(i), grow=False))
@@ -557,7 +565,7 @@ def routes(e, out, log, rs, res):
             e.grow(POSES[n])
             e.lit(POSES[n], out / "frames" / label, n)
         row["exposure_pairs"] = {n: sky_pair(out, label, n) for n in r["poses"]}
-        row["dark_share"] = {n: dark_read(out, label, n, band or [4.0, 10.0]) for n in r["poses"]}
+        row["dark_share"] = {n: dark_read(out, label, n, band or near_band()) for n in r["poses"]}
         if r["poses"]:
             print(f"{label}: exposure {row['exposure_pairs']}, dark {row['dark_share']}", flush=True)
         if r.get("place"):
