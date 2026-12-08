@@ -793,3 +793,15 @@ Newest last. A changed decision gets a new entry, and the old one is marked supe
 - **The orchestrator's reading, not confirmed:** "you determine the default" is taken as the site step's own settings, not as the leaf floor going on in the default build. Its switch stays off there and on in the lane's level (D-065). The note on sticks is taken as a soft yes to pulling one or two free stick scans after the base is built, not before.
 - **Challenged:** nothing.
 - **Fallback:** every value is a tuning name a build can set from its command line.
+
+## D-073 A realism look at the leaf level, and leave to take assumptions on a night run
+
+- **Status:** said by the owner, 2026-12-08, after flying the leaf level and before a night run.
+- **What was said:** the level still lacks some realism: find out what it is. Carry on with the plan. When the work runs out, take assumptions and keep going instead of stopping.
+- **What it changes:**
+  - Lane [[rl realism look]] starts: real photos and published numbers as the reference, a measure that sets a frame beside them, and the gaps in order of size.
+  - The fixes run on the leaf level, each behind a tuning name, in order of size.
+  - When the work with a go runs out, the recommended option of a waiting item is taken as a trial: on a lane branch, behind a switch that is off by default, listed for the owner as taken in loop.
+- **The orchestrator's reading, not confirmed:** leave to take assumptions covers picks and trials on a lane's own level. It does not cover the default build, deleting anything, an engine or tool change, a paid asset, or a new dependency outside a lane that needs it. Free library scans already asked about (the sticks) count as inside it.
+- **Challenged:** nothing.
+- **Fallback:** each trial is one branch or one switch away from gone.
