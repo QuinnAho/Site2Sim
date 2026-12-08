@@ -205,6 +205,14 @@ Nothing below has run. An editor the lane did not start held the one Unreal slot
 
 A fix is kept only if the frame shows it and the read's numbers move toward the photos. The leaf level stays as the owner flew it, for a before and after by flying.
 
+### Trunks on roads and trails: an old limit, counted again (2026-12-08)
+
+A detected tree stands where its crown's top is. Where a crown hangs over a road or a trail, the top is over it and so the trunk is on it. Counted on the site's table: 228 of 15,620 detected trees (1.5 percent) have their trunk on a blocked cell, 19 on asphalt (17 at half weight or more) and 209 on gravel trails (77 at half weight or more), none in water. They are 15 to 26 m tall, so each is a full trunk in a road or a path. The nearest free cell is 1 m away at the median and 2 m at the ninetieth percentile, and 220 of the 228 have one inside their own crown radius. Filled trees: none on a blocked cell.
+
+**Every canopy trunk stands on a whole metre.** All 92,020 detected and filled trees have x and y at an exact metre, the centre of a canopy cell. The understory's stems do not. Seen along north, south, east or west, the trunks then stand in lines 1 m apart with clear lanes between them, as in a plantation. This is part of the lattice look, and a seeded offset inside the tree's own cell cures it without moving any tree past what the 1 m canopy can know. Counted by a one-off script.
+
+The fix to try, as a rule of its own behind a switch: move the trunk to the nearest free cell and keep the crown where the canopy shows it, the way the cliff rule already moves a trunk. It belongs with the lean rule ([[Tree Lean and Trunk Offset]]), since both say the same thing: a trunk's base is not under its crown's top. Counted by a one-off script, not a check.
+
 ### The order of the fixes
 
 Corrected after the second read:

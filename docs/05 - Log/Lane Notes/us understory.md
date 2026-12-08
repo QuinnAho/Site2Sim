@@ -109,6 +109,14 @@ A level of its own, named when it is built.
 
 Per ha is over 363.9 ha of forest ground. At every scale the variants split about the same: maple 65 percent (maple C 43), beech 15, oak 13, grown oak 5, pine 1. The packages are kept without `raw` as `sites/hocking_hills_u01`, `_u03` and `_u10`.
 
+**The orchestrator's check (2026-12-08).** Gate on the committed head `92fe108`, bare in `.wt/us`: `PASS gate all (316.5s) - 1176 tests, 12 skipped, lint clean`, exit 0. Merged to main, since the switch is off and the default table is the same to the byte. Main after the merge (`23ae624`): `PASS gate all (307.7s) - 1212 tests, 4 skipped, lint clean`. Not seen by the orchestrator: no frame exists yet.
+
+**Maps, seen by the orchestrator.** Three windows of 150 m from the 30 percent package, drawn from above: `.runs/realism/understory_maps/closed.png`, `gaps.png`, `edge.png`. Under closed canopy the stems are scattered, 407 beside 403 canopy trees. In the gaps the thin stems stand in tight clumps on the lowest canopy, and a third to two fifths of a window's stems stand where the canopy is under 12 m. None stands in the lake. The map script counted 5 stems of 571 on a trail's edge. That was the script: the layers are 2,017 cells with a cell centred on each metre, and the script cut where it should have rounded. Counted with the right cell over the whole site, 1 stem of 95,514 falls on a blocked cell, and the package's own check counts none. That one was not chased. The dots and the tint in the three pictures sit up to half a metre off for the same reason.
+
+The same count found an old limit again, not from this lane: 228 of the 15,620 detected canopy trees (1.5 percent) have their trunk on a road or trail cell, 19 on asphalt and 209 on gravel ([[tc tree crowns]] records 233). It is in [[rl realism look]] as a fix to try.
+
+**For the Unreal step.** A whole build from each package in turn, `_u01`, `_u03`, `_u10`, on a level of its own, with the card watched (stop at 7,800 MiB) and the frame cost read at the eye pose each time. The table grows from 92,020 rows to 123,758, 187,534 and 410,628, so the build's time is the first thing to read. The queue is in [[rl realism look]].
+
 **Not verified**
 - Any cost or look in Unreal. No editor was started.
 - Whether tall saplings on maple A (12.9 m, scaled down to 0.7) look right.
