@@ -7,9 +7,9 @@ build <package> --level <path> [--steps a,b] [--scatter-params json]: run the Si
     the build fails when the steps that ran are not this checkout's own.
 build, check and frames take --project <uproject> to work in another checkout's project (env UEKIT_UPROJECT),
     so a worktree builds its own plugin code in the main checkout's project, which holds the installed packs.
-check <package> --level <path> [--scatter-repeat dump] [--trees-repeat dump]: read the built level back in a
-    second process and judge it against the package's unreal/checkpoints.json, the scatter's instances against
-    its masks and the trees against the tree table.
+check <package> --level <path> [--tuning json] [--scatter-repeat dump] [--trees-repeat dump]: read the
+    built level back in a second process and judge it against the package's unreal/checkpoints.json,
+    the scatter's instances against its masks and the trees against the tree table.
 frames <package> --level <path> --poses <poses.json> --out <folder> [--route r] [--suffix s] [--ev100 e]
     [--ray-tracing on|off] [--wait-sec n] [--cvar 'name value']...: open an editor, load the level, let its
     textures stream in, take each pose once to warm it and once for real through a named capture route, and
@@ -37,7 +37,13 @@ sys.path.insert(0, str(ROOT / "tools" / "ue-kit"))
 sys.path.insert(0, str(ROOT / "ue" / "Plugins" / "Site2SimBuild" / "Content" / "Python"))
 import kitmcp  # noqa: E402
 import uekit  # noqa: E402
-from site2sim_build import ground_rules, light_rules, tuning  # noqa: E402
+from site2sim_build import (  # noqa: E402
+    cover_rules,
+    ground_rules,
+    light_rules,
+    tuning,
+    tuning_override,
+)
 
 # loads the level with every world partition actor, then sets the console variables. execute_python
 # returns the last expression and allows only top level imports
@@ -164,7 +170,10 @@ def scatter_line(build, cfg, dump_path, pkg_dir, repeat_path):
     dump = load(dump_path)
     again = load(repeat_path) if repeat_path else None
     plants = {"on": bool(tuning.SCATTER_PLANTS and build.get("ground_cover")),
-              "replaced": list(tuning.SCATTER_PLANTS_REPLACES)}
+              "replaced": list(tuning.SCATTER_PLANTS_REPLACES),
+              "grass_drawn": list(cover_rules.grass_groups_wanted(
+                  tuning.GRASS_GROUPS, tuning.GRASS_LEAF_LITTER, tuning.GRASS_LEAF_LITTER_GROUP)
+                  if tuning.SCATTER_GRASS else ())}
     ok, line = SJ.judge(dump, SJ.load_package(pkg_dir), cfg["scatter"], again, plants)
     return ok, line
 
@@ -201,7 +210,29 @@ def ground_want(cfg, build, t=tuning):
     return want
 
 
+def exposure_want(t=tuning):
+    """how the build held the exposure, from its tuning: what the light judge wants of the volume."""
+    if t.EXPOSURE_MODE not in light_rules.EXPOSURE_MODES:
+        raise Fail(f"EXPOSURE_MODE {t.EXPOSURE_MODE!r} is not one of {', '.join(light_rules.EXPOSURE_MODES)}")
+    return {"mode": t.EXPOSURE_MODE, "min_ev100": t.EXPOSURE_AUTO_MIN_EV100,
+            "max_ev100": t.EXPOSURE_AUTO_MAX_EV100}
+
+
+def apply_tuning(text, t=tuning):
+    """the build's own --tuning on this process's tuning, as the build runner does it: set the names,
+    then work out the derived ones (the light preset). the check reads the tuning the level was built with,
+    not the file's defaults. returns the names set."""
+    try:
+        overrides = tuning_override.parse(text)
+        done = tuning_override.apply(t, overrides)
+    except ValueError as e:
+        raise Fail(f"--tuning: {e}") from e
+    tuning_override.derive(t, overrides)
+    return done
+
+
 def do_check(args, cfg, run_dir, rec):
+    rec["tuning_set"] = apply_tuning(getattr(args, "tuning", None))
     pkg = Path(args.package).resolve()
     build = load(pkg / "unreal" / "build.json")
     if "checkpoints" not in build:
@@ -229,7 +260,8 @@ def do_check(args, cfg, run_dir, rec):
     tagged = (rb.get("light") or {}).get("tagged")
     light = light_rules.preset(tuning.LIGHT_PRESETS, tuning.LIGHT_PRESET) if tagged else None
     fails, facts, nums = J.judge(load(cps_path), rb, build["landscape"]["vertices"],
-                                 cfg["height_tol_steps"], cfg["weight_tol_255"], drop, ground, light)
+                                 cfg["height_tol_steps"], cfg["weight_tol_255"], drop, ground, light,
+                                 exposure_want())
     nums["light"] = rb.get("light")
     # every vertex of every paint layer against the masks, beside the 20 point weight line
     ok, line, wnums = weights_line(build, cfg, weights_dir, pkg)
@@ -385,6 +417,8 @@ def main(argv=None):
             p.add_argument("--scatter-params", help="a JSON object of scatter graph parameters to set on the "
                                                     "volume before it runs, for a scratch build")
         if v == "check":
+            p.add_argument("--tuning", help="the JSON object of tuning names the level was built with, the "
+                                            "same text build took. the light judge and plants read it")
             p.add_argument("--scatter-repeat",
                            help="the scatter dump of an earlier check of a build with the same seed, "
                                 "for the judge's repeat rule")

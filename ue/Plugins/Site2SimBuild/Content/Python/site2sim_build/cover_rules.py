@@ -48,6 +48,35 @@ def grass_groups_wanted(groups, leaf_litter_on, leaf_litter_group):
     return tuple(groups) + ((leaf_litter_group,) if leaf_litter_on else ())
 
 
+def grass_plan(gc, wanted, optional=()):
+    """([(group row, [enabled static class rows])], megaplants skipped) for the groups the grass step draws.
+    a named group is drawn whatever its route in the package, and its static rows whatever their branch: the
+    grass system takes static meshes only, so the enabled megaplant rows of a named group are skipped and
+    counted. a name the package lacks raises with the known names, except those in optional (the defaults,
+    which a package may lack and then draws nothing for). a group with no enabled static row is left out.
+    the order is build.json's."""
+    known = [g["group"] for g in gc["groups"]]
+    bad = [n for n in wanted if n not in known and n not in optional]
+    if bad:
+        raise ValueError(f"no ground cover group {', '.join(bad)} in the package, known {', '.join(known)}")
+    plan, skipped = [], 0
+    for g in gc["groups"]:
+        if g["group"] not in wanted:
+            continue
+        skipped += len(enabled(gc, g["group"], MEGAPLANT))
+        rows = enabled(gc, g["group"])
+        if rows:
+            plan.append((g, rows))
+    return plan, skipped
+
+
+def plant_groups(gc, wanted, grass_on):
+    """[(group row, rows)] the plant branch stores: the pcg groups, less any the grass step draws (when it is
+    on and names them), so nothing is drawn twice."""
+    drawn = set(wanted) if grass_on else set()
+    return [(g, rows) for g, rows in groups(gc, PCG_ROUTE) if g["group"] not in drawn]
+
+
 GRASS_SOURCES = ("scans", "leaf_tile")
 
 

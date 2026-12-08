@@ -161,11 +161,11 @@ def repeat_fails(a, b, tol_cm):
     return fails
 
 
-def plant_classes(build: dict) -> list[dict]:
+def plant_classes(build: dict, drawn=()) -> list[dict]:
     """the cover classes the plant branch stores: enabled static rows of the pcg groups, each with its
     group's patch box and the rate the step bakes (the row's density times its knob)."""
     gc = build.get("ground_cover") or {}
-    pcg = {g["group"] for g in gc.get("groups", []) if g["route"] == "pcg"}
+    pcg = {g["group"] for g in gc.get("groups", []) if g["route"] == "pcg" and g["group"] not in drawn}
     params = (build.get("scatter") or {}).get("parameters", {})
     return [{**c, "rate": c["density_per_m2"] * params.get(c["density_param"], 1.0)}
             for c in gc.get("classes", []) if c["group"] in pcg and c["enabled"] and c["kind"] == "static"]
@@ -200,7 +200,7 @@ def judge(dump: list[dict], pkg: dict, cfg: dict, dump_again: list[dict] | None 
     on = bool(plants and plants.get("on"))
     gone = set(plants.get("replaced", ())) if on else set()
     classes = [c for c in scatter["classes"] if c["branch"] != GRASS and c["branch"] not in gone]
-    cover_rows = plant_classes(pkg["build"]) if on else []
+    cover_rows = plant_classes(pkg["build"], plants.get("grass_drawn", ())) if on else []
     known = {c["class"] for c in classes} | {c["class"] for c in cover_rows}
     by = _by_class(dump)
     scale = pkg["build"]["scale_cm"]["x"]

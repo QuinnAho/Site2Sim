@@ -343,7 +343,12 @@ SCATTER_GRASS = False
 GRASS_WPO_DISABLE_CM = 2000
 # the grass_type groups the step draws (the owner's steer of 2026-12-05: the lawn and the rough grass cover
 # their regions first, the forbs and the moss wait). a group not named here gets no grass type
+# the list takes any ground cover group name, whatever its route in the package (floor_fern, floor_forb, moss):
+# its enabled static classes are drawn as grass varieties with the class row's density, scale and cull. its
+# megaplant classes are skipped and counted. with SCATTER_PLANTS on too, a group named here is not stored
 GRASS_GROUPS = ("lawn", "rough_grass")
+# names a package may lack without the step raising: the defaults, which only some sites have
+GRASS_GROUPS_OPTIONAL = ("lawn", "rough_grass")
 # a small experiment, its own switch, off: the leaf litter as a grass type on the forest floor. research on
 # parallax leaves in the ground material may take its place
 GRASS_LEAF_LITTER = False

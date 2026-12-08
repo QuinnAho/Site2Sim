@@ -99,7 +99,9 @@ def plant_plans(ctx, params, assets, numbers, missing):
     """one plan per stored cover class (enabled static rows of the pcg groups), with its group's map."""
     gc = ctx.build["ground_cover"]
     out = []
-    for g, rows in C.groups(gc, C.PCG_ROUTE):
+    wanted = C.grass_groups_wanted(T.GRASS_GROUPS, T.GRASS_LEAF_LITTER, T.GRASS_LEAF_LITTER_GROUP)
+    # a group the grass step draws is not stored a second time
+    for g, rows in C.plant_groups(gc, wanted, T.SCATTER_GRASS):
         for c in rows:
             paths = R.find_meshes(c["scan_id"], assets, T.FAB_MESH_ROOTS)
             if not paths:

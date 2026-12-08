@@ -1,6 +1,7 @@
 """step: grass through the engine's landscape grass types, behind tuning.SCATTER_GRASS (off by default).
 
-reads only build.json's ground_cover block. one grass type per grass_type group holds a variety per mesh of
+reads only build.json's ground_cover block. one grass type per named group (tuning.GRASS_GROUPS, whatever
+its route) holds a variety per mesh of
 each enabled static class. the ground material gets one grass output whose pin per group reads that group's
 cover map channel alone: the map already holds the paint bound (D-022), so no layer weight multiplies it.
 the map is read through LandscapeCoords at the vertex count and a pan of half a texel, so texel i sits on
@@ -82,10 +83,11 @@ def run(ctx):
         ctx.out["grass"] = "off" if not T.SCATTER_GRASS else "skipped: build.json has no ground_cover block"
         return
     wanted = C.grass_groups_wanted(T.GRASS_GROUPS, T.GRASS_LEAF_LITTER, T.GRASS_LEAF_LITTER_GROUP)
-    plan = [(g, rows) for g, rows in C.groups(gc, C.GRASS_ROUTE) if g["group"] in wanted]
+    plan, skipped = C.grass_plan(gc, wanted, T.GRASS_GROUPS_OPTIONAL)
     ctx.out["grass_groups"] = [g["group"] for g, _ in plan]
+    ctx.out["grass_megaplants_skipped"] = skipped
     if not plan:
-        ctx.out["grass"] = "skipped: no grass_type group has an enabled static class"
+        ctx.out["grass"] = "skipped: no named group has an enabled static class"
         return
     assets = [str(a) for root in T.FAB_MESH_ROOTS for a in unreal.EditorAssetLibrary.list_assets(root, True, False)]
     mat = ground_material(ctx)
