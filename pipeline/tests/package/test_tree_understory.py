@@ -8,11 +8,14 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+import shapely
 from pkg_helpers import GOLDEN
 from rasterio.transform import Affine
 from scipy import ndimage, spatial
 
 import site2sim.process  # noqa: F401  (the package's import order: process before validate)
+from site2sim.process import nature_cliffs as NC
+from site2sim.process import nature_tuning as NT
 from site2sim.process import tree_understory as tu
 from site2sim.process import understory_tuning as U
 from site2sim.process.trees import csv_text
@@ -63,13 +66,14 @@ def cells(u):
 
 
 def test_the_count_is_the_target_worked_by_hand():
-    # forest ground is every cell but the 480 road cells: 13,920 m2, 1.392 ha. thin 1000 x 1.392 = 1392,
-    # thick 200 x 1.392 = 278.4, so 1670. the module keeps its target exactly, no stem lacks a variant
+    # forest ground is every cell but the road and its margin: rows 58 to 61 are the road and the margin of
+    # 1 m shuts rows 57 to 62, 6 x 120 = 720 cells, so 13,680 m2, 1.368 ha. thin 1000 x 1.368 = 1368, thick
+    # 200 x 1.368 = 273.6 rounds to 274, so 1642. the module keeps its target exactly, no stem lacks a variant
     u, _ = run()
-    assert u.counts["forest_ha"] == 1.392
-    assert u.counts["target"] == 1670
-    assert len(u) + u.counts["no_variant"] == 1670 and u.counts["no_variant"] == 0
-    assert int((~u.thick).sum()) == 1392 and int(u.thick.sum()) == 278
+    assert u.counts["forest_ha"] == 1.368
+    assert u.counts["target"] == 1642
+    assert len(u) + u.counts["no_variant"] == 1642 and u.counts["no_variant"] == 0
+    assert int((~u.thick).sum()) == 1368 and int(u.thick.sum()) == 274
 
 
 def test_stems_keep_one_metre_apart():
@@ -85,7 +89,7 @@ def test_heights_stay_under_the_cap_and_over_the_floor():
     # 14 m, over every height the stand table gives
     u, (canopy, *_rest) = run()
     r, c = cells(u)
-    top = ndimage.maximum_filter(canopy, 11, mode="nearest")[r, c]
+    top = ndimage.maximum_filter(canopy, footprint=tu.disk(5.0, 1.0), mode="nearest")[r, c]
     low = (r >= 86) & (r <= 104) & (c <= 34)
     print("low stand stems", int(low.sum()), "tallest there", u.height[low].max(), "floor", u.height.min())
     assert (u.height <= 0.7 * top + 1e-9).all() and u.height.min() >= 2.0
@@ -101,7 +105,7 @@ def test_no_stem_stands_near_a_canopy_trunk():
 
 
 def test_sixty_percent_of_thin_stems_are_clumped_round_gaps():
-    # at half density the gaps have room: round(0.6 x 696) = 418 of the 696 thin stems in clumps, each within
+    # at half density the gaps have room: round(0.6 x 684) = 410 of the 684 thin stems in clumps, each within
     # 4 m of a gap cell's centre (a gap's radius is 5 m, so 9 m from a gap's middle, plus half a cell)
     u, _ = run(scale=0.5)
     thin = ~u.thick
@@ -110,17 +114,17 @@ def test_sixty_percent_of_thin_stems_are_clumped_round_gaps():
         np.column_stack([u.east, u.north])[u.clumped])[0]
     print("clumped share of thin", share, "farthest clumped from a gap middle", d.max())
     assert u.counts["clump_short"] == 0
-    assert int(u.clumped.sum()) == 418 and abs(share - 418 / 696) < 1e-9
+    assert int(u.clumped.sum()) == 410 and abs(share - 410 / 684) < 1e-9
     assert d.max() <= 9.0 + 0.71 and not u.clumped[u.thick].any()
 
 
 def test_full_gaps_hand_their_shortfall_to_the_scattered_stems():
-    # at full density the 16 gaps cannot hold 835 clumped stems 1 m apart: the shortfall is counted and the
-    # scattered thin stems make it up, so the thin count is still 1392
+    # at full density the 16 gaps cannot hold 821 clumped stems 1 m apart: the shortfall is counted and the
+    # scattered thin stems make it up, so the thin count is still 1368
     u, _ = run()
     print("clump short", u.counts["clump_short"], "clumped", int(u.clumped.sum()))
-    assert u.counts["clump_short"] > 0 and int(u.clumped.sum()) == 835 - u.counts["clump_short"]
-    assert int((~u.thick).sum()) == 1392
+    assert u.counts["clump_short"] > 0 and int(u.clumped.sum()) == 821 - u.counts["clump_short"]
+    assert int((~u.thick).sum()) == 1368
 
 
 def test_no_stem_on_a_blocked_cell():
@@ -140,9 +144,9 @@ def test_the_same_seed_gives_the_same_stems_and_another_does_not():
 
 
 def test_the_density_scale_scales_the_target():
-    # 0.5: round(696) + round(139.2) = 835
+    # 0.5: round(684) + round(136.8) = 684 + 137 = 821
     u, _ = run(scale=0.5)
-    assert u.counts["target"] == 835 and len(u) == 835
+    assert u.counts["target"] == 821 and len(u) == 821
 
 
 def test_a_stem_no_variant_serves_is_dropped_and_counted():
@@ -150,7 +154,7 @@ def test_a_stem_no_variant_serves_is_dropped_and_counted():
     one = tu.Variants(["b"], np.array([5.0]), np.array([2.0]), np.array([0]), ["norway_maple"])
     u, _ = run(variants=one)
     print("kept", len(u), "no variant", u.counts["no_variant"])
-    assert len(u) + u.counts["no_variant"] == 1670 and u.counts["no_variant"] > 100
+    assert len(u) + u.counts["no_variant"] == 1642 and u.counts["no_variant"] > 100
     assert ((u.scale >= 0.7) & (u.scale <= 1.4)).all() and np.allclose(u.height / 5.0, u.scale)
 
 
@@ -195,6 +199,84 @@ def test_beech_draws_its_own_row_first():
     print("beech variants up to 7 m", set(u.variant[own]), "over", set(u.variant[beech & ~own]))
     assert own.sum() > 50 and set(u.variant[own]) <= {"a", "b"}
     assert set(u.variant[beech & ~own]) <= {"c"}
+
+def test_no_stem_stands_on_a_footing_the_cliff_rule_refuses():
+    # a 30 x 30 block (rows 10 to 39, columns 70 to 99) is 60 degrees, the rest 10. the limit is the cliff
+    # rule's 45, so the 900 block cells leave forest ground: 13,680 - 900 = 12,780 m2 = 1.278 ha. thin 1278,
+    # thick round(255.6) = 256, target 1534. a control run with no slope given puts stems on the block
+    slope = np.full((N, N), 10.0)
+    slope[10:40, 70:100] = 60.0
+    canopy, blocked, group, te, tn, tr_ = scene()
+    args = (canopy, blocked, group, TR, te, tn, tr_, STAND, VARIANTS, 7, 1.0, 2.0)
+    free = tu.place_stems(*args)
+    u = tu.place_stems(*args, slope=slope)
+    print("stems on the block without the slope", int((slope[cells(free)] > 45).sum()), "with it",
+          int((slope[cells(u)] > 45).sum()), "target", u.counts["target"], "forest ha", u.counts["forest_ha"])
+    assert (slope[cells(free)] > NT.STABLE_SLOPE_MAX_DEG).sum() > 0
+    assert (NC.footprint_slope(slope, TR, u.east, u.north, 0.0) <= NT.STABLE_SLOPE_MAX_DEG).all()
+    assert u.counts["forest_ha"] == 1.278 and u.counts["target"] == 1534
+    assert len(u) + u.counts["no_variant"] == 1534
+
+
+def test_no_stem_point_stands_in_a_building_or_next_to_a_blocked_cell():
+    # a building from x 40.6 to 60.4 and y 20.6 to 40.4. its cells are those whose centres it covers, columns
+    # 41 to 59 and rows (from the north) 80 to 98, so its west and east edges cover 0.4 m of the columns
+    # beside them: a stem point there is inside the outline on a free cell. the margin shuts the cells round
+    # the blocked ones, so none of the stem points is inside, and none stands on a cell touching a blocked one
+    from site2sim.process.ribbons import polygon_mask
+    poly = shapely.box(40.6, 20.6, 60.4, 40.4)
+    canopy, _, group, te, tn, tr_ = scene()
+    blocked = polygon_mask([poly], (N, N), TR)
+    rows, cols = np.nonzero(blocked)
+    print("building cells rows", rows.min(), rows.max(), "cols", cols.min(), cols.max(), int(blocked.sum()))
+    assert (rows.min(), rows.max(), cols.min(), cols.max()) == (80, 98, 41, 59)
+    args = (canopy, blocked, group, TR, te, tn, tr_, STAND, VARIANTS, 7, 1.0, 2.0)
+    u = tu.place_stems(*args)
+    inside = shapely.contains_xy(poly, u.east, u.north)
+    near = ndimage.binary_dilation(blocked, structure=np.ones((3, 3), bool))
+    r, c = cells(u)
+    print("stems inside the outline", int(inside.sum()), "on a cell next to a blocked one",
+          int(near[r, c].sum()))
+    assert not inside.any() and not near[r, c].any()
+    # control: with the margin off, stems stand inside the outline (the fault this test is for)
+    import site2sim.process.understory_tuning as tuning
+    old, tuning.BLOCKED_MARGIN_M = tuning.BLOCKED_MARGIN_M, 0.0
+    try:
+        bare = tu.place_stems(*args)
+    finally:
+        tuning.BLOCKED_MARGIN_M = old
+    n_bare = int(shapely.contains_xy(poly, bare.east, bare.north).sum())
+    print("control stems inside the outline with no margin", n_bare)
+    assert n_bare > 0
+
+
+def test_the_cap_reads_a_five_metre_disk_not_its_square():
+    # one 40 m tree cell at row 60, column 60 in a 6 m canopy. a cell 5 m east is in the disk, a cell 5 m
+    # east and 5 m south (7.07 m off) is in the 11 m square and not the disk, 3 and 4 off is exactly 5, in.
+    # the cap there is 0.7 x 40 = 28 in the disk and 0.7 x 6 = 4.2 outside it
+    canopy = np.full((N, N), 6.0, np.float32)
+    canopy[60, 60] = 40.0
+    cap = tu.height_cap(canopy, 1.0)
+    print("cap east 5", cap[60, 65], "corner 5,5", cap[65, 65], "3 and 4 off", cap[63, 64], "6 east",
+          cap[60, 66])
+    assert np.isclose(cap[60, 65], 28.0) and np.isclose(cap[63, 64], 28.0)
+    assert np.isclose(cap[65, 65], 4.2) and np.isclose(cap[60, 66], 4.2)
+    # the module's stems, on a 6 m canopy with a 40 m tree every 12 m, are under the cap of the disk read by
+    # brute force over the cells within 5 m of the stem's cell
+    canopy[:] = 6.0
+    canopy[6::12, 6::12] = 40.0
+    group = np.full((N, N), 500, np.int64)
+    none = np.zeros(0)
+    u = tu.place_stems(canopy, np.zeros((N, N), bool), group, TR, none, none, none, STAND, VARIANTS, 7, 1.0,
+                       2.0)
+    r, c = cells(u)
+    yy, xx = np.mgrid[-5:6, -5:6]
+    keep = np.hypot(yy, xx) <= 5
+    pad = np.pad(canopy, 5, mode="edge")
+    top = np.array([pad[i:i + 11, j:j + 11][keep].max() for i, j in zip(r, c, strict=True)])
+    over = u.height > 0.7 * top + 1e-9
+    print("stems", len(u), "over the disk's cap", int(over.sum()), "tallest", u.height.max())
+    assert len(u) > 500 and not over.any()
 
 
 def test_the_check_passes_the_module_and_fails_each_break():
@@ -264,3 +346,42 @@ def test_the_switch_on_adds_rows_after_the_canopy_and_moves_none(golden):
     print(len(off), "canopy lines", under, "understory rows", t.understory)
     assert under > 0 and on[: len(off)] == off and len(on) == len(off) + under
     assert all(line.split(",")[1] == "understory" for line in on[len(off):])
+
+
+def test_the_check_fails_a_cliff_stem_a_building_point_a_margin_cell_and_a_corner_over_the_cap():
+    from site2sim.process.ribbons import polygon_mask
+    poly = shapely.box(40.6, 20.6, 60.4, 40.4)
+    canopy, _, group, te, tn, tr_ = scene()
+    blocked = polygon_mask([poly], (N, N), TR)
+    slope = np.full((N, N), 10.0)
+    slope[10:40, 70:100] = 60.0
+    u = tu.place_stems(canopy, blocked, group, TR, te, tn, tr_, STAND, VARIANTS, 7, 1.0, 2.0, slope=slope)
+    target = u.counts["target"]
+
+    def check(e, n, h, cv=canopy):
+        p, m = understory_problems(e, n, h, cv, blocked, TR, te, tn, tr_, target, 0, 2.0, slope, [poly])
+        print(p)
+        return p
+    assert check(u.east, u.north, u.height) == []
+    # a stem on a 60 degree cell at row 20, column 80 (cell centre 80.5, N - 20.5)
+    e, n = u.east.copy(), u.north.copy()
+    e[0], n[0] = 80.5, N - 20.5
+    assert any("over 45 degrees" in p for p in check(e, n, u.height))
+    # a stem on the free column 40 whose point is inside the outline (x 40.8, y 30.5) though its cell is not
+    # blocked: only the point test sees it
+    e, n = u.east.copy(), u.north.copy()
+    e[1], n[1] = 40.8, 30.5
+    assert not blocked[N - 31, 40] and shapely.contains_xy(poly, 40.8, 30.5)
+    assert any("building outline" in p for p in check(e, n, u.height))
+    # a stem on row 79, column 50: free, outside the outline (y 40.5 over 40.4), touching blocked row 80
+    e, n = u.east.copy(), u.north.copy()
+    e[2], n[2] = 50.5, N - 79.5
+    assert any("within 1 m" in p for p in check(e, n, u.height))
+    # two stems of 10 m on a 6 m canopy with a 40 m tree: 7.07 m from it (in the old square, outside the disk,
+    # cap 4.2) and 4 m from it (cap 28)
+    flat = np.full((N, N), 6.0, np.float32)
+    flat[60, 60] = 40.0
+    for (x, y), over in (((65.5, N - 65.5), True), ((64.5, N - 60.5), False)):
+        p, _ = understory_problems([x], [y], [10.0], flat, np.zeros((N, N), bool), TR, te, tn, tr_, 1, 0, 2.0)
+        print((x, y), p)
+        assert any("canopy over them" in q for q in p) == over

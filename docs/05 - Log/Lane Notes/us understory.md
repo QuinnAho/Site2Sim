@@ -135,3 +135,22 @@ Also seen, not faults: the per-group counts run 0.95 to 1.04 of the stand table,
 - Whether tall saplings on maple A (12.9 m, scaled down to 0.7) look right.
 - The species check (`trees.species`) gave no result, as before.
 - The stand table's stratum weights and the placement numbers, as above.
+
+### 2026-12-08, the three faults fixed, packages made again
+
+**What changed.** Forest ground for the understory now leaves out ground steeper than the cliff rule's footing limit (45 degrees) and a margin of one cell (`BLOCKED_MARGIN_M`, 1.0 m) round every blocked cell. The count's target follows the smaller forest ground, so nothing is crammed in. The height cap reads the highest canopy inside a 5 m disk, not an 11 m square. The check `trees.understory` now fails on a stem over 45 degrees (by the package's slope layer, at the cliff rule's own footprint function), on a stem whose own point is inside a building polygon, on a stem on or next to a blocked cell, and on a stem over the disk's cap. One new fault, `understory_stem_on_cliff`. The comment on the clump share (0.6) now says the gaps' room caps it. The fourth finding, clumps at the full count, is not fixed. The switch is still off, and the fixture's table with it off is the same to the byte.
+
+**Checks seen to fail.** On the old module the four new tests fail: the forest ground is 1.392 ha where the margin gives 1.368, the slope argument does not exist, the control with no margin has stems inside the outline, and the cap at 7.07 m from a 40 m tree is 28 where the disk gives 4.2. The check's own test fails on a stem on a 60 degree cell, on a point inside an outline whose cell is free, on a cell beside a blocked one, and on a stem over the disk's cap. The new fault fails `trees.understory`. The new tests ran five times, green each time.
+
+| scale | stems | per ha | forest ha before, after | no model | thin in clumps | over 45 deg | in a building | over the cap | process | validate |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 0.1 | 30,544 | 86.9 | 363.9, 351.3 | 5.5% | 59.7% | 0 | 0 | 0 | 188 s | PASS, 58 checks |
+| 0.3 | 91,913 | 261.6 | 363.9, 351.3 | 5.3% | 45.4% | 0 | 0 | 0 | 186 s | PASS, 58 checks |
+| 1.0 | 307,240 | 874.5 | 363.9, 351.3 | 5.0% | 24.8% | 0 | 0 | 0 | 170 s | PASS, 58 checks |
+
+The forest ground shrank 3.5 percent. The counts before the fix were 31,738, 95,514 and 318,608. Stems on a blocked cell: 0. The packages are `sites/hocking_hills_u01`, `_u03` and `_u10`, without `raw`.
+
+**Not verified**
+- Any cost or look in Unreal. No editor was started.
+- The verifier's own script was not run again, the counts above are from the lane's own measure script.
+- Clumps at the full count, still capped by the gaps' room.

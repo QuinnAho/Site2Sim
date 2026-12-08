@@ -205,7 +205,8 @@ def tree_table(canopy: np.ndarray, height: np.ndarray, forest_type: np.ndarray |
         return t
     # the understory comes after every canopy rule, so it never moves a canopy row. the cliff rules skip it
     u = under.place_stems(canopy, blocked, group, grid.transform, t.trunk_east, t.trunk_north, t.crown,
-                          under.stand_table(), under.variants_from(A.ASSETS), seed, understory_scale)
+                          under.stand_table(), under.variants_from(A.ASSETS), seed, understory_scale,
+                          slope=slope_layer.derive({"height": height}, pitch))
     u_species, u_extra = u.species, None
     if t.imi is not None:
         u_extra, u_species = landform_species(u.species, u.group, u.cell, height, pitch, grid, seed,
