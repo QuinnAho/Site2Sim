@@ -467,6 +467,52 @@ def understory_stem_on_road(folder: Path) -> None:
     rehash(folder)
 
 
+def trunk_offset_on(folder: Path):
+    """lane tp: the golden table rebuilt with the trunk offset on and written as a true package, the table
+    returned. not a fault by itself, the start of one."""
+    from site2sim.package.manifest import trunk_offset_block
+    from site2sim.process.trees import arrow_table
+    from site2sim.validate.subject import SitePackage
+    from site2sim.validate.tree_checks import rebuild
+
+    folder = Path(folder)
+    pkg = SitePackage(folder)
+    t = rebuild(pkg, pkg.request.seed, trunk_offset=True, trunk_direction="downslope")
+    d = arrow_table(t).drop_columns(["geometry"]).to_pydict()
+    _, meta = _trees(folder)
+    _write_trees(folder, d, meta)
+    _edit_json(folder, MANIFEST, lambda m: m["trees"].update(trunk_offset=trunk_offset_block(t)))
+    rehash(folder)
+    return t
+
+
+def trunk_offset_on_road(folder: Path) -> None:
+    # lane tp: the trunk offset on, then its first offset base moved onto a ribbon, water or a building, as a
+    # draw that ignored the blocked mask gives. its lean is worked again from the new base
+    from site2sim.process import nature_cliffs
+    from site2sim.process.trunk_offset import RULES
+    from site2sim.validate.subject import SitePackage
+    from site2sim.validate.tree_checks import blocked_cells
+
+    folder = Path(folder)
+    trunk_offset_on(folder)
+    pkg = SitePackage(folder)
+    blocked = blocked_cells(pkg)
+    tr = _surfaces(folder)[1].transform
+
+    def onto(d):
+        i = next(k for k, r in enumerate(d["rule"]) if r in RULES)
+        cells = np.argwhere(blocked)
+        e, n = d["east_m"][i], d["north_m"][i]
+        ce, cn = tr.c + (cells[:, 1] + 0.5) * tr.a, tr.f + (cells[:, 0] + 0.5) * tr.e
+        k = int(np.argmin(np.hypot(ce - e, cn - n)))
+        d["trunk_east_m"][i], d["trunk_north_m"][i] = float(ce[k]) + 0.25, float(cn[k]) + 0.25
+        lean, toward = nature_cliffs.lean_of(d["trunk_east_m"][i], d["trunk_north_m"][i], e, n,
+                                             d["height_m"][i])
+        d["lean_deg"][i], d["lean_toward_deg"][i] = float(lean), float(toward)
+    _change_trees(folder, onto)
+
+
 def _change_raw_elevation(folder: Path, change, move=None) -> None:
     """change the raw elevation window, fix its record and build the package again from it.
 
@@ -774,6 +820,8 @@ FAULTS = [
           ("trees.cliffs",), cliff_trunks_left_on_face),
     Fault("understory_stem_on_road", "an understory stem placed on a ribbon, water or a building",
           ("trees.understory",), understory_stem_on_road),
+    Fault("trunk_offset_on_road", "an offset trunk base placed on a ribbon, water or a building",
+          ("trees.trunk_offset",), trunk_offset_on_road),
     Fault("checkpoint_height_off", "a checkpoint height that is not the image's", ("unreal.checkpoints",),
           checkpoint_height_off),
     Fault("wet_png_flipped", "the wet image upside down", ("unreal.wet",), wet_png_flipped),

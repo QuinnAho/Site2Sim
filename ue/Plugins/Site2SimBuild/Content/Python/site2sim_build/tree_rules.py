@@ -4,7 +4,8 @@ is, and the checks on the variants. every number comes from build.json, trees.cs
 a row is a trees.csv row as a dict of strings. a tree's variant, yaw, scale and base height are the package's
 (the pipeline's process/tree_place.py), so nothing here works them out, it only reads and groups them.
 
-a tree the cliff rule moved (rule n1_moved, process/nature_cliffs.py) stands at its trunk columns instead, spun
+a tree the cliff rule moved (rule n1_moved, process/nature_cliffs.py), or whose base the trunk offset stood off
+its crown (trunk_offset or trunk_off_road, process/trunk_offset.py), stands at its trunk columns instead, spun
 by its yaw about its own trunk, then tilted by lean_deg toward its crown top (place_of). the rotation is worked
 here in plain python as an FQuat would be, tilt times yaw, and handed to the engine as a Rotator, so the
 maths is tested offline. quaternions are (x, y, z, w) in the level frame (X east, Y south, Z up).
@@ -44,8 +45,10 @@ def inside(x, y, bounds):
     return bounds["x_min_cm"] <= x < bounds["x_max_cm"] and bounds["y_min_cm"] <= y < bounds["y_max_cm"]
 
 
-# the cliff rule's mark on a moved tree, and the columns it needs. a table without them builds upright
+# the cliff rule's mark on a moved tree, the trunk offset's two, and the columns they need. a table without them
+# builds upright
 MOVED = "n1_moved"
+LEANING = (MOVED, "trunk_offset", "trunk_off_road")
 LEAN_COLUMNS = ("trunk_x_cm", "trunk_y_cm", "trunk_base_z_cm", "lean_deg")
 
 
@@ -116,7 +119,7 @@ def place_of(row):
     level cm, so no compass frame comes in. every other tree, and every tree of a table without the trunk
     columns, is today's: its own place, upright, pitch and roll exactly 0."""
     x, y, z, yaw = float(row["x_cm"]), float(row["y_cm"]), float(row["base_z_cm"]), float(row["yaw_deg"])
-    if row.get("rule") != MOVED or not _has(row, LEAN_COLUMNS):
+    if row.get("rule") not in LEANING or not _has(row, LEAN_COLUMNS):
         return x, y, z, 0.0, yaw, 0.0
     tx, ty, tz, lean = (float(row[k]) for k in LEAN_COLUMNS)
     if lean == 0.0 or (x == tx and y == ty):

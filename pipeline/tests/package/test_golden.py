@@ -195,10 +195,10 @@ def test_golden_package_validates(golden):
         print(cid, r["result"], r["measured"], r["evidence"][:120])
     assert all(r["result"] == "no_result" for r in v1.values()) and len(v1) == 3
     assert v1["terrain.v1_bias"]["measured"]["cells"] < v1["terrain.v1_bias"]["measured"]["min_cells"]
-    # trees.species says no result while rule n2 is off, which it is by default, and trees.understory while
-    # the understory is off
+    # trees.species says no result while rule n2 is off, which it is by default, trees.understory while the
+    # understory is off and trees.trunk_offset while the trunk offset is
     assert set(rep["summary"]["no_result"]) == {*weak, "registration.roads_imagery", "trees.species",
-                                                "trees.understory", *v1}
+                                                "trees.understory", "trees.trunk_offset", *v1}
     done = next(r for r in rep["checks"] if r["id"] == "layers.complete")
     print(done["result"], done["evidence"])
     assert done["result"] == "pass" and done["measured"] == 0

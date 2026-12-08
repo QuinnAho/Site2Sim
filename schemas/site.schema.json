@@ -417,6 +417,36 @@
             "parameters": {"type": "object"}
           }
         },
+        "trunk_offset": {
+          "description": "lane tp: the trunk offset's counts and numbers, present only when it ran",
+          "type": "object",
+          "required": ["on", "module", "module_version", "source", "direction", "offset", "off_road", "considered",
+                       "on_road", "left", "left_total", "floor_passes", "mean_offset_m", "largest_offset_m",
+                       "median_lean_deg", "largest_lean_deg", "parameters"],
+          "properties": {
+            "on": {"const": true},
+            "module": {"type": "string", "minLength": 1},
+            "module_version": {"type": "integer", "minimum": 1},
+            "source": {"type": "string", "minLength": 1},
+            "direction": {"enum": ["uniform", "downslope"]},
+            "offset": {"type": "integer", "minimum": 0},
+            "off_road": {"type": "integer", "minimum": 0},
+            "considered": {"type": "integer", "minimum": 0},
+            "on_road": {"type": "integer", "minimum": 0},
+            "left": {
+              "type": "object",
+              "required": ["off_road_no_free_cell", "no_landing", "floor"],
+              "additionalProperties": {"type": "integer", "minimum": 0}
+            },
+            "left_total": {"type": "integer", "minimum": 0},
+            "floor_passes": {"type": "integer", "minimum": 0},
+            "mean_offset_m": {"type": "number", "minimum": 0},
+            "largest_offset_m": {"type": "number", "minimum": 0},
+            "median_lean_deg": {"type": "number", "minimum": 0},
+            "largest_lean_deg": {"type": "number", "minimum": 0},
+            "parameters": {"type": "object"}
+          }
+        },
         "groups": {
           "type": "array",
           "items": {

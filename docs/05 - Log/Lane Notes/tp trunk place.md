@@ -57,4 +57,31 @@ A row of data: every number in the tuning file. One swappable file: the rule mod
 
 ## Run
 
-(to be filled by the builder)
+**Built.** `process/trunk_offset.py` with its numbers in `process/trunk_offset_tuning.py`. Off unless `S2S_TRUNK_OFFSET=1`, and `S2S_TRUNK_OFFSET_DIRECTION` picks `uniform` or `downslope` (the default). Each draw is keyed by the tree's crown cell, so adding a tree moves no other draw. It runs in `trees.py` after the cliff rules and before the understory. Rows the cliff rules marked (`n1_moved`, `n1_unmoved`) are never touched. The rule column gains `trunk_offset` and `trunk_off_road`. site.json's trees block gains a `trunk_offset` block when the rule ran (schema updated). A new gating check, `trees.trunk_offset`, covers the moved rows. `trees.cliffs` keeps its old rules for every other row. One fault, `trunk_offset_on_road`. On the Unreal side, `place_of` and the judge treat the two new values as they treat `n1_moved`. Nothing ran in Unreal.
+
+**Checks seen to fail.** The new check passes the golden table with the rule on. It fails on each break in its pure test: a crown spot moved, a base past its crown radius, a lean 1 degree off, two bases 0.3 m apart, a mean offset of 0.72 m, and a count that differs from site.json. It also fails on the fault. `trees.cliffs` fails when an offset row loses its mark.
+
+**The real site**, before and after (R over 368.23 ha, about 1.4 expected):
+
+| What | Before | Downslope | Uniform |
+|---|---|---|---|
+| Clark and Evans R | 1.578 | 1.417 | 1.407 |
+| Nearest neighbour mean, CV | 4.99 m, 0.247 | 4.48 m, 0.302 | 4.45 m, 0.305 |
+| Pairs at 2.0 m or less, under 1.0 m | 2,630, 0 | 3,216, 0 | 3,285, 0 |
+| Mean, largest offset | 0, 0 | 1.02 m, 3.83 m | 1.02 m, 3.83 m |
+| Lean median, over 5, over 10 deg (moved rows) | 0 | 2.86 deg, 15.6%, 0.66% | 2.86 deg, 15.6%, 0.68% |
+| Trunks on a blocked cell | 230 (19 asphalt, 209 gravel) | 9 | 9 |
+| Trunks on a whole metre | 92,020 | 1,015 | 1,007 |
+| Moved: offset, off road | 0 | 90,784, 221 | 90,792, 221 |
+| Left as they were | n/a | 102: 94 no landing, 8 road with no free cell, 0 floor | 94: 86, 8, 0 |
+| Floor passes | n/a | 3 | 2 |
+
+R about 1.4 expected: met (1.417 and 1.407). No number was tuned to reach it. The 1,015 on a whole metre are the 888 cliff-moved trees, the 25 cliff-unmoved ones and the 102 left. The process ran in 193 s with the rule on (the tree step 89 s). Validate: PASS, 58 checks, on the downslope run. The downslope package, without its raw folder, is in `sites/hocking_hills_tp`. No stop was hit: the mean offset is in 0.8 to 1.3 m, 0.11% left, no crown spot moved, the switch off gives the fixture's table to the byte.
+
+**Gate.** Two runs failed on this lane's own files before it passed. The check id list in `test_site_checks.py` needed the new id. The kit's real-table test held that over 1,000 rows stay upright, which is no longer true with the rule on (119 do). It now holds the table's size, and still checks every upright row builds as today and every moved one leans onto its top (worst 0.76% of height).
+
+**Not verified.**
+- Validate on the uniform run.
+- Anything in Unreal: the build, the judge on a dump, how the trunks look.
+- Whether the downslope direction reads as downslope by eye. Its numbers come out almost the same as uniform's.
+- The judge's crown rule allows a top 3% of the height off the crown spot. A tilted tree's top falls short by tan minus sin of its lean, which passes 3% at about 22.5 degrees. The largest lean here is 14.0 degrees, so no row is near it today.

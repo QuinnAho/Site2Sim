@@ -19,11 +19,13 @@ from site2sim.process import moisture, species_landform, tree_crowns, tree_fill,
 from site2sim.process import nature_cliffs as NC
 from site2sim.process import nature_tuning as NT
 from site2sim.process import tree_tuning as TT
+from site2sim.process import trunk_offset as TO
+from site2sim.process import trunk_offset_tuning as OT
 from site2sim.process import understory_tuning as UT
 from site2sim.process.ribbons import polygon_mask
 from site2sim.process.site_grid import site_grid
 from site2sim.process.species import forest_group
-from site2sim.process.trees import ORIGINS, TREES_CSV, columns_for, tree_table
+from site2sim.process.trees import ORIGINS, RULE_NAMES, TREES_CSV, columns_for, tree_table
 from site2sim.process.vector_grid import read_site_vector
 from site2sim.validate import tuning as T
 from site2sim.validate.package_checks import REGISTRY, _first
@@ -74,6 +76,10 @@ def canopy_trees(pkg: SitePackage) -> dict:
 
 def understory_block(pkg: SitePackage) -> dict | None:
     return pkg.manifest["trees"].get("understory")
+
+
+def trunk_offset_block(pkg: SitePackage) -> dict | None:
+    return pkg.manifest["trees"].get("trunk_offset")
 
 
 def crowns_used(pkg: SitePackage) -> bool:
@@ -256,10 +262,11 @@ def rebuild(pkg: SitePackage, seed: int, **over):
     on = "species" in pkg.manifest["trees"].get("nature", {})
     args = (layer(pkg, "canopy"), pkg.height(), layer(pkg, "forest_type"), layer(pkg, "biome"),
             blocked_cells(pkg), site_grid(pkg.request))
-    u = understory_block(pkg)
+    u, o = understory_block(pkg), trunk_offset_block(pkg)
     kw = {"moisture_layer": layer(pkg, "moisture"), "streams": stream_cells(pkg) if on else None,
           "species_rule": on, "crowns": crowns_used(pkg), "understory": u is not None,
-          "understory_scale": u["density_scale"] if u else None, **over}
+          "understory_scale": u["density_scale"] if u else None, "trunk_offset": o is not None,
+          "trunk_direction": o["direction"] if o else None, **over}
     return tree_table(*args, seed, **kw)
 
 
@@ -412,11 +419,13 @@ def cliff_problems(t: dict, scale: np.ndarray, slope: np.ndarray, tr, off_top: n
     detected crown tops of the table with the rules off, off_count its length."""
     problems = []
     rule = t["rule"]
-    bad = sorted({str(r) for r in rule} - set(NC.RULES))
+    bad = sorted({str(r) for r in rule} - set(RULE_NAMES))
     if bad:
-        problems.append(f"rule values {bad[:3]} are not one of {list(NC.RULES)}")
+        problems.append(f"rule values {bad[:3]} are not one of {list(RULE_NAMES)}")
     det = t["origin"] == "detected"
     moved, unmoved = rule == "n1_moved", rule == "n1_unmoved"
+    # the trunk offset's rows (lane tp) have a check of their own, trees.trunk_offset
+    offset = np.isin(rule, TO.RULES)
     te, tn = t["trunk_east_m"], t["trunk_north_m"]
     radius = TT.TRUNK_RADIUS_M * scale
     steep = NC.footprint_slope(slope, tr, te, tn, radius) if len(te) else np.zeros(0)
@@ -433,7 +442,8 @@ def cliff_problems(t: dict, scale: np.ndarray, slope: np.ndarray, tr, off_top: n
     worst = float(np.max(np.abs(lean - t["lean_deg"]), initial=0.0))
     if worst > NT.LEAN_TOL_DEG:
         problems.append(f"a lean is {worst:.4f} degrees off atan(move / height)")
-    n = int((t["lean_deg"] > NT.LEAN_MAX_DEG + NT.LEAN_TOL_DEG).sum() + (t["lean_deg"][~det] > 0).sum())
+    n = int((t["lean_deg"] > NT.LEAN_MAX_DEG + NT.LEAN_TOL_DEG).sum()
+            + (t["lean_deg"][~det & ~offset] > 0).sum())
     if n:
         problems.append(f"{n} trees lean past {NT.LEAN_MAX_DEG:g} degrees, or are filled and lean")
     n = int((unmoved & ~det).sum())
@@ -442,10 +452,10 @@ def cliff_problems(t: dict, scale: np.ndarray, slope: np.ndarray, tr, off_top: n
     n = int((unmoved & ~(steep > NT.STABLE_SLOPE_MAX_DEG)).sum())
     if n:
         problems.append(f"{n} trees are marked unmoved on ground at or under {NT.STABLE_SLOPE_MAX_DEG:g} deg")
-    still = ~moved & ((np.abs(te - t["east_m"]) > 0) | (np.abs(tn - t["north_m"]) > 0))
+    still = ~moved & ~offset & ((np.abs(te - t["east_m"]) > 0) | (np.abs(tn - t["north_m"]) > 0))
     if still.any():
         problems.append(f"{int(still.sum())} trunks are off their crown top with no move recorded")
-    xy = np.column_stack([te, tn])
+    xy = np.column_stack([te, tn])[~offset]
     closest = float(spatial.cKDTree(xy).query(xy, k=2)[0][:, 1].min()) if len(xy) > 1 else None
     if closest is not None and closest < TT.MIN_SPACING_M - NT.SPACING_TOL_M:
         problems.append(f"two trunks stand {closest:.3f} m apart, under {TT.MIN_SPACING_M} m")
@@ -454,7 +464,7 @@ def cliff_problems(t: dict, scale: np.ndarray, slope: np.ndarray, tr, off_top: n
     for k, v in got.items():
         if not np.isclose(block.get(k, np.nan), v, rtol=0, atol=1e-9):
             problems.append(f"the table gives {k} {v}, site.json lists {block.get(k)}")
-    detected_move = float(np.hypot(te - t["east_m"], tn - t["north_m"]).max(initial=0.0))
+    detected_move = float(np.hypot(te - t["east_m"], tn - t["north_m"])[~offset].max(initial=0.0))
     if not detected_move <= block.get("largest_move_m", -1) <= TT.CROWN_MAX_M:
         problems.append(f"site.json's largest move {block.get('largest_move_m')} m is not between the "
                         f"largest lean's {detected_move:.3f} m and the largest crown, {TT.CROWN_MAX_M} m")
@@ -488,13 +498,86 @@ def cliffs(pkg: SitePackage) -> Outcome:
     args = (layer(pkg, "canopy"), pkg.height(), layer(pkg, "forest_type"), layer(pkg, "biome"),
             blocked_cells(pkg), site_grid(pkg.request))
     off = tree_table(*args, pkg.request.seed, nature=False, species_rule=False, crowns=crowns_used(pkg),
-                     understory=False)
+                     understory=False, trunk_offset=False)
     off_top = np.column_stack([off.east, off.north])[off.origin == 0]
     problems, m = cliff_problems(t, scale, layer(pkg, "slope"), site_grid(pkg.request).transform, off_top,
                                  len(off), block)
     note = (f"{m['moved']} moved, {m['unmoved']} unmoved, {m['dropped']} dropped, largest lean "
             f"{m['largest_lean_deg']:.2f} degrees, leans within {m['worst_lean_off_deg']:.5f} degrees")
     return Outcome(not problems, m, _first(problems, note), TREES)
+
+
+def trunk_offset_problems(t: dict, off_east, off_north, blocked: np.ndarray, tr, block: dict
+                          ) -> tuple[list[str], dict]:
+    """pure: what is wrong with the trunk offset's rows (lane tp) of a canopy table t (dict of columns), with
+    off_* the crown spots of the same table with the rule off, blocked the blocked cells of north-up grid tr
+    and block site.json's counts. a moved row keeps its crown spot, its base stands on a free cell inside its
+    crown radius, its lean is atan(offset / height) and at most the cap, no two bases are under the floor
+    where one was moved, and the mean offset is the rule's to a share."""
+    problems = []
+    e, n = np.asarray(t["east_m"], np.float64), np.asarray(t["north_m"], np.float64)
+    te, tn = np.asarray(t["trunk_east_m"], np.float64), np.asarray(t["trunk_north_m"], np.float64)
+    mine = np.isin(t["rule"], TO.RULES)
+    if e.shape != np.shape(off_east) or not (np.array_equal(e, off_east) and np.array_equal(n, off_north)):
+        problems.append("a crown spot is not where the table with the trunk offset off has it")
+    move = np.hypot(te - e, tn - n)
+    r, c = NC.cell_of(tr, blocked.shape, te, tn)
+    on = int(blocked[r, c][mine].sum())
+    if on:
+        problems.append(f"{on} offset trunks stand on a ribbon, water or a building")
+    over = int((move[mine] > np.asarray(t["crown_radius_m"])[mine] + OT.CHECK_DIST_TOL_M).sum())
+    if over:
+        problems.append(f"{over} trunks stand further off their crown spot than its crown radius")
+    lean, _ = NC.lean_of(te, tn, e, n, t["height_m"])
+    worst = float(np.max(np.abs(lean - t["lean_deg"])[mine], initial=0.0))
+    if worst > NT.LEAN_TOL_DEG:
+        problems.append(f"an offset tree's lean is {worst:.4f} degrees off atan(offset / height)")
+    steep = int((np.asarray(t["lean_deg"])[mine] > NT.LEAN_MAX_DEG + NT.LEAN_TOL_DEG).sum())
+    if steep:
+        problems.append(f"{steep} offset trees lean past {NT.LEAN_MAX_DEG:g} degrees")
+    closest = None
+    if len(te) > 1:
+        xy = np.column_stack([te, tn])
+        d, j = spatial.cKDTree(xy).query(xy, k=2)
+        pair = mine | mine[j[:, 1]]
+        closest = float(d[pair, 1].min()) if pair.any() else None
+    if closest is not None and closest < OT.FLOOR_M - NT.SPACING_TOL_M:
+        problems.append(f"two trunk bases stand {closest:.3f} m apart, one of them offset, under "
+                        f"{OT.FLOOR_M} m")
+    mean = float(move[mine].mean()) if mine.any() else None
+    if mean is None:
+        problems.append("the trunk offset moved no tree")
+    elif abs(mean - OT.OFFSET_MEAN_M) > OT.CHECK_MEAN_TOL * OT.OFFSET_MEAN_M:
+        problems.append(f"the mean offset is {mean:.3f} m, over {OT.CHECK_MEAN_TOL * 100:g}% off "
+                        f"{OT.OFFSET_MEAN_M} m")
+    got = {"offset": int((t["rule"] == TO.RULES[0]).sum()), "off_road": int((t["rule"] == TO.RULES[1]).sum())}
+    for k, v in got.items():
+        if block.get(k) != v:
+            problems.append(f"the table gives {k} {v}, site.json lists {block.get(k)}")
+    return problems, {**got, "mean_offset_m": mean, "largest_offset_m": float(move[mine].max(initial=0.0)),
+                      "closest_base_m": closest, "worst_lean_off_deg": worst}
+
+
+@REGISTRY.check(
+    "trees.trunk_offset", "lane tp: every offset tree keeps its crown spot, its base stands on a free cell "
+    "inside its crown radius, its lean is atan(offset / height) and at most 25 degrees, no two bases are "
+    "under 1.0 m where one was offset, the mean offset is 1.05 m within 20 percent and site.json's counts "
+    "match",
+    stage="gating", threshold=OT.FLOOR_M, unit="m",
+)
+def trunk_offset(pkg: SitePackage) -> Outcome:
+    if "trees" not in pkg.manifest or "ground" not in pkg.manifest:
+        return NONE
+    block = trunk_offset_block(pkg)
+    if block is None:
+        return no_result("no result: the trunk offset was off for this package, nothing to check")
+    t = canopy_trees(pkg)
+    off = rebuild(pkg, pkg.request.seed, trunk_offset=False, understory=False)
+    problems, m = trunk_offset_problems(t, off.east, off.north, blocked_cells(pkg),
+                                        site_grid(pkg.request).transform, block)
+    note = (f"{m['offset']} offset and {m['off_road']} off road, mean offset {m['mean_offset_m']} m, largest "
+            f"{m['largest_offset_m']:.3f} m, closest base pair {m['closest_base_m']} m")
+    return Outcome(not problems, m["closest_base_m"], _first(problems, note), TREES)
 
 
 def understory_problems(east, north, height, canopy: np.ndarray, blocked: np.ndarray, tr, trunk_e, trunk_n,
