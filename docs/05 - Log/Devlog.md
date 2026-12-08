@@ -698,3 +698,13 @@ Append-only. Read the tail, never the whole note.
 - **Evidence:** gates on the committed heads, `f6ccb90` (`PASS gate all (156.9s) - 1128 tests, 15 skipped, lint clean`) and `0ccef70` (`PASS gate all (177.0s) - 1140 tests, 4 skipped, lint clean`). `PASS validate hocking_hills - 56 checks, 51 passed`. Frames: `.wt/gg/.runs/gg/block3/frames/`. The card peaked at 7,265 MiB, 535 under the stop.
 - **Not verified:** the cost with trees on, any tweak read back from the engine, the pull overrides, the view from above.
 - **Next:** the grass step loads its old type before it makes one, then the tweak proof and the cost read.
+
+### Dec 7 to 8  The grass step reruns alone, and a read back that passed on a broken level
+
+- **Built:** the grass step loads its grass types and its per level pull copies when they are already there, and makes them only when not (`asset_reuse.load_or_create`, five tests). At its end it drops the landscape's stored grass maps (`step_grass.flush_grass`). The maker command in the build's "make it" message now carries the rendering switch.
+- **The fault found on the way:** the first rerun read back exactly right and drew wrong, tall tufts at eye height where the cover map says no grass. The landscape was still drawing from the earlier run's grass maps. A flush in the editor cured it, so the step now does it itself.
+- **Proof:** three reruns in a row, each with a frame that passes the frames verb's black check and matches the whole build's frame: the defaults (110 s), half the tile density (109 s, a thinner floor by eye), the defaults again (110 s, read back 53.5 per 100 m2). The pull copies ran for the first time, twice (203 s and 206 s), by read back only.
+- **Cost, trees on, eye height:** grass on 15.65 ms on the card against 15.69 off, so no gap above the noise, and 1.6 ms more on the render thread. Inside the 3 ms. One pair.
+- **Evidence:** gate on the committed head `332821d`, `PASS gate all (171.1s) - 1145 tests, 4 skipped, lint clean`. Frames: `.wt/gg/.runs/gg/block3b/frames/`. The card peaked at 6,972 MiB.
+- **Not verified:** which mesh the tufts were, a whole build with the flush in it, the pull copies by a frame, the check's repeat rules, the cost read's noise.
+- **Next:** the owner's look at the level, then tuning.
