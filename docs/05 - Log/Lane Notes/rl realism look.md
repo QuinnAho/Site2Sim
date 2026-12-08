@@ -65,4 +65,44 @@ Seen in the two frames above and in `.runs/tc-level/cmp_forest_above_120m.png`. 
 
 ## Run
 
-Written as each part lands.
+### The reference, the facts and the read (2026-12-08)
+
+- **The reference:** [[Forest Realism Reference]]. 16 free photos: 6 forest interiors at eye height, 3 of the floor, 2 of the gorge, 3 low obliques, 2 straight down. Weak spots: most interiors are one Ohio state forest in May, when the herb layer peaks, and the aerials are a farm woodlot.
+- **The facts:** `.runs/realism/facts.md`, read from the code and the package, nothing run in Unreal.
+- **The read:** `tools/site2sim-ue/probes/rl_read.py`, 15 numbers per image, a band per view from the photos, and each frame's gaps ranked. 19 tests. Gate on the branch head, run by the orchestrator: `PASS gate all (252.5s) - 1156 tests, 12 skipped, lint clean`, exit 0. On main as `1294447`.
+- **The first run:** `.runs/realism/read0/`: `read.md` and one contact sheet per view. From `pipeline/`: `uv run --locked python ../tools/site2sim-ue/probes/rl_read.py --ref <ref folder> --frame <png>=interior_eye --out <folder>`.
+
+### The diagnosis (2026-12-08)
+
+The leaf level's eye frame (`leaf_eye__fix2.png`) beside six real interiors. A gap is the distance from the photos' median in units of their spread.
+
+| Measure | The frame | The photos, median (min to max) | Gap |
+|---|---|---|---|
+| Green at trunk height | 0.057 | 0.819 (0.441 to 0.936) | -14.1 |
+| Pure black | 0.407 | 0.001 (0.000 to 0.007) | +8.1 |
+| Green on the floor | 0.087 | 0.697 (0.175 to 0.760) | -5.0 |
+| Stops from dark to bright | 11.96 | 4.52 (3.84 to 6.46) | +4.7 |
+| Green in the top band | 0.029 | 0.807 (0.461 to 0.882) | -3.7 |
+| Stops between shade and sun on the ground | 3.43 | 2.30 (1.36 to 2.83) | +1.7 |
+
+From 10 m up (`leaf_up10__fix2.png`, three photos only): green in the lower band 0.024 against 0.685, pure black 0.369 against 0.011, and brown ground 0.417 against 0.070.
+
+The gaps, in order, each with its cause in the build:
+
+1. **Nothing grows between the floor and the crowns.** The tree table holds canopy trees only: the lowest is 3 m and few are under 8 m. There are no saplings, shrubs or low branches. A real stand of this kind has about 2,265 saplings per hectare against 378 trees, six thin stems per thick one, and the view closes at 40 to 60 m. This is the largest gap by far. The fix is an understory layer. It was a waiting item ("the trees under the canopy") and is taken as a trial (D-073).
+2. **The light.** The level holds one manual exposure, EV100 12.5, set for open ground (`step_light.py:73-94`). Under a closed canopy the light is about 5 percent of open sky, so the shade falls to black, where a camera would meter the shade and let the sun patches clip. A trap made it worse on this level: `LIGHT_PRESET` is worked out when the tuning file loads (`tuning.py:71-72`), so the brightened ground of `GROUND_ALBEDO_CALIBRATE` came without its exposure, and sunlit ground reads pale. The fix is a camera-like exposure mode with local exposure, behind tuning names.
+3. **The floor is not green.** The herb layer's groups (ferns and forbs by cover map) are built and not drawn: `SCATTER_PLANTS` is off and only the lawn, rough grass and leaf litter groups are in `GRASS_GROUPS`. The photos are from May, when herbs peak. A midsummer floor shows more litter than they do.
+4. **The leaves on the floor are yellow green.** The floor's hue reads 69 degrees near the camera, and the pull toward brown starts only at 8 m. A summer floor is last autumn's litter, dark brown and broken. The fix is the pull from 0 m, a tuning value.
+5. **Too much direct sun reaches the floor.** By eye, and not yet by number: the read's sun share cannot tell a sun patch from light shade. With a leaf area index near 4.9 the direct beam should reach 1 to 7 percent of the floor, in dim patches about a metre across. A count of ground points that see the sun would measure it. The understory will take part of it.
+6. **The trees stand too evenly, all upright and all one build.** Nearest neighbour spacing has a coefficient of variation of 0.246 with a hard floor at 2.0 m, 83 percent of the trees are filled in, trunk width follows height, and all but 888 stand at 0 degrees.
+7. **Not seen by the read:** root flare, fallen logs in many states, glowing backlit leaves. Haze is not a gap inside the forest: air takes under 4 percent of contrast within 300 m.
+
+What the read cannot settle: the eye pose looks down at the floor and the photos look level, so the top band compares crowns with ground. The next frames use level poses.
+
+### The order of the fixes
+
+1. The light, Python side first, then the light step alone on the leaf level and frames.
+2. The understory trial.
+3. The herb layer's groups on, and the litter's pull from 0 m, each a tuning value and a frame.
+4. A measure of direct sun on the floor.
+5. The spacing of the filled trees.
