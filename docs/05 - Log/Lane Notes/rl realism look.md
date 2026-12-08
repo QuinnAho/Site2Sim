@@ -204,6 +204,8 @@ Nothing below has run. An editor the lane did not start held the one Unreal slot
 7. **The herb layer** as a trial: the same build with `"GRASS_GROUPS": ["lawn", "rough_grass", "floor_forb", "moss", "floor_fern"]`, a frame, and its cost.
 8. **The sun patches:** `fleck_share` on the four `floor_down` frames at a held exposure. Physics says 1 to 7 percent of the floor.
 
+9. **The trunk offset** ([[tp trunk place]]): a whole build from `.wt/us/sites/hocking_hills_tp` on a level of its own, then the two axis poses, `eye_level_a` and `eye_level_b`, beside the same poses on the leaf level. Before, the trunks should line up in lanes 1 m apart. After, they should not, and each tree should lean a few degrees onto its crown's top. The kit's judge on a dump of the built trees proves the lean's maths, the frame proves the look.
+
 A fix is kept only if the frame shows it and the read's numbers move toward the photos. The leaf level stays as the owner flew it, for a before and after by flying.
 
 ### Trunks on roads and trails: an old limit, counted again (2026-12-08)

@@ -128,7 +128,7 @@ Also seen, not faults: the per-group counts run 0.95 to 1.04 of the stand table,
 
 **To fix before any level takes the understory:** stems only on ground the cliff rule would accept as a footing, a stem's own point off every blocked cell and outline with a margin of one cell, the cap from a circle, and enough clump seeds for the count so the share holds at every density. Then the three packages again and the verifier's script again. The switch stays off, so main's default table is not touched by any of this.
 
-**For the Unreal step.** A whole build from each package in turn, `_u01`, `_u03`, `_u10`, on a level of its own, with the card watched (stop at 7,800 MiB) and the frame cost read at the eye pose each time. The table grows from 92,020 rows to 123,758, 187,534 and 410,628, so the build's time is the first thing to read. The queue is in [[rl realism look]].
+**For the Unreal step.** A whole build from each package in turn, `_u01`, `_u03`, `_u10`, on a level of its own, with the card watched (stop at 7,800 MiB) and the frame cost read at the eye pose each time. After the fixes below the table grows from 92,020 rows to 122,564, 183,933 and 399,260, so the build's time is the first thing to read. The queue is in [[rl realism look]].
 
 **Not verified**
 - Any cost or look in Unreal. No editor was started.
@@ -154,3 +154,7 @@ The forest ground shrank 3.5 percent. The counts before the fix were 31,738, 95,
 - Any cost or look in Unreal. No editor was started.
 - The verifier's own script was not run again, the counts above are from the lane's own measure script.
 - Clumps at the full count, still capped by the gaps' room.
+
+**The orchestrator's check of the fix (2026-12-08), before the merge this time.** The verifier's own script, which the fixer never saw, on the full count package made again (`.runs/realism/understory_verify_fix.md`): the canopy rows are the same in every column, 0 stems on a blocked cell, 0 inside a building outline, 0 over the cap of a 5 m circle, spacing and species as before. By the package's own slope layer, stems on ground over 45 degrees go from 6,420 to 2, and both of those sit on a cell's edge where the table's rounding picks the neighbour. The script's count check fails as it should: it holds the old forest ground of 364 ha, and the fix takes 3.5 percent of it away, so 307,240 stems stand where 318,608 did, still 874.5 per hectare. Gate on the committed head `363e5ea`, bare: `PASS gate all (293.0s) - 1228 tests, 12 skipped, lint clean`, exit 0. Merged with the switch off. Main after the merge (`4edc9a0`): `PASS gate all (276.4s) - 1236 tests, 4 skipped, lint clean`.
+
+**Left open.** The clumps at the full count: 24.8 percent of thin stems, where the rule asks 60. The gaps' room caps it, and it is recorded beside the number in the tuning file, not changed. Whether a real stand of this density is that scattered is for a frame and the owner's eyes.

@@ -720,3 +720,14 @@ Append-only. Read the tail, never the whole note.
 - **What went wrong in the work:** the first diagnosis leaned on photos from one forest in one month and was stated too firmly. The check: the reference now holds the site's own summer photos and its own aerial image, and the read prints how many photos stand behind a band. A wrapped hue band was found the same way and fixed on a branch. The machine ran critically short of memory with an editor open and five heavy jobs at once, and two background jobs were stopped ([[Known]]).
 - **Not verified:** everything in Unreal. No frame of any fix exists. The read's own fixes (`geometry-ground`, `4dcee4e`) have the builder's gate only and are not merged.
 - **Next:** the Unreal queue in [[rl realism look]], once the slot is free.
+
+### Dec 8  The trunk offset, and a verifier's four faults in the understory
+
+- **Found by counting:** all 92,020 canopy trunks stand on the exact centre of a 1 m cell, and 228 detected trunks stand on a road or trail, where a crown hangs over it.
+- **Read:** in two measured deciduous stands the crown sits 1.18 and 0.93 m from the trunk's base, downslope ([[Tree Lean and Trunk Offset]]). No lean distribution was found in print.
+- **Built, off by default ([[tp trunk place]]):** each crown stays where the canopy shows it and its base moves by a drawn offset, mean 1.02 m, so the tree leans 2.9 degrees at the median. R goes from 1.58 to 1.42, trunks on a blocked cell from 228 to 10, on a whole metre from 92,020 to 1,015. No crown column differs on any row.
+- **What went wrong:** the understory merged on the gate and a map, and the fresh verifier sent afterwards found 6,420 stems on ground over 45 degrees, 33 inside building outlines, and a height cap read from a square. The check: the fix's own verifier ran before its merge, and [[Known]] says so. Fixed, with the forest ground 3.5 percent smaller and 307,240 stems at the full count.
+- **Evidence:** the verifier's script on the fixed package (`.runs/realism/understory_verify_fix.md`), steep stems 6,420 to 2. Gates by the orchestrator: trunk offset `PASS gate all (433.4s) - 1223 tests, 12 skipped`, the fix `(293.0s) - 1228 tests, 12 skipped`, main `PASS gate all (276.4s) - 1236 tests, 4 skipped, lint clean` (`4edc9a0`).
+- **Not verified:** anything in Unreal. Whether a lean on every tree and a clump share of a quarter look right.
+- **Next:** the Unreal queue, with its 13 poses made.
+
