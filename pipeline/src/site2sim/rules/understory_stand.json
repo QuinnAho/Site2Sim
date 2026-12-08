@@ -1,0 +1,229 @@
+{
+  "_about": "the understory stand table (lane us): live trees of 2.5 to 12.4 cm dbh by forest type group, per hectare of forested condition, with height quantiles (probs to height_m) and species shares by stems. built by process/stand_table.py from the csv files named in source. 'other' groups every forest type outside oak-hickory and maple-beech-birch.",
+  "source": {
+    "title": "USDA Forest Service, Forest Inventory and Analysis, FIA DataMart, Ohio CSV tables",
+    "url": "https://apps.fs.usda.gov/fia/datamart/CSV/",
+    "files": [
+      "OH_PLOT.csv",
+      "OH_COND.csv",
+      "OH_TREE.csv"
+    ],
+    "license": "a US federal government work, public domain in the US. the DataMart says the data can be downloaded and used by anyone. no other licence is stated",
+    "read": "2026-12-08",
+    "inventory_years": [
+      2021,
+      2025
+    ],
+    "counties": [
+      9,
+      53,
+      73,
+      79,
+      87,
+      105,
+      115,
+      127,
+      141,
+      145,
+      163,
+      167
+    ],
+    "statecd": 39,
+    "estimate": "pooled ratio: sum of TPA_UNADJ over sum of CONDPROP_UNADJ, no stratum weights"
+  },
+  "classes_cm": {
+    "thin": [
+      2.5,
+      7.4
+    ],
+    "thick": [
+      7.6,
+      12.4
+    ]
+  },
+  "probs": [
+    0.0,
+    0.05,
+    0.25,
+    0.5,
+    0.75,
+    0.95,
+    1.0
+  ],
+  "plots": 509,
+  "groups": {
+    "500": {
+      "plots": 244,
+      "condition_acres": 186.902,
+      "classes": {
+        "thin": {
+          "trees": 689,
+          "with_height": 689,
+          "per_ha": 682.9,
+          "height_m": [
+            3.048,
+            3.658,
+            4.877,
+            5.791,
+            7.315,
+            9.754,
+            10.973
+          ],
+          "species": {
+            "oak": 0.0682,
+            "hickory": 0.0493,
+            "maple": 0.2525,
+            "beech": 0.074,
+            "tulip_poplar": 0.0914,
+            "hemlock": 0.0044,
+            "pine": 0.0029,
+            "ash_elm": 0.061,
+            "sycamore": 0.0087,
+            "other": 0.3875
+          }
+        },
+        "thick": {
+          "trees": 226,
+          "with_height": 226,
+          "per_ha": 224.0,
+          "height_m": [
+            6.172,
+            7.315,
+            9.449,
+            10.668,
+            12.802,
+            15.545,
+            16.993
+          ],
+          "species": {
+            "oak": 0.0841,
+            "hickory": 0.0575,
+            "maple": 0.3407,
+            "beech": 0.0708,
+            "tulip_poplar": 0.0619,
+            "ash_elm": 0.0442,
+            "sycamore": 0.0177,
+            "other": 0.323
+          }
+        }
+      }
+    },
+    "800": {
+      "plots": 59,
+      "condition_acres": 42.264,
+      "classes": {
+        "thin": {
+          "trees": 133,
+          "with_height": 133,
+          "per_ha": 582.9,
+          "height_m": [
+            3.353,
+            3.658,
+            4.877,
+            6.096,
+            7.315,
+            9.876,
+            12.399
+          ],
+          "species": {
+            "oak": 0.0226,
+            "hickory": 0.0526,
+            "maple": 0.4211,
+            "beech": 0.1504,
+            "tulip_poplar": 0.0451,
+            "ash_elm": 0.0451,
+            "other": 0.2632
+          }
+        },
+        "thick": {
+          "trees": 44,
+          "with_height": 44,
+          "per_ha": 192.9,
+          "height_m": [
+            6.096,
+            6.279,
+            8.534,
+            10.211,
+            12.802,
+            14.585,
+            15.892
+          ],
+          "species": {
+            "oak": 0.0227,
+            "maple": 0.4318,
+            "beech": 0.1818,
+            "tulip_poplar": 0.0682,
+            "ash_elm": 0.1136,
+            "other": 0.1818
+          }
+        }
+      }
+    },
+    "other": {
+      "plots": 47,
+      "condition_acres": 28.836,
+      "classes": {
+        "thin": {
+          "trees": 123,
+          "with_height": 123,
+          "per_ha": 790.2,
+          "height_m": [
+            3.048,
+            3.962,
+            5.029,
+            6.401,
+            7.772,
+            9.418,
+            11.887
+          ],
+          "species": {
+            "oak": 0.0407,
+            "hickory": 0.0732,
+            "maple": 0.2764,
+            "beech": 0.1301,
+            "tulip_poplar": 0.0569,
+            "pine": 0.0163,
+            "ash_elm": 0.0325,
+            "sycamore": 0.0081,
+            "other": 0.3659
+          }
+        },
+        "thick": {
+          "trees": 45,
+          "with_height": 45,
+          "per_ha": 289.1,
+          "height_m": [
+            6.194,
+            7.132,
+            8.534,
+            10.363,
+            11.887,
+            15.057,
+            16.947
+          ],
+          "species": {
+            "oak": 0.1111,
+            "hickory": 0.0222,
+            "maple": 0.2667,
+            "beech": 0.0444,
+            "tulip_poplar": 0.0667,
+            "pine": 0.1556,
+            "ash_elm": 0.0444,
+            "other": 0.2889
+          }
+        }
+      }
+    }
+  },
+  "check_service_per_ha": {
+    "source": "docs/03 Understory from Inventory, section 3, estimate service, 2025 evaluation",
+    "500": {
+      "thin": 813,
+      "thick": 252
+    },
+    "800": {
+      "thin": 554,
+      "thick": 185
+    }
+  }
+}
