@@ -194,3 +194,117 @@ def test_cli_writes_json_md_and_a_sheet_per_view(tmp_path):
     sheet = Image.open(out / "contact_interior_eye.png")
     assert sheet.width == R.SHEET_W * R.SHEET_COLS
     assert (out / "contact_nadir.png").is_file()
+
+
+def hue_band(*hues):
+    return R.bands([{"ground_hue": float(h)} for h in hues])["ground_hue"]
+
+
+def test_hue_band_wraps_the_seam():
+    # photos at 350, 5, 15. circular mean 3.35 (sin sum 0.1724, cos sum 2.9469). offsets from it are
+    # -13.35, +1.65, +11.65, median +1.65, so the centre is 3.35 + 1.65 = 5.0. offsets from 5 are
+    # -15, 0, +10: q25 -7.5, q75 +5, so the iqr is 12.5. the shortest arc holding all three is 350 to 15
+    b = hue_band(350, 5, 15)
+    print(b)
+    assert b["median"] == pytest.approx(5.0, abs=1e-6)
+    assert (b["min"], b["max"]) == pytest.approx((350.0, 15.0))
+    assert (b["q25"], b["q75"]) == pytest.approx((357.5, 10.0))
+
+
+def test_hue_gap_is_the_signed_shortest_angle_over_the_floored_spread():
+    b = hue_band(350, 5, 15)
+    # iqr 12.5 is under the hue floor 18, so the spread is 18. 20 is +15 from the centre, 15/18 = +0.833
+    # and 5 degrees past the arc end so outside. 340 is -25 from it: -25/18 = -1.389, outside too
+    # 10 is +5 from the centre and inside the arc. 180 is the far side of the circle, outside
+    g20, o20 = R.gap("ground_hue", 20.0, b)
+    g340, o340 = R.gap("ground_hue", 340.0, b)
+    g10, o10 = R.gap("ground_hue", 10.0, b)
+    g180, o180 = R.gap("ground_hue", 180.0, b)
+    print(g20, g340, g10, g180)
+    assert (g20, o20) == (pytest.approx(15 / 18), True)
+    assert (g340, o340) == (pytest.approx(-25 / 18), True)
+    assert (g10, o10) == (pytest.approx(5 / 18), False)
+    assert o180 is True and abs(g180) == pytest.approx(175 / 18)
+
+
+def test_hue_band_with_a_reddish_photo_does_not_span_the_circle():
+    # 358, 2 and 100 degree photos: the largest empty arc is 100 to 358, so the band is 358 round to 100
+    b = hue_band(358, 2, 100)
+    print(b)
+    assert (b["min"], b["max"]) == pytest.approx((358.0, 100.0))
+    assert R.gap("ground_hue", 50.0, b)[1] is False
+    assert R.gap("ground_hue", 200.0, b)[1] is True
+
+
+def test_fleck_share_counts_pixels_over_two_stops_above_the_median():
+    # 90 pixels at grey 64 (linear 0.0513) and 10 white (linear 1.0). median is the grey, white is
+    # log2(1 / 0.0513) = 4.28 stops over, above 2.0, so 10 of 100 pixels fleck: 0.1
+    im = grey(10, 10, 64)
+    im[0, :] = 255
+    m = R.measure(im, "floor_down")
+    print(m["fleck_share"])
+    assert m["fleck_share"] == pytest.approx(0.1)
+    # a flat image has nothing over its own median
+    assert R.measure(grey(10, 10, 64), "floor_down")["fleck_share"] == 0.0
+    # other views do not carry it
+    assert "fleck_share" not in R.measure(im, "nadir")
+
+
+def test_fleck_share_ignores_a_lift_under_the_threshold():
+    # grey 64 (0.0513) beside grey 120 (linear 0.188): 1.87 stops over, under 2.0, so no fleck
+    im = grey(10, 10, 64)
+    im[:3] = 120
+    assert R.measure(im, "floor_down")["fleck_share"] == 0.0
+
+
+def test_ranked_table_drops_nadir_colour_and_gates_the_sun_measures():
+    flat = {"sun_split": 0.65}
+    keep, dropped = R.ranked_measures("nadir", flat, [flat] * 4)
+    print(sorted(dropped))
+    for m in ("green_bottom", "green_mid", "green_top", "ground_hue", "dark_lift", "sun_share"):
+        assert m in dropped and m not in keep
+    assert "black_share" in keep and "sun_split" in keep
+    # a clear patch in the frame and in 2 of 4 photos opens the gate on an eye view
+    lit = {"sun_split": 0.9}
+    keep, dropped = R.ranked_measures("interior_eye", lit, [lit, lit, flat, flat])
+    assert "sun_share" in keep and "green_bottom" in keep and "fleck_share" in dropped
+    # 1 of 4 photos is not half
+    keep, _ = R.ranked_measures("interior_eye", lit, [lit, flat, flat, flat])
+    assert "sun_share" not in keep
+    # a frame under the threshold closes it
+    keep, _ = R.ranked_measures("interior_eye", flat, [lit] * 4)
+    assert "sun_share" not in keep
+
+
+def test_floor_down_frame_without_photos_prints_numbers_alone(tmp_path):
+    ref, out = tmp_path / "ref", tmp_path / "out"
+    ref.mkdir()
+    (ref / "sources.json").write_text("[]", encoding="utf-8")
+    im = grey(20, R.WIDTH, 64)  # already 960 wide so no resize blur: 1 white row of 20 is 0.05
+    im[0, :] = 255
+    frame = tmp_path / "f.png"
+    Image.fromarray(im).save(frame)
+    assert R.main(["--ref", str(ref), "--frame", f"{frame}=floor_down", "--out", str(out)]) == 0
+    fr = json.loads((out / "read.json").read_text(encoding="utf-8"))["frames"][0]
+    assert fr["ranked"] == [] and fr["values"]["fleck_share"] == pytest.approx(0.05)
+    md = (out / "read.md").read_text(encoding="utf-8")
+    assert "fleck_share" in md and "no band" in md
+
+
+def test_cli_lists_unranked_measures_under_a_heading(tmp_path):
+    ref, out = tmp_path / "ref", tmp_path / "out"
+    ref.mkdir()
+    src = []
+    for i, v in enumerate((60, 100, 140)):
+        Image.fromarray(np.tile(np.array([v, v + 40, 30], np.uint8), (36, 64, 1))).save(ref / f"p{i}.png")
+        src.append({"file": f"p{i}.png", "view": "nadir"})
+    (ref / "sources.json").write_text(json.dumps(src), encoding="utf-8")
+    frame = tmp_path / "f.png"
+    Image.fromarray(np.tile(np.array([20, 80, 20], np.uint8), (36, 64, 1))).save(frame)
+    assert R.main(["--ref", str(ref), "--frame", f"{frame}=nadir", "--out", str(out)]) == 0
+    fr = json.loads((out / "read.json").read_text(encoding="utf-8"))["frames"][0]
+    ranked = {r["measure"] for r in fr["ranked"]}
+    unranked = {r["measure"] for r in fr["not_ranked"]}
+    assert "ground_hue" in unranked and "ground_hue" not in ranked and "ground_hue" in fr["values"]
+    assert "sun_share" in unranked
+    assert "## not ranked" in (out / "read.md").read_text(encoding="utf-8")
