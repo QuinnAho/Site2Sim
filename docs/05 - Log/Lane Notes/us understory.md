@@ -115,6 +115,19 @@ Per ha is over 363.9 ha of forest ground. At every scale the variants split abou
 
 The same count found an old limit again, not from this lane: 228 of the 15,620 detected canopy trees (1.5 percent) have their trunk on a road or trail cell, 19 on asphalt and 209 on gravel ([[tc tree crowns]] records 233). It is in [[rl realism look]] as a fix to try.
 
+### 2026-12-08, a fresh verifier's findings: four faults, none in the default build
+
+A verifier that never saw the builder's work ran ten checks of its own on the full count package (`.runs/realism/understory_verify.md`, its script beside it, both kept out of the repo). Six pass: the canopy rows are the same in every column, the count, the spacing, the model's fit to each stem, the species shares, and stems are 3.45 times denser where the canopy is under 12 m. Four found something, and the orchestrator counted the worst one again with the package's own slope layer:
+
+1. **Stems on cliff faces.** 6,420 stems (2.0 percent) stand on ground steeper than 45 degrees, the cliff rule's own limit for a footing. 3,188 are over 60 degrees and 843 over 72. No filled canopy tree is over 45. The lane kept the cliff rules away from the understory, and nothing else kept the stems off the walls. In a gorge view this is saplings growing out of rock faces.
+2. **Stems inside building outlines.** 33 stems stand inside a building's polygon and 2 on a blocked cell. A stem takes any spot inside a free cell, so its own point can cross an outline that its cell's centre does not.
+3. **The height cap reads a square.** 1,953 stems (0.6 percent) are over 0.7 of the highest canopy within a 5 m circle. The module takes the highest inside an 11 m square, corners and all.
+4. **Clumps thin out at the full count.** The package's own record says 26.5 percent of thin stems sit in clumps at the full count, against the 60 percent the rule sets and the 59.7 the 10 percent run gave. A clump holds only so many stems 1 m apart, and the rest are scattered.
+
+Also seen, not faults: the per-group counts run 0.95 to 1.04 of the stand table, inside the builder's own 5 percent, from the stems with no model and from clumps that cross a small patch's edge. The table does not say which stems are thin and which thick.
+
+**To fix before any level takes the understory:** stems only on ground the cliff rule would accept as a footing, a stem's own point off every blocked cell and outline with a margin of one cell, the cap from a circle, and enough clump seeds for the count so the share holds at every density. Then the three packages again and the verifier's script again. The switch stays off, so main's default table is not touched by any of this.
+
 **For the Unreal step.** A whole build from each package in turn, `_u01`, `_u03`, `_u10`, on a level of its own, with the card watched (stop at 7,800 MiB) and the frame cost read at the eye pose each time. The table grows from 92,020 rows to 123,758, 187,534 and 410,628, so the build's time is the first thing to read. The queue is in [[rl realism look]].
 
 **Not verified**
