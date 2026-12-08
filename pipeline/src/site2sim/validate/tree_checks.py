@@ -10,7 +10,8 @@ import csv
 import io
 
 import numpy as np
-from scipy import spatial, stats
+import shapely
+from scipy import ndimage, spatial, stats
 
 from site2sim.checks.registry import Outcome, no_result
 from site2sim.frames.engine_coords import site_to_engine
@@ -45,16 +46,24 @@ def cells_of(pkg: SitePackage, east, north) -> tuple[np.ndarray, np.ndarray]:
     return np.clip(r, 0, g.rows - 1), np.clip(c, 0, g.cols - 1)
 
 
+def building_polygons(pkg: SitePackage) -> list:
+    """the package's building outlines (site metres), from its own vector files."""
+    out = []
+    for v in pkg.vectors:
+        if v["id"] == "building":
+            _, geoms, _ = read_site_vector(pkg.path(v["file"]))
+            out += [p for p in geoms if p is not None and p.geom_type in ("Polygon", "MultiPolygon")]
+    return out
+
+
 def blocked_cells(pkg: SitePackage) -> np.ndarray:
     """what process kept placed trees off: ribbons, water and buildings, from the package's own files."""
     s = pkg.surfaces
     blocked = (s["asphalt"][0] > 0) | (s["gravel"][0] > 0) | (s["water_bed"][0] > 0)
     g = site_grid(pkg.request)
-    for v in pkg.vectors:
-        if v["id"] == "building":
-            _, geoms, _ = read_site_vector(pkg.path(v["file"]))
-            polys = [p for p in geoms if p is not None and p.geom_type in ("Polygon", "MultiPolygon")]
-            blocked |= polygon_mask(polys, (g.rows, g.cols), g.transform)
+    polys = building_polygons(pkg)
+    if polys:
+        blocked |= polygon_mask(polys, (g.rows, g.cols), g.transform)
     return blocked
 
 
@@ -581,7 +590,8 @@ def trunk_offset(pkg: SitePackage) -> Outcome:
 
 
 def understory_problems(east, north, height, canopy: np.ndarray, blocked: np.ndarray, tr, trunk_e, trunk_n,
-                        trunk_r, target: int, no_variant: int, min_h: float) -> tuple[list[str], dict]:
+                        trunk_r, target: int, no_variant: int, min_h: float, slope: np.ndarray | None = None,
+                        buildings: list | None = None) -> tuple[list[str], dict]:
     """pure: what is wrong with the understory's stems (site metres) on a canopy grid of north-up transform
     tr. the count with the stems dropped for want of a variant is the target within a share, no stem stands
     off forest ground (so none on a blocked cell), two stems keep the spacing, each is between the floor
@@ -597,7 +607,23 @@ def understory_problems(east, north, height, canopy: np.ndarray, blocked: np.nda
     if off > UT.CHECK_COUNT_TOL:
         problems.append(f"{len(east)} stems and {no_variant} dropped for no variant are {off * 100:.1f}% off "
                         f"the target {target}, over {UT.CHECK_COUNT_TOL * 100:g}%")
-    n = int((~tree_understory.forest_ground(canopy, blocked, pitch)[r, c]).sum())
+    margin = int(round(UT.BLOCKED_MARGIN_M / pitch))
+    shut = (ndimage.binary_dilation(blocked, structure=np.ones((3, 3), bool), iterations=margin)
+            if margin > 0 else blocked)
+    n = int(shut[r, c].sum())
+    if n:
+        problems.append(f"{n} stems stand on a blocked cell or within {UT.BLOCKED_MARGIN_M:g} m of one")
+    if buildings:
+        inside = np.zeros(len(east), bool)
+        for poly in buildings:
+            inside |= shapely.contains_xy(poly, east, north)
+        if inside.any():
+            problems.append(f"{int(inside.sum())} stems stand inside a building outline")
+    if slope is not None:
+        n = int((NC.footprint_slope(slope, tr, east, north, 0.0) > NT.STABLE_SLOPE_MAX_DEG).sum())
+        if n:
+            problems.append(f"{n} stems stand on ground over {NT.STABLE_SLOPE_MAX_DEG:g} degrees")
+    n = int((~tree_understory.forest_ground(canopy, blocked, pitch, slope)[r, c]).sum())
     if n:
         problems.append(f"{n} stems stand off forest ground or on a blocked cell")
     nn = spatial.cKDTree(np.column_stack([east, north])).query(np.column_stack([east, north]), k=2)[0][:, 1] \
@@ -624,8 +650,9 @@ def understory_problems(east, north, height, canopy: np.ndarray, blocked: np.nda
 
 @REGISTRY.check(
     "trees.understory", "lane us: the understory's stems with those dropped for no variant are the stand "
-    "table's target within 5 percent, none stands off forest ground or on a blocked cell, two keep 1.0 m "
-    "apart, each is between the floor height and 0.7 of the canopy over it, and none is near a canopy trunk",
+    "table's target within 5 percent, none stands off forest ground, on a blocked cell or within 1 m of one, "
+    "inside a building outline or on ground over 45 degrees, two keep 1.0 m apart, each is between the floor "
+    "height and 0.7 of the highest canopy in a 5 m disk, and none is near a canopy trunk",
     stage="gating", threshold=UT.CHECK_COUNT_TOL, unit="share",
 )
 def understory(pkg: SitePackage) -> Outcome:
@@ -640,14 +667,15 @@ def understory(pkg: SitePackage) -> Outcome:
     blocked = blocked_cells(pkg)
     ft = layer(pkg, "forest_type")
     group = forest_group(ft if ft is not None else np.zeros(canopy.shape, np.int64), layer(pkg, "biome"))
-    forest = tree_understory.forest_ground(canopy, blocked, pkg.request.pitch_m)
+    slope = layer(pkg, "slope")
+    forest = tree_understory.forest_ground(canopy, blocked, pkg.request.pitch_m, slope)
     target = sum(tree_understory.targets(forest, group, pkg.request.pitch_m, tree_understory.stand_table(),
                                          block["density_scale"], block["min_height_m"]).values())
     c = ~u
     problems, m = understory_problems(t["east_m"][u], t["north_m"][u], t["height_m"][u], canopy, blocked,
                                       g.transform, t["trunk_east_m"][c], t["trunk_north_m"][c],
                                       t["crown_radius_m"][c], target, block["no_variant"],
-                                      block["min_height_m"])
+                                      block["min_height_m"], slope, building_polygons(pkg))
     ha = float(forest.sum()) * pkg.request.pitch_m**2 / 10_000
     m["per_ha"] = round(m["stems"] / max(ha, 1e-9), 1)
     note = (f"{m['stems']} stems ({m['per_ha']} per ha of {ha:.1f} ha forest ground) and {m['no_variant']} "

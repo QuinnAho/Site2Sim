@@ -22,6 +22,9 @@ STAND_OTHER = "other"
 # each way, so a small opening in the stand is forest and a field is not
 FOREST_REACH_M = 10.0
 FOREST_SHARE = 0.5
+# forest ground leaves out this far round every blocked cell (a ribbon, water or a building), so a stem's own
+# point, which can stand anywhere in its cell, never crosses an outline its cell's centre does not
+BLOCKED_MARGIN_M = 1.0
 # a gap is forest ground with canopy under this. stems weigh more there, and clumps start there
 GAP_MAX_M = 5.0
 GAP_WEIGHT = 1.5
@@ -31,11 +34,13 @@ SPACING_M = 1.0
 # no stem closer to a canopy trunk than this share of that tree's crown radius, read over its nearest trunks
 TRUNK_CLEAR_SHARE = 0.4
 TRUNK_NEIGHBOURS = 4
-# this share of the thin stems stand in clumps of this radius round seeds in gaps, this many stems a seed
+# this share of the thin stems are asked into clumps of this radius round seeds in gaps, this many stems a
+# seed. the gaps' room caps it: the real site gives 59.7 percent in clumps at a tenth of the count and 26.5
+# percent at the full count
 CLUMP_SHARE = 0.6
 CLUMP_RADIUS_M = 4.0
 CLUMP_STEMS = 8
-# a stem is at most this share of the canopy over its point, the highest canopy within this reach
+# a stem is at most this share of the canopy over its point, the highest canopy inside a disk of this radius
 HEIGHT_CAP_SHARE = 0.7
 CAP_REACH_M = 5.0
 # candidates drawn per stem wanted, so the rules can reject some and the count still reaches the target. 1.6

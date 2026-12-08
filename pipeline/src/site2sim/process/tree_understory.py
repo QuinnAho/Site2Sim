@@ -2,7 +2,8 @@
 
 the recipe is docs/03 Understory from Inventory, section 5, every number in understory_tuning:
 
-1. forest ground is a cell under canopy or one in a mostly wooded box round it, never a blocked cell.
+1. forest ground is a cell under canopy or one in a mostly wooded box round it, never a blocked cell, the
+   margin round one, or a footing the cliff rule refuses.
 2. the target per forest group and class is the stand table's stems per hectare at the floor height and up,
    times the group's forest ground, times the density scale.
 3. thin stems: a share in clumps round seeds in gaps, the rest scattered over forest ground with gaps weighted
@@ -31,6 +32,7 @@ from pathlib import Path
 import numpy as np
 from scipy import ndimage, spatial
 
+from site2sim.process import nature_tuning as N
 from site2sim.process import tree_place as place
 from site2sim.process import tree_tuning as T
 from site2sim.process import understory_tuning as U
@@ -41,7 +43,7 @@ CLASSES = ("thin", "thick")
 METHOD = (
     "stems of 2.5 to 12.4 cm from the inventory's stand table per forest group, on forest ground off blocked "
     "cells, gaps weighted up, a share of thin stems clumped round gap seeds, kept off canopy trunks by a "
-    "share of their crown radius, spaced, height drawn under a share of the canopy over the point"
+    "share of their crown radius, spaced, height drawn under a share of the canopy in a disk round the point"
 )
 
 
@@ -100,16 +102,32 @@ def box(radius_m: float, pitch_m: float) -> int:
     return 2 * max(1, int(round(radius_m / pitch_m))) + 1
 
 
-def forest_ground(canopy: np.ndarray, blocked: np.ndarray, pitch_m: float) -> np.ndarray:
-    """cells under canopy, or with FOREST_SHARE of canopy cells in the box round them, off blocked cells."""
+def forest_ground(canopy: np.ndarray, blocked: np.ndarray, pitch_m: float,
+                  slope: np.ndarray | None = None) -> np.ndarray:
+    """cells under canopy, or with FOREST_SHARE of canopy cells in the box round them, off blocked cells and
+    the margin round them, and off a footing the cliff rule refuses (slope over its stable limit)."""
     ok = canopy >= T.MIN_TREE_M
     near = ndimage.uniform_filter(ok.astype(np.float32), box(U.FOREST_REACH_M, pitch_m), mode="constant")
-    return (ok | (near >= U.FOREST_SHARE - 1e-6)) & ~blocked
+    margin = int(round(U.BLOCKED_MARGIN_M / pitch_m))
+    shut = (ndimage.binary_dilation(blocked, structure=np.ones((3, 3), bool), iterations=margin)
+            if margin > 0 else blocked)
+    out = (ok | (near >= U.FOREST_SHARE - 1e-6)) & ~shut
+    if slope is not None:
+        out &= ~(slope > N.STABLE_SLOPE_MAX_DEG)
+    return out
+
+
+def disk(radius_m: float, pitch_m: float) -> np.ndarray:
+    """the cells whose centres are within radius_m of a cell's centre, as a filter footprint."""
+    k = int(radius_m / pitch_m + 1e-9)
+    y, x = np.mgrid[-k:k + 1, -k:k + 1]
+    return np.hypot(y, x) * pitch_m <= radius_m + 1e-9
 
 
 def height_cap(canopy: np.ndarray, pitch_m: float) -> np.ndarray:
-    """the tallest a stem may be at each cell: a share of the highest canopy within the reach."""
-    top = ndimage.maximum_filter(canopy.astype(np.float32), box(U.CAP_REACH_M, pitch_m), mode="nearest")
+    """the tallest a stem may be at each cell: a share of the highest canopy inside the reach's disk."""
+    top = ndimage.maximum_filter(canopy.astype(np.float32), footprint=disk(U.CAP_REACH_M, pitch_m),
+                                 mode="nearest")
     return U.HEIGHT_CAP_SHARE * top.astype(np.float64)
 
 
@@ -181,15 +199,16 @@ def trunk_clear(east, north, trunk_e, trunk_n, trunk_r) -> np.ndarray:
 
 def place_stems(canopy: np.ndarray, blocked: np.ndarray, group: np.ndarray, tr, trunk_e, trunk_n, trunk_r,
                 stand: dict, variants: Variants, seed: int, scale: float | None = None,
-                min_h: float | None = None) -> Understory:
+                min_h: float | None = None, slope: np.ndarray | None = None) -> Understory:
     """the understory stems for a canopy grid (metres, north-up transform tr), its blocked cells and forest
-    group codes, the canopy trees' trunks and crown radii (site metres). pure."""
+    group codes, the canopy trees' trunks and crown radii (site metres), and the slope layer in degrees when
+    given (ground the cliff rule refuses is not forest ground). pure."""
     scale = density_scale(scale)
     min_h = U.UNDERSTORY_MIN_HEIGHT_M if min_h is None else float(min_h)
     pitch = abs(tr.a)
     rows, cols = canopy.shape
     rng = np.random.default_rng([seed, U.STREAM_UNDERSTORY])
-    forest = forest_ground(canopy, blocked, pitch)
+    forest = forest_ground(canopy, blocked, pitch, slope)
     cap = height_cap(canopy, pitch)
     want = targets(forest, group, pitch, stand, scale, min_h)
     flat_c = canopy.ravel()
