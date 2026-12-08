@@ -134,6 +134,22 @@ On main as `77a0039`. Gate on the branch head, run by the orchestrator: `PASS ga
 
 Not run: everything in Unreal. Ferns as grass varieties, their cost at 100 to 200 m of cull, and the read back of an auto exposure volume.
 
+### The spacing of the filled trees: stopped, with a finding (2026-12-08)
+
+Measured on the site's tree table, with R the Clark and Evans index (1.0 is random, 2.15 a perfect lattice) and CV the spread of nearest neighbour distance over its mean:
+
+| Trees | Count | R | CV |
+|---|---|---|---|
+| All | 92,020 | 1.58 | 0.246 |
+| Detected from the canopy | 15,620 | 1.30 | 0.356 |
+| Filled in | 76,400 | 1.46 | 0.259 |
+
+44 percent of all trees have their nearest neighbour between 5 and 6 m. The filled trees are the leftover canopy's tops (`tree_crowns.gap_tops`), found with no randomness.
+
+A builder tried a seeded jitter on the gap window, on a 600 m crop and on the whole site: R moved from 1.515 to 1.50 at best. **The window is not the cause.** Each new top lands just outside its neighbours' capped crowns, and the cap is 0.25 of the height, so the lattice is set by the crown cap. A random cap per top did lower R (1.35 at a spread of 0.6), only by packing in 72 percent more trees. The builder stopped on its brief's rule and nothing was committed. Its script and runs are left in `.wt/sp` (not in git).
+
+What is left to try, not started: a random cap that keeps the mean crown area, so the count holds. The root fix is real tree tops from lidar, which is a waiting item. The understory should break the plantation look more than either, since thin stems in clumps fill the space between the trunks.
+
 ### The order of the fixes
 
 1. The light, Python side first, then the light step alone on the leaf level and frames.
