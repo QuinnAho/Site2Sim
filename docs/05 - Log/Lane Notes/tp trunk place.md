@@ -1,7 +1,7 @@
 ---
 updated: 2026-12-08
 type: lane
-status: building
+status: merged, off by default
 ---
 # tp, where a trunk stands under its crown
 
@@ -79,6 +79,18 @@ A row of data: every number in the tuning file. One swappable file: the rule mod
 R about 1.4 expected: met (1.417 and 1.407). No number was tuned to reach it. The 1,015 on a whole metre are the 888 cliff-moved trees, the 25 cliff-unmoved ones and the 102 left. The process ran in 193 s with the rule on (the tree step 89 s). Validate: PASS, 58 checks, on the downslope run. The downslope package, without its raw folder, is in `sites/hocking_hills_tp`. No stop was hit: the mean offset is in 0.8 to 1.3 m, 0.11% left, no crown spot moved, the switch off gives the fixture's table to the byte.
 
 **Gate.** Two runs failed on this lane's own files before it passed. The check id list in `test_site_checks.py` needed the new id. The kit's real-table test held that over 1,000 rows stay upright, which is no longer true with the rule on (119 do). It now holds the table's size, and still checks every upright row builds as today and every moved one leans onto its top (worst 0.76% of height).
+
+**The orchestrator's check (2026-12-08).** Gate on the committed head `17798c9`, bare: `PASS gate all (433.4s) - 1223 tests, 12 skipped, lint clean`, exit 0. Merged to main with the switch off. Main after the merge (`b586b9b`): `PASS gate all (329.9s) - 1231 tests, 4 skipped, lint clean`.
+
+Checks the builder did not see, on the downslope package against the table without the rule, by a one-off script:
+- No crown column differs on any of the 92,020 rows: place, height, crown radius, model, yaw, scale.
+- 91,005 rows moved. Mean offset 1.019 m, median 0.965 m, largest 3.827 m. Five rows pass their crown radius by 0.1 cm, which is the table's rounding.
+- The lean column is atan of offset over height within 0.009 degrees. The rows not moved keep their trunk.
+- Bases on a blocked cell go from 228 to 10, on a whole metre from 92,020 to 1,015, and on ground over 45 degrees stay at 25.
+- R goes from 1.578 to 1.417 and the nearest neighbour's CV from 0.247 to 0.302, with no pair under 1.0 m.
+- Downslope holds: on slopes of 9 degrees and more, 73.9 percent of crowns sit downhill of their base (mean cosine 0.38). On ground under 3 degrees the mean cosine is 0.07.
+
+A map of an 80 m window with each base before and after: `.runs/realism/trunk_maps/offset_closed.png`. In tall closed forest the trees stand about 9 m apart, so a 1 m offset is a small change there. The lattice is in the filled stands at 5 m. Not seen in a level: no frame exists.
 
 **Not verified.**
 - Validate on the uniform run.
