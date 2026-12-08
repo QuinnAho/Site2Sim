@@ -54,6 +54,20 @@ def grass_type(ctx, group, classes, assets):
     return gt, made
 
 
+def flush_grass(ctx):
+    """drop the landscape's stored grass maps and mark its actors dirty so the flush is saved. a rerun changes
+    the cover textures and the grass output under a landscape that still holds the maps of the earlier run, and
+    the engine keeps them (block 3b: the rerun frame drew rough grass where the cover map says none, and a
+    grass.FlushCache in the editor made it right)."""
+    world = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
+    unreal.SystemLibrary.execute_console_command(world, "grass.FlushCache")
+    proxies = [a for a in unreal.get_editor_subsystem(unreal.EditorActorSubsystem).get_all_level_actors()
+               if isinstance(a, unreal.LandscapeProxy)]
+    for a in proxies:
+        a.modify(True)
+    return len(proxies)
+
+
 def node(mel, mat, cls, x, y, **props):
     e = mel.create_material_expression(mat, cls, x, y)
     e.set_editor_property("desc", DESC)
@@ -112,5 +126,6 @@ def run(ctx):
     if errors:
         raise RuntimeError(f"the ground material does not compile with grass: {[str(e) for e in errors][:3]}")
     ctx.out["save_material"] = unreal.EditorAssetLibrary.save_loaded_asset(mat, False)
+    ctx.out["grass_flushed_proxies"] = flush_grass(ctx)
     ctx.out["grass"] = made
     ctx.out["grass_maps"] = textures
