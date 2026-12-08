@@ -178,6 +178,18 @@ A builder tried a seeded jitter on the gap window, on a 600 m crop and on the wh
 
 What is left to try, not started: a random cap that keeps the mean crown area, so the count holds. The root fix is real tree tops from lidar, which is a waiting item. The understory should break the plantation look more than either, since thin stems in clumps fill the space between the trunks.
 
+### The read's own fixes: built, on its branch, not merged (2026-12-08)
+
+The second read showed three weaknesses in the measure, and a builder fixed them on `geometry-ground` (`4dcee4e`, pushed):
+
+- **Hue is a circle.** The band over the photos and the gap treated hue as a number line, so one reddish litter photo gave a band of 7 to 359 degrees. Now the centre, the spread, the gap and "outside" are all worked on the circle.
+- **Each view ranks what it can judge.** Straight down drops the green shares, the ground's hue and the lift of the darks, since the aerial camera's green sits at 175 degrees and there is no depth. The sun share is ranked only where the ground really splits in two (a split of 0.8 or more in the frame and in half the photos). The eye frame reads 0.64, so it was never a sun measure there. What is not ranked is still printed.
+- **A measure of sun patches**, `fleck_share`, for a new view, `floor_down`: a frame looking straight down at the floor from a few metres at a held exposure. It is the share of pixels 2 stops over the median.
+
+With it the eye frame's order holds: pure black +8.1, the ground's saturation +3.5, the stops +3.3, neutral ground -2.4, green in the top band -2.0, green at trunk height -1.5 (ten photos). Outputs: `.runs/realism/read2/` and `read2_summer/`.
+
+**Not merged.** The builder's gate passed (`PASS gate all (363.5s) - 1192 tests, 12 skipped, lint clean`, its word). The orchestrator's own gate on the head was stopped by the machine, which ran critically short of memory, and was not started again. To finish: `python tools/gate.py` bare in `.wt/gg`, then merge `geometry-ground`.
+
 ### The order of the fixes
 
 Corrected after the second read:
