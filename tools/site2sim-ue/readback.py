@@ -113,12 +113,17 @@ def light():
             method = st.get_editor_property("auto_exposure_method")
             manual = (st.get_editor_property("override_auto_exposure_method")
                       and method == unreal.AutoExposureMethod.AEM_MANUAL)
+            hist = (st.get_editor_property("override_auto_exposure_method")
+                    and method == unreal.AutoExposureMethod.AEM_HISTOGRAM)
             phys = bool(st.get_editor_property("override_auto_exposure_apply_physical_camera_exposure")
                         and st.get_editor_property("auto_exposure_apply_physical_camera_exposure"))
             f, sh, iso = (st.get_editor_property(k) for k in
                           ("depth_of_field_fstop", "camera_shutter_speed", "camera_iso"))
             got["volumes"].append({
-                "unbound": a.get_editor_property("unbound"), "method": "manual" if manual else str(method),
+                "unbound": a.get_editor_property("unbound"),
+                "method": "manual" if manual else "histogram" if hist else str(method),
+                "min_ev100": st.get_editor_property("auto_exposure_min_brightness"),
+                "max_ev100": st.get_editor_property("auto_exposure_max_brightness"),
                 "physical_camera": phys, "ev100": math.log2(f * f * sh * 100.0 / max(1.0, iso)),
                 "gi": str(st.get_editor_property("dynamic_global_illumination_method")),
                 "reflections": str(st.get_editor_property("reflection_method"))})

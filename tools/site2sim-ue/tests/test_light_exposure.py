@@ -144,3 +144,63 @@ def test_frames_ev100_reaches_the_capture_args():
     assert "ev100" not in base
     assert held == {**base, "ev100": 9.5}
     assert s2sue.capture_args(pose, "out", "main_view", 4, False, "", 0.0)["ev100"] == 0.0
+
+
+# the judge follows the build's tuning (--tuning on check)
+AUTO_VOL = {"unbound": True, "method": "histogram", "physical_camera": False, "min_ev100": 7.0,
+            "max_ev100": 15.0, "ev100": 3.0}
+
+
+def read_with(vol):
+    return {"suns": [{"lux": 110000.0, "atmosphere_sun": True}], "sky_lights": [{"real_time_capture": True}],
+            "fogs": [{}], "volumes": [vol]}
+
+
+def want_of(t):
+    return R.preset(t.LIGHT_PRESETS, t.LIGHT_PRESET)
+
+
+def test_auto_tuning_makes_the_judge_want_the_histogram_and_the_range():
+    import judge as J
+    t = build('{"EXPOSURE_MODE": "auto"}')
+    exp = s2sue.exposure_want(t)
+    assert exp == {"mode": "auto", "min_ev100": 7.0, "max_ev100": 15.0}
+    fails, fact = J.light_fails(read_with(AUTO_VOL), want_of(t), exposure=exp)
+    print(fails, fact)
+    assert fails == [] and fact.endswith("auto ev100 7 to 15")
+    # a manual volume under an auto build fails, and so does a range that is not the tuning's
+    assert J.light_fails(read_with({**AUTO_VOL, "method": "manual"}), want_of(t), exposure=exp)[0]
+    f, _ = J.light_fails(read_with({**AUTO_VOL, "min_ev100": 9.0}), want_of(t), exposure=exp)
+    assert any("range is 9.0 to 15.0" in x for x in f)
+
+
+def test_manual_tuning_wants_what_it_wanted_before():
+    import judge as J
+    t = build("")
+    exp = s2sue.exposure_want(t)
+    assert exp["mode"] == "manual"
+    manual = {"unbound": True, "method": "manual", "physical_camera": True, "ev100": 12.5}
+    assert J.light_fails(read_with(manual), want_of(t), exposure=exp)[1].endswith("manual ev100 12.5")
+    assert J.light_fails(read_with(AUTO_VOL), want_of(t), exposure=exp)[0]
+
+
+def test_check_reads_the_preset_after_the_overrides():
+    # the import time preset is clear_day (ev100 12.5), --tuning moves it to sunny 16 (ev100 15)
+    t = fresh_tuning()
+    done = s2sue.apply_tuning('{"GROUND_ALBEDO_CALIBRATE": true}', t)
+    assert done == {"GROUND_ALBEDO_CALIBRATE": [False, True]}
+    assert t.LIGHT_PRESET == "clear_day_sunny16"
+    assert want_of(t)["exposure"]["ev100"] == 15.0
+
+
+def test_check_tuning_rejects_a_bad_name_as_a_fail():
+    with pytest.raises(s2sue.Fail, match="--tuning: tuning has no NOPE"):
+        s2sue.apply_tuning('{"NOPE": 1}', fresh_tuning())
+    with pytest.raises(s2sue.Fail, match="EXPOSURE_MODE"):
+        s2sue.exposure_want(build('{"EXPOSURE_MODE": "sunny"}'))
+
+
+def test_check_verb_takes_tuning():
+    # the parser is built inside main(), so read the source
+    src = (Path(s2sue.__file__)).read_text(encoding="utf-8")
+    assert 'p.add_argument("--tuning"' in src.split('if v == "check":')[1].split('if v == "frames"')[0]

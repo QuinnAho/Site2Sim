@@ -164,3 +164,14 @@ def test_the_real_packages_budget_in_its_patch():
     total = sum(b.values())
     print({k: round(v) for k, v in b.items()}, round(total))
     assert 2_000 < total < 150_000
+
+
+def test_plant_classes_leave_out_groups_the_grass_step_draws():
+    build = {"ground_cover": {
+        "groups": [{"group": "fern", "route": "pcg"}, {"group": "litter", "route": "pcg"}],
+        "classes": [{"class": "lady", "group": "fern", "enabled": True, "kind": "static",
+                     "density_per_m2": 0.4, "density_param": "ClutterDensity"},
+                    {"class": "leaf", "group": "litter", "enabled": True, "kind": "static",
+                     "density_per_m2": 1.0, "density_param": "ClutterDensity"}]}}
+    assert [c["class"] for c in S.plant_classes(build)] == ["lady", "leaf"]
+    assert [c["class"] for c in S.plant_classes(build, ("fern",))] == ["leaf"]

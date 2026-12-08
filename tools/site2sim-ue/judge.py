@@ -118,9 +118,15 @@ def grass_settled(counts, still_polls):
     return len(tail) == still_polls and tail[0] > 0 and len(set(tail)) == 1
 
 
-def light_fails(read, want, tol=1e-3):
+AUTO_EV_TOL = 0.01
+
+
+def light_fails(read, want, tol=1e-3, exposure=None):
     """the light line: what the read-back found tagged by step_light against the preset. read holds
-    suns, sky_lights, fogs, volumes as lists of dicts, want is the preset. (fails, fact)."""
+    suns, sky_lights, fogs, volumes as lists of dicts, want is the preset. exposure is how the build held it:
+    None or {"mode": "manual"} wants the preset's one fixed ev100, {"mode": "auto", "min_ev100", "max_ev100"}
+    wants the histogram method inside that EV100 range, whatever the preset's ev100. (fails, fact)."""
+    auto = bool(exposure) and exposure.get("mode") == "auto"
     fails = []
     suns = read.get("suns") or []
     if want["sun"]["on"]:
@@ -138,7 +144,18 @@ def light_fails(read, want, tol=1e-3):
     if want["fog"]["on"] and len(fogs) != 1:
         fails.append(f"{len(fogs)} height fogs, want 1")
     vols = read.get("volumes") or []
-    if want["exposure"]["on"]:
+    if want["exposure"]["on"] and auto:
+        hist = [v for v in vols if v.get("unbound") and v.get("method") == "histogram"]
+        if len(vols) != 1 or len(hist) != 1:
+            fails.append(f"{len(vols)} post-process volumes, {len(hist)} unbound with histogram exposure, "
+                         f"want 1")
+        else:
+            got = (hist[0].get("min_ev100"), hist[0].get("max_ev100"))
+            lo, hi = exposure["min_ev100"], exposure["max_ev100"]
+            if None in got or abs(got[0] - lo) > AUTO_EV_TOL or abs(got[1] - hi) > AUTO_EV_TOL:
+                fails.append(f"the volume's auto exposure range is {got[0]} to {got[1]} ev100, "
+                             f"want {lo:g} to {hi:g}")
+    elif want["exposure"]["on"]:
         manual = [v for v in vols if v.get("unbound") and v.get("method") == "manual"
                   and v.get("physical_camera")]
         if len(vols) != 1 or len(manual) != 1:
@@ -149,19 +166,22 @@ def light_fails(read, want, tol=1e-3):
                          f"want {want['exposure']['ev100']:g}")
     if fails:
         return fails, None
+    held = (f"auto ev100 {exposure['min_ev100']:g} to {exposure['max_ev100']:g}" if auto
+            else f"manual ev100 {want['exposure']['ev100']:g}")
     fact = (f"light: sun {want['sun']['lux']:g} lux for the atmosphere, sky light real-time, "
-            f"{len(fogs)} fog, manual ev100 {want['exposure']['ev100']:g}")
+            f"{len(fogs)} fog, {held}")
     return [], fact
 
 
-def judge(cps, rb, vertices, height_tol_steps, weight_tol, start_drop_cm=None, ground=None, light=None):
+def judge(cps, rb, vertices, height_tol_steps, weight_tol, start_drop_cm=None, ground=None, light=None,
+          exposure=None):
     """(fails, facts, numbers) for a read-back rb against checkpoints cps on a landscape of vertices.
     with start_drop_cm, the player start is held to it too. with ground, (paint layers, want), the
     landscape's material is held to build.json's surfaces. with light, a light preset, what the light
-    step made is held to it."""
+    step made is held to it, and exposure says how the build held the exposure (light_fails)."""
     fails, facts = [], []
     if light is not None:
-        lf, fact = light_fails(rb.get("light") or {}, light)
+        lf, fact = light_fails(rb.get("light") or {}, light, exposure=exposure)
         fails += lf
         if fact:
             facts.append(fact)
