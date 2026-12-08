@@ -446,6 +446,27 @@ def cliff_trunks_left_on_face(folder: Path) -> None:
     _change_trees(folder, back)
 
 
+def understory_stem_on_road(folder: Path) -> None:
+    # lane us: the golden table rebuilt with the understory on at a fifth of the stand table, then its first
+    # stem moved onto a ribbon, water or a building, as a placement that ignored the blocked mask gives
+    from site2sim.process.trees import UNDERSTORY, arrow_table
+    from site2sim.validate.subject import SitePackage
+    from site2sim.validate.tree_checks import blocked_cells, rebuild
+
+    folder = Path(folder)
+    pkg = SitePackage(folder)
+    t = rebuild(pkg, pkg.request.seed, understory=True, understory_scale=0.2)
+    d = arrow_table(t).drop_columns(["geometry"]).to_pydict()
+    _, meta = _trees(folder)
+    r, c = np.argwhere(blocked_cells(pkg))[0]
+    tr = _surfaces(folder)[1].transform
+    i = int(np.flatnonzero(t.origin == UNDERSTORY)[0])
+    d["east_m"][i], d["north_m"][i] = tr.c + (c + 0.5) * tr.a, tr.f + (r + 0.5) * tr.e
+    _write_trees(folder, d, meta)
+    _edit_json(folder, MANIFEST, lambda m: m["trees"].update(understory={"on": True, **t.understory}))
+    rehash(folder)
+
+
 def _change_raw_elevation(folder: Path, change, move=None) -> None:
     """change the raw elevation window, fix its record and build the package again from it.
 
@@ -751,6 +772,8 @@ FAULTS = [
           tree_species_reshuffled),
     Fault("cliff_trunks_left_on_face", "trunks the cliff rule moved written back on the cliff face",
           ("trees.cliffs",), cliff_trunks_left_on_face),
+    Fault("understory_stem_on_road", "an understory stem placed on a ribbon, water or a building",
+          ("trees.understory",), understory_stem_on_road),
     Fault("checkpoint_height_off", "a checkpoint height that is not the image's", ("unreal.checkpoints",),
           checkpoint_height_off),
     Fault("wet_png_flipped", "the wet image upside down", ("unreal.wet",), wet_png_flipped),

@@ -246,6 +246,7 @@ def trees_block(t, seed: int) -> dict:
 
     tab = t.table
     det = int((tab.origin == 0).sum())
+    filled = int((tab.origin == 1).sum())
 
     def dist(a):
         if not len(a):
@@ -271,7 +272,8 @@ def trees_block(t, seed: int) -> dict:
         "sha256": t.sha256,
         "csv": {"file": step.TREES_CSV, "sha256": t.csv_sha256},
         "count": len(tab),
-        "counts": {"detected": det, "filled": len(tab) - det},
+        "counts": {"detected": det, "filled": filled,
+                   **({"understory": len(tab) - det - filled} if tab.understory is not None else {})},
         "groups": [{"group": g, **v} for g, v in sorted(tab.quotas.items())],
         "height_m": {"detected": dist(tab.height[tab.origin == 0]),
                      "filled": dist(tab.height[tab.origin == 1])},
@@ -285,6 +287,28 @@ def trees_block(t, seed: int) -> dict:
                    # rule n2 is in the block only when it ran, so a package with it off is as it was
                    **({"species": {**tab.landform, "source": "docs/03 Species by Landform"}}
                       if tab.landform else {})},
+        # lane us: in the block only when it ran, so a package with it off is as it was
+        **({"understory": understory_block(tab)} if tab.understory is not None else {}),
+    }
+
+
+def understory_block(tab) -> dict:
+    """the understory's counts, its numbers and the stand table's source, for site.json's trees block."""
+    from site2sim.process import tree_understory, understory_tuning
+
+    u = tab.origin == 2
+    stand = tree_understory.stand_table()
+    h = tab.height[u]
+    names, n = np.unique(tab.variant[u].astype(str), return_counts=True)
+    return {
+        "on": True, "module": tree_understory.NAME, "module_version": tree_understory.VERSION,
+        "method": tree_understory.METHOD, **tab.understory,
+        "height_p5_p50_p95_m": ([round(float(v), 3) for v in np.percentile(h, [5, 50, 95])] if len(h)
+                                else None),
+        "variants": {str(v): int(c) for v, c in zip(names, n, strict=True)},
+        "stand_table": {"file": f"rules/{understory_tuning.STAND_FILE}", **stand["source"]},
+        # the switch and the scale a run used are on and density_scale above, not the tuning's defaults
+        "parameters": tuning_snapshot(understory_tuning, ("UNDERSTORY_ON", "UNDERSTORY_DENSITY_SCALE")),
     }
 
 
