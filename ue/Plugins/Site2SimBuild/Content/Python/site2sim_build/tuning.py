@@ -18,7 +18,10 @@ LANDSCAPE_MERGE_CVARS = {"r.RDG.TransientAllocator": 0}
 
 # a plain sun, so a lit frame shows the ground without a lighting build. low from the north-west.
 # a real date's sun is its own experiment
-SUN_ROTATION_DEG = {"pitch": -35.0, "yaw": 45.0, "roll": 0.0}
+SUN_PITCH_DEG = -35.0
+SUN_YAW_DEG = 45.0
+# worked out from the two above (tuning_override.derive), so `--tuning` on either reaches every preset
+SUN_ROTATION_DEG = {"pitch": SUN_PITCH_DEG, "yaw": SUN_YAW_DEG, "roll": 0.0}
 # set for the frames, not for a real day: the frame capture renders one view with no exposure of its own
 # and does not apply an exposure volume (lane 2b step 4 measured it: a 100 000 lux sun at a fixed ev100 15,
 # and at a manual -14 ev, both came back pure white). at 10 lux the lit ground reads
@@ -69,7 +72,31 @@ LIGHT_PRESETS = {
 LIGHT_PRESETS["clear_day_sunny16"] = {**LIGHT_PRESETS["clear_day"],
                                       "exposure": {**LIGHT_PRESETS["clear_day"]["exposure"], "ev100": 15.0}}
 GROUND_ALBEDO_CALIBRATE = False
-LIGHT_PRESET = "clear_day_sunny16" if GROUND_ALBEDO_CALIBRATE else "clear_day"
+# worked out by tuning_override.derive, at the end of this file and again after a build's --tuning:
+# clear_day_sunny16 if GROUND_ALBEDO_CALIBRATE else clear_day. name it in --tuning to pin it
+LIGHT_PRESET = ""
+# the exposure the volume holds (light_rules.exposure_settings). "manual" is the one fixed ev100 of the
+# preset, set for open ground. "auto" is the histogram method, a camera's meter: it picks the exposure per
+# frame inside the range below, so a lit gap and the shade under a canopy both read. the range is EV100 here,
+# not luminance, because ue/Config/DefaultEngine.ini sets r.DefaultFeature.AutoExposure.ExtendDefaultLuminanceRange
+# (Scene.h, PostProcessEyeAdaptation.cpp). 15 is the sunny 16 rule for open sunlit ground, 7 covers deep
+# shade under a closed canopy on an overcast day, a sunlit day's forest floor meters near 9.5 to 10
+EXPOSURE_MODE = "manual"
+EXPOSURE_AUTO_MIN_EV100 = 7.0
+EXPOSURE_AUTO_MAX_EV100 = 15.0
+# stops added to the metered exposure, auto only
+EXPOSURE_AUTO_COMPENSATION = 0.0
+# stops per second the eye adapts brighter and darker, the engine's own defaults (Scene.cpp)
+EXPOSURE_AUTO_SPEED_UP = 3.0
+EXPOSURE_AUTO_SPEED_DOWN = 1.0
+# local exposure: a contrast scale of 1 leaves the image as the exposure makes it (off). the trial is 0.8
+# each, which lifts the shade and eases the highlights. the method is the engine's default, "bilateral",
+# the alternative is "fusion", marked experimental in Scene.h
+LOCAL_EXPOSURE_HIGHLIGHT_CONTRAST = 1.0
+LOCAL_EXPOSURE_SHADOW_CONTRAST = 1.0
+LOCAL_EXPOSURE_METHOD = "bilateral"
+# bloom is off, a sensor not a lens. the alternative is the engine's default, 0.675 (Scene.cpp)
+BLOOM_INTENSITY = 0.0
 # the console variables the light step reads back and records: which lumen tracing runs, the shadows, and
 # that megalights is off
 LIGHT_READBACK_CVARS = ("r.Lumen.HardwareRayTracing", "r.RayTracing", "r.Shadow.Virtual.Enable",
@@ -177,7 +204,8 @@ RENORMALISE_FLOOR = 0.01
 GROUND_DEBUG_WEIGHTS = ()
 # the debug colours glow at this many times their colour, unlit: an exposure of ev100 e scales light by
 # about 1 / (1.2 * 2 ^ e), so this shows a full channel at about 0.14 (1000 at 12.5)
-DEBUG_EMISSIVE = 0.14 * 1.2 * 2.0 ** LIGHT_PRESETS[LIGHT_PRESET]["exposure"]["ev100"]
+# worked out by tuning_override.derive from the preset's ev100
+DEBUG_EMISSIVE = 0.0
 # physically based: each layer's scan brought to a real albedo. the scans' base colours are de-lit and
 # darker than measured ground (the leaf scan 0.019 is under charcoal's 0.04), so each layer's colour is
 # times target / measured, hue kept. measured: the scan's linear mean luminance, the base colour texture
@@ -389,3 +417,10 @@ TREE_ID_SLOT = 0
 # content the build must never write. a save that finds one of these dirty fails the build instead (lane 2e:
 # nothing is written into the oak pack)
 PROTECTED_CONTENT_ROOTS = ("/Game/Megaplant_Library/",)
+
+# the names marked "worked out" above get their values here, after every plain name is set
+import sys  # noqa: E402
+
+from site2sim_build import tuning_override as _override  # noqa: E402
+
+_override.derive(sys.modules[__name__], {})

@@ -36,7 +36,10 @@ def main():
     error, t0 = None, time.perf_counter()
     ctx = None
     try:
-        out["tuning_set"] = tuning_override.apply(tuning, tuning_override.parse(os.environ.get("S2S_TUNING")))
+        overrides = tuning_override.parse(os.environ.get("S2S_TUNING"))
+        out["tuning_set"] = tuning_override.apply(tuning, overrides)
+        # names worked out from other names follow the overrides, an explicit one wins
+        out["tuning_derived"] = tuning_override.derive(tuning, overrides)
         unknown = [s for s in steps if s not in STEPS]
         if unknown:
             raise RuntimeError(f"unknown steps {unknown}, known {list(STEPS)}")
