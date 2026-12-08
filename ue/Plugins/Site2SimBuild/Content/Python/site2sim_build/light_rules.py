@@ -41,3 +41,45 @@ def shutter_for_ev100(ev100, fstop, iso):
     """the shutter (1/s, as CameraShutterSpeed takes it) that gives ev100: the engine's own formula,
     ev100 = log2(fstop^2 * shutter * 100 / iso) (PostProcessEyeAdaptation.cpp). the kit has the same."""
     return 2.0 ** ev100 * iso / (100.0 * fstop * fstop)
+
+
+EXPOSURE_MODES = ("manual", "auto")
+LOCAL_EXPOSURE_METHODS = {"bilateral": "BILATERAL", "fusion": "FUSION"}
+# a contrast scale of 1 is local exposure off
+LOCAL_EXPOSURE_OFF = 1.0
+
+
+def exposure_settings(p, t):
+    """the post process volume's settings as {property name: value} from the preset's exposure part p and the
+    tuning values t (an object holding the EXPOSURE_*, LOCAL_EXPOSURE_* and BLOOM_INTENSITY names). an enum
+    is its member's name as text, step_light looks the member up. no unreal import, so the gate can test it."""
+    mode = t.EXPOSURE_MODE
+    if mode not in EXPOSURE_MODES:
+        raise ValueError(f"EXPOSURE_MODE {mode!r} is not one of {' or '.join(repr(m) for m in EXPOSURE_MODES)}")
+    s = {"camera_iso": p["iso"], "depth_of_field_fstop": p["fstop"], "bloom_intensity": t.BLOOM_INTENSITY,
+         "vignette_intensity": p["vignette"],
+         "local_exposure_highlight_contrast_scale": t.LOCAL_EXPOSURE_HIGHLIGHT_CONTRAST,
+         "local_exposure_shadow_contrast_scale": t.LOCAL_EXPOSURE_SHADOW_CONTRAST,
+         "dynamic_global_illumination_method": "LUMEN" if p["lumen_gi"] else "NONE",
+         "reflection_method": "LUMEN" if p["lumen_reflections"] else "NONE"}
+    if mode == "manual":
+        s.update(auto_exposure_method="AEM_MANUAL", auto_exposure_apply_physical_camera_exposure=True,
+                 auto_exposure_bias=0.0,
+                 camera_shutter_speed=shutter_for_ev100(p["ev100"], p["fstop"], p["iso"]))
+    else:
+        lo, hi = t.EXPOSURE_AUTO_MIN_EV100, t.EXPOSURE_AUTO_MAX_EV100
+        if lo >= hi:
+            raise ValueError(f"EXPOSURE_AUTO_MIN_EV100 {lo:g} must be under EXPOSURE_AUTO_MAX_EV100 {hi:g} "
+                             "(equal turns the adaptation off)")
+        if t.EXPOSURE_AUTO_SPEED_UP <= 0 or t.EXPOSURE_AUTO_SPEED_DOWN <= 0:
+            raise ValueError("the auto exposure speeds must be above 0")
+        s.update(auto_exposure_method="AEM_HISTOGRAM", auto_exposure_min_brightness=lo,
+                 auto_exposure_max_brightness=hi, auto_exposure_bias=t.EXPOSURE_AUTO_COMPENSATION,
+                 auto_exposure_speed_up=t.EXPOSURE_AUTO_SPEED_UP, auto_exposure_speed_down=t.EXPOSURE_AUTO_SPEED_DOWN)
+    if LOCAL_EXPOSURE_OFF not in (t.LOCAL_EXPOSURE_HIGHLIGHT_CONTRAST, t.LOCAL_EXPOSURE_SHADOW_CONTRAST) or \
+            t.LOCAL_EXPOSURE_HIGHLIGHT_CONTRAST != t.LOCAL_EXPOSURE_SHADOW_CONTRAST:
+        method = t.LOCAL_EXPOSURE_METHOD
+        if method not in LOCAL_EXPOSURE_METHODS:
+            raise ValueError(f"LOCAL_EXPOSURE_METHOD {method!r} is not one of {sorted(LOCAL_EXPOSURE_METHODS)}")
+        s["local_exposure_method"] = LOCAL_EXPOSURE_METHODS[method]
+    return s

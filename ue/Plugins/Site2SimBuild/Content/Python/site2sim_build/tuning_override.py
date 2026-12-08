@@ -18,6 +18,27 @@ def parse(text):
     return v
 
 
+def derive(module, overrides):
+    """work out the names tuning.py computes from other names, once, after the overrides. a name the
+    overrides set itself is left as set. returns the names it worked out."""
+    done = []
+    if "LIGHT_PRESET" not in overrides:
+        module.LIGHT_PRESET = "clear_day_sunny16" if module.GROUND_ALBEDO_CALIBRATE else "clear_day"
+        done.append("LIGHT_PRESET")
+    if "SUN_ROTATION_DEG" not in overrides:
+        module.SUN_ROTATION_DEG = {**module.SUN_ROTATION_DEG, "pitch": module.SUN_PITCH_DEG,
+                                   "yaw": module.SUN_YAW_DEG}
+        done.append("SUN_ROTATION_DEG")
+    # every preset holds the same rotation, whichever way it was set
+    for p in module.LIGHT_PRESETS.values():
+        p["sun"]["rotation_deg"] = module.SUN_ROTATION_DEG
+    if "DEBUG_EMISSIVE" not in overrides:
+        ev100 = module.LIGHT_PRESETS[module.LIGHT_PRESET]["exposure"]["ev100"]
+        module.DEBUG_EMISSIVE = 0.14 * 1.2 * 2.0 ** ev100
+        done.append("DEBUG_EMISSIVE")
+    return done
+
+
 def apply(module, overrides):
     """set each name on the module. returns {name: [old, new]}. raises on an unknown name or a type change."""
     done = {}

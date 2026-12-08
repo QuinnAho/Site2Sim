@@ -10,7 +10,7 @@ build, check and frames take --project <uproject> to work in another checkout's 
 check <package> --level <path> [--scatter-repeat dump] [--trees-repeat dump]: read the built level back in a
     second process and judge it against the package's unreal/checkpoints.json, the scatter's instances against
     its masks and the trees against the tree table.
-frames <package> --level <path> --poses <poses.json> --out <folder> [--route r] [--suffix s]
+frames <package> --level <path> --poses <poses.json> --out <folder> [--route r] [--suffix s] [--ev100 e]
     [--ray-tracing on|off] [--wait-sec n] [--cvar 'name value']...: open an editor, load the level, let its
     textures stream in, take each pose once to warm it and once for real through a named capture route, and
     stop the editor. a frame fails when it is blank or clips past s2sue.json's white and black limits.
@@ -274,11 +274,13 @@ def do_view(args, cfg, run_dir, rec):
     return f"{said}: {args.pose} at {loc}, {rot}"
 
 
-def capture_args(pose, out_dir, route, settle_frames, ray_tracing, suffix=""):
-    """capture_frame's arguments for a pose: the route by name, and what the view_state route needs."""
+def capture_args(pose, out_dir, route, settle_frames, ray_tracing, suffix="", ev100=None):
+    """capture_frame's arguments for a pose: the route by name, and what the view_state route needs. ev100
+    holds the exposure for a measurement frame, None leaves the key out so the level's own exposure stays."""
     keys = ("location", "rotation", "fov", "mode", "width", "height")
     return {**{k: pose[k] for k in keys}, "name": pose["name"] + suffix, "out_dir": str(out_dir),
-            "route": route, "settle_frames": settle_frames, "ray_tracing": ray_tracing}
+            "route": route, "settle_frames": settle_frames, "ray_tracing": ray_tracing,
+            **({} if ev100 is None else {"ev100": ev100})}
 
 
 def route_used(frames):
@@ -315,7 +317,7 @@ def do_frames(args, cfg, run_dir, rec):
                 # a view mode other than lit (collision, depth) only the engine's own tool can render
                 r = route if p.get("mode", "Lit") == "Lit" else cfg["frame_mode_route"]
                 settle = args.settle_frames or cfg["frame_settle_frames"]
-                a = capture_args(p, folder, r, settle, rt, suffix)
+                a = capture_args(p, folder, r, settle, rt, suffix, args.ev100)
                 return kitmcp.tool(s, vk, "capture_frame", a, rec, time.monotonic)[1]
 
             # the first capture from a pose asks for its textures, the second sees them streamed in
@@ -406,6 +408,8 @@ def main(argv=None):
             p.add_argument("--cvar", action="append", default=[],
                            help="a console variable set after s2sue.json's frame_cvars, e.g. "
                                 "'grass.Enable 0' for the frames before the grass. repeat for more")
+            p.add_argument("--ev100", type=float,
+                           help="hold this exposure for a measurement frame, default the level's own")
             p.add_argument("--ray-tracing", choices=["on", "off"],
                            help="the capture's hardware ray tracing, default s2sue.json's frame_ray_tracing")
     args = ap.parse_args(argv)

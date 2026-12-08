@@ -1,6 +1,6 @@
 """step: the level's light from one named preset in tuning.py (LIGHT_PRESET). a sun at real lux flagged
 as the atmosphere's light, a sky atmosphere, a sky light with real-time capture, height fog, optional
-clouds and one unbound post-process volume with a manual exposure and lumen named on it.
+clouds and one unbound post-process volume with an exposure (manual or auto, R.exposure_settings) and lumen named on it.
 
 each part is its own small function and its own switch in the preset, and every actor carries the step's
 tag. the step works nothing out: numbers come from the preset, light_rules turns them into engine units.
@@ -74,22 +74,14 @@ def exposure(p, ctx):
     a = _spawn(unreal.PostProcessVolume, "exposure")
     a.set_editor_property("unbound", True)
     s = a.get_editor_property("settings")
-    gi = unreal.DynamicGlobalIlluminationMethod
-    refl = unreal.ReflectionMethod
-    values = {
-        "auto_exposure_method": unreal.AutoExposureMethod.AEM_MANUAL,
-        "auto_exposure_apply_physical_camera_exposure": True, "auto_exposure_bias": 0.0,
-        "camera_iso": p["iso"], "depth_of_field_fstop": p["fstop"],
-        "camera_shutter_speed": R.shutter_for_ev100(p["ev100"], p["fstop"], p["iso"]),
-        # local exposure off: a contrast scale of 1 leaves the image as the exposure makes it
-        "local_exposure_highlight_contrast_scale": 1.0, "local_exposure_shadow_contrast_scale": 1.0,
-        "bloom_intensity": p["bloom"], "vignette_intensity": p["vignette"],
-        "dynamic_global_illumination_method": gi.LUMEN if p["lumen_gi"] else gi.NONE,
-        "reflection_method": refl.LUMEN if p["lumen_reflections"] else refl.NONE,
-    }
+    # the rules give enum members as their names, the engine type each property takes is looked up here
+    enums = {"auto_exposure_method": unreal.AutoExposureMethod, "local_exposure_method": unreal.LocalExposureMethod,
+             "dynamic_global_illumination_method": unreal.DynamicGlobalIlluminationMethod,
+             "reflection_method": unreal.ReflectionMethod}
+    values = R.exposure_settings(p, T)
     for k, v in values.items():
         s.set_editor_property(f"override_{k}", True)
-        s.set_editor_property(k, v)
+        s.set_editor_property(k, getattr(enums[k], v) if k in enums else v)
     a.set_editor_property("settings", s)
     return a
 
@@ -101,6 +93,7 @@ BUILDERS = {"sun": sun, "atmosphere": atmosphere, "sky_light": sky_light, "fog":
 def run(ctx):
     p = R.preset(T.LIGHT_PRESETS, T.LIGHT_PRESET)
     ctx.out["light_preset"] = T.LIGHT_PRESET
+    ctx.out["exposure_mode"] = T.EXPOSURE_MODE
     made = {}
     for part in R.PARTS:
         if p[part]["on"]:
