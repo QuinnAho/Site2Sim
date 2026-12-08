@@ -123,6 +123,17 @@ Built with no Unreal, since an editor the lane did not start held the slot. On m
 
 Not run: everything in Unreal. The enum names, the dict applied to the volume, the light step alone on a built level, and a frame under auto exposure.
 
+### The herb layer by the grass route, Python side (2026-12-08)
+
+On main as `77a0039`. Gate on the branch head, run by the orchestrator: `PASS gate all (282.0s) - 1181 tests, 15 skipped, lint clean`, exit 0.
+
+- The package already holds the herb layer: the fern group covers 59 percent of the site (lady fern 0.4 and glade fern 0.3 per m2), the forb group 19 percent, moss 33 percent. The forbs and moss were not in the drawn list, and the ferns went only to the one stored 256 m patch.
+- `GRASS_GROUPS` now takes any cover group's name, whatever its route in the package. Its enabled static classes are drawn as grass varieties over the whole site with the class row's density, scale and cull (a class of 0.4 per m2 gives 40 per 100 m2). Megaplant classes are skipped and counted, since the grass system takes static meshes only. With the plant branch on as well, a group drawn as grass is not stored, so nothing is drawn twice. The default list is unchanged.
+- `check` takes `--tuning`, and its light judge follows the exposure mode.
+- The build's tuning for it: `"GRASS_GROUPS": ["lawn", "rough_grass", "floor_forb", "moss", "floor_fern"]` beside `SCATTER_GRASS` and `GRASS_LEAF_LITTER`.
+
+Not run: everything in Unreal. Ferns as grass varieties, their cost at 100 to 200 m of cull, and the read back of an auto exposure volume.
+
 ### The order of the fixes
 
 1. The light, Python side first, then the light step alone on the leaf level and frames.
