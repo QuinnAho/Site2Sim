@@ -99,6 +99,30 @@ The gaps, in order, each with its cause in the build:
 
 What the read cannot settle: the eye pose looks down at the floor and the photos look level, so the top band compares crowns with ground. The next frames use level poses.
 
+### The light fix, Python side (2026-12-08)
+
+Built with no Unreal, since an editor the lane did not start held the slot. On main as `591ea05`. Gate on the branch head, run by the orchestrator: `PASS gate all (255.1s) - 1149 tests, 15 skipped, lint clean`, exit 0.
+
+- **The trap is closed.** `tuning_override.derive` works out the names that follow other names after `--tuning` is applied: `LIGHT_PRESET`, `DEBUG_EMISSIVE` and `SUN_ROTATION_DEG`. A value given for one of them wins. So `GROUND_ALBEDO_CALIBRATE` by `--tuning` now brings its exposure (EV100 15) with it in the manual mode.
+- **Exposure is a set of tuning names**, with defaults that give exactly the volume of before (a test pins it):
+
+| Name | Default | The alternative |
+|---|---|---|
+| `EXPOSURE_MODE` | `"manual"` | `"auto"`, the histogram method, like a camera's meter |
+| `EXPOSURE_AUTO_MIN_EV100`, `EXPOSURE_AUTO_MAX_EV100` | 7.0, 15.0 | 15 is the sunny 16 rule for open sunlit ground, 7 is deep shade on an overcast day. A sunlit day's forest floor meters near 9.5 to 10 |
+| `EXPOSURE_AUTO_COMPENSATION` | 0.0 | stops over or under the meter |
+| `EXPOSURE_AUTO_SPEED_UP`, `EXPOSURE_AUTO_SPEED_DOWN` | 3.0, 1.0 | the engine's own |
+| `LOCAL_EXPOSURE_HIGHLIGHT_CONTRAST`, `LOCAL_EXPOSURE_SHADOW_CONTRAST` | 1.0, 1.0 (off) | 0.8 each for the trial |
+| `LOCAL_EXPOSURE_METHOD` | `"bilateral"` | `"fusion"` |
+| `BLOOM_INTENSITY` | 0.0 | 0.675, the engine's default |
+| `SUN_PITCH_DEG`, `SUN_YAW_DEG` | -35.0, 45.0 | any sun |
+
+- The pure rule is `light_rules.exposure_settings`, and `step_light` only applies its result. Read in the engine source: the auto range is in EV100 under this project's settings, so no config changes.
+- The frames verb takes `--ev100`, a held exposure for a frame that is measured. Without it a frame takes the level's own.
+- The light step is safe to run alone: the runner clears a step's tagged actors before each run (a test pins it).
+
+Not run: everything in Unreal. The enum names, the dict applied to the volume, the light step alone on a built level, and a frame under auto exposure.
+
 ### The order of the fixes
 
 1. The light, Python side first, then the light step alone on the leaf level and frames.
