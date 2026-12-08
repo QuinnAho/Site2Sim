@@ -14,7 +14,7 @@ the recipe is docs/03 Understory from Inventory, section 5, every number in unde
    pool short of room hands its shortfall to the scattered stems of its group and class.
 5. a stem's height is drawn from its class's height quantiles between the floor and the cap over its point
    (a redraw until it fits, done in one draw). its species from the class's shares.
-6. its variant from the small variants inside the scale band, its own species' row first. a stem no variant
+6. its variant from the variants inside the scale band, its own species' rows first. a stem no variant
    serves is dropped and counted.
 
 pure: the same inputs and seed give the same stems. no loop runs over stems.
@@ -287,8 +287,8 @@ def place_stems(canopy: np.ndarray, blocked: np.ndarray, group: np.ndarray, tr, 
     ratio = h[:, None] / variants.bounds_m[None, :]
     served = ((ratio >= U.SCALE_BAND[0]) & (ratio <= U.SCALE_BAND[1])).any(axis=1)
     rank = np.zeros((len(idx), len(variants.rows)), np.int64)
-    for sname, row in U.OWN_ROW.items():
-        rank[species == T.SPECIES.index(sname)] = np.where(np.array(variants.rows) == row, 0, 1)
+    for sname, own in U.OWN_ROW.items():
+        rank[species == T.SPECIES.index(sname)] = np.where(np.isin(variants.rows, own), 0, 1)
     v_idx = (place.choose_variant(h, variants.bounds_m, u_var[idx], U.SCALE_BAND, variants.row_of, None, rank)
              if len(idx) else np.zeros(0, np.int64))
     pool_k = np.array([p["class"] == "thick" for p in pools], bool)[pool[idx]]
@@ -320,11 +320,10 @@ def place_stems(canopy: np.ndarray, blocked: np.ndarray, group: np.ndarray, tr, 
 
 
 def variants_from(assets: dict) -> Variants:
-    """the understory's variants from the tree asset table (tree_assets.ASSETS), in U.VARIANTS order."""
-    names, bounds, widths, row_of, rows = [], [], [], [], list(U.VARIANTS)
+    """the understory's variants from the tree asset table (tree_assets.ASSETS), in U.VARIANT_ROWS order."""
+    names, bounds, widths, row_of, rows = [], [], [], [], list(U.VARIANT_ROWS)
     for i, row in enumerate(rows):
-        for v in U.VARIANTS[row]:
-            x = assets[row]["variants"][v]
+        for v, x in assets[row]["variants"].items():
             names.append(v)
             bounds.append(float(x["height_m"]))
             widths.append(float(x.get("width_m", np.nan)))

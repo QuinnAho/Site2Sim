@@ -3,6 +3,8 @@ cap, the trunk distance, the clump share, no stem on a blocked cell, the seed, t
 off giving the fixture's table to the byte, and its check failing on a broken table."""
 
 import hashlib
+import json
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -150,6 +152,37 @@ def test_a_stem_no_variant_serves_is_dropped_and_counted():
     print("kept", len(u), "no variant", u.counts["no_variant"])
     assert len(u) + u.counts["no_variant"] == 1670 and u.counts["no_variant"] > 100
     assert ((u.scale >= 0.7) & (u.scale <= 1.4)).all() and np.allclose(u.height / 5.0, u.scale)
+
+
+def real_variants():
+    rule = Path(tu.__file__).resolve().parents[1] / "rules" / "land_use.json"
+    return tu.variants_from(json.loads(rule.read_text(encoding="utf-8"))["trees"]["assets"])
+
+
+def test_every_height_the_stand_table_can_give_gets_a_variant_but_one_hole():
+    # heights run from the 2 m floor up. with the real 24 variants in the 0.7 to 1.4 band the
+    # only unserved heights are the hole between maple d's top (2.58 x 1.4 = 3.61 m) and beech d's bottom
+    # (5.76 x 0.7 = 4.03 m). the stems in it, by the stand table's quantiles, stay under
+    # the share the module's check allows. the old four beech and maple variants left holes above 11.1 m too
+    v = real_variants()
+    probs = np.asarray(tu.stand_table()["probs"], np.float64)
+    top = max(c["height_m"][-1] for g in tu.stand_table()["groups"].values() for c in g["classes"].values())
+
+    def served(h):
+        ratio = h[:, None] / v.bounds_m[None, :]
+        return ((ratio >= U.SCALE_BAND[0]) & (ratio <= U.SCALE_BAND[1])).any(axis=1)
+
+    h = np.arange(U.UNDERSTORY_MIN_HEIGHT_M, top + 0.005, 0.01)
+    gap = h[~served(h)]
+    print("variants", len(v.names), "heights", h[0], "to", h[-1], "unserved", gap.min(), "to", gap.max())
+    assert len(v.names) == 24 and gap.min() > 3.61 and gap.max() < 4.03
+    for key, g in tu.stand_table()["groups"].items():
+        for cls in g["classes"]:
+            q = tu.quantiles(tu.stand_table(), key, cls)
+            u = np.linspace(np.interp(U.UNDERSTORY_MIN_HEIGHT_M, q, probs), 1.0, 20001)[:-1]
+            share = float((~served(np.interp(u, probs, q))).mean())
+            print(key, cls, "share with no variant", round(share, 4))
+            assert share < U.NO_VARIANT_MAX_SHARE
 
 
 def test_beech_draws_its_own_row_first():

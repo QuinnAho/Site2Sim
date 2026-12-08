@@ -44,13 +44,22 @@ CAP_REACH_M = 5.0
 OVERSAMPLE = 2.5
 CLUMP_OVERSAMPLE = 2.5
 
-# the variants a stem may be drawn as, by asset row, and the scale band they may be stretched over. a stem
-# no variant serves inside the band is dropped and counted. heights come from the land-use rule file
-VARIANTS = {"european_beech": ("european_beech_c", "european_beech_d"),
-            "norway_maple": ("norway_maple_c", "norway_maple_d")}
+# the asset rows a stem may be drawn from, every variant of each, and the scale band they may be stretched
+# over. a stem no variant serves inside the band is dropped and counted. heights come from the land-use rule
+# file. the four small beech and maple variants alone left 15.2 percent of the stems unserved (saplings run
+# taller than they), every variant of the rule file's five rows covers 2.0 m and up with 2 to 5 percent
+# unserved by the stand table's height quantiles (band top 1.4: 2.4 to 5.2, 1.5: 1.3 to 2.0, 1.6: 0), so the
+# band stays at 0.7 to 1.4. the one hole left is 3.61 to 4.03 m (maple d's top, beech d's bottom). a share
+# of stems with no variant over this is a stop
+NO_VARIANT_MAX_SHARE = 0.10
+VARIANT_ROWS = ("english_oak", "grown_oak", "european_beech", "norway_maple", "baltic_pine")
 SCALE_BAND = (0.7, 1.4)
-# a species with a row of its own draws from it first, then the others. every other species draws from all
-OWN_ROW = {"beech": "european_beech", "maple": "norway_maple"}
+# the rows a species draws from first, the same as the canopy's species map (land_use.json trees.species). a
+# stem with no variant there takes any other row that serves its height. a species not listed draws from all
+OWN_ROW = {"oak": ("english_oak", "grown_oak"), "hickory": ("english_oak", "grown_oak"),
+           "maple": ("norway_maple",), "beech": ("european_beech",), "pine": ("baltic_pine",),
+           "tulip_poplar": ("english_oak", "grown_oak"), "hemlock": ("english_oak", "grown_oak"),
+           "ash_elm": ("english_oak", "grown_oak"), "sycamore": ("english_oak", "grown_oak")}
 # the stand table's "other" species (dogwood, redbud, sassafras and the rest) stand as this species
 STANDIN_SPECIES = "maple"
 # trees.understory: the stems with those dropped for no variant are the target to this share, and a height may

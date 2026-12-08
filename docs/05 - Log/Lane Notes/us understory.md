@@ -67,4 +67,50 @@ A level of its own, named when it is built.
 
 ## Run
 
-Written as each part lands.
+### 2026-12-08, the pipeline side, stopped on the variant line
+
+**Built.** All of it is off by default. With the switch off, the fixture table is the same to the byte (test).
+- `process/stand_table.py` builds `rules/understory_stand.json` from the inventory's Ohio CSV files (PLOT, COND, TREE, 131 MB, kept in `cache/`, not in git). It takes live trees of 1.0 to 4.9 in on forested plots in the 12 counties, each plot's latest visit in 2021 to 2025. That is 509 plots, of which 244, 59 and 47 hold oak-hickory, maple-beech-birch and other forest. The count is a pooled ratio with no stratum weights. Stems per ha come out as oak-hickory 683 thin and 224 thick (the service gives 813 and 252), maple-beech-birch 583 and 193 (554 and 185), other 790 and 289. Median heights are 5.8 to 6.4 m thin and 10.2 to 10.7 m thick. Those are taller than the 2 to 8 m the notes assumed.
+- `process/tree_understory.py` is pure, with every number in `process/understory_tuning.py`. Each stem goes on forest ground (off blocked cells), with gaps weighted 1.5. 60 percent of thin stems sit in 4 m clumps round gap seeds, and clumps take their room first. Stems keep 1.0 m apart and stay 0.4 crown radii off canopy trunks. Height comes from the class's quantiles between 2 m and 0.7 of the highest canopy within 5 m. A clump pool short of room hands the rest to the scattered stems, counted as `clump_short`. A stem with no variant inside the 0.7 to 1.4 band is dropped and counted.
+- The rows go into the tree table with origin `understory`, after every canopy rule. The cliff rules never see them. The canopy checks leave them out. A new check, `trees.understory`, judges the count with the no-variant drops (within 5 percent of the target), blocked cells, the spacing, the height cap and the trunk distance. site.json gets `trees.counts.understory` and a `trees.understory` block with the counts and the stand table's source. The schema has both.
+- A run turns it on with `S2S_UNDERSTORY=1` and sets the density with `S2S_UNDERSTORY_SCALE`, the same kind of override rule n2 uses.
+
+**Checks.** The gate passed with 1,172 tests. The two new test files went green five times each. `trees.understory` was seen to fail three ways: in a test on a short table ("8.1% off the target"), on each break in its pure test, and on the fault `understory_stem_on_road` ("1 stems stand off forest ground or on a blocked cell").
+
+**Real site, scale 0.1.** Process took 205 s (130 s before) and validate passed 57 checks.
+- Canopy: 92,020 trees as before.
+- Understory: target 33,494, of which 28,399 were placed and 5,095 had no variant. That is 15.2 percent no-variant, over the 10 percent stop, so the scale 1.0 run was not made.
+- Density: 78 stems per ha of 363.9 ha of forest ground.
+- Heights p5, p50, p95: 4.06, 6.53, 10.42 m.
+- Variants: maple C 52.8, beech C 28.6, beech D 14.0, maple D 4.6 percent.
+- Nearest neighbour mean 4.64 m, min 1.0 m. Thin stems in clumps: 59.7 percent.
+
+**Why no variant.** Nothing serves 3.61 to 4.03 m (about 5 percent of stems) or anything over 11.1 m (about 11 percent, mostly thick stems). A band of 0.7 to 1.6 would leave about 6 percent, and 0.7 to 2.0 under 1 percent. These are estimates from the stand table, not runs. The other fix is a taller small variant (beech or maple at 12 to 16 m) or a variant near 4 m.
+
+**Not verified**
+- The scale 1.0 run, its count, its time and its nearest neighbour mean.
+- Any cost or look in Unreal.
+- The stand table's stratum weights. The pooled ratio is 5 to 16 percent off the service's numbers.
+- The licence terms on the inventory's own pages, beyond the note's reading.
+- Species by wetness. It runs only when rule n2 is on, and nothing checks it.
+- The placement numbers, which are design values from the research note.
+
+### 2026-12-08, the wider variant list
+
+**Change.** The understory now draws from every variant of the rule file's five rows (24: oak, grown oak, beech, maple, baltic pine). Each species takes its canopy rows first (oak, hickory, tulip poplar, hemlock, ash, elm and sycamore the two oak rows, maple, beech and pine their own), then any row that serves its height. The band stays 0.7 to 1.4. Worked from the stand table before any run: the old four variants left 14 to 17 percent unserved, the 24 leave 2.4 to 5.2 percent at 1.4 (1.3 to 2.0 at 1.5, none at 1.6). That is under 10, so the band was not widened. One hole is left, 3.61 to 4.03 m. A new test pins the 24 variants, the hole and the share under 10 percent, and it was seen to fail on the old four rows.
+
+**Runs on the real site** (one at a time, validate PASS with 57 checks each, `trees.csv` row counts match the table).
+
+| scale | understory placed | no variant | per ha | p5 / p50 / p95 m | process | table rows |
+|---|---|---|---|---|---|---|
+| 0.1 | 31,738 | 1,756 (5.2%) | 87 | 4.10 / 6.90 / 12.87 | 201 s | 123,758 |
+| 0.3 | 95,514 | 4,970 (5.0%) | 262 | 4.09 / 6.89 / 12.87 | 178 s | 187,534 |
+| 1.0 | 318,608 | 16,333 (4.9%) | 876 | 4.12 / 6.94 / 12.86 | 196 s | 410,628 |
+
+Per ha is over 363.9 ha of forest ground. At every scale the variants split about the same: maple 65 percent (maple C 43), beech 15, oak 13, grown oak 5, pine 1. The packages are kept without `raw` as `sites/hocking_hills_u01`, `_u03` and `_u10`.
+
+**Not verified**
+- Any cost or look in Unreal. No editor was started.
+- Whether tall saplings on maple A (12.9 m, scaled down to 0.7) look right.
+- The species check (`trees.species`) gave no result, as before.
+- The stand table's stratum weights and the placement numbers, as above.

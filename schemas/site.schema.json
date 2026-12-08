@@ -391,7 +391,30 @@
             "filled": {
               "type": "integer",
               "minimum": 0
+            },
+            "understory": {
+              "description": "lane us: present only when the understory ran",
+              "type": "integer",
+              "minimum": 0
             }
+          }
+        },
+        "understory": {
+          "description": "lane us: the understory's counts, numbers and stand table source, present only when it ran",
+          "type": "object",
+          "required": ["on", "module", "module_version", "density_scale", "min_height_m", "target", "placed",
+                       "no_variant", "stand_table", "parameters"],
+          "properties": {
+            "on": {"const": true},
+            "module": {"type": "string", "minLength": 1},
+            "module_version": {"type": "integer", "minimum": 1},
+            "density_scale": {"type": "number", "exclusiveMinimum": 0},
+            "min_height_m": {"type": "number", "minimum": 0},
+            "target": {"type": "integer", "minimum": 0},
+            "placed": {"type": "integer", "minimum": 0},
+            "no_variant": {"type": "integer", "minimum": 0},
+            "stand_table": {"type": "object", "required": ["file", "title", "url", "license", "read"]},
+            "parameters": {"type": "object"}
           }
         },
         "groups": {
