@@ -190,6 +190,21 @@ With it the eye frame's order holds: pure black +8.1, the ground's saturation +3
 
 **Not merged.** The builder's gate passed (`PASS gate all (363.5s) - 1192 tests, 12 skipped, lint clean`, its word). The orchestrator's own gate on the head was stopped by the machine, which ran critically short of memory, and was not started again. To finish: `python tools/gate.py` bare in `.wt/gg`, then merge `geometry-ground`.
 
+### The Unreal queue: written, not run (2026-12-08)
+
+Nothing below has run. An editor the lane did not start held the one Unreal slot through the night. From the repo root, in Git Bash with `MSYS_NO_PATHCONV=1`, with no editor open, the card read first (`nvidia-smi`, stop at 7,800 MiB) and the pool over 2 GB. `<package>` is the absolute path of `.wt/gg/sites/hocking_hills`.
+
+1. **Poses.** The two of block 3 (`.wt/gg/.runs/gg/block3/poses_leaf.json`), plus four at eye height looking level under the canopy (the photos look level, the old eye pose looks down), four looking straight down at the floor from 4 m (view `floor_down`, for the sun patches), one oblique from 60 m and one straight down from 125 m over the ground of an aerial crop.
+2. **The before frames** on the leaf level as it is, at the new poses: `python tools/site2sim-ue/s2sue.py frames <package> --level /Game/Sites/hocking_hills_leaf/hocking_hills_leaf --poses <poses.json> --out <absolute folder> --suffix __before --grass-wait-sec 120`.
+3. **A level of its own with the light and the floor's colour:** `python tools/site2sim-ue/s2sue.py build <package> --level /Game/Sites/hocking_hills_real/hocking_hills_real --tuning '{"SCATTER_GRASS": true, "GRASS_LEAF_LITTER": true, "GROUND_ALBEDO_CALIBRATE": true, "EXPOSURE_MODE": "auto", "LOCAL_EXPOSURE_HIGHLIGHT_CONTRAST": 0.8, "LOCAL_EXPOSURE_SHADOW_CONTRAST": 0.8, "BLOOM_INTENSITY": 0.675, "LEAF_PULL_NEAR_M": 0.0, "LEAF_PULL_FAR_M": 2.0}'`. About 410 s by the leaf level's build. Then its `check` with the same `--tuning`.
+4. **The after frames** on that level at the same poses, once as the level meters them and once with `--ev100 12.5` for the pair that is measured. A frame under auto exposure may need more settle frames than the 64 of today: look before trusting it.
+5. **The read**, before and after, against `.runs/realism/ref` and `ref_summer`. Wanted: pure black under 0.07, the ground's saturation near 0.24, the stops near 6.7.
+6. **The understory**, on the same level by a whole build from each of the lane's packages in turn (`.wt/us/sites/hocking_hills_u01`, `_u03`, `_u10`), with the card watched and the frame cost read at the eye pose each time ([[us understory]]).
+7. **The herb layer** as a trial: the same build with `"GRASS_GROUPS": ["lawn", "rough_grass", "floor_forb", "moss", "floor_fern"]`, a frame, and its cost.
+8. **The sun patches:** `fleck_share` on the four `floor_down` frames at a held exposure. Physics says 1 to 7 percent of the floor.
+
+A fix is kept only if the frame shows it and the read's numbers move toward the photos. The leaf level stays as the owner flew it, for a before and after by flying.
+
 ### The order of the fixes
 
 Corrected after the second read:
