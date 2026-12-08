@@ -7,7 +7,7 @@ The stems under the crowns: saplings and small trees that fill the space between
 
 ## The ask
 
-The owner flew the leaf level on 2026-12-08, found it still lacking realism and asked to find out why, with leave to take assumptions on a night run (D-073). The realism read named the largest gap: green at trunk height is 0.057 in the level's eye frame against 0.82 in real photos ([[rl realism look]]). This lane is the waiting item "the trees under the canopy", taken as a trial.
+The owner flew the leaf level on 2026-12-08, found it still lacking realism and asked to find out why, with leave to take assumptions on a night run (D-073). The realism read found green at trunk height at 0.057 in the level's eye frame, against 0.82 in May photos of moist coves and 0.36 in the site's own July photos ([[rl realism look]]). It is under every photo of both sets, and third in the order of the gaps after the light and the ground's colour. This lane is the waiting item "the trees under the canopy", taken as a trial.
 
 ## Branch
 

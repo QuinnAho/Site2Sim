@@ -99,6 +99,34 @@ The gaps, in order, each with its cause in the build:
 
 What the read cannot settle: the eye pose looks down at the floor and the photos look level, so the top band compares crowns with ground. The next frames use level poses.
 
+### The second read, which reorders the gaps (2026-12-08)
+
+The first set leaned on one forest in May, in moist coves, when the herb layer peaks. A second pass added four July interiors from the site's own park (hemlock and mixed stands on slopes and benches), three summer overlooks, and ten crops of the site's own aerial image (0.30 m, late May 2023, public domain) as the straight-down reference. 33 files now. Outputs: `.runs/realism/read1/` and `read1_summer/`.
+
+The same eye frame against the four July interiors alone:
+
+| Measure | The frame | July photos, median (min to max) | Gap |
+|---|---|---|---|
+| Pure black | 0.407 | 0.012 (0.002 to 0.064) | +7.9 |
+| Saturation of the ground | 0.518 | 0.242 (0.161 to 0.273) | +5.5 |
+| Stops from dark to bright | 11.96 | 6.67 (5.61 to 8.05) | +2.9 |
+| Neutral tones on the ground | 0.001 | 0.206 (0.163 to 0.423) | -2.9 |
+| Green at trunk height | 0.057 | 0.355 (0.189 to 0.530) | -1.5 |
+| Green on the floor | 0.087 | 0.076 (0.010 to 0.110) | +0.2 |
+
+**So the order is corrected.** The orchestrator's first reading put the understory first on the May photos. Against the site's own summer photos:
+
+1. **The light is the first gap in every set** (pure black +7.9 to +8.1).
+2. **The ground's colour is second.** The level's floor is saturated yellow green with no neutral tones. The real floor is grey brown: old litter, needles, wet soil, roots and rock.
+3. **Green at trunk height is third.** It is still under every photo of both sets, but by 1.5 spreads against July, not 14. The floor's own green is no gap at all in July: the green herb carpet belongs to moist coves in spring, not to these stands in summer.
+4. **Seen in every July photo and not measured:** fallen logs and branches with moss, root flare with surface roots, rock, dead lower branches on the trunks, and sky through the crowns.
+
+Both kinds of stand are on the site, so the herb layer and the understory stay as layers that read the site's data (forest group, wetness, canopy), not one recipe everywhere. They move behind the light and the ground colour in the order of the fixes.
+
+From straight above, the eight closed forest crops of the real aerial image read pure black 0.000 and 1.5 stops from dark to bright (1.2 to 2.9), with a ground saturation of 0.22. The aerial camera's green sits at a hue of 175, outside the read's green window, so its green shares are not usable. A level frame from above is held against the black share, the stops and the saturation.
+
+Weak spots that remain: the July interiors are one photographer on one day, mostly hemlock stands, where the site is mostly oak and hickory. No free drone shot from inside or just over a continuous oak canopy was found.
+
 ### The light fix, Python side (2026-12-08)
 
 Built with no Unreal, since an editor the lane did not start held the slot. On main as `591ea05`. Gate on the branch head, run by the orchestrator: `PASS gate all (255.1s) - 1149 tests, 15 skipped, lint clean`, exit 0.
@@ -152,8 +180,12 @@ What is left to try, not started: a random cap that keeps the mean crown area, s
 
 ### The order of the fixes
 
-1. The light, Python side first, then the light step alone on the leaf level and frames.
-2. The understory trial.
-3. The herb layer's groups on, and the litter's pull from 0 m, each a tuning value and a frame.
-4. A measure of direct sun on the floor.
-5. The spacing of the filled trees.
+Corrected after the second read:
+
+1. The light: the auto exposure mode with local exposure, on a level of its own, and frames at level poses.
+2. The ground's colour: the litter's pull toward brown from 0 m, then the surface's saturation if the read still shows it.
+3. The understory trial, at the inventory's counts by forest group, in steps of density with the cost.
+4. The herb layer's groups, as a layer for moist ground, judged by a frame beside the July photos.
+5. A measure of direct sun on the floor.
+6. Dead wood, roots and rock: assets to pull, which needs the editor.
+7. The spacing of the filled trees, see above.
