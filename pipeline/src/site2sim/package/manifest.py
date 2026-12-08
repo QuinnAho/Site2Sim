@@ -289,6 +289,20 @@ def trees_block(t, seed: int) -> dict:
                       if tab.landform else {})},
         # lane us: in the block only when it ran, so a package with it off is as it was
         **({"understory": understory_block(tab)} if tab.understory is not None else {}),
+        # lane tp: in the block only when it ran, so a package with it off is as it was
+        **({"trunk_offset": trunk_offset_block(tab)} if tab.trunk_offset is not None else {}),
+    }
+
+
+def trunk_offset_block(tab) -> dict:
+    """the trunk offset's counts and numbers, for site.json's trees block."""
+    from site2sim.process import trunk_offset, trunk_offset_tuning
+
+    return {
+        "on": True, "module": trunk_offset.NAME, "module_version": trunk_offset.VERSION,
+        "source": trunk_offset.SOURCE, **tab.trunk_offset,
+        # the switch and the direction a run used are on and direction above, not the tuning's defaults
+        "parameters": tuning_snapshot(trunk_offset_tuning, ("TRUNK_OFFSET_ON", "DIRECTION")),
     }
 
 

@@ -72,6 +72,10 @@ def cmd_process(a) -> int:
         t = res.trees.table
         det, under = int((t.origin == 0).sum()), int((t.origin == 2).sum())
         extra = f", {under} understory" if t.understory is not None else ""
+        if t.trunk_offset is not None:
+            o = t.trunk_offset
+            extra += (f", {o['offset'] + o['off_road']} trunks offset ({o['direction']}, mean "
+                      f"{o['mean_offset_m']:.2f} m, {o['left_total']} left)")
         print(f"ok   trees: {len(t)} ({det} detected, {len(t) - det - under} filled{extra}), "
               f"tallest {float(t.height.max()):.2f} m, parquet {res.trees.sha256[:12]}, "
               f"csv {res.trees.csv_sha256[:12]}, {res.trees.seconds:.1f} s")
