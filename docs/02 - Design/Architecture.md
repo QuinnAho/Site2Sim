@@ -124,7 +124,7 @@ An idea is a new module in one slot, tried against the same checks as the curren
 | Slot | Must produce | First module | In the queue |
 |---|---|---|---|
 | elevation | `height.tif` in metres | `usgs_3dep`, 1 m bare earth | `copernicus_glo30`, lidar ground gridded without PDAL |
-| imagery | a 4-band reference image | NAIP through the USGS image service | Sentinel-2 |
+| imagery | a 4-band reference image | NAIP through the USGS image service, or the same tiles from a public mirror | Sentinel-2 |
 | canopy | `canopy.tif` in metres | `meta_chm_v2` | canopy from lidar |
 | terrain derivatives | slope, wetness, position on the slope | numpy plus WhiteboxTools | xdem |
 | biome | a biome and species-group class | LANDFIRE vegetation type plus the forest type group map | NLCD |

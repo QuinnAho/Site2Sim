@@ -805,3 +805,10 @@ Newest last. A changed decision gets a new entry, and the old one is marked supe
 - **The orchestrator's reading, not confirmed:** leave to take assumptions covers picks and trials on a lane's own level. It does not cover the default build, deleting anything, an engine or tool change, a paid asset, or a new dependency outside a lane that needs it. Free library scans already asked about (the sticks) count as inside it.
 - **Challenged:** nothing.
 - **Fallback:** each trial is one branch or one switch away from gone.
+
+## D-074 A second source for the aerial image
+
+- **Status:** agreed by the owner, 2026-12-29.
+- **What happened:** the USGS image service failed on every try on two PCs. The same NAIP tiles are on a public mirror.
+- **What it changes:** a module `naip_mirror` joins the imagery slot. `naip_usgs` stays the default, and a request picks the other by name.
+- **Fallback:** delete one file and its line in the module list.

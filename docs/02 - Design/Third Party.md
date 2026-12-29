@@ -82,6 +82,7 @@ A layer does not ship until its terms are in its record. Read on 2026-11-27 by t
 | USGS 3DEP terrain | The tile's own metadata and the USGS copyrights and credits page | public domain, credit asked |
 | The open canopy height map | The open data registry page and the license deed | CC BY 4.0, with a stated citation |
 | NAIP imagery through the USGS service | The service description and the USGS credits page | public domain, credit asked. No USDA page was read |
+| NAIP imagery, the original tiles on Microsoft's Planetary Computer (`naip_mirror`) | The catalogue's NAIP page, which names the USDA as licensor and no terms, and the NAIP page of the AWS open data registry, 2026-12-29 | public domain, credit asked |
 | LANDFIRE vegetation type | The product metadata and the citation page. No terms page could be found | access and use constraints: none, with a liability disclaimer |
 | Forest type group map | The service's own metadata | a US government work, with rights waived through CC0 |
 | USGS hydrography | The service description and the USGS credits page | public domain, credit asked |

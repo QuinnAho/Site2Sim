@@ -1,5 +1,5 @@
 ---
-updated: 2026-11-27
+updated: 2026-12-29
 lane: 1b
 status: built and run on branch fetch-imagery, not merged
 ---
@@ -115,3 +115,13 @@ All three are registered.
 - The service's limit between 2700 and 2843 pixels, and whether it is by pixels, bytes or time.
 - That the NAIP lock ids stay stable when the service reloads its catalog. A changed id would fail loudly, since the catalog is queried each run.
 - The half-pixel question: the site frame is WGS84 and these grids are NAD83. Same lane 1c question as for elevation.
+
+## 2026-12-29: smaller pieces from USGS, and a second source (D-074)
+
+**Why USGS fails.** The service draws an export before it sends a byte: 27 s at 512 px, 40 to 52 s at 1066 px. The old pieces of 2132 px ran into its gateway's time limit every time (504). Even 512 px pieces timed out later the same day.
+
+**`naip_usgs` now asks for 800 px pieces, four at once.** The tests pass. A whole live window has **not** come through: the one try got a 502 on a piece after about 4 minutes.
+
+**`naip_mirror` is new.** It reads the original tiles from Microsoft's Planetary Computer, only the blocks under the window. A search gives the tiles, the finest pixels win, then the newest year, and years are never mixed. For the first site that is 25 May 2023 at 0.3 m, the tiles USGS serves (2025 is there too, at 0.6 m). The free key it needs is never written to the record.
+
+**Is it the same image?** The grid is, to the exact pixel. The values are not quite: against the USGS crop in `fixtures/sites/hocking_hills_gorge` each value differs by -4 to 3, evenly and at random. By fine detail the crop carries that noise and the mirror does not (variance higher by about 11, where such noise adds 10.5). Where the noise comes from is not known. At 0.9 m cells the vegetation index moves by 0.004 on average and the green mask by 0.0001.
