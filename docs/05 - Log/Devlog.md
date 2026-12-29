@@ -738,3 +738,12 @@ Append-only. Read the tail, never the whole note.
 - **Found:** a fresh clone has no asset packs, no generated trees or tiles, no level and no reference photos, so the Unreal queue did not run ([[Known]]).
 - **Not verified:** anything in Unreal. The 15 skips include the tests that need the downloaded site data.
 - **Next:** the owner's pick of where the Unreal queue runs ([[Board]]).
+
+### Dec 29  A second source for the aerial image, and the five packages made again
+
+- **Built:** `naip_mirror`, the original NAIP tiles from a public mirror (D-074, [[1b fetch imagery]]). `naip_usgs` stays the default and now asks for smaller pieces, which has not brought a whole window through yet.
+- **Evidence:** the gate on `15496f8`, its steps run side by side as ten filtered parts that add up to the whole: 1,244 tests passed, 15 skipped, lint clean, every part exit 0. The first site's image came through the mirror in 126 s.
+- **The packages, on the second dev PC:** the base, the understory at 10, 30 and 100 percent and the trunk offset, in `sites/_packages/<base, u01, u03, u10, tp>/hocking_hills`. Each is `PASS validate hocking_hills - 58 checks`. Four at once took about 5.5 minutes and left 4 GB free.
+- **Against the night run of 2026-12-08:** the same 92,020 canopy trees, and the same 91,005 moved trunks with a mean offset of 1.02 m. Understory stems: 30,538 (was 30,544), 91,891 (91,913) and 307,247 (307,240). The image's slightly different values are the likely cause, not proven.
+- **What went wrong:** three guesses about the image's odd differences and the mirror's speed were wrong before the measure settled each.
+- **Not verified:** anything in Unreal.
