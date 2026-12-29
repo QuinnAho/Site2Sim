@@ -29,7 +29,10 @@ MODULES = {
     "elevation": {"usgs_3dep": "site2sim.fetch.usgs_3dep"},
     "forest_type": {"usfs_bigmap": "site2sim.fetch.usfs_bigmap"},
     "hydrography": {"usgs_3dhp": "site2sim.fetch.usgs_3dhp"},
-    "imagery": {"naip_usgs": "site2sim.fetch.naip_usgs"},
+    "imagery": {
+        "naip_usgs": "site2sim.fetch.naip_usgs",
+        "naip_mirror": "site2sim.fetch.naip_mirror",
+    },
     "ref_elevation": {"copernicus_glo30": "site2sim.fetch.copernicus_glo30"},
     "vectors": {"overture": "site2sim.fetch.overture"},
 }

@@ -1,0 +1,305 @@
+{
+ "type": "FeatureCollection",
+ "links": [
+  {
+   "rel": "root",
+   "type": "application/json",
+   "href": "https://planetarycomputer.microsoft.com/api/stac/v1/"
+  },
+  {
+   "rel": "self",
+   "type": "application/geo+json",
+   "href": "https://planetarycomputer.microsoft.com/api/stac/v1/search?collections=naip"
+  }
+ ],
+ "features": [
+  {
+   "id": "oh_m_3908236_se_17_060_20250603",
+   "assets": {
+    "image": {
+     "href": "https://naipeuwest.blob.core.windows.net/naip/v002/oh/2025/oh_060cm_2025/39082/m_3908236_se_17_060_20250603.tif"
+    }
+   },
+   "properties": {
+    "gsd": 0.6,
+    "datetime": "2025-06-03T16:00:00.000000Z",
+    "naip:year": "2025",
+    "proj:epsg": null,
+    "proj:shape": [
+     11755,
+     9210
+    ]
+   }
+  },
+  {
+   "id": "oh_m_3908236_ne_17_060_20250603",
+   "assets": {
+    "image": {
+     "href": "https://naipeuwest.blob.core.windows.net/naip/v002/oh/2025/oh_060cm_2025/39082/m_3908236_ne_17_060_20250603.tif"
+    }
+   },
+   "properties": {
+    "gsd": 0.6,
+    "datetime": "2025-06-03T16:00:00.000000Z",
+    "naip:year": "2025",
+    "proj:epsg": null,
+    "proj:shape": [
+     11755,
+     9205
+    ]
+   }
+  },
+  {
+   "id": "oh_m_3908236_se_17_030_20230525_20231018",
+   "assets": {
+    "image": {
+     "href": "https://naipeuwest.blob.core.windows.net/naip/v002/oh/2023/oh_030cm_2023/39082/m_3908236_se_17_030_20230525_20231018.tif"
+    }
+   },
+   "properties": {
+    "gsd": 0.3,
+    "datetime": "2023-05-25T16:00:00Z",
+    "naip:year": 2023,
+    "proj:epsg": 26917,
+    "proj:shape": [
+     24027,
+     18931
+    ]
+   }
+  },
+  {
+   "id": "oh_m_3908236_ne_17_030_20230525_20231018",
+   "assets": {
+    "image": {
+     "href": "https://naipeuwest.blob.core.windows.net/naip/v002/oh/2023/oh_030cm_2023/39082/m_3908236_ne_17_030_20230525_20231018.tif"
+    }
+   },
+   "properties": {
+    "gsd": 0.3,
+    "datetime": "2023-05-25T16:00:00Z",
+    "naip:year": 2023,
+    "proj:epsg": 26917,
+    "proj:shape": [
+     24028,
+     18916
+    ]
+   }
+  },
+  {
+   "id": "oh_m_3908236_se_17_060_20210927",
+   "assets": {
+    "image": {
+     "href": "https://naipeuwest.blob.core.windows.net/naip/v002/oh/2021/oh_060cm_2021/39082/m_3908236_se_17_060_20210927.tif"
+    }
+   },
+   "properties": {
+    "gsd": 0.6,
+    "datetime": "2021-09-27T16:00:00Z",
+    "naip:year": 2021,
+    "proj:epsg": 26917,
+    "proj:shape": [
+     12380,
+     9830
+    ]
+   }
+  },
+  {
+   "id": "oh_m_3908236_ne_17_060_20210927",
+   "assets": {
+    "image": {
+     "href": "https://naipeuwest.blob.core.windows.net/naip/v002/oh/2021/oh_060cm_2021/39082/m_3908236_ne_17_060_20210927.tif"
+    }
+   },
+   "properties": {
+    "gsd": 0.6,
+    "datetime": "2021-09-27T16:00:00Z",
+    "naip:year": 2021,
+    "proj:epsg": 26917,
+    "proj:shape": [
+     12380,
+     9830
+    ]
+   }
+  },
+  {
+   "id": "oh_m_3908236_se_17_060_20191012_20200107",
+   "assets": {
+    "image": {
+     "href": "https://naipeuwest.blob.core.windows.net/naip/v002/oh/2019/oh_60cm_2019/39082/m_3908236_se_17_060_20191012.tif"
+    }
+   },
+   "properties": {
+    "gsd": 0.6,
+    "datetime": "2019-10-12T00:00:00Z",
+    "naip:year": 2019,
+    "proj:epsg": 26917,
+    "proj:shape": [
+     12380,
+     9830
+    ]
+   }
+  },
+  {
+   "id": "oh_m_3908236_ne_17_060_20191012_20200107",
+   "assets": {
+    "image": {
+     "href": "https://naipeuwest.blob.core.windows.net/naip/v002/oh/2019/oh_60cm_2019/39082/m_3908236_ne_17_060_20191012.tif"
+    }
+   },
+   "properties": {
+    "gsd": 0.6,
+    "datetime": "2019-10-12T00:00:00Z",
+    "naip:year": 2019,
+    "proj:epsg": 26917,
+    "proj:shape": [
+     12380,
+     9830
+    ]
+   }
+  },
+  {
+   "id": "oh_m_3908236_se_17_1_20170602_20171207",
+   "assets": {
+    "image": {
+     "href": "https://naipeuwest.blob.core.windows.net/naip/v002/oh/2017/oh_100cm_2017/39082/m_3908236_se_17_1_20170602.tif"
+    }
+   },
+   "properties": {
+    "gsd": 1.0,
+    "datetime": "2017-06-02T00:00:00Z",
+    "naip:year": 2017,
+    "proj:epsg": 26917,
+    "proj:shape": [
+     7629,
+     6100
+    ]
+   }
+  },
+  {
+   "id": "oh_m_3908236_ne_17_1_20170602_20171207",
+   "assets": {
+    "image": {
+     "href": "https://naipeuwest.blob.core.windows.net/naip/v002/oh/2017/oh_100cm_2017/39082/m_3908236_ne_17_1_20170602.tif"
+    }
+   },
+   "properties": {
+    "gsd": 1.0,
+    "datetime": "2017-06-02T00:00:00Z",
+    "naip:year": 2017,
+    "proj:epsg": 26917,
+    "proj:shape": [
+     7629,
+     6095
+    ]
+   }
+  },
+  {
+   "id": "oh_m_3908236_se_17_1_20150802_20151023",
+   "assets": {
+    "image": {
+     "href": "https://naipeuwest.blob.core.windows.net/naip/v002/oh/2015/oh_100cm_2015/39082/m_3908236_se_17_1_20150802.tif"
+    }
+   },
+   "properties": {
+    "gsd": 1.0,
+    "datetime": "2015-08-02T00:00:00Z",
+    "naip:year": 2015,
+    "proj:epsg": 26917,
+    "proj:shape": [
+     7629,
+     6100
+    ]
+   }
+  },
+  {
+   "id": "oh_m_3908236_ne_17_1_20150802_20151023",
+   "assets": {
+    "image": {
+     "href": "https://naipeuwest.blob.core.windows.net/naip/v002/oh/2015/oh_100cm_2015/39082/m_3908236_ne_17_1_20150802.tif"
+    }
+   },
+   "properties": {
+    "gsd": 1.0,
+    "datetime": "2015-08-02T00:00:00Z",
+    "naip:year": 2015,
+    "proj:epsg": 26917,
+    "proj:shape": [
+     7629,
+     6095
+    ]
+   }
+  },
+  {
+   "id": "oh_m_3908236_se_17_1_20130825_20131031",
+   "assets": {
+    "image": {
+     "href": "https://naipeuwest.blob.core.windows.net/naip/v002/oh/2013/oh_100cm_2013/39082/m_3908236_se_17_1_20130825.tif"
+    }
+   },
+   "properties": {
+    "gsd": 1.0,
+    "datetime": "2013-08-25T00:00:00Z",
+    "naip:year": 2013,
+    "proj:epsg": 26917,
+    "proj:shape": [
+     7630,
+     6101
+    ]
+   }
+  },
+  {
+   "id": "oh_m_3908236_ne_17_1_20130825_20131031",
+   "assets": {
+    "image": {
+     "href": "https://naipeuwest.blob.core.windows.net/naip/v002/oh/2013/oh_100cm_2013/39082/m_3908236_ne_17_1_20130825.tif"
+    }
+   },
+   "properties": {
+    "gsd": 1.0,
+    "datetime": "2013-08-25T00:00:00Z",
+    "naip:year": 2013,
+    "proj:epsg": 26917,
+    "proj:shape": [
+     7630,
+     6096
+    ]
+   }
+  },
+  {
+   "id": "oh_m_3908236_se_17_1_20111006_20111107",
+   "assets": {
+    "image": {
+     "href": "https://naipeuwest.blob.core.windows.net/naip/v002/oh/2011/oh_100cm_2011/39082/m_3908236_se_17_1_20111006.tif"
+    }
+   },
+   "properties": {
+    "gsd": 1.0,
+    "datetime": "2011-10-06T00:00:00Z",
+    "naip:year": 2011,
+    "proj:epsg": 26917,
+    "proj:shape": [
+     7660,
+     6130
+    ]
+   }
+  },
+  {
+   "id": "oh_m_3908236_ne_17_1_20111006_20111107",
+   "assets": {
+    "image": {
+     "href": "https://naipeuwest.blob.core.windows.net/naip/v002/oh/2011/oh_100cm_2011/39082/m_3908236_ne_17_1_20111006.tif"
+    }
+   },
+   "properties": {
+    "gsd": 1.0,
+    "datetime": "2011-10-06T00:00:00Z",
+    "naip:year": 2011,
+    "proj:epsg": 26917,
+    "proj:shape": [
+     7650,
+     6120
+    ]
+   }
+  }
+ ]
+}
