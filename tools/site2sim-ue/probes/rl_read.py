@@ -7,7 +7,7 @@ a view tag picks the ground band: the lowest 40 percent of rows for interior_eye
 the whole image for nadir, floor_close and floor_down. hue is circular everywhere: the photos' centre is a
 circular mean nudged by the median offset, the spread is the iqr of offsets from it, the gap is the signed
 shortest angle from the centre over the spread, and outside means off the shortest arc holding all photos.
-RANKED says which measures are ranked per view, the rest are listed as not ranked.
+UNRANKED says which measures a view does not rank and why, they are printed as not ranked.
 
 usage: python rl_read.py --ref <dir> --frame <file>=<view> [--frame ...] --out <dir>
 """
@@ -69,7 +69,6 @@ UNRANKED = {
     },
     "floor_down": {},
 }
-RANKED = {v: tuple(m for m in MEASURES if m not in u) for v, u in UNRANKED.items()}
 SHEET_W = 480
 SHEET_COLS = 3
 SHEET_MAX_PHOTOS = 5
