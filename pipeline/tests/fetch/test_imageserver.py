@@ -1,5 +1,7 @@
 """imageserver helper: service descriptions, grid snapping, chunk plan, stitch, the loud failures."""
 
+import threading
+
 import numpy as np
 import pytest
 from imagery_helpers import FakeService, fake_grid, fixture, service_reply, tiff
@@ -126,6 +128,51 @@ def test_stitch_puts_every_chunk_where_the_plan_says(monkeypatch):
     assert len(chunks) == 6 and len(fake.calls) == 6
     assert out.dtype == np.uint16
     assert (out == src[:, 7:44, 5:46]).all()
+
+
+def test_stitch_holds_when_the_first_chunk_arrives_last(monkeypatch):
+    grid, w, h = fake_grid()
+    r, c = np.mgrid[0:h, 0:w]
+    src = (r * w + c)[None].astype("uint16")
+    fake = FakeService(src, grid, {}, "https://x", [])
+    info = isv.parse_service(service_reply("arcgis_bigmap_ftg_service.json", grid, w, h))
+    win = PixelWindow(5, 7, 40, 20)  # at most 20 wide is 2 pieces
+    first = isv.export_url("https://x", isv.window_bounds(grid, PixelWindow(5, 7, 20, 20)), (20, 20),
+                           info.epsg, "U16")
+    done, second_done = [], threading.Event()
+
+    def get_bytes(url, **_kw):
+        if url == first:
+            # one worker at a time would never set this, so the wait running out is a fail
+            assert second_done.wait(10), "the second piece was not asked for while the first was open"
+        body = fake.get_bytes(url)
+        done.append(url)
+        if url != first:
+            second_done.set()
+        return body
+
+    monkeypatch.setattr(isv, "get_bytes", get_bytes)
+    out, chunks = isv.export_window("https://x", info, grid, win, bands=1, pixel_type="U16", max_px=(20, 20))
+    print(len(chunks), "chunks, the first finished as number", done.index(first) + 1)
+    assert len(chunks) == 2 and done.index(first) == 1
+    assert (out == src[:, 7:27, 5:45]).all()
+
+
+def test_one_chunk_that_fails_for_good_fails_the_window_and_drops_the_rest(monkeypatch):
+    grid, w, h = fake_grid()
+    info = isv.parse_service(service_reply("arcgis_bigmap_ftg_service.json", grid, w, h))
+    asked = []
+
+    def get_bytes(url, **_kw):
+        asked.append(url)
+        raise FetchError("failed after 3 tries: HTTP Error 504")
+
+    monkeypatch.setattr(isv, "get_bytes", get_bytes)
+    with pytest.raises(FetchError, match="504"):
+        isv.export_window("https://x", info, grid, PixelWindow(0, 0, 40, 40), bands=1, pixel_type="U16",
+                          max_px=(1, 1))
+    print(len(asked), "of 1600 pieces asked for")
+    assert len(asked) < 1600
 
 
 def test_error_reply_and_bad_images_fail_loudly():

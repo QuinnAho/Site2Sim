@@ -17,7 +17,7 @@ import numpy as np
 
 from site2sim.fetch import FetchError, Record, Source, file_entry
 from site2sim.fetch import imageserver as isv
-from site2sim.fetch.tuning import CATALOG_MAX_ITEMS
+from site2sim.fetch.tuning import CATALOG_MAX_ITEMS, NAIP_CHUNK_PX
 from site2sim.request import Request, geo_bounds, site_hash
 
 NAME = "naip_usgs"
@@ -138,7 +138,10 @@ def build(
             }
         ),
     }
-    data, chunks = isv.export_window(SERVICE, info, grid, win, bands=BANDS, pixel_type=PIXEL_TYPE, extra=lock)
+    data, chunks = isv.export_window(
+        SERVICE, info, grid, win, bands=BANDS, pixel_type=PIXEL_TYPE, extra=lock,
+        max_px=(NAIP_CHUNK_PX, NAIP_CHUNK_PX),
+    )
     blank = int((data == 0).all(axis=0).sum())  # item stats start at 1, so all four bands 0 is the blank
     if blank:
         raise FetchError(

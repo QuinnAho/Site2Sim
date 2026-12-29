@@ -63,6 +63,11 @@ EXPORT_INTERPOLATION = "RSP_NearestNeighbor"
 # never ask for more than this many pixels along one side, even if the service allows more.
 # the naip service states 4000 but answered 500 at 2843 and worked at 2700, so stay well under
 EXPORT_CHUNK_CAP_PX = 2500
+# exports asked for at once. few, it is a shared public server
+EXPORT_WORKERS = 4
+# the naip service draws each export before it sends a byte: 27 s at 512 px and 40 to 52 s at 1066 on
+# 2026-12-29, and 2132 always ran into its gateway's time limit (504)
+NAIP_CHUNK_PX = 800
 # a grid read from a service is rounded to this many decimals, so 0.29999999999999938 is 0.3
 GRID_DECIMALS = 6
 # the returned image may start this far (in pixels) from where it was asked and still count as aligned

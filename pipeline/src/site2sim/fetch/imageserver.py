@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import math
 import urllib.parse
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -24,6 +25,7 @@ from site2sim.fetch.tuning import (
     EXPORT_ALIGN_TOL_PX,
     EXPORT_CHUNK_CAP_PX,
     EXPORT_INTERPOLATION,
+    EXPORT_WORKERS,
     GRID_DECIMALS,
     OUT_BLOCK,
     OUT_COMPRESS,
@@ -249,19 +251,25 @@ def export_window(
     extra: dict | None = None,
     max_px: tuple[int, int] | None = None,
 ) -> tuple[np.ndarray, list[PixelWindow]]:
-    """export the window in chunks and stitch them into one (bands, rows, cols) array."""
+    """export the window in chunks, a few at once, and stitch them into one (bands, rows, cols) array.
+    one chunk that fails for good fails the window, and the chunks not asked for yet are dropped."""
     if pixel_type not in PIXEL_TYPES:
         raise FetchError(f"unknown pixel type {pixel_type!r}")
     dtype = PIXEL_TYPES[pixel_type]
     chunks = plan_chunks(win, *(max_px or chunk_limit(info)))
     out = np.zeros((bands, win.height, win.width), dtype=dtype)
-    for ch in chunks:
+
+    def export(ch: PixelWindow) -> np.ndarray:
         url = export_url(
             service, window_bounds(grid, ch), (ch.width, ch.height), info.epsg, pixel_type, extra
         )
-        a = read_export(get_bytes(url), bands, dtype, (ch.height, ch.width))
-        r0, c0 = ch.row - win.row, ch.col - win.col
-        out[:, r0 : r0 + ch.height, c0 : c0 + ch.width] = a
+        return read_export(get_bytes(url), bands, dtype, (ch.height, ch.width))
+
+    with ThreadPoolExecutor(max_workers=EXPORT_WORKERS) as pool:
+        # map hands the pieces back in the plan's order, whichever arrives first
+        for ch, a in zip(chunks, pool.map(export, chunks), strict=True):
+            r0, c0 = ch.row - win.row, ch.col - win.col
+            out[:, r0 : r0 + ch.height, c0 : c0 + ch.width] = a
     return out, chunks
 
 
