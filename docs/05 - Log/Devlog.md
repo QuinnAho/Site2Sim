@@ -731,3 +731,10 @@ Append-only. Read the tail, never the whole note.
 - **Not verified:** anything in Unreal. Whether a lean on every tree and a clump share of a quarter look right.
 - **Next:** the Unreal queue, with its 13 poses made.
 
+### Dec 29  The realism read's fixes merged, on a second dev PC
+
+- **Merged:** hue on a circle, a ranking per view and the sun patch measure `fleck_share` ([[rl realism look]]). One unused table went out first.
+- **Evidence:** main before it `PASS gate all (152.5s) - 1225 tests, 15 skipped, lint clean` (`ae0b411`), then `PASS gate all (152.3s) - 1233 tests, 15 skipped, lint clean` on `f59ad43`, exit 0, bare. Main was moved to that commit.
+- **Found:** a fresh clone has no asset packs, no generated trees or tiles, no level and no reference photos, so the Unreal queue did not run ([[Known]]).
+- **Not verified:** anything in Unreal. The 15 skips include the tests that need the downloaded site data.
+- **Next:** the owner's pick of where the Unreal queue runs ([[Board]]).

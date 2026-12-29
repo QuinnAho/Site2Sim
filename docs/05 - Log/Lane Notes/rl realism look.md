@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-08
+updated: 2026-12-29
 ---
 # Lane rl: the realism look
 
@@ -178,7 +178,7 @@ A builder tried a seeded jitter on the gap window, on a 600 m crop and on the wh
 
 What is left to try, not started: a random cap that keeps the mean crown area, so the count holds. The root fix is real tree tops from lidar, which is a waiting item. The understory should break the plantation look more than either, since thin stems in clumps fill the space between the trunks.
 
-### The read's own fixes: built, on its branch, not merged (2026-12-08)
+### The read's own fixes: built 2026-12-08, merged 2026-12-29
 
 The second read showed three weaknesses in the measure, and a builder fixed them on `geometry-ground` (`4dcee4e`, pushed):
 
@@ -188,7 +188,7 @@ The second read showed three weaknesses in the measure, and a builder fixed them
 
 With it the eye frame's order holds: pure black +8.1, the ground's saturation +3.5, the stops +3.3, neutral ground -2.4, green in the top band -2.0, green at trunk height -1.5 (ten photos). Outputs: `.runs/realism/read2/` and `read2_summer/`.
 
-**Not merged.** The builder's gate passed (`PASS gate all (363.5s) - 1192 tests, 12 skipped, lint clean`, its word). The orchestrator's own gate on the head was stopped by the machine, which ran critically short of memory, and was not started again. To finish: `python tools/gate.py` bare in `.wt/gg`, then merge `geometry-ground`.
+**Merged on 2026-12-29.** The orchestrator's gate was stopped for low memory on the night it was built. Run again, bare, on the branch brought up to main: `PASS gate all (152.3s) - 1233 tests, 15 skipped, lint clean` on `f59ad43`, exit 0. The orchestrator read the diff first and took out one table nothing used. The read's 27 tests ran five times.
 
 ### The Unreal queue: written, not run (2026-12-08)
 
