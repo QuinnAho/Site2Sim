@@ -68,6 +68,9 @@ EXPORT_WORKERS = 4
 # the naip service draws each export before it sends a byte: 27 s at 512 px and 40 to 52 s at 1066 on
 # 2026-12-29, and 2132 always ran into its gateway's time limit (504)
 NAIP_CHUNK_PX = 800
+# strips of a mirrored naip tile read at once. measured on 2026-12-29: 0.3 megapixels a second one at a time,
+# about 1 at 8, where the line is the limit. the first site's window is about 80
+NAIP_MIRROR_READS = 8
 # a grid read from a service is rounded to this many decimals, so 0.29999999999999938 is 0.3
 GRID_DECIMALS = 6
 # the returned image may start this far (in pixels) from where it was asked and still count as aligned

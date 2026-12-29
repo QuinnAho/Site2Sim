@@ -9,6 +9,7 @@ import rasterio
 from fetch_helpers import small_request
 from imagery_helpers import fixture
 from rasterio.transform import Affine
+from rasterio.windows import Window
 
 from site2sim.fetch import FetchError, run_slot
 from site2sim.fetch import naip_mirror as m
@@ -109,6 +110,28 @@ def test_a_blank_border_is_filled_by_the_next_tile_and_a_hole_fails(tmp_path):
         row = ds.read(1)[0]
     # the tile's row 5 is the window's row 0, so the dark pixel is at column 4 and keeps its 0
     assert (row == [10] * 4 + [0] + [10] * 8 + [50] * (w - 13)).all()
+
+
+def test_strips_follow_the_block_rows():
+    # rows 5 to 39 on blocks of 16: up to the edge at 16, one whole block, then the 8 rows left
+    s = m.strips(Window(3, 5, 7, 35), 16)
+    print(s)
+    assert [(w.row_off, w.height) for w in s] == [(5, 11), (16, 16), (32, 8)]
+    assert {(w.col_off, w.width) for w in s} == {(3, 7)}
+    # a window that starts and ends on edges has no empty strip, and a small one stays whole
+    assert [(w.row_off, w.height) for w in m.strips(Window(0, 16, 1, 32), 16)] == [(16, 16), (32, 16)]
+    assert [(w.row_off, w.height) for w in m.strips(Window(0, 2, 1, 3), 16)] == [(2, 3)]
+
+
+def test_strips_read_the_same_pixels_as_one_read(tmp_path):
+    a = np.random.default_rng(1).integers(1, 255, (4, 90, 70), dtype="uint8")
+    p = tmp_path / "t.tif"
+    with rasterio.open(p, "w", driver="GTiff", width=70, height=90, count=4, dtype="uint8", crs=UTM,
+                       transform=Affine(1, 0, 0, 0, -1, 90), tiled=True, blockxsize=16, blockysize=16) as ds:
+        ds.write(a)
+    src = Window(3, 5, 60, 80)
+    assert len(m.strips(src, 16)) == 6
+    assert (m.read_strips(str(p), src, 16) == a[:, 5:85, 3:63]).all()
 
 
 def test_a_tile_with_three_bands_fails(tmp_path):

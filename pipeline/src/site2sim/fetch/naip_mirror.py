@@ -8,17 +8,19 @@ from __future__ import annotations
 
 import urllib.parse
 from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
 import numpy as np
 import rasterio
+from rasterio.windows import Window
 
 from site2sim.fetch import FetchError, Record, Source, file_entry
 from site2sim.fetch import imageserver as isv
 from site2sim.fetch.download import get_json
 from site2sim.fetch.raster import PixelWindow, grid_offset, native_bounds, overlap, pixel_window
-from site2sim.fetch.tuning import HTTP_BACKOFF_S, HTTP_TIMEOUT_S, HTTP_TRIES, USER_AGENT
+from site2sim.fetch.tuning import HTTP_BACKOFF_S, HTTP_TIMEOUT_S, HTTP_TRIES, NAIP_MIRROR_READS, USER_AGENT
 from site2sim.request import Request, geo_bounds, site_hash
 
 NAME = "naip_mirror"
@@ -92,8 +94,25 @@ def gdal_env() -> dict:
         "GDAL_HTTP_MAX_RETRY": str(HTTP_TRIES - 1),
         "GDAL_HTTP_RETRY_DELAY": str(HTTP_BACKOFF_S),
         "GDAL_DISABLE_READDIR_ON_OPEN": "EMPTY_DIR",
-        "GDAL_NUM_THREADS": "ALL_CPUS",
     }
+
+
+def strips(src: Window, block_rows: int) -> list[Window]:
+    """cut a window into strips along the tile's own block rows, so no block is fetched twice."""
+    top, end = int(src.row_off), int(src.row_off + src.height)
+    cuts = [top, *range((top // block_rows + 1) * block_rows, end, block_rows), end]
+    return [Window(src.col_off, a, src.width, b - a) for a, b in zip(cuts, cuts[1:], strict=False)]
+
+
+def read_strips(path: str, src: Window, block_rows: int) -> np.ndarray:
+    """the window's pixels, several strips at a time. each opens its own dataset, one is not safe to share."""
+
+    def read(part: Window) -> np.ndarray:
+        with rasterio.Env(**gdal_env()), rasterio.open(path) as ds:
+            return ds.read(window=part)
+
+    with ThreadPoolExecutor(max_workers=NAIP_MIRROR_READS) as pool:
+        return np.concatenate(list(pool.map(read, strips(src, block_rows))), axis=1)
 
 
 def read_tiles(req: Request, paths: list[str]) -> tuple[np.ndarray, int, rasterio.Affine, PixelWindow]:
@@ -116,7 +135,7 @@ def read_tiles(req: Request, paths: list[str]) -> tuple[np.ndarray, int, rasteri
             if hit is None:
                 continue
             src, (rows, cols) = hit
-            vals = ds.read(window=src)
+            vals = read_strips(path, src, ds.block_shapes[0][0])
             # a tile's blank border is 0 in all four bands
             take = empty[rows, cols] & (vals != 0).any(axis=0)
             data[:, rows, cols][:, take] = vals[:, take]

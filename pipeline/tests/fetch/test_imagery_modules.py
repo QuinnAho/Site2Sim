@@ -49,8 +49,11 @@ def lf_fake(src, grid, w, h, **over):
     return FakeService(src, grid, routes, lf.SERVICE, [])
 
 
-def test_registry_has_the_three_modules():
-    assert MODULES["imagery"] == {"naip_usgs": "site2sim.fetch.naip_usgs"}
+def test_registry_has_the_modules():
+    assert MODULES["imagery"] == {
+        "naip_usgs": "site2sim.fetch.naip_usgs",
+        "naip_mirror": "site2sim.fetch.naip_mirror",
+    }
     assert MODULES["biome"] == {"landfire_evt": "site2sim.fetch.landfire_evt"}
     assert MODULES["forest_type"] == {"usfs_bigmap": "site2sim.fetch.usfs_bigmap"}
     for mod in (naip, lf, bm):
