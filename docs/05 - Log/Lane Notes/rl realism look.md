@@ -178,6 +178,44 @@ A builder tried a seeded jitter on the gap window, on a 600 m crop and on the wh
 
 What is left to try, not started: a random cap that keeps the mean crown area, so the count holds. The root fix is real tree tops from lidar, which is a waiting item. The understory should break the plantation look more than either, since thin stems in clumps fill the space between the trunks.
 
+### The read's own fixes: built, on its branch, not merged (2026-12-08)
+
+The second read showed three weaknesses in the measure, and a builder fixed them on `geometry-ground` (`4dcee4e`, pushed):
+
+- **Hue is a circle.** The band over the photos and the gap treated hue as a number line, so one reddish litter photo gave a band of 7 to 359 degrees. Now the centre, the spread, the gap and "outside" are all worked on the circle.
+- **Each view ranks what it can judge.** Straight down drops the green shares, the ground's hue and the lift of the darks, since the aerial camera's green sits at 175 degrees and there is no depth. The sun share is ranked only where the ground really splits in two (a split of 0.8 or more in the frame and in half the photos). The eye frame reads 0.64, so it was never a sun measure there. What is not ranked is still printed.
+- **A measure of sun patches**, `fleck_share`, for a new view, `floor_down`: a frame looking straight down at the floor from a few metres at a held exposure. It is the share of pixels 2 stops over the median.
+
+With it the eye frame's order holds: pure black +8.1, the ground's saturation +3.5, the stops +3.3, neutral ground -2.4, green in the top band -2.0, green at trunk height -1.5 (ten photos). Outputs: `.runs/realism/read2/` and `read2_summer/`.
+
+**Not merged.** The builder's gate passed (`PASS gate all (363.5s) - 1192 tests, 12 skipped, lint clean`, its word). The orchestrator's own gate on the head was stopped by the machine, which ran critically short of memory, and was not started again. To finish: `python tools/gate.py` bare in `.wt/gg`, then merge `geometry-ground`.
+
+### The Unreal queue: written, not run (2026-12-08)
+
+Nothing below has run. An editor the lane did not start held the one Unreal slot through the night. From the repo root, in Git Bash with `MSYS_NO_PATHCONV=1`, with no editor open, the card read first (`nvidia-smi`, stop at 7,800 MiB) and the pool over 2 GB. `<package>` is the absolute path of `.wt/gg/sites/hocking_hills`.
+
+1. **Poses: made, not yet flown.** `.runs/realism/poses_real.json`, 13 poses picked by rule with a seed from the package's canopy, slope, trunks and blocked cells (`make_poses.py` beside it). The two of block 3. Four at eye height looking level under closed canopy, as the photos do (the old eye pose looks down): two on gentle ground and two on slopes of 15 to 25 degrees, two of them looking along an axis from between two lines of trunks, which is where the whole-metre lanes should show. The same four spots straight down from 4 m (view `floor_down`, for the sun patches). One oblique from 60 m. Two straight down from 228 m, which sees 250 m like the site's aerial crops. Each pose names its view for the read. Whether a spot sits inside a crown is only known from its first frame.
+2. **The before frames** on the leaf level as it is, at the new poses: `python tools/site2sim-ue/s2sue.py frames <package> --level /Game/Sites/hocking_hills_leaf/hocking_hills_leaf --poses <poses.json> --out <absolute folder> --suffix __before --grass-wait-sec 120`.
+3. **A level of its own with the light and the floor's colour:** `python tools/site2sim-ue/s2sue.py build <package> --level /Game/Sites/hocking_hills_real/hocking_hills_real --tuning '{"SCATTER_GRASS": true, "GRASS_LEAF_LITTER": true, "GROUND_ALBEDO_CALIBRATE": true, "EXPOSURE_MODE": "auto", "LOCAL_EXPOSURE_HIGHLIGHT_CONTRAST": 0.8, "LOCAL_EXPOSURE_SHADOW_CONTRAST": 0.8, "BLOOM_INTENSITY": 0.675, "LEAF_PULL_NEAR_M": 0.0, "LEAF_PULL_FAR_M": 2.0}'`. About 410 s by the leaf level's build. Then its `check` with the same `--tuning`.
+   **What to expect of the pull, read on the fixture's old frames** (`.runs/realism/read_fixture_pull/read.md`): the pull moves a leaf's hue to the surface's and will not by itself bring the saturation down. In base colour the floor reads 0.46 with no pull and 0.37 at a share of 0.5. Lit, in open sun, it reads 0.64 pulled or not. The surface the leaves are pulled toward has a mean base colour of saturation 0.32, the leaves 0.42, and the photos' floor reads 0.24. So if the first frame's floor is still over about 0.35, the next levers are, one build and one frame each: the per-layer saturation scale that exists and has never run in Unreal (`GROUND_LAYER_CALIBRATE` with a `forest_floor` row in `LAYER_CALIBRATION`, the `grass` row kept), then the pull's own target colour (`pull.unit` in `gg_tile.json`). A real floor under a canopy is also lit mostly by the sky and by light through leaves, not by the warm sun, so read the floor's saturation again once the understory and the light are in before cutting the colour hard.
+4. **The after frames** on that level at the same poses, once as the level meters them and once with `--ev100 12.5` for the pair that is measured. A frame under auto exposure may need more settle frames than the 64 of today: look before trusting it.
+5. **The read**, before and after, against `.runs/realism/ref` and `ref_summer`. Wanted: pure black under 0.07, the ground's saturation near 0.24, the stops near 6.7.
+6. **The understory**, on the same level by a whole build from each of the lane's packages in turn (`.wt/us/sites/hocking_hills_u01`, `_u03`, `_u10`), with the card watched and the frame cost read at the eye pose each time ([[us understory]]).
+7. **The herb layer** as a trial: the same build with `"GRASS_GROUPS": ["lawn", "rough_grass", "floor_forb", "moss", "floor_fern"]`, a frame, and its cost.
+8. **The sun patches:** `fleck_share` on the four `floor_down` frames at a held exposure. Physics says 1 to 7 percent of the floor.
+
+9. **The trunk offset** ([[tp trunk place]]): a whole build from `.wt/us/sites/hocking_hills_tp` on a level of its own, then the two axis poses, `eye_level_a` and `eye_level_b`, beside the same poses on the leaf level. Before, the trunks should line up in lanes 1 m apart. After, they should not, and each tree should lean a few degrees onto its crown's top. The kit's judge on a dump of the built trees proves the lean's maths, the frame proves the look.
+
+A fix is kept only if the frame shows it and the read's numbers move toward the photos. The leaf level stays as the owner flew it, for a before and after by flying.
+
+### Trunks on roads and trails: an old limit, counted again (2026-12-08)
+
+A detected tree stands where its crown's top is. Where a crown hangs over a road or a trail, the top is over it and so the trunk is on it. Counted on the site's table: 228 of 15,620 detected trees (1.5 percent) have their trunk on a blocked cell, 19 on asphalt (17 at half weight or more) and 209 on gravel trails (77 at half weight or more), none in water. They are 15 to 26 m tall, so each is a full trunk in a road or a path. The nearest free cell is 1 m away at the median and 2 m at the ninetieth percentile, and 220 of the 228 have one inside their own crown radius. Filled trees: none on a blocked cell.
+
+**Every canopy trunk stands on a whole metre.** All 92,020 detected and filled trees have x and y at an exact metre, the centre of a canopy cell. The understory's stems do not. Seen along north, south, east or west, the trunks then stand in lines 1 m apart with clear lanes between them, as in a plantation. This is part of the lattice look, and a seeded offset inside the tree's own cell cures it without moving any tree past what the 1 m canopy can know. Counted by a one-off script.
+
+The fix to try, as a rule of its own behind a switch: move the trunk to the nearest free cell and keep the crown where the canopy shows it, the way the cliff rule already moves a trunk. It belongs with the lean rule ([[Tree Lean and Trunk Offset]]), since both say the same thing: a trunk's base is not under its crown's top. Counted by a one-off script, not a check.
+
 ### The order of the fixes
 
 Corrected after the second read:

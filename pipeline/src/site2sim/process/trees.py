@@ -23,17 +23,24 @@ from site2sim.process import nature_tuning as N
 from site2sim.process import slope as slope_layer
 from site2sim.process import species as sp
 from site2sim.process import species_landform as landform
+from site2sim.process import tree_assets as A
 from site2sim.process import tree_crowns as crowns_mod
 from site2sim.process import tree_fill as fill
 from site2sim.process import tree_place as place
 from site2sim.process import tree_tops as tops
 from site2sim.process import tree_tuning as T
+from site2sim.process import tree_understory as under
+from site2sim.process import trunk_offset as offset_rule
+from site2sim.process import trunk_offset_tuning as offset_tuning
 from site2sim.process.site_grid import SiteGrid
 from site2sim.process.vector_grid import VectorFile, write_geoparquet
 
 TREES_FILE = f"{LAYERS_DIR}/trees.parquet"
 TREES_CSV = f"{UNREAL_DIR}/trees.csv"
-ORIGINS = ("detected", "filled")
+ORIGINS = ("detected", "filled", "understory")
+UNDERSTORY = 2
+# the rule column's values: the cliff rules' then the trunk offset's (lane tp)
+RULE_NAMES = (*cliffs.RULES, *offset_rule.RULES)
 # the first eight are the table's, the next four lane 2e's placement (build.json 0.6.0), the last six the
 # cliff rules' trunk and lean (0.7.0). x and y stay the crown top, base_z_cm the base under it
 OLD_COLUMNS = ("id", "origin", "x_cm", "y_cm", "z_cm", "height_cm", "crown_radius_cm", "species")
@@ -76,7 +83,7 @@ class TreeTable:
     trunk_base: np.ndarray  # metres, the base at the trunk
     lean_deg: np.ndarray
     lean_toward_deg: np.ndarray
-    rule: np.ndarray  # index into nature_cliffs.RULES
+    rule: np.ndarray  # index into RULE_NAMES
     cliffs: dict  # the cliff rules' counts for the manifest
     # rule n2, None when it is off: the moisture index at each tree, 1 where picker 2 moved the species, and
     # the manifest's counts
@@ -85,6 +92,10 @@ class TreeTable:
     landform: dict | None = None
     # the crown module's counts when it made the table, None when the tops and the fill did
     crowns: dict | None = None
+    # the understory's counts when it ran (lane us), None when it was off
+    understory: dict | None = None
+    # the trunk offset's counts when it ran (lane tp), None when it was off
+    trunk_offset: dict | None = None
 
     def __len__(self) -> int:
         return len(self.origin)
@@ -100,11 +111,17 @@ def tree_table(canopy: np.ndarray, height: np.ndarray, forest_type: np.ndarray |
                biome: np.ndarray | None, blocked: np.ndarray, grid: SiteGrid, seed: int,
                nature: bool | None = None, moisture_layer: np.ndarray | None = None,
                streams: np.ndarray | None = None, species_rule: bool | None = None,
-               crowns: bool | None = None) -> TreeTable:
+               crowns: bool | None = None, understory: bool | None = None,
+               understory_scale: float | None = None, trunk_offset: bool | None = None,
+               trunk_direction: str | None = None) -> TreeTable:
     """nature runs the cliff rules, nature_tuning.NATURE_CLIFFS_ON when None. species_rule runs picker 2
     (landform.enabled when None) on the surviving trees, with the package's moisture layer (made from the
     height when None) and a mask of the cells near a flowline. crowns makes one tree per crown
-    (tree_crowns.py, crown_tuning.CROWNS_ON when None), and False the detected tops plus the fill."""
+    (tree_crowns.py, crown_tuning.CROWNS_ON when None), and False the detected tops plus the fill.
+    understory adds the stems under the crowns after the canopy rows (tree_understory.py, its switch when
+    None), at understory_scale of the stand table's count (its tuning or env when None). trunk_offset stands
+    each canopy tree's base off its crown spot after the cliff rules (trunk_offset.py, its switch when None),
+    by the direction function trunk_direction (its tuning or env when None)."""
     pitch = abs(grid.transform.a)
     ft = forest_type if forest_type is not None else np.zeros(canopy.shape, np.int64)
     group = sp.forest_group(ft, biome)
@@ -151,11 +168,19 @@ def tree_table(canopy: np.ndarray, height: np.ndarray, forest_type: np.ndarray |
                           ~blocked, canopy)
     else:
         cl = cliffs.unchanged(xy[:, 0], xy[:, 1])
+    # the trunk offset runs after the cliff rules and before the understory, which reads the trunks
+    offsets = None
+    if offset_rule.enabled(trunk_offset):
+        if not on:
+            slope = slope_layer.derive({"height": height}, pitch)
+        offsets = with_offsets(cl, heights, crown, pl.scale, slope, height, grid, ~blocked, seed,
+                               offset_rule.direction_name(trunk_direction))
     moved = cl.rule == cliffs.MOVED
+    rooted = moved | (cl.rule == offset_rule.OFFSET) | (cl.rule == offset_rule.OFF_ROAD)
     base, trunk_base = pl.base_m.copy(), pl.base_m.copy()
-    if moved.any():
-        trunk_base[moved] = place.base_height_m(ground_at, cl.trunk_east[moved], cl.trunk_north[moved],
-                                                pl.scale[moved])
+    if rooted.any():
+        trunk_base[rooted] = place.base_height_m(ground_at, cl.trunk_east[rooted], cl.trunk_north[rooted],
+                                                 pl.scale[rooted])
     # a filled tree moves whole, so its cell, ground and base go with it
     whole = moved & (kinds == 1)
     base[whole] = trunk_base[whole]
@@ -166,15 +191,75 @@ def tree_table(canopy: np.ndarray, height: np.ndarray, forest_type: np.ndarray |
     if landform.enabled(species_rule):
         extra, species_k = landform_species(species[k], groups[k], cells[k], height, pitch, grid, seed,
                                             moisture_layer, streams)
-    return TreeTable(
+    t = TreeTable(
         origin=kinds[k], cell=cells[k], east=cl.east[k], north=cl.north[k],
         ground=height.ravel()[cells[k]].astype(np.float64), height=heights[k], crown=crown[k],
         species=species_k, group=groups[k], quotas=q,
         variant=pl.variant[k], yaw_deg=pl.yaw_deg[k], scale=pl.scale[k], base=base[k],
         trunk_east=cl.trunk_east[k], trunk_north=cl.trunk_north[k], trunk_base=trunk_base[k],
         lean_deg=cl.lean_deg[k], lean_toward_deg=cl.lean_toward_deg[k], rule=cl.rule[k],
-        cliffs={"on": bool(on), **cliffs.summary(cl, kinds)}, crowns=crown_counts, **extra,
+        cliffs={"on": bool(on), **cliffs.summary(cl, kinds)}, crowns=crown_counts, trunk_offset=offsets,
+        **extra,
     )
+    if not under.enabled(understory):
+        return t
+    # the understory comes after every canopy rule, so it never moves a canopy row. the cliff rules skip it
+    u = under.place_stems(canopy, blocked, group, grid.transform, t.trunk_east, t.trunk_north, t.crown,
+                          under.stand_table(), under.variants_from(A.ASSETS), seed, understory_scale,
+                          slope=slope_layer.derive({"height": height}, pitch))
+    u_species, u_extra = u.species, None
+    if t.imi is not None:
+        u_extra, u_species = landform_species(u.species, u.group, u.cell, height, pitch, grid, seed,
+                                              moisture_layer, streams)
+    return with_understory(t, u, u_species, u_extra, place.base_height_m(ground_at, u.east, u.north, u.scale),
+                           height)
+
+
+def with_understory(t: TreeTable, u, species: np.ndarray, extra: dict | None, base: np.ndarray,
+                    height: np.ndarray) -> TreeTable:
+    """the canopy table with the understory's rows after it: origin understory, no lean, the trunk at the
+    stem, its own variant, scale and yaw."""
+    n = len(u)
+    cat = np.concatenate
+    imi, ruled = t.imi, t.ruled
+    if extra is not None:
+        imi, ruled = cat([t.imi, extra["imi"]]), cat([t.ruled, extra["ruled"]])
+    return TreeTable(
+        origin=cat([t.origin, np.full(n, UNDERSTORY, t.origin.dtype)]), cell=cat([t.cell, u.cell]),
+        east=cat([t.east, u.east]), north=cat([t.north, u.north]),
+        ground=cat([t.ground, height.ravel()[u.cell].astype(np.float64)]), height=cat([t.height, u.height]),
+        crown=cat([t.crown, u.crown]), species=cat([t.species, species]), group=cat([t.group, u.group]),
+        quotas=t.quotas, variant=cat([t.variant, u.variant]), yaw_deg=cat([t.yaw_deg, u.yaw_deg]),
+        scale=cat([t.scale, u.scale]), base=cat([t.base, base]),
+        trunk_east=cat([t.trunk_east, u.east]), trunk_north=cat([t.trunk_north, u.north]),
+        trunk_base=cat([t.trunk_base, base]), lean_deg=cat([t.lean_deg, np.zeros(n)]),
+        lean_toward_deg=cat([t.lean_toward_deg, np.zeros(n)]),
+        rule=cat([t.rule, np.full(n, cliffs.NONE, t.rule.dtype)]), cliffs=t.cliffs, imi=imi, ruled=ruled,
+        landform=t.landform, crowns=t.crowns, trunk_offset=t.trunk_offset,
+        understory={**u.counts, "species_ruled": int(extra["ruled"].sum()) if extra else 0},
+    )
+
+
+def with_offsets(cl, heights: np.ndarray, crown: np.ndarray, scale: np.ndarray, slope: np.ndarray,
+                 height: np.ndarray, grid: SiteGrid, free: np.ndarray, seed: int, direction: str) -> dict:
+    """the trunk offset on the cliff rules' kept rows, written into cl's trunk, rule and lean columns. its
+    counts for the manifest, with the lean of the trees it moved."""
+    k = np.flatnonzero(cl.keep)
+    e, n = cl.east[k], cl.north[k]
+    r, c = cliffs.cell_of(grid.transform, height.shape, e, n)
+    down = offset_rule.downslope_of(height, grid.transform, e, n)
+    o = offset_rule.apply(e, n, cl.trunk_east[k], cl.trunk_north[k], cl.rule[k], heights[k], crown[k],
+                          scale[k], r * grid.cols + c, slope[r, c], down, slope, grid.transform, free, seed,
+                          direction)
+    cl.trunk_east[k], cl.trunk_north[k], cl.rule[k] = o.trunk_east, o.trunk_north, o.rule
+    mine = k[(o.rule == offset_rule.OFFSET) | (o.rule == offset_rule.OFF_ROAD)]
+    lean, toward = cliffs.lean_of(cl.trunk_east[mine], cl.trunk_north[mine], cl.east[mine], cl.north[mine],
+                                  heights[mine])
+    cl.lean_deg[mine], cl.lean_toward_deg[mine] = lean, toward
+    over = {f"lean_over_{d:g}_deg_share": float((lean > d).mean()) if len(lean) else 0.0
+            for d in offset_tuning.REPORT_LEAN_OVER_DEG}
+    return {**o.counts, "median_lean_deg": float(np.median(lean)) if len(lean) else 0.0, **over,
+            "largest_lean_deg": float(lean.max(initial=0.0))}
 
 
 def landform_species(drawn: np.ndarray, group: np.ndarray, cells: np.ndarray, height: np.ndarray,
@@ -209,7 +294,7 @@ def arrow_table(t: TreeTable) -> pa.Table:
         "forest_group": pa.array(t.group.astype(np.int32)),
         "trunk_east_m": pa.array(t.trunk_east), "trunk_north_m": pa.array(t.trunk_north),
         "lean_deg": pa.array(t.lean_deg), "lean_toward_deg": pa.array(t.lean_toward_deg),
-        "rule": pa.array([cliffs.RULES[r] for r in t.rule], pa.string()), **extra,
+        "rule": pa.array([RULE_NAMES[r] for r in t.rule], pa.string()), **extra,
         "geometry": pa.array([shapely.to_wkb(p, byte_order=1) for p in pts], pa.binary()),
     })
 
@@ -226,7 +311,7 @@ def csv_text(t: TreeTable) -> str:
         lines.append(f"{i},{ORIGINS[t.origin[i]]},{x[i]:.1f},{y[i]:.1f},{z[i]:.1f},{t.height[i] * 100:.1f},"
                      f"{t.crown[i] * 100:.1f},{T.SPECIES[t.species[i]]},{t.variant[i]},{t.yaw_deg[i]:.3f},"
                      f"{t.scale[i]:.6f},{base[i]:.1f},{tx[i]:.1f},{ty[i]:.1f},{tbase[i]:.1f},"
-                     f"{t.lean_deg[i]:.4f},{t.lean_toward_deg[i]:.3f},{cliffs.RULES[t.rule[i]]}")
+                     f"{t.lean_deg[i]:.4f},{t.lean_toward_deg[i]:.3f},{RULE_NAMES[t.rule[i]]}")
     return "\n".join(lines) + "\n"
 
 

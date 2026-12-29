@@ -79,6 +79,17 @@ def test_a_moved_tree_stands_on_its_trunk_and_its_top_leans_over_the_crown():
     assert abs(top[0] - 1673.648) < 0.01 and abs(float(r["x_cm"]) - top[0] - 2.68) < 0.01
 
 
+def test_a_trunk_offset_row_stands_on_its_trunk_and_leans_as_a_moved_one():
+    # the trunk offset's two marks build exactly as the cliff rule's: same place, same rotator
+    want = R.place_of(moved_row(0.6, -0.8))
+    for rule in ("trunk_offset", "trunk_off_road"):
+        got = R.place_of({**moved_row(0.6, -0.8), "rule": rule})
+        print(rule, got)
+        assert got == want and got[:3] == (1500.0, 0.0, 1050.0) and got[3:] != (0.0, 30.0, 0.0)
+    # an unknown mark builds at its crown spot, upright
+    assert R.place_of({**moved_row(0.6, -0.8), "rule": "n9_other"})[3:] == (0.0, 30.0, 0.0)
+
+
 def test_a_moved_tree_that_does_not_lean_stands_upright_at_its_trunk():
     r = moved_row(0.0, 0.0, lean=0.0)
     print(R.place_of(r))
@@ -120,8 +131,8 @@ def test_a_dump_row_carries_the_rotation_when_given():
 def test_on_the_real_table_every_unmoved_tree_is_today_and_every_moved_one_leans_onto_its_top():
     with open(REAL, newline="", encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
-    moved = [r for r in rows if r["rule"] == R.MOVED]
-    still = [r for r in rows if r["rule"] != R.MOVED]
+    moved = [r for r in rows if r["rule"] in R.LEANING]
+    still = [r for r in rows if r["rule"] not in R.LEANING]
     for r in still:
         today = (float(r["x_cm"]), float(r["y_cm"]), float(r["base_z_cm"]), 0.0, float(r["yaw_deg"]), 0.0)
         assert R.place_of(r) == today, r["id"]
@@ -137,5 +148,6 @@ def test_on_the_real_table_every_unmoved_tree_is_today_and_every_moved_one_leans
         leaning += float(r["lean_deg"]) > 0
     print(f"{len(still)} unmoved as today, {len(moved)} moved, {leaning} lean, worst lean off "
           f"{worst_lean:.2e} deg, worst top off {worst_top:.3%} of height")
-    assert len(still) > 1000 and leaning > 100
+    # with the trunk offset on (lane tp) nearly every row leans, so the table's size is held, not the split
+    assert len(rows) > 1000 and leaning > 100
     assert worst_lean < 1e-6 and worst_top < 0.03

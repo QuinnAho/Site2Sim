@@ -10,19 +10,23 @@ import csv
 import io
 
 import numpy as np
-from scipy import spatial, stats
+import shapely
+from scipy import ndimage, spatial, stats
 
 from site2sim.checks.registry import Outcome, no_result
 from site2sim.frames.engine_coords import site_to_engine
 from site2sim.process import crown_tuning as CT
-from site2sim.process import moisture, species_landform, tree_crowns, tree_fill
+from site2sim.process import moisture, species_landform, tree_crowns, tree_fill, tree_understory
 from site2sim.process import nature_cliffs as NC
 from site2sim.process import nature_tuning as NT
 from site2sim.process import tree_tuning as TT
+from site2sim.process import trunk_offset as TO
+from site2sim.process import trunk_offset_tuning as OT
+from site2sim.process import understory_tuning as UT
 from site2sim.process.ribbons import polygon_mask
 from site2sim.process.site_grid import site_grid
 from site2sim.process.species import forest_group
-from site2sim.process.trees import ORIGINS, TREES_CSV, columns_for, tree_table
+from site2sim.process.trees import ORIGINS, RULE_NAMES, TREES_CSV, columns_for, tree_table
 from site2sim.process.vector_grid import read_site_vector
 from site2sim.validate import tuning as T
 from site2sim.validate.package_checks import REGISTRY, _first
@@ -42,21 +46,49 @@ def cells_of(pkg: SitePackage, east, north) -> tuple[np.ndarray, np.ndarray]:
     return np.clip(r, 0, g.rows - 1), np.clip(c, 0, g.cols - 1)
 
 
+def building_polygons(pkg: SitePackage) -> list:
+    """the package's building outlines (site metres), from its own vector files."""
+    out = []
+    for v in pkg.vectors:
+        if v["id"] == "building":
+            _, geoms, _ = read_site_vector(pkg.path(v["file"]))
+            out += [p for p in geoms if p is not None and p.geom_type in ("Polygon", "MultiPolygon")]
+    return out
+
+
 def blocked_cells(pkg: SitePackage) -> np.ndarray:
     """what process kept placed trees off: ribbons, water and buildings, from the package's own files."""
     s = pkg.surfaces
     blocked = (s["asphalt"][0] > 0) | (s["gravel"][0] > 0) | (s["water_bed"][0] > 0)
     g = site_grid(pkg.request)
-    for v in pkg.vectors:
-        if v["id"] == "building":
-            _, geoms, _ = read_site_vector(pkg.path(v["file"]))
-            polys = [p for p in geoms if p is not None and p.geom_type in ("Polygon", "MultiPolygon")]
-            blocked |= polygon_mask(polys, (g.rows, g.cols), g.transform)
+    polys = building_polygons(pkg)
+    if polys:
+        blocked |= polygon_mask(polys, (g.rows, g.cols), g.transform)
     return blocked
 
 
 def layer(pkg: SitePackage, lid: str):
     return pkg.rasters[lid][0] if pkg.has_layer(lid) else None
+
+
+def canopy_view(t: dict) -> dict:
+    """the table's canopy rows only: the canopy checks leave the understory out (lane us)."""
+    keep = t["origin"] != "understory"
+    if keep.all():
+        return t
+    return {k: v[keep] for k, v in t.items()}
+
+
+def canopy_trees(pkg: SitePackage) -> dict:
+    return canopy_view(pkg.trees)
+
+
+def understory_block(pkg: SitePackage) -> dict | None:
+    return pkg.manifest["trees"].get("understory")
+
+
+def trunk_offset_block(pkg: SitePackage) -> dict | None:
+    return pkg.manifest["trees"].get("trunk_offset")
 
 
 def crowns_used(pkg: SitePackage) -> bool:
@@ -77,11 +109,13 @@ def crowns_of(pkg: SitePackage) -> tree_crowns.Crowns:
 def placement(pkg: SitePackage) -> Outcome:
     if "trees" not in pkg.manifest:
         return NONE
-    t = pkg.trees
     problems = []
-    bad = sorted({str(o) for o in t["origin"]} - set(ORIGINS))
+    origins = ORIGINS if understory_block(pkg) else ORIGINS[:2]
+    bad = sorted({str(o) for o in pkg.trees["origin"]} - set(origins))
     if bad:
-        problems.append(f"origin values {bad[:3]} are not one of {list(ORIGINS)}")
+        problems.append(f"origin values {bad[:3]} are not one of {list(origins)}")
+    n_under = int((pkg.trees["origin"] == "understory").sum())
+    t = canopy_trees(pkg)
     half, (ce, cn) = pkg.request.site_half_m, pkg.request.centre_m
     out = int(((np.abs(t["east_m"] - ce) > half) | (np.abs(t["north_m"] - cn) > half)).sum())
     if out:
@@ -94,8 +128,8 @@ def placement(pkg: SitePackage) -> Outcome:
     closest = float(spatial.cKDTree(xy).query(xy, k=2)[0][:, 1].min()) if len(xy) > 1 else None
     if closest is not None and closest < TT.MIN_SPACING_M:
         problems.append(f"two trees stand {closest:.3f} m apart, under {TT.MIN_SPACING_M} m")
-    if len(xy) != pkg.manifest["trees"]["count"]:
-        problems.append(f"{len(xy)} trees, site.json lists {pkg.manifest['trees']['count']}")
+    if len(xy) + n_under != pkg.manifest["trees"]["count"]:
+        problems.append(f"{len(xy) + n_under} trees, site.json lists {pkg.manifest['trees']['count']}")
     ok = f"{len(xy)} trees, closest pair {closest if closest is None else round(closest, 3)} m"
     return Outcome(not problems, closest, _first(problems, ok), TREES)
 
@@ -109,7 +143,7 @@ def placement(pkg: SitePackage) -> Outcome:
 def heights(pkg: SitePackage) -> Outcome:
     if "trees" not in pkg.manifest:
         return NONE
-    t = pkg.trees
+    t = canopy_trees(pkg)
     r, c = cells_of(pkg, t["east_m"], t["north_m"])
     can = layer(pkg, "canopy")[r, c].astype(np.float64)
     h = t["height_m"]
@@ -138,7 +172,7 @@ def heights(pkg: SitePackage) -> Outcome:
 def filled_clear(pkg: SitePackage) -> Outcome:
     if "trees" not in pkg.manifest or "ground" not in pkg.manifest:
         return NONE
-    t = pkg.trees
+    t = canopy_trees(pkg)
     if crowns_used(pkg):
         # the crown module puts trees on ribbons only where the canopy map shows a top: any other tree on a
         # blocked cell is a leftover tree that ignored the mask
@@ -164,10 +198,10 @@ def filled_clear(pkg: SitePackage) -> Outcome:
 def density(pkg: SitePackage) -> Outcome:
     if "trees" not in pkg.manifest:
         return NONE
-    t = pkg.trees
+    t = canopy_trees(pkg)
     if crowns_used(pkg):
         canopy = layer(pkg, "canopy")
-        ha = float((canopy >= TT.MIN_TREE_M).sum()) * pkg.request.pitch_m**2 / 10_000
+        ha =float((canopy >= TT.MIN_TREE_M).sum()) * pkg.request.pitch_m**2 / 10_000
         want = len(crowns_of(pkg).tops)
         dropped = int(pkg.manifest["trees"].get("nature", {}).get("dropped", 0))
         got = len(t["origin"]) + dropped
@@ -237,8 +271,11 @@ def rebuild(pkg: SitePackage, seed: int, **over):
     on = "species" in pkg.manifest["trees"].get("nature", {})
     args = (layer(pkg, "canopy"), pkg.height(), layer(pkg, "forest_type"), layer(pkg, "biome"),
             blocked_cells(pkg), site_grid(pkg.request))
+    u, o = understory_block(pkg), trunk_offset_block(pkg)
     kw = {"moisture_layer": layer(pkg, "moisture"), "streams": stream_cells(pkg) if on else None,
-          "species_rule": on, "crowns": crowns_used(pkg), **over}
+          "species_rule": on, "crowns": crowns_used(pkg), "understory": u is not None,
+          "understory_scale": u["density_scale"] if u else None, "trunk_offset": o is not None,
+          "trunk_direction": o["direction"] if o else None, **over}
     return tree_table(*args, seed, **kw)
 
 
@@ -311,7 +348,7 @@ def crowns(pkg: SitePackage) -> Outcome:
         return NONE
     if not crowns_used(pkg):
         return no_result("no result: the tops and the fill made this tree table, not the crown module")
-    t = pkg.trees
+    t = canopy_trees(pkg)
     canopy = layer(pkg, "canopy")
     cr = crowns_of(pkg)
     ok = canopy >= TT.MIN_TREE_M
@@ -362,7 +399,7 @@ def disc_cover_grid(east, north, radius, canopy_ok: np.ndarray, tr) -> float:
 def stand(pkg: SitePackage) -> Outcome:
     if "trees" not in pkg.manifest:
         return NONE
-    t = pkg.trees
+    t = canopy_trees(pkg)
     canopy = layer(pkg, "canopy")
     ha = float((canopy >= TT.MIN_TREE_M).sum()) * pkg.request.pitch_m**2 / 10_000
     det = t["origin"] == "detected"
@@ -391,11 +428,13 @@ def cliff_problems(t: dict, scale: np.ndarray, slope: np.ndarray, tr, off_top: n
     detected crown tops of the table with the rules off, off_count its length."""
     problems = []
     rule = t["rule"]
-    bad = sorted({str(r) for r in rule} - set(NC.RULES))
+    bad = sorted({str(r) for r in rule} - set(RULE_NAMES))
     if bad:
-        problems.append(f"rule values {bad[:3]} are not one of {list(NC.RULES)}")
+        problems.append(f"rule values {bad[:3]} are not one of {list(RULE_NAMES)}")
     det = t["origin"] == "detected"
     moved, unmoved = rule == "n1_moved", rule == "n1_unmoved"
+    # the trunk offset's rows (lane tp) have a check of their own, trees.trunk_offset
+    offset = np.isin(rule, TO.RULES)
     te, tn = t["trunk_east_m"], t["trunk_north_m"]
     radius = TT.TRUNK_RADIUS_M * scale
     steep = NC.footprint_slope(slope, tr, te, tn, radius) if len(te) else np.zeros(0)
@@ -412,7 +451,8 @@ def cliff_problems(t: dict, scale: np.ndarray, slope: np.ndarray, tr, off_top: n
     worst = float(np.max(np.abs(lean - t["lean_deg"]), initial=0.0))
     if worst > NT.LEAN_TOL_DEG:
         problems.append(f"a lean is {worst:.4f} degrees off atan(move / height)")
-    n = int((t["lean_deg"] > NT.LEAN_MAX_DEG + NT.LEAN_TOL_DEG).sum() + (t["lean_deg"][~det] > 0).sum())
+    n = int((t["lean_deg"] > NT.LEAN_MAX_DEG + NT.LEAN_TOL_DEG).sum()
+            + (t["lean_deg"][~det & ~offset] > 0).sum())
     if n:
         problems.append(f"{n} trees lean past {NT.LEAN_MAX_DEG:g} degrees, or are filled and lean")
     n = int((unmoved & ~det).sum())
@@ -421,10 +461,10 @@ def cliff_problems(t: dict, scale: np.ndarray, slope: np.ndarray, tr, off_top: n
     n = int((unmoved & ~(steep > NT.STABLE_SLOPE_MAX_DEG)).sum())
     if n:
         problems.append(f"{n} trees are marked unmoved on ground at or under {NT.STABLE_SLOPE_MAX_DEG:g} deg")
-    still = ~moved & ((np.abs(te - t["east_m"]) > 0) | (np.abs(tn - t["north_m"]) > 0))
+    still = ~moved & ~offset & ((np.abs(te - t["east_m"]) > 0) | (np.abs(tn - t["north_m"]) > 0))
     if still.any():
         problems.append(f"{int(still.sum())} trunks are off their crown top with no move recorded")
-    xy = np.column_stack([te, tn])
+    xy = np.column_stack([te, tn])[~offset]
     closest = float(spatial.cKDTree(xy).query(xy, k=2)[0][:, 1].min()) if len(xy) > 1 else None
     if closest is not None and closest < TT.MIN_SPACING_M - NT.SPACING_TOL_M:
         problems.append(f"two trunks stand {closest:.3f} m apart, under {TT.MIN_SPACING_M} m")
@@ -433,7 +473,7 @@ def cliff_problems(t: dict, scale: np.ndarray, slope: np.ndarray, tr, off_top: n
     for k, v in got.items():
         if not np.isclose(block.get(k, np.nan), v, rtol=0, atol=1e-9):
             problems.append(f"the table gives {k} {v}, site.json lists {block.get(k)}")
-    detected_move = float(np.hypot(te - t["east_m"], tn - t["north_m"]).max(initial=0.0))
+    detected_move = float(np.hypot(te - t["east_m"], tn - t["north_m"])[~offset].max(initial=0.0))
     if not detected_move <= block.get("largest_move_m", -1) <= TT.CROWN_MAX_M:
         problems.append(f"site.json's largest move {block.get('largest_move_m')} m is not between the "
                         f"largest lean's {detected_move:.3f} m and the largest crown, {TT.CROWN_MAX_M} m")
@@ -460,16 +500,188 @@ def cliffs(pkg: SitePackage) -> Outcome:
         return no_result("no result: no slope layer to judge the trunks on")
     if len(body) != len(t["origin"]):
         return Outcome(False, None, f"{len(body)} csv rows, the table has {len(t['origin'])}", TREES_CSV)
-    scale = np.array([float(r[head.index("scale")]) for r in body])
+    # the cliff rules skip the understory, so it is judged without it
+    keep = t["origin"] != "understory"
+    t = canopy_view(t)
+    scale = np.array([float(r[head.index("scale")]) for r, k in zip(body, keep, strict=True) if k])
     args = (layer(pkg, "canopy"), pkg.height(), layer(pkg, "forest_type"), layer(pkg, "biome"),
             blocked_cells(pkg), site_grid(pkg.request))
-    off = tree_table(*args, pkg.request.seed, nature=False, species_rule=False, crowns=crowns_used(pkg))
+    off = tree_table(*args, pkg.request.seed, nature=False, species_rule=False, crowns=crowns_used(pkg),
+                     understory=False, trunk_offset=False)
     off_top = np.column_stack([off.east, off.north])[off.origin == 0]
     problems, m = cliff_problems(t, scale, layer(pkg, "slope"), site_grid(pkg.request).transform, off_top,
                                  len(off), block)
     note = (f"{m['moved']} moved, {m['unmoved']} unmoved, {m['dropped']} dropped, largest lean "
             f"{m['largest_lean_deg']:.2f} degrees, leans within {m['worst_lean_off_deg']:.5f} degrees")
     return Outcome(not problems, m, _first(problems, note), TREES)
+
+
+def trunk_offset_problems(t: dict, off_east, off_north, blocked: np.ndarray, tr, block: dict
+                          ) -> tuple[list[str], dict]:
+    """pure: what is wrong with the trunk offset's rows (lane tp) of a canopy table t (dict of columns), with
+    off_* the crown spots of the same table with the rule off, blocked the blocked cells of north-up grid tr
+    and block site.json's counts. a moved row keeps its crown spot, its base stands on a free cell inside its
+    crown radius, its lean is atan(offset / height) and at most the cap, no two bases are under the floor
+    where one was moved, and the mean offset is the rule's to a share."""
+    problems = []
+    e, n = np.asarray(t["east_m"], np.float64), np.asarray(t["north_m"], np.float64)
+    te, tn = np.asarray(t["trunk_east_m"], np.float64), np.asarray(t["trunk_north_m"], np.float64)
+    mine = np.isin(t["rule"], TO.RULES)
+    if e.shape != np.shape(off_east) or not (np.array_equal(e, off_east) and np.array_equal(n, off_north)):
+        problems.append("a crown spot is not where the table with the trunk offset off has it")
+    move = np.hypot(te - e, tn - n)
+    r, c = NC.cell_of(tr, blocked.shape, te, tn)
+    on = int(blocked[r, c][mine].sum())
+    if on:
+        problems.append(f"{on} offset trunks stand on a ribbon, water or a building")
+    over = int((move[mine] > np.asarray(t["crown_radius_m"])[mine] + OT.CHECK_DIST_TOL_M).sum())
+    if over:
+        problems.append(f"{over} trunks stand further off their crown spot than its crown radius")
+    lean, _ = NC.lean_of(te, tn, e, n, t["height_m"])
+    worst = float(np.max(np.abs(lean - t["lean_deg"])[mine], initial=0.0))
+    if worst > NT.LEAN_TOL_DEG:
+        problems.append(f"an offset tree's lean is {worst:.4f} degrees off atan(offset / height)")
+    steep = int((np.asarray(t["lean_deg"])[mine] > NT.LEAN_MAX_DEG + NT.LEAN_TOL_DEG).sum())
+    if steep:
+        problems.append(f"{steep} offset trees lean past {NT.LEAN_MAX_DEG:g} degrees")
+    closest = None
+    if len(te) > 1:
+        xy = np.column_stack([te, tn])
+        d, j = spatial.cKDTree(xy).query(xy, k=2)
+        pair = mine | mine[j[:, 1]]
+        closest = float(d[pair, 1].min()) if pair.any() else None
+    if closest is not None and closest < OT.FLOOR_M - NT.SPACING_TOL_M:
+        problems.append(f"two trunk bases stand {closest:.3f} m apart, one of them offset, under "
+                        f"{OT.FLOOR_M} m")
+    mean = float(move[mine].mean()) if mine.any() else None
+    if mean is None:
+        problems.append("the trunk offset moved no tree")
+    elif abs(mean - OT.OFFSET_MEAN_M) > OT.CHECK_MEAN_TOL * OT.OFFSET_MEAN_M:
+        problems.append(f"the mean offset is {mean:.3f} m, over {OT.CHECK_MEAN_TOL * 100:g}% off "
+                        f"{OT.OFFSET_MEAN_M} m")
+    got = {"offset": int((t["rule"] == TO.RULES[0]).sum()), "off_road": int((t["rule"] == TO.RULES[1]).sum())}
+    for k, v in got.items():
+        if block.get(k) != v:
+            problems.append(f"the table gives {k} {v}, site.json lists {block.get(k)}")
+    return problems, {**got, "mean_offset_m": mean, "largest_offset_m": float(move[mine].max(initial=0.0)),
+                      "closest_base_m": closest, "worst_lean_off_deg": worst}
+
+
+@REGISTRY.check(
+    "trees.trunk_offset", "lane tp: every offset tree keeps its crown spot, its base stands on a free cell "
+    "inside its crown radius, its lean is atan(offset / height) and at most 25 degrees, no two bases are "
+    "under 1.0 m where one was offset, the mean offset is 1.05 m within 20 percent and site.json's counts "
+    "match",
+    stage="gating", threshold=OT.FLOOR_M, unit="m",
+)
+def trunk_offset(pkg: SitePackage) -> Outcome:
+    if "trees" not in pkg.manifest or "ground" not in pkg.manifest:
+        return NONE
+    block = trunk_offset_block(pkg)
+    if block is None:
+        return no_result("no result: the trunk offset was off for this package, nothing to check")
+    t = canopy_trees(pkg)
+    off = rebuild(pkg, pkg.request.seed, trunk_offset=False, understory=False)
+    problems, m = trunk_offset_problems(t, off.east, off.north, blocked_cells(pkg),
+                                        site_grid(pkg.request).transform, block)
+    note = (f"{m['offset']} offset and {m['off_road']} off road, mean offset {m['mean_offset_m']} m, largest "
+            f"{m['largest_offset_m']:.3f} m, closest base pair {m['closest_base_m']} m")
+    return Outcome(not problems, m["closest_base_m"], _first(problems, note), TREES)
+
+
+def understory_problems(east, north, height, canopy: np.ndarray, blocked: np.ndarray, tr, trunk_e, trunk_n,
+                        trunk_r, target: int, no_variant: int, min_h: float, slope: np.ndarray | None = None,
+                        buildings: list | None = None) -> tuple[list[str], dict]:
+    """pure: what is wrong with the understory's stems (site metres) on a canopy grid of north-up transform
+    tr. the count with the stems dropped for want of a variant is the target within a share, no stem stands
+    off forest ground (so none on a blocked cell), two stems keep the spacing, each is between the floor
+    height and the cap over its point, and none is too near a canopy trunk."""
+    east, north, height = (np.asarray(a, np.float64) for a in (east, north, height))
+    pitch = abs(tr.a)
+    rows, cols = canopy.shape
+    r = np.clip(np.floor((north - tr.f) / tr.e).astype(np.int64), 0, rows - 1)
+    c = np.clip(np.floor((east - tr.c) / tr.a).astype(np.int64), 0, cols - 1)
+    problems = []
+    got = len(east) + int(no_variant)
+    off = abs(got - target) / max(target, 1)
+    if off > UT.CHECK_COUNT_TOL:
+        problems.append(f"{len(east)} stems and {no_variant} dropped for no variant are {off * 100:.1f}% off "
+                        f"the target {target}, over {UT.CHECK_COUNT_TOL * 100:g}%")
+    margin = int(round(UT.BLOCKED_MARGIN_M / pitch))
+    shut = (ndimage.binary_dilation(blocked, structure=np.ones((3, 3), bool), iterations=margin)
+            if margin > 0 else blocked)
+    n = int(shut[r, c].sum())
+    if n:
+        problems.append(f"{n} stems stand on a blocked cell or within {UT.BLOCKED_MARGIN_M:g} m of one")
+    if buildings:
+        inside = np.zeros(len(east), bool)
+        for poly in buildings:
+            inside |= shapely.contains_xy(poly, east, north)
+        if inside.any():
+            problems.append(f"{int(inside.sum())} stems stand inside a building outline")
+    if slope is not None:
+        n = int((NC.footprint_slope(slope, tr, east, north, 0.0) > NT.STABLE_SLOPE_MAX_DEG).sum())
+        if n:
+            problems.append(f"{n} stems stand on ground over {NT.STABLE_SLOPE_MAX_DEG:g} degrees")
+    n = int((~tree_understory.forest_ground(canopy, blocked, pitch, slope)[r, c]).sum())
+    if n:
+        problems.append(f"{n} stems stand off forest ground or on a blocked cell")
+    nn = spatial.cKDTree(np.column_stack([east, north])).query(np.column_stack([east, north]), k=2)[0][:, 1] \
+        if len(east) > 1 else np.zeros(0)
+    if len(nn) and nn.min() < UT.SPACING_M * (1 - 1e-9):
+        problems.append(f"two stems stand {nn.min():.3f} m apart, under {UT.SPACING_M} m")
+    cap = tree_understory.height_cap(canopy, pitch)[r, c]
+    n = int(((height > cap + UT.CHECK_HEIGHT_TOL_M) | (height < min_h - UT.CHECK_HEIGHT_TOL_M)).sum())
+    if n:
+        problems.append(f"{n} stems are over {UT.HEIGHT_CAP_SHARE} of the canopy over them or under "
+                        f"{min_h} m")
+    n = int((~tree_understory.trunk_clear(east, north, trunk_e, trunk_n, trunk_r)).sum())
+    if n:
+        problems.append(f"{n} stems stand within {UT.TRUNK_CLEAR_SHARE} crown radii of a canopy trunk")
+
+    def pct(a, p):
+        return [round(float(v), 3) for v in np.percentile(a, p)] if len(a) else None
+    return problems, {"stems": len(east), "no_variant": int(no_variant), "target": int(target),
+                      "count_off": round(off, 4),
+                      "nn_mean_m": round(float(nn.mean()), 3) if len(nn) else None,
+                      "nn_min_m": round(float(nn.min()), 3) if len(nn) else None,
+                      "height_p5_p50_p95_m": pct(height, [5, 50, 95])}
+
+
+@REGISTRY.check(
+    "trees.understory", "lane us: the understory's stems with those dropped for no variant are the stand "
+    "table's target within 5 percent, none stands off forest ground, on a blocked cell or within 1 m of one, "
+    "inside a building outline or on ground over 45 degrees, two keep 1.0 m apart, each is between the floor "
+    "height and 0.7 of the highest canopy in a 5 m disk, and none is near a canopy trunk",
+    stage="gating", threshold=UT.CHECK_COUNT_TOL, unit="share",
+)
+def understory(pkg: SitePackage) -> Outcome:
+    if "trees" not in pkg.manifest or "ground" not in pkg.manifest:
+        return NONE
+    block = understory_block(pkg)
+    if block is None:
+        return no_result("no result: the understory was off for this package, nothing to check")
+    t = pkg.trees
+    u = t["origin"] == "understory"
+    canopy, g = layer(pkg, "canopy"), site_grid(pkg.request)
+    blocked = blocked_cells(pkg)
+    ft = layer(pkg, "forest_type")
+    group = forest_group(ft if ft is not None else np.zeros(canopy.shape, np.int64), layer(pkg, "biome"))
+    slope = layer(pkg, "slope")
+    forest = tree_understory.forest_ground(canopy, blocked, pkg.request.pitch_m, slope)
+    target = sum(tree_understory.targets(forest, group, pkg.request.pitch_m, tree_understory.stand_table(),
+                                         block["density_scale"], block["min_height_m"]).values())
+    c = ~u
+    problems, m = understory_problems(t["east_m"][u], t["north_m"][u], t["height_m"][u], canopy, blocked,
+                                      g.transform, t["trunk_east_m"][c], t["trunk_north_m"][c],
+                                      t["crown_radius_m"][c], target, block["no_variant"],
+                                      block["min_height_m"], slope, building_polygons(pkg))
+    ha = float(forest.sum()) * pkg.request.pitch_m**2 / 10_000
+    m["per_ha"] = round(m["stems"] / max(ha, 1e-9), 1)
+    note = (f"{m['stems']} stems ({m['per_ha']} per ha of {ha:.1f} ha forest ground) and {m['no_variant']} "
+            f"with no variant for a target of {target}, nearest neighbour mean {m['nn_mean_m']} m, height p5 "
+            f"p50 p95 {m['height_p5_p50_p95_m']} m")
+    return Outcome(not problems, m["count_off"], _first(problems, note), TREES)
 
 
 def _csv_rows(pkg: SitePackage) -> tuple[list[str], list[list[str]]]:
@@ -546,8 +758,9 @@ def species(pkg: SitePackage) -> Outcome:
     nat = pkg.manifest["trees"].get("nature", {})
     if "species" not in nat:
         return no_result("no result: rule n2 was off for this package, nothing to check")
-    t = pkg.trees
-    off = rebuild(pkg, pkg.request.seed, nature=nat.get("on", True), species_rule=False, moisture_layer=None)
+    t = canopy_trees(pkg)
+    off = rebuild(pkg, pkg.request.seed, nature=nat.get("on", True), species_rule=False, moisture_layer=None,
+                  understory=False)
     offd = {"east_m": off.east, "north_m": off.north, "height_m": off.height, "crown_radius_m": off.crown,
             "origin": np.array([ORIGINS[o] for o in off.origin], dtype=object),
             "species": np.array([TT.SPECIES[s] for s in off.species], dtype=object)}

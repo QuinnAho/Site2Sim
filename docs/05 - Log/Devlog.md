@@ -708,3 +708,26 @@ Append-only. Read the tail, never the whole note.
 - **Evidence:** gate on the committed head `332821d`, `PASS gate all (171.1s) - 1145 tests, 4 skipped, lint clean`. Frames: `.wt/gg/.runs/gg/block3b/frames/`. The card peaked at 6,972 MiB.
 - **Not verified:** which mesh the tufts were, a whole build with the flush in it, the pull copies by a frame, the check's repeat rules, the cost read's noise.
 - **Next:** the owner's look at the level, then tuning.
+
+### Dec 8  A realism look at the leaf level: the light first, then the ground's colour, then the understory
+
+- **Asked:** the owner flew the leaf level, found it still lacking realism and asked what it is (D-073). A night run, with no Unreal: an editor the lanes did not start held the slot throughout.
+- **Measured:** a new judge, the realism read (`tools/site2sim-ue/probes/rl_read.py`), sets a frame beside real photos of the same view and ranks the gaps. Against the site's own July photos the eye frame reads pure black 0.41 against 0.01, the ground's saturation 0.52 against 0.24, the stops from dark to bright 12.0 against 6.7, green at trunk height 0.057 against 0.36. A first reading from May photos of moist coves put the understory first. The second set corrected the order: the light, the ground's colour, then the understory ([[rl realism look]], [[Forest Realism Reference]]).
+- **Causes found in the build:** one manual exposure set for open ground, and a trap that gave this level brightened ground without its exposure. Leaves that stay yellow green until 8 m. A tree table with canopy trees only. Ferns, forbs and moss in the package and not drawn.
+- **Built, all behind names with the defaults unchanged, none run in Unreal:** the trap closed and an auto exposure mode with local exposure, bloom and a settable sun. Any cover group through the whole-site grass route. `--tuning` on `check` and `--ev100` on `frames`. The understory in the pipeline from the forest inventory's own Ohio tables ([[us understory]]): 318,608 stems of 2.5 to 12.4 cm at the inventory's count, 876 per hectare, in clumps around gaps, with packages at three densities.
+- **Stopped with a finding:** the filled trees' even spacing (R 1.58 against 1.30 for detected trees) is set by the crown cap, not the gap window. A jitter moved R by 0.015.
+- **Evidence:** gates run by the orchestrator: the read `PASS gate all (252.5s) - 1156 tests, 12 skipped, lint clean`, the light `(255.1s) - 1149 tests, 15 skipped`, the herb layer `(282.0s) - 1181 tests, 15 skipped`, the understory `(316.5s) - 1176 tests, 12 skipped`, and main after the last merge `PASS gate all (307.7s) - 1212 tests, 4 skipped, lint clean` (`23ae624`). Sheets: `.runs/realism/read0/contact_interior_eye.png` and `read1_summer/contact_interior_eye.png`.
+- **What went wrong in the work:** the first diagnosis leaned on photos from one forest in one month and was stated too firmly. The check: the reference now holds the site's own summer photos and its own aerial image, and the read prints how many photos stand behind a band. A wrapped hue band was found the same way and fixed on a branch. The machine ran critically short of memory with an editor open and five heavy jobs at once, and two background jobs were stopped ([[Known]]).
+- **Not verified:** everything in Unreal. No frame of any fix exists. The read's own fixes (`geometry-ground`, `4dcee4e`) have the builder's gate only and are not merged.
+- **Next:** the Unreal queue in [[rl realism look]], once the slot is free.
+
+### Dec 8  The trunk offset, and a verifier's four faults in the understory
+
+- **Found by counting:** all 92,020 canopy trunks stand on the exact centre of a 1 m cell, and 228 detected trunks stand on a road or trail, where a crown hangs over it.
+- **Read:** in two measured deciduous stands the crown sits 1.18 and 0.93 m from the trunk's base, downslope ([[Tree Lean and Trunk Offset]]). No lean distribution was found in print.
+- **Built, off by default ([[tp trunk place]]):** each crown stays where the canopy shows it and its base moves by a drawn offset, mean 1.02 m, so the tree leans 2.9 degrees at the median. R goes from 1.58 to 1.42, trunks on a blocked cell from 228 to 10, on a whole metre from 92,020 to 1,015. No crown column differs on any row.
+- **What went wrong:** the understory merged on the gate and a map, and the fresh verifier sent afterwards found 6,420 stems on ground over 45 degrees, 33 inside building outlines, and a height cap read from a square. The check: the fix's own verifier ran before its merge, and [[Known]] says so. Fixed, with the forest ground 3.5 percent smaller and 307,240 stems at the full count.
+- **Evidence:** the verifier's script on the fixed package (`.runs/realism/understory_verify_fix.md`), steep stems 6,420 to 2. Gates by the orchestrator: trunk offset `PASS gate all (433.4s) - 1223 tests, 12 skipped`, the fix `(293.0s) - 1228 tests, 12 skipped`, main `PASS gate all (276.4s) - 1236 tests, 4 skipped, lint clean` (`4edc9a0`).
+- **Not verified:** anything in Unreal. Whether a lean on every tree and a clump share of a quarter look right.
+- **Next:** the Unreal queue, with its 13 poses made.
+

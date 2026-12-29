@@ -77,6 +77,21 @@ def test_a_true_pass_with_two_leaning_trees_one_moved_whole_and_one_not_moved():
     assert "place ok, lean ok, crown ok" in line
 
 
+def test_the_trunk_offsets_marks_judge_as_a_moved_tree_and_fail_on_the_crown_top():
+    # lane tp: trees 2 and 3 marked by the trunk offset instead. same dump, same pass. then tree 2 stood on
+    # its crown top fails the place rule as a moved one does, 176.3 cm off
+    p = pkg()
+    p["rows"]["rule"] = np.array(["", "n1_moved", "trunk_offset", "trunk_off_road"], dtype=object)
+    print(J.moved(p["rows"]))
+    assert J.moved(p["rows"]).tolist() == [False, True, True, True]
+    ok, line = run(dump(), p)
+    assert ok and "place ok, lean ok, crown ok" in line
+    d = dump()
+    d["instances"][2].update(x=1500.0 + TAN10, z=1000.0)
+    ok, line = run(d, p)
+    assert not ok and "worst 176.3 cm" in line
+
+
 def test_the_spin_of_a_leaning_tree_is_its_yaw_and_its_up_is_the_lean():
     up, lean, spin = J.axes(np.array(dump()["instances"][2]["quat"])[None, :])
     print(up, lean, spin)

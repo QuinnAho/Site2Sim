@@ -15,7 +15,8 @@ at its centre in the built level, quat its rotation (x, y, z, w) in level space.
 older one: it passes the lean and crown rules only when no tree leans. two dumps from two builds with one
 seed are compared by id.
 
-a tree the cliff rule moved (rule n1_moved, with the trunk columns) stands at trunk_x_cm, trunk_y_cm,
+a tree the cliff rule moved (rule n1_moved, with the trunk columns), or one the trunk offset stood off its
+crown (trunk_offset or trunk_off_road), stands at trunk_x_cm, trunk_y_cm,
 trunk_base_z_cm, spun by its yaw about its own trunk and tilted lean_deg toward its crown top at x_cm, y_cm.
 its yaw is read with the tilt undone. a table without the trunk columns has no moved trees.
 
@@ -49,6 +50,8 @@ from pathlib import Path
 import numpy as np
 
 MOVED = "n1_moved"
+# every rule value whose row stands at its trunk and leans: the cliff rule's and the trunk offset's
+LEANING = (MOVED, "trunk_offset", "trunk_off_road")
 TRUNK = ("trunk_x_cm", "trunk_y_cm", "trunk_base_z_cm")
 LEAN = ("lean_deg", "lean_toward_deg")
 
@@ -71,10 +74,11 @@ def load_package(folder) -> dict:
 
 
 def moved(rows: dict) -> np.ndarray:
-    """which rows the cliff rule moved. none in a table without the trunk columns."""
+    """which rows stand at their trunk: the cliff rule's moved ones and the trunk offset's. none in a table
+    without the trunk columns."""
     if "rule" not in rows:
         return np.zeros(len(rows["id"]), dtype=bool)
-    return (rows["rule"] == MOVED) & ~np.isnan(rows["trunk_x_cm"])
+    return np.isin(rows["rule"], LEANING) & ~np.isnan(rows["trunk_x_cm"])
 
 
 def want_place(rows: dict) -> np.ndarray:
