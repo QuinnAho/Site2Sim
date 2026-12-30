@@ -747,3 +747,8 @@ Append-only. Read the tail, never the whole note.
 - **Against the night run of 2026-12-08:** the same 92,020 canopy trees, and the same 91,005 moved trunks with a mean offset of 1.02 m. Understory stems: 30,538 (was 30,544), 91,891 (91,913) and 307,247 (307,240). The image's slightly different values are the likely cause, not proven.
 - **What went wrong:** three guesses about the image's odd differences and the mirror's speed were wrong before the measure settled each.
 - **Not verified:** anything in Unreal.
+
+### Dec 29  The code is MIT licensed, and a cleanup lane starts
+
+- **Decided:** MIT for the code (D-075).
+- **Started:** lane [[cl cleanup]] on branch `cleanup` (D-076). Nothing merged.

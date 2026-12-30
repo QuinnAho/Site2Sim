@@ -812,3 +812,16 @@ Newest last. A changed decision gets a new entry, and the old one is marked supe
 - **What happened:** the USGS image service failed on every try on two PCs. The same NAIP tiles are on a public mirror.
 - **What it changes:** a module `naip_mirror` joins the imagery slot. `naip_usgs` stays the default, and a request picks the other by name.
 - **Fallback:** delete one file and its line in the module list.
+
+## D-075 The code is MIT licensed
+
+- **Status:** said by the owner, 2026-12-29.
+- **What it changes:** a `LICENSE` file at the top of the repo. The data layers keep their own licenses, recorded in each manifest.
+
+## D-076 A cleanup lane: dead code, one pattern per job, less machinery
+
+- **Status:** said by the owner, 2026-12-29.
+- **What was said:** remove dead code, unify the design patterns, and simplify what is over-engineered.
+- **What it changes:** lane [[cl cleanup]] starts on branch `cleanup`. Nothing merges before the owner sees the list of changes.
+- **The orchestrator's reading, not confirmed:** a module behind a switch or in a module list is parked work, not dead code, and stays. The slot and module layout is a hard rule and stays. The lane keeps to the Python the gate covers, since the gate cannot prove a script that only runs inside Unreal.
+- **Fallback:** each change is one commit on the branch, so any one can be dropped.
